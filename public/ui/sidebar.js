@@ -79,13 +79,9 @@ export function mount(root, ctx) {
 		const sessions = ctx.state.sessions || [];
 		const active = ctx.state.activeId;
 		list.replaceChildren();
-		if (!sessions.length) {
-			const li = document.createElement("li");
-			li.className = "session-empty";
-			li.textContent = "No sessions yet. Choose New session and pick a folder to begin.";
-			list.append(li);
-			return;
-		}
+		// The empty state belongs to the transcript, once. A second copy in the rail is the
+		// duplication the first real frame showed, so an empty list draws nothing here.
+		if (!sessions.length) return;
 		for (const s of sessions) list.append(row(s, s.id === active));
 	}
 

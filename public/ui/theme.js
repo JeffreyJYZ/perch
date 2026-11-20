@@ -1,33 +1,8 @@
-// Themes are data, not a second stylesheet. Each theme is a table of custom
-// properties written onto documentElement; no component asks which one is on.
+// The palette lives in `public/style.css` and nowhere else: one token table per theme, selected by
+// `data-theme` on `documentElement`. This module only applies the theme name and the size scale, so a
+// colour is never written twice and an inline style can never outrank the stylesheet.
 
-export const THEMES = {
-	dark: {
-		"color-scheme": "dark",
-		"--canvas": "#0d0d0e",
-		"--surface": "#131315",
-		"--line": "#26262a",
-		"--line-strong": "#36363b",
-		"--text": "#e8e6e3",
-		"--muted": "#a5a19b",
-		"--faint": "#706c67",
-		"--accent": "#d99b55",
-		"--link": "#8ab4f8",
-	},
-	light: {
-		"color-scheme": "light",
-		"--canvas": "#fcfbf8",
-		"--surface": "#f1eee7",
-		"--line": "#e6e1d7",
-		"--line-strong": "#b0a89a",
-		"--text": "#1e1c18",
-		"--muted": "#574f44",
-		"--faint": "#857c6e",
-		"--accent": "#a4511e",
-		"--link": "#17489a",
-	},
-};
-
+/** Font size only; the colours are CSS. `apply` keeps the name and the signature the callers use. */
 export const DEFAULT_FONT = 14;
 export const FONT_MIN = 10;
 export const FONT_MAX = 20;
@@ -56,10 +31,8 @@ export function scaleOf(size) {
 
 export function apply(theme, fontSize) {
 	const root = document.documentElement;
-	const tokens = theme === "light" ? THEMES.light : THEMES.dark;
-	for (const [name, value] of Object.entries(tokens)) root.style.setProperty(name, value);
 	root.style.setProperty("--scale", scaleOf(fontSize));
-	const wanted = tokens === THEMES.light ? "light" : "dark";
+	const wanted = theme === "light" ? "light" : "dark";
 	// Only write when it differs: app.js also sets this, and setting it again
 	// would re-fire the observer below forever.
 	if (root.dataset.theme !== wanted) root.dataset.theme = wanted;

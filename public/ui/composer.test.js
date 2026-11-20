@@ -33,9 +33,19 @@ function make(tag) {
 }
 
 function find(node, className) {
-	if (node.className === className) return node;
+	if ((node.className || "").split(/\s+/).includes(className)) return node;
 	for (const child of node.children || []) {
 		const hit = find(child, className);
+		if (hit) return hit;
+	}
+	return null;
+}
+
+function byId(node, id) {
+	if (!node) return null;
+	if (node.id === id) return node;
+	for (const child of node.children || []) {
+		const hit = byId(child, id);
 		if (hit) return hit;
 	}
 	return null;
@@ -57,7 +67,7 @@ function harness(models) {
 		},
 	};
 	mount(root, ctx);
-	return { root, sent, form: find(root, "composer"), input: root.children[0].children[1].children[1] };
+	return { root, sent, form: find(root, "composer"), input: byId(root, "attach-file") };
 }
 
 const file = (name, type, size, bytes = "QUJD") => ({ name, type, size, bytes });
@@ -78,7 +88,7 @@ test("file input, chips and a vision model: submit carries base64 attachments", 
 	try {
 		const models = [{ id: "acme/vision", vision: true }];
 		const { root, sent, form, input } = harness(models);
-		expect(find(root, "attach-pick").textContent).toBe("Attach image");
+		expect(find(root, "composer-attach").textContent).toBe("Attach");
 		input.files = [file("shot.png", "image/png", 4)];
 		input.fire("change");
 		await settle();
@@ -119,5 +129,19 @@ test("unsupported file and no-vision model both refuse before any command", asyn
 	} finally {
 		globalThis.document = previousDocument;
 		globalThis.FileReader = previousReader;
+	}
+});
+
+test("the shipped composer markup carries the exact seam classes and a one-line hint", async () => {
+	const page = await Bun.file(new URL("../index.html", import.meta.url)).text();
+	for (const marker of [
+		'id="prompt" class="composer-input"',
+		'id="attach" class="composer-attach"',
+		'id="hint" class="composer-hint"',
+		'id="send" class="composer-send primary"',
+		'Enter send · Shift+Enter newline · / commands',
+		'title="Drop images here · Esc clears the draft · Esc again cancels a running turn"',
+	]) {
+		expect(page).toContain(marker);
 	}
 });

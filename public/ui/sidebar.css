@@ -1,10 +1,10 @@
-/* Session rail: a hairline separator and rows of words, not cards. */
+/* Session rail: deep grey, one hairline edge, rows of words. Never boxes. */
 .sidebar {
 	display: flex;
 	flex-direction: column;
 	min-height: 0;
 	border-right: 1px solid var(--line);
-	background: var(--surface);
+	background: var(--bg-deep);
 }
 
 .sidebar-head {
@@ -12,26 +12,25 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 8px;
-	padding: 12px 14px;
-	border-bottom: 1px solid var(--line);
+	padding: 12px;
 }
 
 .sidebar-head button {
-	font-size: calc(11.5px * var(--scale));
-	padding: 3px 8px;
+	font-size: calc(11px * var(--scale));
+	padding: 2px 6px;
+	color: var(--text-muted);
 }
 
 .sidebar-tools {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
-	padding: 10px 14px;
-	border-bottom: 1px solid var(--line);
+	gap: 2px;
+	padding: 0 12px 8px;
 }
 
 .sidebar-tools button {
-	font-size: calc(11.5px * var(--scale));
-	padding: 3px 8px;
+	font-size: calc(12px * var(--scale));
+	padding: 4px 8px;
 	align-self: flex-start;
 }
 
@@ -39,7 +38,7 @@
 	margin: 0;
 	font-size: calc(11px * var(--scale));
 	line-height: 1.5;
-	color: var(--accent);
+	color: var(--danger);
 }
 
 .control-note:empty {
@@ -49,26 +48,35 @@
 .session-list {
 	list-style: none;
 	margin: 0;
-	padding: 0;
+	padding: 0 6px;
 	overflow-y: auto;
 	min-height: 0;
+	flex: 1 1 auto;
 }
 
 .session-list li {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 4px 6px;
-	padding: 8px 14px;
-	border-bottom: 1px solid var(--line);
+	gap: 2px 6px;
+	min-height: 30px;
+	margin: 1px 0;
+	padding: 6px 8px;
+	border-radius: 6px;
+}
+
+.session-list li:not(.is-active):hover {
+	background: var(--bg-hover);
 }
 
 .session-list li.is-active {
-	box-shadow: inset 2px 0 0 var(--accent);
+	background: var(--bg-active);
+	color: var(--text-base);
 }
 
 .session-empty {
-	color: var(--faint);
+	padding: 6px;
+	color: var(--text-faint);
 	font-size: calc(12px * var(--scale));
 	line-height: 1.6;
 }
@@ -76,30 +84,40 @@
 .session-title {
 	flex: 1 1 100%;
 	text-align: left;
+	background: transparent;
 	border: 0;
+	border-radius: 0;
 	padding: 0;
 	font-size: calc(12.5px * var(--scale));
+	color: var(--text-muted);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
+.session-title:hover {
+	background: transparent;
+}
+
+.session-list li.is-active .session-title {
+	color: var(--text-base);
+}
+
 .session-action {
 	font-size: calc(10.5px * var(--scale));
 	padding: 1px 5px;
-	border-color: transparent;
-	color: var(--faint);
+	color: var(--text-faint);
 }
 
-.session-action:hover,
+.session-action:hover:not(:disabled),
 .session-action:focus-visible {
-	border-color: var(--line-strong);
-	color: var(--text);
+	background: var(--bg-hover);
+	color: var(--text-base);
 }
 
 .session-action.is-armed {
-	color: var(--accent);
-	border-color: var(--accent);
+	background: var(--bg-hover);
+	color: var(--danger);
 }
 
 .unread-dot {
@@ -112,52 +130,54 @@
 	padding: 0 5px;
 	border-radius: 9px;
 	background: var(--accent);
-	color: var(--canvas);
+	color: #0d0d0d;
 	font-size: calc(10px * var(--scale));
 }
 
 .session-rename {
 	flex: 1 1 100%;
 	width: 100%;
-	background: var(--canvas);
-	border: 1px solid var(--line-strong);
+	background: var(--bg-hover);
+	border: 0;
+	border-radius: 6px;
 	padding: 4px 6px;
 }
 
-/* Session controls: one compact secondary row under the session title, never a
-   toolbar in the rail. Hairline divider, small text buttons, no shadows or pills. */
+/* Session controls: small ghost text buttons under the title, never a boxed toolbar. */
 .session-menu {
-	margin-top: 8px;
-	padding-top: 6px;
-	border-top: 1px solid var(--line);
+	margin-top: 4px;
+	padding-top: 4px;
 }
 
 .session-menu-row {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 4px 6px;
+	gap: 2px 4px;
 }
 
 .session-menu-row button {
-	font-size: calc(10.5px * var(--scale));
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: var(--muted);
-	border-color: var(--line);
+	font-size: calc(11px * var(--scale));
 	padding: 2px 6px;
+	color: var(--text-muted);
+}
+
+.session-menu-row button:hover:not(:disabled) {
+	background: var(--bg-hover);
+	color: var(--text-base);
 }
 
 .session-menu-row .session-move.is-armed {
-	color: var(--accent);
-	border-color: var(--accent);
+	background: var(--bg-hover);
+	color: var(--danger);
 }
 
 .session-move-path {
 	width: 190px;
 	max-width: 46vw;
-	background: var(--canvas);
-	border: 1px solid var(--line-strong);
+	background: var(--bg-hover);
+	border: 0;
+	border-radius: 6px;
 	padding: 2px 6px;
 	font: calc(11px * var(--scale))/1.4 var(--mono);
 }
@@ -168,6 +188,6 @@
 
 @media (max-width: 680px) {
 	.app {
-		grid-template-columns: 168px minmax(0, 1fr);
+		grid-template-columns: 200px minmax(0, 1fr);
 	}
 }

@@ -1,9 +1,11 @@
 // Prompt box. Enter sends, Shift+Enter newline, Esc clears the draft then cancels a running turn.
-// Images ride below the text: file button or drag-drop, a chip per image with a remove control,
+// Images ride below the textarea: file button or drag-drop, a chip per image with a remove control,
 // then base64 attachments on the prompt.send payload. A leading `/` opens the command list.
+// Markup lives in index.html; composer-dom.js adopts it (or builds the same shape for a test root).
 
 import { acceptFiles, visionRefusal, drawChips as drawChipsInto } from "./attach.js";
 import { mountCommandList } from "./command-list.js";
+import { buildComposer } from "./composer-dom.js";
 
 function msg(e) {
 	if (e == null) return "request failed";
@@ -11,50 +13,8 @@ function msg(e) {
 }
 
 export function mount(root, ctx) {
-	const form = document.createElement("form");
-	form.className = "composer";
-	const label = document.createElement("label");
-	label.className = "label";
-	label.textContent = "Prompt";
-	const ta = document.createElement("textarea");
-	ta.className = "composer-input";
-	ta.rows = 3;
-	label.append(ta);
-
-	const attachRow = document.createElement("div");
-	attachRow.className = "composer-attachments";
-	const file = document.createElement("input");
-	file.type = "file";
-	file.accept = "image/png,image/jpeg,image/gif,image/webp";
-	file.multiple = true;
-	file.hidden = true;
-	const pick = document.createElement("button");
-	pick.type = "button";
-	pick.className = "attach-pick";
-	pick.textContent = "Attach image";
-	const chips = document.createElement("div");
-	chips.className = "attach-chips";
-	attachRow.append(pick, file, chips);
-
-	const hint = document.createElement("p");
-	hint.className = "composer-hint";
-	hint.textContent = "Enter send · Shift+Enter newline · drop images here · Esc clears the draft; Esc again cancels a running turn · / commands";
-	const note = document.createElement("p");
-	note.className = "control-note";
-	note.setAttribute("aria-live", "polite");
-
-	const bar = document.createElement("div");
-	bar.className = "composer-bar";
-	const send = document.createElement("button");
-	send.type = "submit";
-	send.textContent = "Send";
-	const stop = document.createElement("button");
-	stop.type = "button";
-	stop.textContent = "Stop";
-	stop.hidden = true;
-	bar.append(send, stop);
-	form.append(label, attachRow, hint, note, bar);
-	root.append(form);
+	const { form, ta, chips, file, pick, send, stop, note } = buildComposer(root);
+	if (!form.parentNode && !form.parent) root.append(form);
 
 	const pending = { attachments: [], loading: 0 };
 	const setNote = (text) => {
@@ -155,13 +115,13 @@ export function mount(root, ctx) {
 			if (ta.value.length || pending.attachments.length) {
 				ta.value = "";
 				pending.attachments = [];
-				note.textContent = "Prompt: draft cleared.";
+				setNote("Prompt: draft cleared.");
 				update();
 			} else if (running()) {
-				note.textContent = "Turn: cancelling.";
+				setNote("Turn: cancelling.");
 				cancel();
 			} else {
-				note.textContent = "";
+				setNote("");
 			}
 		}
 	}
@@ -190,6 +150,7 @@ export function mount(root, ctx) {
 		ev.preventDefault();
 		submit();
 	});
+	send.addEventListener("click", submit);
 	stop.addEventListener("click", cancel);
 
 	ctx.subscribe(update);

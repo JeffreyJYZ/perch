@@ -9,6 +9,8 @@
 		<link rel="stylesheet" href="/ui/sidebar.css" />
 		<link rel="stylesheet" href="/ui/transcript.css" />
 		<link rel="stylesheet" href="/ui/panels.css" />
+		<link rel="stylesheet" href="/ui/composer.css" />
+		<link rel="stylesheet" href="/ui/settings-pane.css" />
 	</head>
 	<body>
 		<div id="app" class="app" data-poll="idle">
@@ -26,13 +28,26 @@
 						<h1 id="session-title">No session</h1>
 						<p id="session-meta">Pick a folder to begin.</p>
 					</div>
-					<span id="turn-state" class="turn" data-running="false">idle</span>
+					<span id="turn-state" class="turn" data-running="false">IDLE</span>
 				</header>
 
 				<div id="transcript" class="transcript" tabindex="0"></div>
 				<p id="stream-line" class="sr-only" aria-live="polite"></p>
 				<div id="approval-host" class="approval-host"></div>
-				<div id="composer" class="composer-root"></div>
+				<div id="composer" class="composer-root">
+					<div id="composer-form" class="composer">
+						<textarea id="prompt" class="composer-input" rows="2" aria-label="Prompt" placeholder="Send a message…"></textarea>
+						<div id="chips" class="attach-chips"></div>
+						<input id="attach-file" class="attach-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden />
+						<div class="composer-foot">
+							<button id="attach" class="composer-attach" type="button" title="Attach an image">Attach</button>
+							<span id="hint" class="composer-hint" title="Drop images here · Esc clears the draft · Esc again cancels a running turn">Enter send · Shift+Enter newline · / commands</span>
+							<button id="send" class="composer-send primary" type="button">Send</button>
+							<button id="stop" class="composer-attach" type="button" hidden>Stop</button>
+						</div>
+						<p id="composer-note" class="sr-only control-note" aria-live="polite"></p>
+					</div>
+				</div>
 				<div id="jobs-host" class="jobs-host"></div>
 				<div id="schedule-host" class="schedule-host"></div>
 				<p id="banner" class="banner" role="status" aria-live="polite"></p>

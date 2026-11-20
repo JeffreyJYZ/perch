@@ -14,9 +14,9 @@ import { mount as mountMeter } from "./meter.js";
 import { mount as mountApproval } from "./approval.js";
 import { mount as mountSettings } from "./settings.js";
 import { createCommander } from "./commands.js";
+import { mountStatus, ACTIVE_KEY } from "./status.js";
 
 const byId = (id) => document.getElementById(id);
-const ACTIVE_KEY = "perch-crust:active";
 const listeners = new Set();
 const controls = {};
 let router = async () => {};
@@ -55,6 +55,11 @@ export async function invoke(name, args = {}, options = {}) {
 		return await window.crust.invoke(name, args);
 	} catch (error) {
 		const sentence = `${name} refused: ${error?.message ? String(error.message) : String(error)}`;
+		// Boot calls own their failure: one transcript note, never state.error, never #banner.
+		if (options.boot) {
+			refusedNote(sentence);
+			return undefined;
+		}
 		if (options.quiet) {
 			options.onFailure?.(sentence);
 			return undefined;
@@ -93,34 +98,6 @@ async function openSession(id) {
 	ctx.state.reset(opened.items ?? [], at);
 	ctx.state.set("activeId", id);
 	controls.poll.start(id, at);
-}
-
-function watchState() {
-	ctx.subscribe((keys) => {
-		if (keys.includes("streamLine")) byId("stream-line").textContent = ctx.state.get("streamLine");
-		if (keys.includes("error")) byId("banner").textContent = ctx.state.get("error");
-		if (keys.includes("turn")) {
-			const running = ctx.state.get("turn") === "running";
-			byId("turn-state").textContent = running ? "running" : "idle";
-			byId("turn-state").dataset.running = String(running);
-		}
-		if (keys.includes("activeId")) {
-			try {
-				sessionStorage.setItem(ACTIVE_KEY, ctx.state.get("activeId") ?? "");
-			} catch {
-				// Storage is a convenience, not a requirement.
-			}
-		}
-		if (keys.includes("activeId") || keys.includes("sessions")) {
-			const meta = (ctx.state.get("sessions") ?? []).find(
-				(session) => session.id === ctx.state.get("activeId"),
-			);
-			byId("session-title").textContent = meta?.title ?? "No session";
-			byId("session-meta").textContent = meta
-				? `${meta.model} · ${meta.worktree}`
-				: "Pick a folder to begin.";
-		}
-	});
 }
 
 export async function boot() {
@@ -162,7 +139,7 @@ export async function boot() {
 		refreshSessions,
 		openSession,
 	});
-	watchState();
+	mountStatus(ctx);
 	mountMeter(byId("session-meta"), ctx);
 
 	if (!window.crust) {
@@ -171,9 +148,9 @@ export async function boot() {
 	}
 	await window.crust.ready;
 	const [settings, models, sessions] = await Promise.all([
-		invoke("settings.get"),
-		invoke("model.list"),
-		invoke("session.list"),
+		invoke("settings.get", {}, { boot: true }),
+		invoke("model.list", {}, { boot: true }),
+		invoke("session.list", {}, { boot: true }),
 	]);
 	if (settings) {
 		ctx.state.set("settings", settings);

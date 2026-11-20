@@ -1,0 +1,68 @@
+/* Settings overlay and its keybind pane, split from panels.css to respect the cap. */
+.settings-root {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	width: min(340px, 88vw);
+	z-index: 2;
+	overflow-y: auto;
+	background: var(--bg-deep);
+	border-left: 1px solid var(--line-strong);
+}
+
+.settings-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 12px 14px;
+	border-bottom: 1px solid var(--line);
+}
+
+.settings-head button {
+	font-size: calc(11.5px * var(--scale));
+	padding: 3px 8px;
+}
+
+.settings {
+	padding: 4px 14px 16px;
+}
+
+.settings .label {
+	margin: 12px 0 6px;
+	font-size: calc(10px * var(--scale));
+	line-height: 1.5;
+	letter-spacing: 0.08em;
+	color: var(--text-faint);
+}
+
+.field {
+	margin: 12px 0;
+}
+
+.field-label {
+	display: block;
+	font-size: calc(11px * var(--scale));
+	color: var(--text-muted);
+	margin-bottom: 4px;
+}
+
+.field-input {
+	width: 100%;
+	background: var(--bg-layer);
+	border: 1px solid var(--line-strong);
+	border-radius: 6px;
+	padding: 5px 7px;
+}
+
+.settings button[type="submit"] {
+	margin-top: 4px;
+}
+
+.field-hint {
+	margin: 4px 0;
+	font-size: calc(11px * var(--scale));
+	line-height: 1.5;
+	color: var(--text-faint);
+}

@@ -1,4 +1,5 @@
-// theme.js is plain DOM code: a fake documentElement is enough to prove the table.
+// theme.js now writes only data-theme and --scale; the palette lives in style.css.
+import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 
 const props = new Map();
@@ -12,41 +13,59 @@ globalThis.MutationObserver = class {
 	observe() {}
 };
 
-const { THEMES, DEFAULT_FONT, FONT_MIN, FONT_MAX, scaleOf, apply } = await import("./theme.js");
+const { DEFAULT_FONT, FONT_MIN, FONT_MAX, scaleOf, apply } = await import("./theme.js");
 
-test("apply writes the theme table onto the root", () => {
+function reset() {
 	props.clear();
-	apply("dark");
-	for (const [name, value] of Object.entries(THEMES.dark)) expect(props.get(name)).toBe(value);
-	expect(root.dataset.theme).toBe("dark");
-});
+	delete root.dataset.theme;
+}
 
-test("light has its own line weights and contrast steps", () => {
-	expect(THEMES.light["--line-strong"]).not.toBe(THEMES.light["--line"]);
-	expect(
-		new Set([THEMES.light["--text"], THEMES.light["--muted"], THEMES.light["--faint"]]).size,
-	).toBe(3);
-	expect(THEMES.light["--canvas"]).not.toBe(THEMES.dark["--canvas"]);
-	expect(THEMES.light["color-scheme"]).toBe("light");
-});
-
-test("apply sets one --scale and follows the theme", () => {
-	props.clear();
+test("apply light sets data-theme and writes only --scale inline", () => {
+	reset();
 	apply("light", DEFAULT_FONT);
-	expect(props.get("--scale")).toBe(String(DEFAULT_FONT / DEFAULT_FONT));
-	for (const [name, value] of Object.entries(THEMES.light)) expect(props.get(name)).toBe(value);
 	expect(root.dataset.theme).toBe("light");
+	expect([...props.keys()]).toEqual(["--scale"]);
+	expect(props.get("--scale")).toBe("1");
 });
 
-test("scaleOf clamps out-of-range sizes and defaults when empty", () => {
-	expect(scaleOf(FONT_MIN - 3)).toBe(String(FONT_MIN / DEFAULT_FONT));
-	expect(scaleOf(FONT_MAX + 3)).toBe(String(FONT_MAX / DEFAULT_FONT));
-	expect(scaleOf(undefined)).toBe("1");
-});
-
-test("an unknown theme falls back to dark", () => {
-	props.clear();
-	apply("sepia");
-	expect(props.get("--canvas")).toBe(THEMES.dark["--canvas"]);
+test("apply dark and an unknown theme both select dark", () => {
+	reset();
+	apply("dark", DEFAULT_FONT);
 	expect(root.dataset.theme).toBe("dark");
+	expect([...props.keys()]).toEqual(["--scale"]);
+	reset();
+	apply("sepia", DEFAULT_FONT);
+	expect(root.dataset.theme).toBe("dark");
+	expect([...props.keys()]).toEqual(["--scale"]);
+});
+
+test("scale is fontSize over 14, clamped to 10 and 20", () => {
+	reset();
+	apply("dark", 17);
+	expect(props.get("--scale")).toBe(String(17 / DEFAULT_FONT));
+	reset();
+	apply("dark", FONT_MIN - 3);
+	expect(props.get("--scale")).toBe(String(FONT_MIN / DEFAULT_FONT));
+	reset();
+	apply("dark", FONT_MAX + 3);
+	expect(props.get("--scale")).toBe(String(FONT_MAX / DEFAULT_FONT));
+	reset();
+	apply("dark", undefined);
+	expect(props.get("--scale")).toBe("1");
+	expect(scaleOf(DEFAULT_FONT)).toBe("1");
+});
+
+test("style.css holds both palettes and the legacy alias block", () => {
+	const css = readFileSync(new URL("../style.css", import.meta.url), "utf8");
+	const block = (selector) => {
+		const match = css.match(new RegExp(`${selector}\\s*\\{([^}]*)\\}`));
+		expect(match).not.toBeNull();
+		return match[1];
+	};
+	const dark = block(":root");
+	const light = block('\\[data-theme="light"\\]');
+	expect(dark).toContain("--bg-base: #242424");
+	expect(light).toContain("--bg-base: #ffffff");
+	expect(dark).toMatch(/--canvas:\s*var\(--bg-base\)/);
+	expect(dark).not.toMatch(/--canvas:[^;]*!important/);
 });
