@@ -1,0 +1,95 @@
+/* The command palette and the model picker share these overlay classes. Both read
+   the same token table as the rest of the page; no colours are introduced here. */
+.pick-host {
+	position: fixed;
+	inset: 0;
+	z-index: 60;
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	padding-top: 12vh;
+	background: rgba(0, 0, 0, 0.45);
+}
+
+.pick-dialog {
+	width: min(560px, calc(100% - 32px));
+	background: var(--bg-layer);
+	border: 1px solid var(--line-strong);
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+.pick-input {
+	display: block;
+	width: 100%;
+	padding: 10px 12px;
+	background: transparent;
+	border: 0;
+	border-bottom: 1px solid var(--line);
+	border-radius: 0;
+	font-size: calc(13px * var(--scale));
+}
+
+.pick-input::placeholder {
+	color: var(--text-faint);
+}
+
+.pick-list {
+	max-height: min(420px, 60vh);
+	overflow-y: auto;
+	padding: 6px 0;
+}
+
+.pick-section {
+	padding: 6px 12px 4px;
+}
+
+.pick-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 30px;
+	padding: 3px 12px;
+	border-radius: 6px;
+	cursor: pointer;
+	font-size: calc(13px * var(--scale));
+}
+
+.pick-row:hover {
+	background: var(--bg-hover);
+}
+
+.pick-row[aria-selected="true"] {
+	background: var(--bg-active);
+}
+
+.pick-meta {
+	margin-left: auto;
+	color: var(--text-faint);
+	font: calc(11px * var(--scale))/1.5 var(--mono);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.pick-running {
+	color: var(--accent-text);
+	font: calc(10px * var(--scale)) var(--ui);
+	letter-spacing: 0.08em;
+}
+
+.pick-note {
+	margin: 0;
+	padding: 10px 12px;
+	font-size: calc(12px * var(--scale));
+	line-height: 1.5;
+	color: var(--text-muted);
+}
+
+.pick-note:empty {
+	display: none;
+}
+
+.pick-error {
+	color: var(--danger);
+}

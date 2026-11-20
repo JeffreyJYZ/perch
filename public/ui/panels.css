@@ -46,19 +46,70 @@
 	font-size: calc(11.5px * var(--scale));
 }
 
-/* One failure line, no fill. Hidden while empty so it never grows the layout. */
+/* Dock order: the hosts sit above the composer in DOM order; flex moves them without
+   touching index.html. The banner keeps the last slot, below the composer. */
+#jobs-host { order: 1; flex: 0 0 auto; }
+#schedule-host { order: 2; flex: 0 0 auto; }
+#composer { order: 3; }
+#banner { order: 4; }
+
+/* The dock is a compact hairline strip, not a panel: 11px words and ghost actions. */
+.jobs-host:has(.jobs-panel[hidden]),
+.schedule-host:has(.jobs-panel[hidden]) { display: none; }
+
+.jobs-panel {
+	border-top: 1px solid var(--line);
+	padding: 4px 24px 5px;
+	font-size: calc(11px * var(--scale));
+	color: var(--text-muted);
+}
+
+.jobs-head {
+	font-size: calc(11px * var(--scale));
+	line-height: 1.5;
+	color: var(--text-faint);
+}
+
+.jobs-list { display: flex; flex-direction: column; }
+
+.job-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 16px;
+	line-height: 1.5;
+}
+
+.job-label {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.job-stop,
+.schedule-cancel {
+	padding: 1px 6px;
+	font-size: calc(11px * var(--scale));
+	color: var(--text-faint);
+}
+
+/* One failure line, no fill. One 16px line is always reserved, so speaking never
+   reflows the composer; long failures truncate instead of wrapping. */
 #banner {
 	margin: 0;
 	padding: 0 24px;
+	height: 16px;
+	flex: 0 0 16px;
 	font-size: calc(11px * var(--scale));
-	line-height: 1.5;
+	line-height: 16px;
 	color: var(--danger);
 	background: none;
 	border: 0;
-}
-
-#banner:empty {
-	display: none;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 /* One refusal line, shared by the jobs and schedule panels. */

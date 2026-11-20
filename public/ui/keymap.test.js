@@ -58,6 +58,30 @@ test("newSession starts unbound and takes a chord when one is saved", () => {
 	);
 });
 
+test("session navigation joins the same bindable table as search and palette", () => {
+	expect(resolve(cmd("]"))).toBe("nextSession");
+	expect(resolve(cmd("["))).toBe("previousSession");
+	expect(resolve(cmd("]", { shiftKey: true }))).toBe("nextUnread");
+	expect(resolve(cmd("b"))).toBe("toggleSidebar");
+	const saved = { nextSession: "mod+j", nextUnread: "mod+shift+n" };
+	expect(resolve(cmd("]"), saved)).toBe(null); // the replaced default is dead
+	expect(resolve(cmd("]", { shiftKey: true }), saved)).toBe(null);
+	expect(resolve(cmd("j"), saved)).toBe("nextSession");
+	expect(resolve(cmd("n", { shiftKey: true }), saved)).toBe("nextUnread");
+	expect(resolve(cmd("["), saved)).toBe("previousSession"); // untouched defaults stay
+	expect(resolveTable(saved).accepted.nextSession).toBe("mod+j");
+});
+
+test("brackets parse and format like any other single key", () => {
+	expect(format(parse("mod+]"))).toBe("mod+]");
+	expect(format(parse("mod+["))).toBe("mod+[");
+	expect(format(parse("mod+shift+]"))).toBe("mod+shift+]");
+	expect(resolve(ev("]", { ctrlKey: true }))).toBe("nextSession");
+	// a real US keyboard reports } for Shift+] — the stored bracket chord still fires
+	expect(resolve(ev("}", { metaKey: true, shiftKey: true }))).toBe("nextUnread");
+	expect(resolve(ev("{", { metaKey: true, shiftKey: true }))).toBe(null); // mod+shift+[ is unbound
+});
+
 test("send is fixed: a saved chord for it is refused", () => {
 	const { refusals, accepted } = resolveTable({ send: "mod+enter" });
 	expect(refusals[0]).toContain("send is fixed to Enter");

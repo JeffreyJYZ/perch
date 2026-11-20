@@ -17,6 +17,7 @@ export type DelegatedCommands = Exclude<
 	(typeof COMMANDS)[number],
 	| "compact"
 	| "undo"
+	| "redo"
 	| "session.export"
 	| "session.stats"
 	| "session.move"
@@ -27,8 +28,11 @@ export type DelegatedCommands = Exclude<
 
 type Args = Record<string, unknown>;
 type Handler = (args: Args) => unknown | Promise<unknown>;
-/** Exactly the names this module provides; compact and undo stay in rpc.ts. */
-type ExtraNames = Exclude<(typeof COMMANDS)[number], DelegatedCommands | "compact" | "undo">;
+/** Exactly the names this module provides; compact, undo and redo stay in rpc.ts. */
+type ExtraNames = Exclude<
+	(typeof COMMANDS)[number],
+	DelegatedCommands | "compact" | "undo" | "redo"
+>;
 
 function text(args: Args, key: string): string {
 	const value = args[key];

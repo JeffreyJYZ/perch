@@ -1,11 +1,19 @@
 // Session list. Reads ctx.state.sessions/activeId; every action goes through ctx.command.
 // Unread dots come from unread.list; opening a session clears its dot and marks it seen.
 
+import { createSearch, drawSessions } from "./sidebar-search.js";
+
 const REFRESH_MS = 2000;
 
 function msg(e) {
 	if (e == null) return "request failed";
 	return typeof e === "string" ? e : e.message || String(e);
+}
+
+function badge(cls, text, label) {
+	const el = Object.assign(document.createElement("span"), { className: cls, textContent: text });
+	el.setAttribute("aria-label", label);
+	return el;
 }
 
 export function mount(root, ctx) {
@@ -21,7 +29,8 @@ export function mount(root, ctx) {
 
 	const list = document.createElement("ul");
 	list.className = "session-list";
-	root.append(tools, list);
+	const filter = createSearch(list, render);
+	root.append(tools, filter, list);
 
 	let armedId = null; // delete needs a second press
 	let unread = {}; // id → events after the seen cursor
@@ -76,13 +85,7 @@ export function mount(root, ctx) {
 	}
 
 	function render() {
-		const sessions = ctx.state.sessions || [];
-		const active = ctx.state.activeId;
-		list.replaceChildren();
-		// The empty state belongs to the transcript, once. A second copy in the rail is the
-		// duplication the first real frame showed, so an empty list draws nothing here.
-		if (!sessions.length) return;
-		for (const s of sessions) list.append(row(s, s.id === active));
+		drawSessions(list, filter, ctx.state.sessions || [], ctx.state.activeId, row);
 	}
 
 	function row(s, isActive) {
@@ -125,16 +128,16 @@ export function mount(root, ctx) {
 			act("session.delete", { id: s.id }, "Delete session: could not delete");
 		});
 
-		const count = isActive ? 0 : Number(unread[s.id]) || 0;
-		if (count > 0) {
-			const dot = document.createElement("span");
-			dot.className = "unread-dot";
-			dot.textContent = String(count);
-			dot.setAttribute("aria-label", `${count} new event${count === 1 ? "" : "s"}`);
-			li.append(dot, select, rename, del);
-		} else {
-			li.append(select, rename, del);
-		}
+		// CSS hides actions on opacity until hover/focus; no aria-hidden or display:none.
+		const actions = document.createElement("span");
+		actions.className = "session-actions";
+		actions.append(rename, del);
+		li.append(select);
+		const marker = isActive ? null : unread[s.id];
+		const count = Number(marker) || 0;
+		if (count > 0) li.append(badge("unread-count", String(count), `${count} new event${count === 1 ? "" : "s"}`));
+		else if (marker && !Number.isFinite(Number(marker))) li.append(badge("unread-dot", "", "Unread activity"));
+		li.append(actions);
 		return li;
 	}
 
@@ -180,9 +183,7 @@ export function mount(root, ctx) {
 		if (Array.isArray(keys) && keys.includes("activeId")) onActive(ctx.state.get("activeId"));
 		render();
 	});
-	if (typeof ctx.invoke === "function" && typeof setInterval === "function") {
-		timer = setInterval(() => void refresh(), REFRESH_MS);
-	}
+	if (typeof ctx.invoke === "function" && typeof setInterval === "function") timer = setInterval(() => void refresh(), REFRESH_MS);
 	void refresh();
 	render();
 	return {

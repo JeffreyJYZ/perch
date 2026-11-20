@@ -9,6 +9,59 @@ function savedOf(ctx) {
 	return saved && typeof saved === "object" ? saved : undefined;
 }
 
+function sessionsOf(ctx) {
+	const list = ctx?.state?.get?.("sessions");
+	return Array.isArray(list) ? list : [];
+}
+
+function indexOf(list, id) {
+	return list.findIndex((session) => session.id === id);
+}
+
+function wrapped(list, base, step) {
+	return list[(((base + step) % list.length) + list.length) % list.length];
+}
+
+function cycle(ctx, step) {
+	const list = sessionsOf(ctx);
+	if (!list.length) return;
+	const at = indexOf(list, ctx?.state?.get?.("activeId"));
+	// From no active session, forward starts at the first and back at the last.
+	const base = at < 0 ? (step > 0 ? -1 : 0) : at;
+	const next = wrapped(list, base, step);
+	ctx.command?.("session.select", { id: next.id });
+}
+
+function unreadOf(marker) {
+	const count = Number(marker) || 0;
+	return count > 0 || (Boolean(marker) && !Number.isFinite(Number(marker)));
+}
+
+async function nextUnread(ctx) {
+	const list = sessionsOf(ctx);
+	if (!list.length || typeof ctx?.invoke !== "function") return;
+	const counts = await ctx.invoke("unread.list");
+	if (!counts || typeof counts !== "object" || Array.isArray(counts)) return;
+	const active = ctx?.state?.get?.("activeId");
+	const at = indexOf(list, active);
+	const base = at < 0 ? -1 : at;
+	for (let step = 1; step <= list.length; step++) {
+		const session = wrapped(list, base, step);
+		if (session.id !== active && unreadOf(counts[session.id])) {
+			ctx.command?.("session.select", { id: session.id });
+			return;
+		}
+	}
+	// Nothing unread: no command, no note, no banner.
+}
+
+function toggleRail(controls) {
+	const app = controls?.app ?? globalThis.document?.getElementById?.("app");
+	if (!app?.dataset) return;
+	if (app.dataset.sidebar === "hidden") delete app.dataset.sidebar;
+	else app.dataset.sidebar = "hidden";
+}
+
 /** Install the listener on `target` (the document in the app); returns a detach function. */
 export function mount(target, ctx, controls) {
 	function keydown(event) {
@@ -26,8 +79,26 @@ export function mount(target, ctx, controls) {
 				event.preventDefault?.();
 				ctx.command?.("session.new");
 				break;
-			// palette has no surface yet; an unhandled action neither consumes the key
-			// nor invents a command.
+			case "palette":
+				event.preventDefault?.();
+				controls?.palette?.open?.();
+				break;
+			case "nextSession":
+				event.preventDefault?.();
+				cycle(ctx, 1);
+				break;
+			case "previousSession":
+				event.preventDefault?.();
+				cycle(ctx, -1);
+				break;
+			case "nextUnread":
+				event.preventDefault?.();
+				void nextUnread(ctx);
+				break;
+			case "toggleSidebar":
+				event.preventDefault?.();
+				toggleRail(controls);
+				break;
 			default:
 				break;
 		}

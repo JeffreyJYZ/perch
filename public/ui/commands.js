@@ -15,7 +15,7 @@ function textOf(value) {
 }
 
 export function createCommander({ ctx, invoke, note, controls, applyTheme, refreshSessions, openSession }) {
-	return async function command(name, payload = {}) {
+	const commander = async function command(name, payload = {}) {
 		const active = () => payload.id ?? ctx.state.get("activeId");
 		switch (name) {
 			case "session.new": {
@@ -104,6 +104,17 @@ export function createCommander({ ctx, invoke, note, controls, applyTheme, refre
 			case "settings.close":
 				controls.settings?.close?.();
 				return;
+			case "search.open":
+				controls.search?.open?.();
+				return;
+			case "model.pick":
+				controls.modelPicker?.open?.();
+				return;
+			case "theme.toggle": {
+				const current = ctx.state.get("settings")?.theme;
+				await commander("settings.save", { theme: current === "light" ? "dark" : "light" });
+				return;
+			}
 			case "command.run": {
 				const raw = typeof payload.text === "string" ? payload.text.trim() : "";
 				const m = /^\/(\S+)(?:\s+([\s\S]*))?$/.exec(raw);
@@ -161,4 +172,5 @@ export function createCommander({ ctx, invoke, note, controls, applyTheme, refre
 				note(`Unknown command: ${name}`);
 		}
 	};
+	return commander;
 }

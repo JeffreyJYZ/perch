@@ -13,6 +13,9 @@ import { mount as mountComposer } from "./composer.js";
 import { mount as mountMeter } from "./meter.js";
 import { mount as mountApproval } from "./approval.js";
 import { mount as mountSettings } from "./settings.js";
+import { mount as mountPalette } from "./palette.js";
+import { mount as mountModelPicker } from "./model-picker.js";
+import { mount as mountOnboarding } from "./onboarding.js";
 import { createCommander } from "./commands.js";
 import { mountStatus, ACTIVE_KEY } from "./status.js";
 
@@ -114,6 +117,7 @@ export async function boot() {
 	byId("transcript").parentNode.insertBefore(searchBar, byId("transcript"));
 	controls.search = mountSearch(searchBar, ctx);
 	mountTranscript(byId("transcript"), ctx);
+	mountOnboarding(byId("onboarding-host"), ctx);
 	mountComposer(byId("composer"), ctx);
 	controls.jobs = mountJobs(byId("jobs-host"), ctx);
 	controls.schedule = mountSchedule(byId("schedule-host"), ctx);
@@ -129,6 +133,11 @@ export async function boot() {
 	};
 	byId("settings-open").addEventListener("click", () => ctx.command("settings.open"));
 	byId("settings-close").addEventListener("click", () => ctx.command("settings.close"));
+	// Both overlays are mounted before the key listener so the palette chord has a
+	// surface to open; actions route back through the same commander as the buttons.
+	controls.palette = mountPalette(byId("palette-host"), ctx);
+	controls.modelPicker = mountModelPicker(byId("model-host"), ctx);
+	controls.app = byId("app");
 	mountKeys(document, ctx, controls);
 	router = createCommander({
 		ctx,
@@ -167,8 +176,8 @@ export async function boot() {
 	}
 	const first =
 		wanted && sessions?.some((session) => session.id === wanted) ? wanted : sessions?.[0]?.id;
+	// No sessions: the onboarding panel owns that state, not a transcript note.
 	if (first) await openSession(first);
-	else note("No sessions yet. Choose New session and pick a folder to begin.");
 }
 
 // A page load starts the app; a test imports the same module and calls boot() with its own DOM.

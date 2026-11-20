@@ -50,7 +50,13 @@ export function mount(root, ctx) {
 	modelInput.className = "field-input";
 	modelInput.setAttribute("aria-label", "Model id");
 	modelInput.placeholder = "provider/model";
-	modelWrap.append(modelLabel, modelSelect, modelInput);
+	const pick = document.createElement("button");
+	pick.type = "button";
+	pick.className = "field-pick";
+	pick.textContent = "Choose…";
+	pick.setAttribute("aria-label", "Choose a model from the provider");
+	pick.addEventListener("click", () => ctx.command("model.pick"));
+	modelWrap.append(modelLabel, pick, modelSelect, modelInput);
 
 	const themeWrap = document.createElement("div");
 	themeWrap.className = "field";
@@ -101,7 +107,6 @@ export function mount(root, ctx) {
 	const keyState = document.createElement("p");
 	keyState.className = "field-hint";
 	keyWrap.append(keyLabel, key, keyState);
-
 	const note = document.createElement("p");
 	note.className = "control-note";
 	note.setAttribute("aria-live", "polite");

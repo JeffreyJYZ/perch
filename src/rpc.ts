@@ -5,7 +5,7 @@
 import { basename } from "node:path";
 import { app as defaultApp, type App } from "crust";
 import { forgetSnapshot } from "./agent/git/snapshot.ts";
-import { restore } from "./agent/git/restore.ts";
+import { redo, restore } from "./agent/git/restore.ts";
 import { compactSession } from "./agent/loop/compact.ts";
 import { SessionBus } from "./agent/loop/events.ts";
 import { AgentLoop } from "./agent/loop.ts";
@@ -169,6 +169,11 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 			const id = text(args, "id");
 			if (!id) return { ok: false, reason: "undo needs a session id" };
 			return await restore(id, loop.running(id));
+		},
+		redo: async (args: Args) => {
+			const id = text(args, "id");
+			if (!id) return { ok: false, reason: "redo needs a session id" };
+			return await redo(id, loop.running(id));
 		},
 	};
 	const dispatch = createDispatch(allHandlers);

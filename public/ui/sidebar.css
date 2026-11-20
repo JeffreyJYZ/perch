@@ -15,11 +15,7 @@
 	padding: 12px;
 }
 
-.sidebar-head button {
-	font-size: calc(11px * var(--scale));
-	padding: 2px 6px;
-	color: var(--text-muted);
-}
+.sidebar-head button { font-size: calc(11px * var(--scale)); padding: 2px 6px; color: var(--text-muted); }
 
 .sidebar-tools {
 	display: flex;
@@ -41,9 +37,23 @@
 	color: var(--danger);
 }
 
-.control-note:empty {
-	display: none;
+.control-note:empty { display: none; }
+
+/* Filter: borderless, one hairline on focus, never a boxed toolbar. */
+.session-filter {
+	display: block;
+	width: calc(100% - 24px);
+	margin: 0 12px 8px;
+	padding: 4px 0;
+	border: 0;
+	border-bottom: 1px solid transparent;
+	background: transparent;
+	color: var(--text-base);
+	font-size: calc(11px * var(--scale));
 }
+.session-filter::placeholder { color: var(--text-faint); }
+.session-filter:focus { border-bottom-color: var(--line-strong); outline: none; }
+.session-empty { padding: 6px 8px; font-size: calc(11px * var(--scale)); color: var(--text-faint); }
 
 .session-list {
 	list-style: none;
@@ -56,9 +66,9 @@
 
 .session-list li {
 	display: flex;
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
 	align-items: center;
-	gap: 2px 6px;
+	gap: 6px;
 	min-height: 30px;
 	margin: 1px 0;
 	padding: 6px 8px;
@@ -74,15 +84,9 @@
 	color: var(--text-base);
 }
 
-.session-empty {
-	padding: 6px;
-	color: var(--text-faint);
-	font-size: calc(12px * var(--scale));
-	line-height: 1.6;
-}
-
 .session-title {
-	flex: 1 1 100%;
+	flex: 1 1 auto;
+	min-width: 0;
 	text-align: left;
 	background: transparent;
 	border: 0;
@@ -95,13 +99,23 @@
 	white-space: nowrap;
 }
 
-.session-title:hover {
-	background: transparent;
+.session-title:hover { background: transparent; }
+
+.session-list li.is-active .session-title { color: var(--text-base); }
+
+/* Hover/focus-within reveal; opacity only, so buttons stay focusable and in the a11y tree. */
+.session-actions {
+	display: inline-flex;
+	flex: 0 0 auto;
+	gap: 2px;
+	margin-left: auto;
+	opacity: 0;
 }
 
-.session-list li.is-active .session-title {
-	color: var(--text-base);
-}
+.session-list li:hover .session-actions,
+.session-list li:focus-within .session-actions { opacity: 1; }
+
+@media (hover: none) { .session-actions { opacity: 1; } }
 
 .session-action {
 	font-size: calc(10.5px * var(--scale));
@@ -120,19 +134,16 @@
 	color: var(--danger);
 }
 
-.unread-dot {
+.unread-count {
 	flex: 0 0 auto;
-	min-width: 18px;
-	height: 18px;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	padding: 0 5px;
-	border-radius: 9px;
-	background: var(--accent);
-	color: #0d0d0d;
 	font-size: calc(10px * var(--scale));
+	line-height: 16px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
 }
+
+.unread-dot { flex: 0 0 auto; width: 4px; height: 4px; border-radius: 50%; background: var(--text-faint); }
 
 .session-rename {
 	flex: 1 1 100%;
@@ -144,10 +155,7 @@
 }
 
 /* Session controls: small ghost text buttons under the title, never a boxed toolbar. */
-.session-menu {
-	margin-top: 4px;
-	padding-top: 4px;
-}
+.session-menu { margin-top: 4px; padding-top: 4px; }
 
 .session-menu-row {
 	display: flex;
@@ -182,9 +190,7 @@
 	font: calc(11px * var(--scale))/1.4 var(--mono);
 }
 
-.session-menu-note {
-	margin-top: 4px;
-}
+.session-menu-note { margin-top: 4px; }
 
 @media (max-width: 680px) {
 	.app {

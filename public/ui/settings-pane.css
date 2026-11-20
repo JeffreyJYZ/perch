@@ -56,6 +56,12 @@
 	padding: 5px 7px;
 }
 
+.field-pick {
+	padding: 2px 6px;
+	font-size: calc(11px * var(--scale));
+	color: var(--accent-text);
+}
+
 .settings button[type="submit"] {
 	margin-top: 4px;
 }

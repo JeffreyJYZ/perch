@@ -24,6 +24,7 @@
  * - `diff {id,path?}` → `{ ok, files: [{ path, diff }], truncated? }` or `{ ok: false, reason }`
  * - `compact {id}` → `{ ok: true, text }` — folds the oldest exchanges once
  * - `undo {id}` → `{ ok: true, restored, removed, note }` or `{ ok: false, reason }`
+ * - `redo {id}` → `{ ok: true, restored, removed, note }` or `{ ok: false, reason }`
  * - `jobs {op, id?, maxChars?}` → `{ ok, jobs }`, `{ ok, output }` or `{ ok, killedPid }`
  * - `schedule {op, id?, when?, prompt?, session?}` → `{ ok, entries }`, `{ ok, id }` or `{ ok: false, reason }`
  * - `unread.list` → `{ [id]: count }` — events after the seen cursor, per session
@@ -49,6 +50,7 @@ export const COMMANDS = [
 	"diff",
 	"compact",
 	"undo",
+	"redo",
 	"jobs",
 	"schedule",
 	"unread.list",

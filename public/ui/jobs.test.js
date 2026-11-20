@@ -99,6 +99,22 @@ test("stop sends the backend kill and the panel reads the new list", async () =>
 	}
 });
 
+test("the dock head reads the running count and a row shows command plus ghost Stop", async () => {
+	const h = harness([running, done]);
+	try {
+		const panel = mount(make("div"), h.ctx);
+		await Bun.sleep(0);
+		expect(textOf(find(panel.element, "jobs-head"))).toBe("1 running");
+		const row = find(panel.element, "job-row");
+		expect(textOf(find(row, "job-label"))).toBe("make");
+		expect(textOf(row)).not.toContain("job-a");
+		expect(textOf(find(row, "job-stop"))).toBe("Stop");
+		panel.stop();
+	} finally {
+		h.restore();
+	}
+});
+
 test("an empty registry hides the panel; a transcript event refreshes it", async () => {
 	const h = harness([]);
 	try {

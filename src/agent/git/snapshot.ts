@@ -16,13 +16,36 @@ export interface Snapshot {
 }
 
 const taken = new Map<string, Snapshot>();
+const redos = new Map<string, Snapshot[]>();
+const REDO_CAP = 10;
 
 export function snapshotOf(session: string): Snapshot | undefined {
 	return taken.get(session);
 }
 
+/** Redoing across a new turn would overwrite that turn's work, so a capture drops the stack. */
+export function clearRedo(session: string): void {
+	redos.delete(session);
+}
+
+/** Undo pushes the tree it found; only the last ten can be redone. */
+export function pushRedo(session: string, snapshot: Snapshot): void {
+	const stack = redos.get(session) ?? [];
+	stack.push(snapshot);
+	if (stack.length > REDO_CAP) stack.splice(0, stack.length - REDO_CAP);
+	redos.set(session, stack);
+}
+
+export function popRedo(session: string): Snapshot | undefined {
+	const stack = redos.get(session);
+	const last = stack?.pop();
+	if (stack?.length === 0) redos.delete(session);
+	return last;
+}
+
 export function forgetSnapshot(session: string): void {
 	taken.delete(session);
+	redos.delete(session);
 }
 
 export type TreeAnswer = { ok: true; tree: string } | { ok: false; reason: string };
@@ -70,6 +93,7 @@ export type CaptureAnswer =
 
 /** Call at a turn boundary, before the turn starts writing. Replaces any earlier snapshot. */
 export async function capture(worktree: string, session: string): Promise<CaptureAnswer> {
+	clearRedo(session);
 	const found = await treeOf(worktree);
 	if (!found.ok) return found;
 	const at = Date.now();

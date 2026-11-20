@@ -27,8 +27,8 @@ function textBody(item, cls) {
 }
 
 function fillTool(rec, item) {
-	rec.statusEl.textContent = item.status ?? "";
-	rec.targetEl.textContent = item.target ? " · " + item.target : "";
+	rec.statusEl.textContent = (item.status ?? "").toLowerCase();
+	rec.targetEl.textContent = item.target ?? "";
 	rec.node.dataset.status = item.status ?? "";
 	rec.output.textContent = item.output ?? "";
 	if (item.preview && !rec.preview) {
@@ -52,11 +52,14 @@ function toolCard(item) {
 	const name = document.createElement("span");
 	name.className = "tr-tool-name";
 	name.textContent = item.name || "tool";
-	const statusEl = document.createElement("span");
-	statusEl.className = "tr-tool-status";
+	const meta = document.createElement("span");
+	meta.className = "tr-tool-meta";
 	const targetEl = document.createElement("span");
 	targetEl.className = "tr-tool-target";
-	head.append(name, statusEl, targetEl);
+	const statusEl = document.createElement("span");
+	statusEl.className = "tr-tool-status";
+	meta.append(targetEl, statusEl);
+	head.append(name, meta);
 
 	const detail = document.createElement("div");
 	detail.className = "tr-tool-detail";

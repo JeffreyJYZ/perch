@@ -69,6 +69,7 @@ test("the panel draws one row per entry with its next due time and a cancel cont
 		panel = mount(make("div"), h.ctx);
 		await Bun.sleep(0);
 		const rows = all(panel.element, "schedule-row");
+		expect(textOf(find(panel.element, "jobs-head"))).toBe("2 scheduled");
 		expect(rows.length).toBe(2);
 		expect(all(panel.element, "schedule-cancel").length).toBe(2);
 		expect(textOf(panel.element)).toContain("check builds");

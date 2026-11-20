@@ -1,0 +1,14 @@
+/* Model rows are provider/model ids: mono, with the stored model marked in place.
+   The overlay itself is styled by palette.css, not repeated here. */
+.pick-model {
+	font-family: var(--mono);
+	font-size: calc(12px * var(--scale));
+}
+
+.pick-current-label {
+	margin-left: auto;
+	color: var(--accent-text);
+	font: calc(10px * var(--scale)) var(--ui);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}

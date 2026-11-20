@@ -77,7 +77,7 @@ export function mount(root, ctx) {
 			const all = Array.isArray(answer?.entries) ? answer.entries : [];
 			el.hidden = all.length === 0;
 			list.replaceChildren(...all.map((entry) => row(entry, cancel)));
-			head.textContent = `Scheduled (${all.length})`;
+			head.textContent = `${all.length} scheduled`;
 		} catch (cause) {
 			if (!stopped) onFailure(failureSentence("schedule", cause));
 		} finally {

@@ -48,6 +48,21 @@ test("the schedule host is mounted and draws a due row from the schedule command
 	}
 });
 
+test("first launch shows the onboarding panel in its own host", async () => {
+	const h = harness();
+	try {
+		expect(page).toContain('id="onboarding-host"');
+		await boot();
+		await Bun.sleep(0);
+		const panel = find(h.nodes["onboarding-host"], "onboarding");
+		expect(panel).not.toBeNull();
+		expect(textOf(find(panel, "onboarding-title"))).toBe("Welcome to perch.");
+		expect(find(panel, "onboarding-action").textContent).toBe("Open settings");
+	} finally {
+		h.restore();
+	}
+});
+
 test("session controls live in the header, never above New session in the rail", async () => {
 	const h = harness();
 	try {

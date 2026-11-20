@@ -1,0 +1,4 @@
+/* mod+b: one-column grid with the rail gone. The main column is not remounted,
+   so the transcript keeps its scroll position; nothing here is persisted. */
+.app[data-sidebar="hidden"] { grid-template-columns: minmax(0, 1fr); }
+.app[data-sidebar="hidden"] > .sidebar { display: none; }

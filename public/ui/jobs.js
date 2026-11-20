@@ -11,7 +11,7 @@ function row(job, kill) {
 	const label = document.createElement("span");
 	label.className = "job-label";
 	const status = job.running ? "running" : `exit ${job.exitCode ?? "?"}`;
-	label.textContent = `${job.id} · ${job.command} · ${status}`;
+	label.textContent = job.command + (job.running ? "" : ` · ${status}`);
 	line.append(label);
 	if (job.running) {
 		const stop = document.createElement("button");
@@ -73,7 +73,7 @@ export function mount(root, ctx) {
 			const all = Array.isArray(answer?.jobs) ? answer.jobs : [];
 			el.hidden = all.length === 0;
 			list.replaceChildren(...all.map((job) => row(job, kill)));
-			head.textContent = `Jobs (${all.filter((job) => job.running).length} running)`;
+			head.textContent = `${all.filter((job) => job.running).length} running`;
 		} catch (cause) {
 			if (!stopped) onFailure(failureSentence("jobs", cause));
 		} finally {

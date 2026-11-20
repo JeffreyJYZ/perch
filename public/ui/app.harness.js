@@ -8,6 +8,7 @@ export const HOST_IDS = [
 	"app",
 	"sidebar",
 	"transcript",
+	"onboarding-host",
 	"settings",
 	"settings-open",
 	"settings-close",
@@ -20,6 +21,8 @@ export const HOST_IDS = [
 	"turn-state",
 	"session-title",
 	"session-meta",
+	"palette-host",
+	"model-host",
 ];
 
 export const LIST_REFUSAL = "gate shut";

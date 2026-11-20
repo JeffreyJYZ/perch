@@ -9,14 +9,12 @@
 	scrollbar-width: thin;
 	overscroll-behavior: contain;
 }
-
 /* Turns are separated by space, never by borders or cards. */
 .tr-item,
 .tr-empty {
 	max-width: 760px;
 	margin: 0 auto 18px;
 }
-
 .tr-label {
 	display: block;
 	margin-bottom: 2px;
@@ -25,48 +23,39 @@
 	letter-spacing: 0.08em;
 	color: var(--text-faint);
 }
-
 .tr-body {
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
 	color: var(--text-base);
 	line-height: 1.6;
 }
-
 .tr-user-text {
 	color: var(--text-base);
 }
-
 .tr-assistant .tr-body {
 	line-height: 1.6;
 }
-
 /* A note is a quiet line: no label, one strong hairline at its left edge. */
 .tr-note {
 	border-left: 2px solid var(--line-strong);
 	padding-left: 12px;
 	margin-bottom: 12px;
 }
-
 .tr-note .tr-label {
 	display: none;
 }
-
 .tr-note-text {
 	color: var(--text-muted);
 	font-size: calc(12.5px * var(--scale));
 }
-
 .tr-markdown p {
 	margin: 0 0 8px;
 }
-
 .tr-markdown ul,
 .tr-markdown ol {
 	margin: 4px 0 8px;
 	padding-left: 22px;
 }
-
 .tr-markdown pre {
 	font: calc(12.5px * var(--scale))/1.6 var(--mono);
 	background: var(--bg-layer);
@@ -75,41 +64,37 @@
 	overflow-x: auto;
 	margin: 8px 0;
 }
-
 .tr-markdown :not(pre) > code {
 	font: calc(12.5px * var(--scale))/1.6 var(--mono);
 	background: var(--bg-layer);
 	padding: 1px 4px;
 	border-radius: 4px;
 }
-
 .tr-reasoning > .tr-body {
 	color: var(--text-muted);
 	font-size: calc(12.5px * var(--scale));
 }
-
 .tr-reasoning > summary {
 	cursor: pointer;
 	list-style: none;
 }
-
 .tr-reasoning > summary::before {
 	content: "▸ ";
 }
-
 .tr-reasoning[open] > summary::before {
 	content: "▾ ";
 }
-
 /* Tool rows read as faint 12px lines with a mono tool name. */
 .tr-tool {
 	border-left: 2px solid var(--line);
 	padding-left: 12px;
 	margin-bottom: 10px;
 }
-
 .tr-tool-head {
-	display: block;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
 	width: 100%;
 	text-align: left;
 	border: 0;
@@ -121,35 +106,38 @@
 	border-radius: 6px;
 	cursor: pointer;
 }
-
 .tr-tool-head:hover {
 	background: var(--bg-hover);
 }
-
 .tr-tool-head::before {
 	content: "▸ ";
 	color: var(--text-faint);
 }
-
 .tr-tool-head[aria-expanded="true"]::before {
 	content: "▾ ";
 }
-
+.tr-tool-meta {
+	display: inline-flex;
+	gap: 6px;
+	flex-shrink: 0;
+}
 .tr-tool-name {
 	font-family: var(--mono);
 	color: var(--text-muted);
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
-
 .tr-tool-status,
 .tr-tool-target {
 	color: var(--text-faint);
+	text-transform: lowercase;
 }
-
 .tr-tool[data-status="failed"] .tr-tool-status,
 .tr-tool[data-status="refused"] .tr-tool-status {
 	color: var(--danger);
 }
-
 .tr-tool-detail pre {
 	font: calc(12px * var(--scale))/1.6 var(--mono);
 	color: var(--text-muted);
@@ -157,18 +145,15 @@
 	overflow-wrap: anywhere;
 	margin: 4px 0;
 }
-
 .tr-command-body {
 	font-size: calc(12.5px * var(--scale));
 }
-
 .tr-command-path {
 	display: block;
 	font: calc(11px * var(--scale))/1.5 var(--mono);
 	color: var(--text-faint);
 	margin-top: 6px;
 }
-
 .tr-command-diff {
 	font: calc(12.5px * var(--scale))/1.6 var(--mono);
 	color: var(--text-muted);
@@ -176,8 +161,28 @@
 	overflow-wrap: anywhere;
 	margin: 2px 0;
 }
-
 .tr-empty {
 	color: var(--text-faint);
 	font-size: calc(12.5px * var(--scale));
 }
+/* Jump to latest: a zero-height sticky anchor pins the control to the scrollport's
+   bottom without adding flow height, so showing it never moves the transcript. */
+.tr-follow-anchor { position: sticky; bottom: 12px; height: 0; z-index: 2; pointer-events: none; }
+.tr-follow {
+	position: absolute;
+	bottom: 0;
+	left: 50%;
+	transform: translateX(-50%);
+	pointer-events: auto;
+}
+.tr-follow {
+	background: var(--bg-layer);
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	padding: 3px 8px;
+	color: var(--text-muted);
+	font: calc(11px * var(--scale)) / 1.5 var(--ui);
+	cursor: pointer;
+}
+.tr-follow:hover { background: var(--bg-hover); color: var(--text-base); }
+.tr-follow:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }

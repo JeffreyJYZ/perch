@@ -12,9 +12,23 @@
 
 export const MODIFIERS = ["mod", "ctrl", "alt", "shift"];
 export const NAMED_KEYS = ["enter", "tab", "escape", "up", "down", "space"];
+const PLAIN_KEYS = ",[]"; // the comma and the two brackets carry session navigation
+
+function plainKey(lower) {
+	return lower.length === 1 && (/^[a-z]$/.test(lower) || PLAIN_KEYS.includes(lower));
+}
 
 /** The actions a person can rebind. `send` is not here: Enter stays fixed in the composer. */
-export const BINDABLE = ["settings", "search", "palette", "newSession"];
+export const BINDABLE = [
+	"settings",
+	"search",
+	"palette",
+	"newSession",
+	"nextSession",
+	"previousSession",
+	"nextUnread",
+	"toggleSidebar",
+];
 
 /** The chords the window answers to when the saved table is empty. */
 export const DEFAULT_CHORDS = Object.freeze({
@@ -22,6 +36,10 @@ export const DEFAULT_CHORDS = Object.freeze({
 	search: "mod+f",
 	palette: "mod+k",
 	newSession: "", // no chord today; listed so one can be bound
+	nextSession: "mod+]",
+	previousSession: "mod+[",
+	nextUnread: "mod+shift+]",
+	toggleSidebar: "mod+b",
 });
 
 /** Enter with no modifier is send. Fixed, never stored or rebound. */
@@ -30,9 +48,9 @@ export const FIXED_SEND = "enter";
 function keyOf(text) {
 	const lower = String(text ?? "").toLowerCase();
 	if (NAMED_KEYS.includes(lower)) return lower;
-	if (lower === "," || /^[a-z]$/.test(lower)) return lower;
+	if (plainKey(lower)) return lower;
 	throw new Error(
-		`${text} is not one key: a letter, a comma, or one of ${NAMED_KEYS.join(", ")}`,
+		`${text} is not one key: a letter, a bracket, a comma, or one of ${NAMED_KEYS.join(", ")}`,
 	);
 }
 
@@ -116,9 +134,13 @@ export function resolveTable(saved = {}) {
 }
 
 function keyOfEvent(event) {
-	const lower = String(event?.key ?? "").toLowerCase();
+	let lower = String(event?.key ?? "").toLowerCase();
+	// A real Shift+] / Shift+[ press reports } / { on a US layout; fold it back to the
+	// bracket so the stored mod+shift+] chord resolves in the browser too, not just in tests.
+	if (event?.shiftKey && lower === "}") lower = "]";
+	else if (event?.shiftKey && lower === "{") lower = "[";
 	if (NAMED_KEYS.includes(lower)) return lower;
-	if (lower === "," || /^[a-z]$/.test(lower)) return lower;
+	if (plainKey(lower)) return lower;
 	return null; // every other key answers nothing
 }
 
