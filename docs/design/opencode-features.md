@@ -137,7 +137,7 @@ or missing row.
 | --- | --- | --- | --- |
 | Command palette | `mod+k` opens `palette.js`; filters actions and sessions, no files/settings search or highlight preview | partial | `public/ui/palette.js` |
 | Search commands | Palette actions and the leading-slash list; no `commands.search` command | partial | `public/ui/palette.js` |
-| Home | Single transcript; no home route | missing | `public/ui/home.js` |
+| Home | `home-host` draws Recent sessions (up to 8 with relative times) and New session/Open folder controls when no session is active; no projects, recently closed or time groups | partial | `public/ui/home.js` |
 | Session search on home | `sidebar-search.js` filters session titles, worktrees and ids; no home field | partial | `public/ui/home.js` |
 | Add project | `worktree.pick` on New session; no project records | partial | `public/ui/sidebar.js` |
 | Session tabs | `tabs.js` strip above the transcript: add, close, activate by index; no drag reorder or close others/right/left/below | partial | `public/ui/tabs.js` |
@@ -147,14 +147,14 @@ or missing row.
 | Sidebar toggle | `toggleRail` on `mod+b` sets `data-sidebar`, and `keys.css` hides the rail | present | — |
 | Sidebar view | Three rail tabs (Sessions, Files, SOURCES); no Recent, projects or customize | partial | `public/ui/sidebar.js` |
 | Sidebar peek | No hover preview | missing | `public/ui/sidebar.js` |
-| Back and forward | No history stack | missing | `public/ui/keys.js` |
+| Back and forward | `mod+alt+left`/`mod+alt+right` walk a 20-entry in-memory session history recorded by `openSession`; no Go menu | present | — |
 | Home toggle | No home surface to toggle | missing | `public/ui/app.js` |
 | Bottom panel | `jobs.js` and `schedule.js` show and hide themselves; no `mod+j` toggle | partial | `public/ui/jobs.js` |
-| Focus input | No focus-input chord | missing | `public/ui/keys.js` |
+| Focus input | `mod+l` focuses the composer with the caret at the end and does nothing while a dialog is open | present | — |
 | Move to background | No background state | missing | `src/protocol/commands.ts` |
 | Toggle review | Per-turn review rows in `transcript-diff.js` open the `diff` answer; no `mod+shift+r` pane | partial | `public/ui/transcript-diff.js` |
-| Add selection to context | No selection capture | missing | `public/ui/transcript.js` |
-| Previous/next message | No message navigation | missing | `public/ui/transcript.js` |
+| Add selection to context | A transcript text selection shows a Quote selection button that appends `> ` lines to the composer draft | present | — |
+| Previous/next message | `alt+up`/`alt+down` jump between message boundaries and flash the landed item | present | — |
 | Toggle MCPs | `mcp-pane.js` adds, removes and toggles servers in settings; no dialog or chord | partial | `public/ui/mcp-pane.js` |
 | Auto-accept permissions | `permissions-pane.js` sets off/readOnly/all and an always-allowed list; approval card offers For session | present | — |
 | Export logs | Debug bar on `mod+shift+d`; Save… calls `dialog.savePanel` then `fs.writeTextFile` | present | — |
