@@ -1,0 +1,57 @@
+/**
+ * The commands the page may call, all through `invoke("app", "<name>", args)`.
+ *
+ * This list is the contract's single source of truth: `rpc.ts` registers a handler for
+ * every name here, and the durable test loops over it so a name added without a
+ * handler fails immediately.
+ *
+ * - `session.list` → `SessionMeta[]`
+ * - `session.new {worktree}` → `SessionMeta`
+ * - `session.open {id}` → `{ meta: SessionMeta; items: Item[] }`
+ * - `session.rename {id,title}` / `session.delete {id}` → `true`
+ * - `session.export {id,format}` → `{ ok, path }` — markdown or json beside the log
+ * - `session.stats {id}` → turns, tool calls, failures and tokens
+ * - `session.move {id,worktree}` → the updated `SessionMeta`
+ * - `prompt {id,text,attachments?}` → `true` — attachments are `{name,mediaType,bytes}`; the turn
+ *   starts and its events arrive by polling
+ * - `cancel {id}` → `true`
+ * - `poll {id,cursor}` → `Poll`
+ * - `permission.answer {id,request,decision}` → `true`
+ * - `settings.get` → `Settings`
+ * - `settings.save {baseUrl,model,theme,apiKey?,keybinds?}` → `Settings`
+ * - `model.list` → `ModelInfo[]`
+ * - `worktree.pick` → `{ path: string | null }` — the native folder picker
+ * - `diff {id,path?}` → `{ ok, files: [{ path, diff }], truncated? }` or `{ ok: false, reason }`
+ * - `compact {id}` → `{ ok: true, text }` — folds the oldest exchanges once
+ * - `undo {id}` → `{ ok: true, restored, removed, note }` or `{ ok: false, reason }`
+ * - `jobs {op, id?, maxChars?}` → `{ ok, jobs }`, `{ ok, output }` or `{ ok, killedPid }`
+ * - `unread.list` → `{ [id]: count }` — events after the seen cursor, per session
+ * - `unread.seen {id}` → the cursor now marked seen
+ */
+export const COMMANDS = [
+	"session.list",
+	"session.new",
+	"session.open",
+	"session.rename",
+	"session.delete",
+	"session.export",
+	"session.stats",
+	"session.move",
+	"prompt",
+	"cancel",
+	"poll",
+	"permission.answer",
+	"settings.get",
+	"settings.save",
+	"model.list",
+	"worktree.pick",
+	"diff",
+	"compact",
+	"undo",
+	"jobs",
+	"unread.list",
+	"unread.seen",
+] as const;
+
+/** The name the page passes to `window.crust.invoke`. */
+export const NAMESPACE = "app" as const;

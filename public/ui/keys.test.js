@@ -1,0 +1,58 @@
+import { expect, test } from "bun:test";
+import { mount } from "./keys.js";
+
+function harness(chords) {
+	const listeners = [];
+	const target = {
+		addEventListener(type, fn) {
+			listeners.push([type, fn]);
+		},
+		removeEventListener(type, fn) {
+			const at = listeners.findIndex((entry) => entry[0] === type && entry[1] === fn);
+			if (at >= 0) listeners.splice(at, 1);
+		},
+	};
+	const calls = { opened: 0, commands: [] };
+	const ctx = {
+		state: { get: (key) => (key === "settings" ? { keybinds: { chords } } : undefined) },
+		command: (name) => calls.commands.push(name),
+	};
+	const detach = mount(target, ctx, { search: { open: () => calls.opened++ } });
+	const fire = (key, mods = {}) => {
+		const event = {
+			key,
+			metaKey: false,
+			ctrlKey: false,
+			altKey: false,
+			shiftKey: false,
+			preventDefault() {},
+			...mods,
+		};
+		for (const [type, fn] of [...listeners]) if (type === "keydown") fn(event);
+	};
+	return { fire, calls, detach, listeners };
+}
+
+test("a rebound search chord opens the bar; the chord it replaced does nothing", () => {
+	const h = harness({ search: "mod+j" });
+	h.fire("f", { metaKey: true }); // the old chord
+	expect(h.calls.opened).toBe(0);
+	h.fire("j", { metaKey: true }); // the saved chord
+	expect(h.calls.opened).toBe(1);
+});
+
+test("with no saved table the page still answers today's chords", () => {
+	const h = harness(undefined);
+	h.fire("f", { metaKey: true });
+	expect(h.calls.opened).toBe(1);
+	h.fire(",", { metaKey: true });
+	expect(h.calls.commands).toEqual(["settings.open"]);
+});
+
+test("detaching removes the listener", () => {
+	const h = harness(undefined);
+	h.detach();
+	h.fire("f", { metaKey: true });
+	expect(h.calls.opened).toBe(0);
+	expect(h.listeners).toHaveLength(0);
+});

@@ -130,6 +130,21 @@ test("font field shows the store's clamp line and never blocks the save", () => 
 	}
 });
 
+test("chord edits ride the same settings.save as every other field", () => {
+	const h = harness();
+	try {
+		mount(h.root, h.ctx);
+		const search = find(h.root, "Keybind for search");
+		expect(search).not.toBeNull();
+		search.value = "mod+j";
+		h.root.children[0].fire("submit");
+		expect(h.calls[0]?.[0]).toBe("settings.save");
+		expect(h.calls[0]?.[1].keybinds.search).toBe("mod+j");
+	} finally {
+		h.restore();
+	}
+});
+
 test("MCP refusals name the field and every change goes through settings.save", () => {
 	const h = harness();
 	try {

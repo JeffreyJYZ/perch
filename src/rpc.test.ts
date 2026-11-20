@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { App } from "crust";
@@ -9,6 +9,7 @@ import { COMMANDS } from "./protocol.ts";
 import { registerCommands } from "./rpc.ts";
 import { resetDataDir, setDataDir } from "./store/paths.ts";
 import * as sessions from "./store/session.ts";
+import * as unread from "./store/unread.ts";
 
 type Handler = (args: Record<string, unknown>) => unknown | Promise<unknown>;
 
@@ -66,6 +67,13 @@ afterEach(() => {
 
 const call = async (args: Record<string, unknown>): Promise<Record<string, unknown>> =>
 	(await commands.get("diff")?.(args)) as Record<string, unknown>;
+
+/** The durable edge: a name added to COMMANDS without a handler fails this immediately. */
+test("every command the page may call has a registered handler", () => {
+	for (const name of COMMANDS) {
+		expect(commands.has(name), `${name} is in COMMANDS but has no handler`).toBe(true);
+	}
+});
 
 test("registers diff as a page command", () => {
 	expect(COMMANDS).toContain("diff");
@@ -147,6 +155,24 @@ test("settings.save validates MCP entries by field and keeps the stored list int
 		expect(() => save({ mcpServers: servers })).toThrow(refusal);
 	}
 	expect((await current()).mcpServers).toHaveLength(1);
+});
+
+test("settings.save carries a chord table through to settings.get", async () => {
+	await save({ keybinds: { search: "mod+j" } });
+	const chords = async () =>
+		((await current()).keybinds as { chords: Record<string, string> }).chords;
+	expect((await chords()).search).toBe("mod+j");
+	await save({ theme: "light" });
+	expect((await chords()).search).toBe("mod+j"); // an unrelated save does not drop the binding
+});
+
+test("deleting a session removes its key from unread.json", async () => {
+	const meta = sessions.create(worktree, "unread delete");
+	unread.markSeen(meta.id, 3);
+	expect(unread.lastSeen(meta.id)).toBe(3);
+	await commands.get("session.delete")?.({ id: meta.id });
+	const stored = JSON.parse(readFileSync(unread.unreadPath(), "utf8")) as Record<string, unknown>;
+	expect(stored[meta.id]).toBeUndefined();
 });
 
 test("settings.save preserves the MCP list on an unrelated save", async () => {

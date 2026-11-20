@@ -155,44 +155,5 @@ export function statedVision(raw: unknown): boolean | undefined {
 	return undefined;
 }
 
-/**
- * The commands the page may call, all through `invoke("app", "<name>", args)`.
- *
- * - `session.list` → `SessionMeta[]`
- * - `session.new {worktree}` → `SessionMeta`
- * - `session.open {id}` → `{ meta: SessionMeta; items: Item[] }`
- * - `session.rename {id,title}` / `session.delete {id}` → `true`
- * - `prompt {id,text,attachments?}` → `true` — attachments are `{name,mediaType,bytes}`; the turn
- *   starts and its events arrive by polling
- * - `cancel {id}` → `true`
- * - `poll {id,cursor}` → `Poll`
- * - `permission.answer {id,request,decision}` → `true`
- * - `settings.get` → `Settings`
- * - `settings.save {baseUrl,model,theme,apiKey?}` → `Settings`
- * - `model.list` → `ModelInfo[]`
- * - `worktree.pick` → `{ path: string | null }` — the native folder picker
- * - `diff {id,path?}` → `{ ok, files: [{ path, diff }], truncated? }` or `{ ok: false, reason }`
- * - `compact {id}` → `{ ok: true, text }` — folds the oldest exchanges once
- * - `undo {id}` → `{ ok: true, restored, removed, note }` or `{ ok: false, reason }`
- */
-export const COMMANDS = [
-	"session.list",
-	"session.new",
-	"session.open",
-	"session.rename",
-	"session.delete",
-	"prompt",
-	"cancel",
-	"poll",
-	"permission.answer",
-	"settings.get",
-	"settings.save",
-	"model.list",
-	"worktree.pick",
-	"diff",
-	"compact",
-	"undo",
-] as const;
-
-/** The name the page passes to `window.crust.invoke`. */
-export const NAMESPACE = "app" as const;
+// The command list and its page-side name live beside the contract they describe.
+export { COMMANDS, NAMESPACE } from "./protocol/commands.ts";

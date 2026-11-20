@@ -5,6 +5,9 @@ import { mount as mountPoll } from "./poll.js";
 import { mount as mountSidebar } from "./sidebar.js";
 import { mount as mountTranscript } from "./transcript.js";
 import { mount as mountSearch } from "./search.js";
+import { mount as mountKeys } from "./keys.js";
+import { mount as mountJobs } from "./jobs.js";
+import { mount as mountSessionMenu } from "./session-menu.js";
 import { mount as mountComposer } from "./composer.js";
 import { mount as mountMeter } from "./meter.js";
 import { mount as mountApproval } from "./approval.js";
@@ -111,10 +114,13 @@ function watchState() {
 	});
 }
 
-async function boot() {
+export async function boot() {
 	setLocale();
 	mountState(document.body, ctx);
 	controls.poll = mountPoll(byId("app"), ctx);
+	// The session controls belong to the sidebar host; mount them before the list so
+	// the rows never overwrite them.
+	mountSessionMenu(byId("sidebar"), ctx);
 	mountSidebar(byId("sidebar"), ctx);
 	// The search bar is this lane's element: it lives directly above the transcript.
 	const searchBar = document.createElement("div");
@@ -124,6 +130,7 @@ async function boot() {
 	controls.search = mountSearch(searchBar, ctx);
 	mountTranscript(byId("transcript"), ctx);
 	mountComposer(byId("composer"), ctx);
+	controls.jobs = mountJobs(byId("jobs-host"), ctx);
 	mountApproval(byId("approval-host"), ctx);
 	mountSettings(byId("settings"), ctx);
 	controls.settings = {
@@ -136,12 +143,7 @@ async function boot() {
 	};
 	byId("settings-open").addEventListener("click", () => ctx.command("settings.open"));
 	byId("settings-close").addEventListener("click", () => ctx.command("settings.close"));
-	document.addEventListener("keydown", (event) => {
-		if ((event.metaKey || event.ctrlKey) && String(event.key ?? "").toLowerCase() === "f") {
-			event.preventDefault();
-			controls.search?.open();
-		}
-	});
+	mountKeys(document, ctx, controls);
 	router = createCommander({
 		ctx,
 		invoke,
@@ -183,4 +185,7 @@ async function boot() {
 	else note("No sessions yet. Choose New session and pick a folder to begin.");
 }
 
-boot().catch((error) => note(`Startup failed: ${String(error?.message ?? error)}`));
+// A page load starts the app; a test imports the same module and calls boot() with its own DOM.
+if (!globalThis.__PERCH_NO_BOOT__) {
+	void boot().catch((error) => note(`Startup failed: ${String(error?.message ?? error)}`));
+}

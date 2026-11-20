@@ -33,6 +33,18 @@ export const FONT_MIN = 10;
 export const FONT_MAX = 20;
 let font = DEFAULT_FONT;
 
+/** The line the store produces when it clamps; shown on the field instead of blocking the save. */
+export function fontRefusal(raw) {
+	if (raw === "") return "";
+	const size = Number(raw);
+	if (!Number.isFinite(size)) {
+		return `Font size ${JSON.stringify(raw)} is not a number; using the default.`;
+	}
+	const drawn = Math.min(FONT_MAX, Math.max(FONT_MIN, size));
+	if (drawn === size) return "";
+	return `Font size ${size} outside ${FONT_MIN}–${FONT_MAX}; drawn at ${drawn}.`;
+}
+
 /** One number scales every font-size in the CSS. Empty means 14, i.e. scale 1. */
 export function scaleOf(size) {
 	font =

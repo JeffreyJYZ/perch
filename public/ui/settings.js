@@ -1,6 +1,7 @@
 // Settings. The API key is write-only: show only whether one is stored, never its value.
 import { mount as mountMcp } from "./mcp-pane.js";
-import { apply as applyTheme, FONT_MAX, FONT_MIN } from "./theme.js";
+import { mount as mountKeybinds } from "./keybinds-pane.js";
+import { apply as applyTheme, fontRefusal, FONT_MAX, FONT_MIN } from "./theme.js";
 
 function msg(e) {
 	if (e == null) return "request failed";
@@ -20,18 +21,6 @@ function field(text, placeholder, aria) {
 	input.setAttribute("aria-label", aria || text);
 	wrap.append(label, input);
 	return { wrap, input };
-}
-
-/** The line the store produces when it clamps; shown on the field instead of blocking the save. */
-function fontRefusal(raw) {
-	if (raw === "") return "";
-	const size = Number(raw);
-	if (!Number.isFinite(size)) {
-		return `Font size ${JSON.stringify(raw)} is not a number; using the default.`;
-	}
-	const drawn = Math.min(FONT_MAX, Math.max(FONT_MIN, size));
-	if (drawn === size) return "";
-	return `Font size ${size} outside ${FONT_MIN}–${FONT_MAX}; drawn at ${drawn}.`;
 }
 
 export function mount(root, ctx) {
@@ -117,7 +106,8 @@ export function mount(root, ctx) {
 	save.type = "submit";
 	save.textContent = "Save settings";
 
-	form.append(title, base.wrap, modelWrap, themeWrap, fontWrap, keyWrap, note, save);
+	const keys = mountKeybinds(ctx);
+	form.append(title, base.wrap, modelWrap, themeWrap, fontWrap, keyWrap, keys.element, note, save);
 	root.append(form);
 
 	function fillModels() {
@@ -182,6 +172,7 @@ export function mount(root, ctx) {
 			model,
 			theme: theme.value === "light" ? "light" : "dark",
 			fontSize: rawFont, // "" clears; the store clamps and notes an out-of-range value
+			keybinds: keys.read(),
 		};
 		if (key.value) patch.apiKey = key.value;
 		act(patch, "Settings: save failed", () => {

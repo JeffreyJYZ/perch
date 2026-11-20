@@ -10,15 +10,25 @@ import {
 	stats as sessionStats,
 	type ExportFormat,
 } from "../store/export.ts";
+import * as unread from "../store/unread.ts";
 
 /** Command names whose handlers live in this module or in allHandlers, not the inline literal. */
 export type DelegatedCommands = Exclude<
 	(typeof COMMANDS)[number],
-	"compact" | "undo" | "session.export" | "session.stats" | "session.move" | "jobs"
+	| "compact"
+	| "undo"
+	| "session.export"
+	| "session.stats"
+	| "session.move"
+	| "jobs"
+	| "unread.list"
+	| "unread.seen"
 >;
 
 type Args = Record<string, unknown>;
 type Handler = (args: Args) => unknown | Promise<unknown>;
+/** Exactly the names this module provides; compact and undo stay in rpc.ts. */
+type ExtraNames = Exclude<(typeof COMMANDS)[number], DelegatedCommands | "compact" | "undo">;
 
 function text(args: Args, key: string): string {
 	const value = args[key];
@@ -26,7 +36,7 @@ function text(args: Args, key: string): string {
 }
 
 /** Handlers whose behaviour other lanes own; the page still needs COMMANDS entries. */
-export function extraCommands(loop: Pick<AgentLoop, "running">): Record<string, Handler> {
+export function extraCommands(loop: Pick<AgentLoop, "running">): Record<ExtraNames, Handler> {
 	return {
 		"session.export": (args) =>
 			exportSession(text(args, "id"), text(args, "format") as ExportFormat),
@@ -36,5 +46,7 @@ export function extraCommands(loop: Pick<AgentLoop, "running">): Record<string, 
 			return moveSession(id, text(args, "worktree"), loop.running(id));
 		},
 		jobs: (args) => jobsCommand(args),
+		"unread.list": () => unread.all(),
+		"unread.seen": (args) => unread.markSeenTail(text(args, "id")),
 	};
 }

@@ -44,6 +44,19 @@ test("the page can reach every command the handlers provide", () => {
 	}
 });
 
+test("the page can invoke the sessions, jobs and unread commands", () => {
+	for (const name of [
+		"session.export",
+		"session.stats",
+		"session.move",
+		"jobs",
+		"unread.list",
+		"unread.seen",
+	] as const) {
+		expect(COMMANDS, `${name} is not in the list the page reads`).toContain(name);
+	}
+});
+
 test("vision refusal names the model", () => {
 	expect(visionRefusal("acme/gpt-x")).toBe(
 		'Images need a model whose provider states vision support; "acme/gpt-x" does not state it.',

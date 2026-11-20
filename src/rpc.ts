@@ -6,8 +6,6 @@ import { basename } from "node:path";
 import { app as defaultApp, type App } from "crust";
 import { capture, forgetSnapshot } from "./agent/git/snapshot.ts";
 import { restore } from "./agent/git/restore.ts";
-import { diffPath, fileDiff, mergeDiffs } from "./agent/git/diff.ts";
-import { writtenPaths } from "./agent/git/last-turn.ts";
 import { compactSession } from "./agent/loop/compact.ts";
 import { SessionBus } from "./agent/loop/events.ts";
 import { AgentLoop } from "./agent/loop.ts";
@@ -19,10 +17,12 @@ import { createToolRegistry } from "./agent/tools/index.ts";
 import type { ToolExecutor } from "./agent/tools/types.ts";
 import { COMMANDS, type Decision } from "./protocol.ts";
 import { attachmentsFrom } from "./rpc/attachments.ts";
+import { diffCommand } from "./rpc/diff.ts";
 import { extraCommands, type DelegatedCommands } from "./rpc/extra.ts";
 import { persistServers, settingsView, validateServers } from "./store/mcp-servers.ts";
 import * as sessions from "./store/session.ts";
 import * as settings from "./store/settings.ts";
+import * as unread from "./store/unread.ts";
 
 type Args = Record<string, unknown>;
 type Handler = (args: Args) => unknown | Promise<unknown>;
@@ -93,6 +93,8 @@ export function registerCommands(deps: RpcDeps = {}): void {
 			forgetSnapshot(id);
 			loop.forget(id);
 			bus.clear(id);
+			// The unread cursor is keyed by session id; leaving it behind would orphan a key.
+			unread.forget(id);
 			sessions.remove(id);
 			return true;
 		},
@@ -139,6 +141,8 @@ export function registerCommands(deps: RpcDeps = {}): void {
 			if (theme === "dark" || theme === "light") patch.theme = theme;
 			// Present means apply ("" clears through the store); absent means leave it alone.
 			if (typeof args.fontSize !== "undefined") patch.fontSize = args.fontSize;
+			// A chord table is an object, so presence — not truthiness — is the signal.
+			if ("keybinds" in args) patch.keybinds = args.keybinds;
 			const key = text(args, "apiKey");
 			if (key) patch.apiKey = key;
 			// Validate first: a bad entry must not disturb the stored server list.
@@ -152,33 +156,7 @@ export function registerCommands(deps: RpcDeps = {}): void {
 		"model.list": async () => await listModels(wire()),
 		"worktree.pick": async () =>
 			deps.pick ? await deps.pick() : { path: null },
-		diff: async (args) => {
-			const id = text(args, "id");
-			if (!id) return { ok: false, reason: "diff needs a session id" };
-			let opened: ReturnType<typeof sessions.open>;
-			try {
-				opened = sessions.open(id);
-			} catch (error) {
-				return { ok: false, reason: error instanceof Error ? error.message : String(error) };
-			}
-			const written = writtenPaths(opened.meta.worktree, opened.items);
-			if (written.length === 0) {
-				return { ok: false, reason: "the last finished turn wrote no files" };
-			}
-			const raw = text(args, "path");
-			if (raw) {
-				const path = diffPath(opened.meta.worktree, raw);
-				if (!path.ok) return path;
-				if (!written.includes(path.path)) {
-					return { ok: false, reason: `path "${raw}" was not written in the last finished turn` };
-				}
-				return await fileDiff(opened.meta.worktree, raw);
-			}
-			const results = await Promise.all(
-				written.map(async (path) => await fileDiff(opened.meta.worktree, path)),
-			);
-			return mergeDiffs(results);
-		},
+		diff: diffCommand,
 	};
 	// Sessions and jobs handlers come from extra.ts; COMMANDS alone gates the page.
 	const allHandlers = {
