@@ -8,7 +8,7 @@ import { AgentLoop } from "./agent/loop.ts";
 import { SessionBus } from "./agent/loop/events.ts";
 import { listModels, streamChat, type Wire } from "./agent/provider.ts";
 import { PermissionGate } from "./agent/permission.ts";
-import { ToolRegistry } from "./agent/tools/registry.ts";
+import { createToolRegistry } from "./agent/tools/index.ts";
 import type { ToolExecutor } from "./agent/tools/types.ts";
 import { COMMANDS, type Decision } from "./protocol.ts";
 import * as sessions from "./store/session.ts";
@@ -54,7 +54,7 @@ export function registerCommands(deps: RpcDeps = {}): void {
 	const app = deps.app ?? defaultApp;
 	const bus = deps.bus ?? new SessionBus(sessions);
 	const gate = deps.gate ?? new PermissionGate(bus);
-	const tools = deps.tools ?? new ToolRegistry();
+	const tools = deps.tools ?? createToolRegistry();
 	const wire = defaultWire(deps.apiKey ?? (() => ""));
 	const loop =
 		deps.loop ??
