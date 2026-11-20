@@ -88,6 +88,11 @@ Default chords below are the values in `public/ui/keymap.js`, which re-exports i
 | Activate tab 1–9 | mod+1 … mod+9 | Keymap defaults |
 | Close tab | mod+w | Keymap default |
 | Reopen tab | mod+shift+t | Keymap default |
+| Focus input | mod+l | Keymap default; caret to the end of the composer, inert while a dialog is open |
+| History back | mod+alt+left | Keymap default; reopens the previous visited session |
+| History forward | mod+alt+right | Keymap default; returns along the history stack |
+| Previous message | alt+up | Keymap default; scrolls to the previous transcript item, flash on landing |
+| Next message | alt+down | Keymap default; scrolls to the next transcript item, no wrap |
 | Toggle rail | mod+b | Keymap default |
 | Debug bar | mod+shift+d | Keymap default |
 | Zoom | Cmd+= / Cmd+- / Cmd+0 | Not a keymap chord; native View menu accelerators in `src/menu-tree.ts` |

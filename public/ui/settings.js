@@ -5,6 +5,7 @@ import { apply as applyTheme, fontRefusal, FONT_MAX, FONT_MIN } from "./theme.js
 import { serverField } from "./server-field.js";
 import { mountProvider } from "./provider-pane.js";
 import { mount as mountPermissions } from "./permissions-pane.js";
+import { mount as mountAbout } from "./about-pane.js";
 
 function msg(e) {
 	if (e == null) return "request failed";
@@ -86,7 +87,11 @@ export function mount(root, ctx) {
 	save.textContent = "Save settings";
 
 	const keys = mountKeybinds(ctx);
+	keys.element.id = "section-keybinds";
+	const about = mountAbout(ctx);
 	form.append(title, provider.element, modelWrap, themeWrap, server.wrap, fontWrap, permissions.element, keys.element, note, save);
+	mountMcp(form, ctx);
+	form.append(about.element); // About stays the last section in the pane.
 	root.append(form);
 
 	function fillModels() {
@@ -114,6 +119,13 @@ export function mount(root, ctx) {
 		if (document.activeElement !== server.input) server.input.checked = s.server === true;
 		if (document.activeElement !== font) font.value = s.fontSize == null ? "" : String(s.fontSize);
 		permissions.render(s);
+		// A Help menu row parks a section on the state bus; scroll once, then clear it so
+		// reopening the same section still scrolls.
+		const section = ctx.state?.get?.("settingsSection");
+		if (section) {
+			document.getElementById?.(`section-${section}`)?.scrollIntoView?.({ block: "start" });
+			ctx.state?.set?.("settingsSection", "");
+		}
 	}
 
 	function act(patch, fail, after) {
@@ -165,5 +177,4 @@ export function mount(root, ctx) {
 	form.addEventListener("submit", submit);
 	ctx.subscribe(render);
 	render();
-	mountMcp(form, ctx);
 }

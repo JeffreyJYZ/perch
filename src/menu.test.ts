@@ -28,6 +28,7 @@ test("menu tree has the four top-level bars and the expected leaf labels", () =>
     "Edit",
     "View",
     "Session",
+    "Help",
   ]);
   expect(leaves(tree).map((item) => item.label)).toEqual([
     "Quit perch",
@@ -41,6 +42,8 @@ test("menu tree has the four top-level bars and the expected leaf labels", () =>
     "New Session",
     "Compact Session",
     "Undo Turn",
+    "Keyboard Shortcuts",
+    "About perch",
   ]);
 });
 
@@ -71,19 +74,18 @@ test("the Redo row invokes redo with a session id", async () => {
   expect(typeof (invoke.mock.calls[0]?.[1] as { id?: unknown })?.id).toBe("string");
 });
 
-test("every leaf's onClick fires the action it names", async () => {
+test("every named leaf's onClick fires the action it names", async () => {
   const { calls, table } = spies();
   for (const item of leaves(buildMenu(table))) {
-    expect(item.action).toBeDefined();
+    if (!item.action) continue; // Help rows park a page action instead
     await item.onClick?.();
   }
   expect(calls).toEqual([...ACTION_NAMES]);
 });
 
-test("no leaf is left with neither an action nor a platform role", () => {
+test("no leaf is left with neither an onClick nor a platform role", () => {
   const { table } = spies();
   for (const item of leaves(buildMenu(table))) {
-    expect(item.action).toBeDefined();
     expect(item.onClick).toBeTypeOf("function");
   }
 });

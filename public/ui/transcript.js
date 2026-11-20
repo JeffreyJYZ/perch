@@ -4,6 +4,8 @@
 import { buildItem, updateItem } from "./transcript-items.js";
 import { decorate } from "./transcript-actions.js";
 import { changedPaths, buildReviewRow, drawReview } from "./transcript-diff.js";
+import { move } from "./transcript-nav.js";
+import { mountSelection } from "./transcript-selection.js";
 
 const JUMP_LABEL = "Jump to latest";
 const TAIL_EPSILON = 2; // px; inside this the view counts as following the tail
@@ -45,6 +47,10 @@ export function mount(root, ctx) {
 
 	let following = true;
 	let lastSession = null;
+	const selection = mountSelection(root, ctx);
+	globalThis.document?.addEventListener?.("selectionchange", () => selection.show(globalThis.document?.getSelection?.()));
+	// Message keys scroll only. No focus() call, so the composer keeps the caret.
+	function stepMessage(direction) { if (move(root, direction)) following = false; }
 	function streaming() {
 		return readState(ctx).turn === "running";
 	}
@@ -185,5 +191,8 @@ export function mount(root, ctx) {
 
 	render();
 	if (ctx.subscribe) ctx.subscribe(render);
-	return { render, following: () => following };
+	const view = { render, following: () => following, selection };
+	view.previousMessage = () => stepMessage(-1);
+	view.nextMessage = () => stepMessage(1);
+	return view;
 }

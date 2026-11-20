@@ -1,0 +1,87 @@
+/* A fixed-height hairline row above the textarea: the composer never jumps when a list arrives. */
+.todo-pill-row {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	min-height: calc(20px * var(--scale));
+	padding: 0 0 4px;
+	border-bottom: 1px solid var(--line);
+}
+
+.todo-pill {
+	flex-shrink: 0;
+	border: 0;
+	background: none;
+	padding: 2px 4px;
+	font: calc(11px * var(--scale))/1.4 var(--mono);
+	color: var(--text-muted);
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.todo-pill:hover {
+	background: var(--bg-hover);
+	color: var(--text-base);
+}
+
+.todo-pill[hidden],
+.todo-popover[hidden] {
+	display: none;
+}
+
+.todo-popover {
+	position: absolute;
+	top: 100%;
+	right: 0;
+	z-index: 20;
+	min-width: 260px;
+	max-width: 420px;
+	max-height: 280px;
+	overflow: auto;
+	padding: 6px 8px;
+	background: var(--bg-layer);
+	border: 1px solid var(--line-strong);
+	border-radius: 8px;
+	box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
+}
+
+.todo-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.todo-row {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	padding: 3px 2px;
+	font: calc(11px * var(--scale))/1.5 var(--mono);
+	color: var(--text-muted);
+}
+
+.todo-row-active {
+	color: var(--text-base);
+	background: var(--bg-hover);
+	border-radius: 4px;
+	padding-inline: 6px;
+}
+
+.todo-glyph {
+	flex-shrink: 0;
+	width: 1em;
+	text-align: center;
+	color: var(--text-faint);
+}
+
+.todo-row-active .todo-glyph {
+	color: var(--accent);
+}
+
+.todo-text {
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}

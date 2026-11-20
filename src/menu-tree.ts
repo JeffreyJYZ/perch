@@ -7,6 +7,7 @@
  * data so a test proves item → action without AppKit.
  */
 import { COMMANDS } from "./protocol.ts";
+import { push } from "./ui-state.ts";
 
 export const ACTION_NAMES = [
   "app.quit",
@@ -56,6 +57,13 @@ export function buildMenu(
   const edit = [leaf("Undo", "edit.undo", "Cmd+Z")];
   // The row only exists once the redo command lands; COMMANDS is that single source of truth.
   if (commands.includes("redo")) edit.push(leaf("Redo", "edit.redo", "Cmd+Shift+Z"));
+  // Help rows park a section-scoped settings.open on the ui-state channel. The page's tick
+  // drains it; no backend command is invented for a page-surface action.
+  const help = (label: string, section: string, id: string): MenuItem => ({
+    label,
+    id,
+    onClick: () => push("settings.open", { section }),
+  });
   return [
     {
       label: "App",
@@ -85,6 +93,14 @@ export function buildMenu(
         leaf("New Session", "session.new", "Cmd+N"),
         leaf("Compact Session", "session.compact"),
         leaf("Undo Turn", "session.undo"),
+      ],
+    },
+    {
+      label: "Help",
+      id: "help",
+      submenu: [
+        help("Keyboard Shortcuts", "keybinds", "help.shortcuts"),
+        help("About perch", "about", "help.about"),
       ],
     },
   ];

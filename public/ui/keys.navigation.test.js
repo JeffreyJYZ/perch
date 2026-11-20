@@ -1,6 +1,7 @@
 // Chord-to-action wiring at the real keydown seam. No app launch, no cursor, no network.
 import { expect, test } from "bun:test";
 import { mount } from "./keys.js";
+import { resolve } from "./keymap.js";
 import { make } from "./test-dom.js";
 
 const sessions = [
@@ -9,7 +10,7 @@ const sessions = [
 	{ id: "s3", title: "Three" },
 ];
 
-function harness({ activeId = "s1", counts = {}, chords } = {}) {
+function harness({ activeId = "s1", counts = {}, chords, controls: extra = {} } = {}) {
 	const listeners = [];
 	const target = {
 		addEventListener(type, fn) {
@@ -37,7 +38,8 @@ function harness({ activeId = "s1", counts = {}, chords } = {}) {
 			return name === "unread.list" ? counts : undefined;
 		},
 	};
-	mount(target, ctx, { app });
+	const controls = { app, ...extra };
+	mount(target, ctx, controls);
 	const fire = (key, mods = {}) => {
 		const event = {
 			key,
@@ -50,7 +52,7 @@ function harness({ activeId = "s1", counts = {}, chords } = {}) {
 		};
 		for (const [type, fn] of [...listeners]) if (type === "keydown") fn(event);
 	};
-	return { fire, calls, app, setActive: (id) => (activeId = id) };
+	return { fire, calls, app, controls, setActive: (id) => (activeId = id) };
 }
 
 const meta = { metaKey: true };
@@ -105,4 +107,74 @@ test("a rebound navigation chord replaces its default only", () => {
 	expect(h.calls.commands).toEqual([]);
 	h.fire("j", meta);
 	expect(h.calls.commands).toEqual([["session.select", { id: "s2" }]]);
+});
+
+const press = (key, mods = {}) => ({
+	key,
+	metaKey: false,
+	ctrlKey: false,
+	altKey: false,
+	shiftKey: false,
+	...mods,
+});
+
+test("the five navigation chords resolve, arrows under their browser names", () => {
+	expect(resolve(press("l", { metaKey: true }))).toBe("focusInput");
+	expect(resolve(press("ArrowLeft", { metaKey: true, altKey: true }))).toBe("historyBack");
+	expect(resolve(press("ArrowRight", { metaKey: true, altKey: true }))).toBe("historyForward");
+	expect(resolve(press("ArrowUp", { altKey: true }))).toBe("previousMessage");
+	expect(resolve(press("ArrowDown", { altKey: true }))).toBe("nextMessage");
+});
+
+test("history chords drive the one recorder's travel controls, not a command", () => {
+	const travel = { back: 0, forward: 0 };
+	const h = harness({
+		controls: { history: { back: () => travel.back++, forward: () => travel.forward++ } },
+	});
+	h.fire("ArrowLeft", { ...meta, altKey: true });
+	h.fire("ArrowRight", { ...meta, altKey: true });
+	expect(travel).toEqual({ back: 1, forward: 1 });
+	expect(h.calls.commands).toEqual([]);
+});
+
+test("message chords drive the transcript viewport and never issue a command", () => {
+	const moved = [];
+	const h = harness({
+		controls: {
+			transcript: {
+				previousMessage: () => moved.push("previous"),
+				nextMessage: () => moved.push("next"),
+			},
+		},
+	});
+	h.fire("ArrowUp", { altKey: true });
+	h.fire("ArrowDown", { altKey: true });
+	expect(moved).toEqual(["previous", "next"]);
+	expect(h.calls.commands).toEqual([]);
+});
+
+test("focusInput puts the caret at the end and stays put while a dialog is open", () => {
+	const saved = globalThis.document;
+	const area = make("textarea");
+	area.value = "hello";
+	const ranges = [];
+	const scrolled = [];
+	area.setSelectionRange = (start, end) => ranges.push([start, end]);
+	area.scrollIntoView = (options) => scrolled.push(options);
+	let paletteOpen = false;
+	globalThis.document = { getElementById: (id) => (id === "prompt" ? area : null) };
+	try {
+		const h = harness({ controls: { palette: { isOpen: () => paletteOpen } } });
+		h.fire("l", meta);
+		expect(area.focused).toBe(true);
+		expect(ranges).toEqual([[5, 5]]);
+		expect(scrolled).toEqual([{ block: "nearest" }]);
+		area.focused = false;
+		paletteOpen = true;
+		h.fire("l", meta);
+		expect(area.focused).toBe(false);
+		expect(ranges).toEqual([[5, 5]]);
+	} finally {
+		globalThis.document = saved;
+	}
 });

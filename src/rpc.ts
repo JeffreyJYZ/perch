@@ -163,7 +163,7 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 	// Sessions and jobs handlers come from extra.ts; COMMANDS alone gates the page.
 	const allHandlers = {
 		...handlers,
-		...extraCommands(loop, wire),
+		...extraCommands(loop, wire, mcp),
 		compact: (args: Args) =>
 			compactSession(text(args, "id"), {
 				open: sessions.open,

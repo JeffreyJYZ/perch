@@ -1,0 +1,126 @@
+// About. Every value comes from the backend's `about.get`, which reads app.info() once and
+// settings once; no identity, path or version string is duplicated in page code.
+const FIELDS = [
+	["name", "Name"],
+	["version", "Version"],
+	["id", "App id"],
+	["crustVersion", "crust version"],
+	["model", "Model"],
+];
+const COPY_FIELDS = [
+	["dataDir", "Data directory", "Copy data directory"],
+	["logPath", "Log path", "Copy log path"],
+];
+
+const timers = new WeakMap();
+let lastMessage = "";
+
+function failure(error) {
+	if (error == null) return "request failed";
+	return typeof error === "string" ? error : error.message || String(error);
+}
+
+/** Copy feedback is visible and announced from the same bubble, outside the button. */
+async function copyText(text, button, tip) {
+	if (!text) return;
+	let ok = true;
+	try {
+		await navigator.clipboard.writeText(text);
+	} catch {
+		ok = false;
+	}
+	const pending = timers.get(button);
+	if (pending) clearTimeout(pending);
+	button.removeAttribute("data-copied");
+	button.removeAttribute("data-failed");
+	let message = ok ? "Copied" : "Copy failed";
+	if (message === lastMessage) message += "\u00a0"; // VoiceOver skips an identical repeat.
+	lastMessage = message;
+	button.setAttribute(ok ? "data-copied" : "data-failed", "");
+	tip.textContent = message;
+	timers.set(
+		button,
+		setTimeout(() => {
+			button.removeAttribute("data-copied");
+			button.removeAttribute("data-failed");
+			tip.textContent = "";
+		}, 2000),
+	);
+}
+
+export function mount(ctx) {
+	const element = document.createElement("section");
+	element.className = "field about";
+	element.id = "section-about";
+	const title = document.createElement("h3");
+	title.className = "field-label eyebrow about-title";
+	title.textContent = "About";
+	element.append(title);
+
+	const values = new Map();
+	const row = (label, key, cls = "about-row") => {
+		const wrap = document.createElement("div");
+		wrap.className = cls;
+		const name = document.createElement("span");
+		name.className = "about-label";
+		name.textContent = label;
+		const value = document.createElement("span");
+		value.className = "about-value";
+		value.textContent = "—";
+		wrap.append(name, value);
+		values.set(key, value);
+		return { wrap, value };
+	};
+
+	for (const [key, label] of FIELDS) element.append(row(label, key).wrap);
+	for (const [key, label, aria] of COPY_FIELDS) {
+		const { wrap, value } = row(label, key, "about-row about-copy");
+		const button = document.createElement("button");
+		button.type = "button";
+		button.className = "about-copy-button";
+		button.textContent = "Copy";
+		button.setAttribute("aria-label", aria);
+		const tip = document.createElement("span");
+		tip.className = "copy-tip";
+		tip.setAttribute("role", "status");
+		button.addEventListener("click", () => void copyText(value.textContent, button, tip));
+		wrap.append(button, tip);
+		element.append(wrap);
+	}
+
+	const line = document.createElement("p");
+	line.className = "field-hint about-line";
+	line.setAttribute("aria-live", "polite");
+	element.append(line);
+
+	function draw(info) {
+		for (const [key] of [...FIELDS, ...COPY_FIELDS]) {
+			const value = values.get(key);
+			const next = info[key];
+			if (value) value.textContent = next == null || next === "" ? "—" : String(next);
+		}
+	}
+
+	async function refresh() {
+		const bridge = globalThis.window?.crust;
+		if (!bridge?.invoke) return;
+		try {
+			const info = await bridge.invoke("about.get");
+			if (info && typeof info === "object") draw(info);
+		} catch (error) {
+			line.textContent = `about.get refused: ${failure(error)}`;
+		}
+	}
+
+	let lastSection = "";
+	function render() {
+		const section = ctx.state?.get?.("settingsSection") ?? "";
+		if (section === "about" && lastSection !== "about") void refresh();
+		lastSection = section;
+	}
+	ctx.subscribe?.(render);
+	// The bridge may still be booting when settings mounts; wait for ready, not a guess.
+	const bridge = globalThis.window?.crust;
+	if (bridge?.invoke) void Promise.resolve(bridge.ready).then(refresh).catch(() => {});
+	return { element, refresh, draw, render };
+}

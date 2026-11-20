@@ -62,6 +62,27 @@ function toggleRail(controls) {
 	else app.dataset.sidebar = "hidden";
 }
 
+// A dialog owns focus while it is open. focusInput must not pull the caret out from under it.
+function dialogOpen(controls) {
+	return Boolean(
+		controls?.palette?.isOpen?.() ||
+			controls?.modelPicker?.isOpen?.() ||
+			controls?.search?.isOpen?.(),
+	);
+}
+
+function focusComposer(controls) {
+	if (dialogOpen(controls)) return;
+	const area = globalThis.document?.getElementById?.("prompt");
+	if (!area) return;
+	area.focus?.();
+	const end = typeof area.value === "string" ? area.value.length : 0;
+	try {
+		area.setSelectionRange?.(end, end); // caret at the end, nothing selected
+	} catch { /* a stub area has no real selection */ }
+	area.scrollIntoView?.({ block: "nearest" });
+}
+
 /** Install the listener on `target` (the document in the app); returns a detach function. */
 export function mount(target, ctx, controls) {
 	function keydown(event) {
@@ -110,6 +131,26 @@ export function mount(target, ctx, controls) {
 			case "reopenTab":
 				event.preventDefault?.();
 				ctx.command?.("tab.reopen");
+				break;
+			case "focusInput":
+				event.preventDefault?.();
+				focusComposer(controls);
+				break;
+			case "historyBack":
+				event.preventDefault?.();
+				controls?.history?.back?.();
+				break;
+			case "historyForward":
+				event.preventDefault?.();
+				controls?.history?.forward?.();
+				break;
+			case "previousMessage":
+				event.preventDefault?.();
+				controls?.transcript?.previousMessage?.();
+				break;
+			case "nextMessage":
+				event.preventDefault?.();
+				controls?.transcript?.nextMessage?.();
 				break;
 			default: {
 				// mod+1…9 come through as activateTab1…9. One branch keeps the switch

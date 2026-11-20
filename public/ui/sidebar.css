@@ -1,4 +1,9 @@
 /* Session rail: deep grey, one hairline edge, rows of words. Never boxes. */
+/* Split by responsibility; index.html links only this file, so the siblings
+   are pulled in here. Groups and session controls each keep their own file. */
+@import url("./sidebar-groups.css");
+@import url("./sidebar-menu.css");
+
 .sidebar {
 	display: flex;
 	flex-direction: column;
@@ -78,7 +83,7 @@
 	flex: 1 1 auto;
 }
 
-.session-list li {
+.session-list li.session-row {
 	position: relative; display: flex;
 	flex-wrap: nowrap;
 	align-items: center;
@@ -89,11 +94,11 @@
 	border-radius: 6px;
 }
 
-.session-list li:not(.is-active):hover {
+.session-list li.session-row:not(.is-active):hover {
 	background: var(--bg-hover);
 }
 
-.session-list li.is-active {
+.session-list li.session-row.is-active {
 	background: var(--bg-active);
 	color: var(--text-base);
 }
@@ -115,7 +120,7 @@
 
 .session-title:hover { background: transparent; }
 
-.session-list li.is-active .session-title { color: var(--text-base); }
+.session-list li.session-row.is-active .session-title { color: var(--text-base); }
 
 /* Hover/focus-within reveal; opacity only, so buttons stay focusable and in the a11y tree.
    Absolute: hidden actions must not steal width from the title. */
@@ -126,8 +131,8 @@
 	opacity: 0;
 }
 
-.session-list li:hover .session-actions,
-.session-list li:focus-within .session-actions { opacity: 1; }
+.session-list li.session-row:hover .session-actions,
+.session-list li.session-row:focus-within .session-actions { opacity: 1; }
 
 @media (hover: none) { .session-actions { opacity: 1; } }
 
@@ -167,41 +172,3 @@
 	border-radius: 6px;
 	padding: 4px 6px;
 }
-
-/* Session controls: small ghost text buttons under the title, never a boxed toolbar. */
-.session-menu { margin-top: 4px; padding-top: 4px; }
-
-.session-menu-row {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 2px 4px;
-}
-
-.session-menu-row button {
-	font-size: calc(11px * var(--scale));
-	padding: 2px 6px;
-	color: var(--text-muted);
-}
-
-.session-menu-row button:hover:not(:disabled) {
-	background: var(--bg-hover);
-	color: var(--text-base);
-}
-
-.session-menu-row .session-move.is-armed {
-	background: var(--bg-hover);
-	color: var(--danger);
-}
-
-.session-move-path {
-	width: 190px;
-	max-width: 46vw;
-	background: var(--bg-hover);
-	border: 0;
-	border-radius: 6px;
-	padding: 2px 6px;
-	font: calc(11px * var(--scale))/1.4 var(--mono);
-}
-
-.session-menu-note { margin-top: 4px; }

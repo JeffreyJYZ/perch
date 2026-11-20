@@ -1,12 +1,20 @@
 // Page commands from the sessions and jobs lanes, kept out of rpc.ts so the
 // registration loop there stays the single place COMMANDS is enforced.
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { app as crustApp } from "crust";
 import { ask } from "../agent/ask.ts";
+import { todoList } from "../agent/tools/todo.ts";
 import type { AgentLoop } from "../agent/loop.ts";
 import type { Wire } from "../agent/provider.ts";
 import { jobsCommand } from "../agent/jobs/page.ts";
+import { readMcpServers } from "../agent/mcp/config.ts";
+import type { McpHost } from "../agent/mcp/host.ts";
 import { COMMANDS } from "../protocol.ts";
 import { forkSession, openWithSeq } from "../store/fork.ts";
+import { getDataDir } from "../store/paths.ts";
+import { read as readSettings } from "../store/settings.ts";
 import { fileList, fileRead } from "./files.ts";
 import {
 	exportSession,
@@ -15,6 +23,7 @@ import {
 	type ExportFormat,
 } from "../store/export.ts";
 import { importSession } from "../store/import.ts";
+import { readMeta } from "../store/session-files.ts";
 import * as unread from "../store/unread.ts";
 import * as goal from "../store/goal.ts";
 
@@ -36,7 +45,10 @@ export type DelegatedCommands = Exclude<
 	| "unread.list"
 	| "unread.seen"
 	| "session.goal"
+	| "todo.list"
 	| "ask"
+	| "about.get"
+	| "config.reload"
 >;
 
 type Args = Record<string, unknown>;
@@ -52,10 +64,52 @@ function text(args: Args, key: string): string {
 	return typeof value === "string" ? value : "";
 }
 
+/** The crust package version as a string, read from the installed package, never pinned here. */
+function crustVersion(): string {
+	try {
+		const root = new URL("./", import.meta.resolve("crust"));
+		const pkg = new URL("../package.json", root);
+		const parsed = JSON.parse(readFileSync(pkg, "utf8")) as { version?: string };
+		return typeof parsed.version === "string" ? parsed.version : "unknown";
+	} catch {
+		return "unknown";
+	}
+}
+
+interface AboutInfo {
+	name: string;
+	version: string;
+	id: string;
+	crustVersion: string;
+	model: string;
+	dataDir: string;
+	logPath: string;
+}
+
+/** One identity read plus one settings read; the page holds no identity constants. */
+export function aboutInfo(): AboutInfo {
+	// The local type shim predates crust's info(); the real app exposes it at runtime.
+	const info = (crustApp as unknown as {
+		info(): { id?: string; name?: string; version?: string };
+	}).info();
+	const dataDir = getDataDir();
+	return {
+		name: typeof info.name === "string" ? info.name : "",
+		version: typeof info.version === "string" ? info.version : "",
+		id: typeof info.id === "string" ? info.id : "",
+		crustVersion: crustVersion(),
+		model: readSettings().model,
+		dataDir,
+		// crust's logDirs writes <dataDir>/logs/app.jsonl; keep the one formula here.
+		logPath: join(dataDir, "logs", "app.jsonl"),
+	};
+}
+
 /** Handlers whose behaviour other lanes own; the page still needs COMMANDS entries. */
 export function extraCommands(
 	loop: Pick<AgentLoop, "running" | "queueItems">,
 	wire: () => Wire,
+	mcp: Pick<McpHost, "reconcile">,
 ): Record<ExtraNames, Handler> {
 	return {
 		// Each item carries its log seq, so a message's Fork button can cut there.
@@ -79,6 +133,17 @@ export function extraCommands(
 		jobs: (args) => jobsCommand(args),
 		"unread.list": () => unread.all(),
 		"unread.seen": (args) => unread.markSeenTail(text(args, "id")),
+		"todo.list": (args) => {
+			const id = text(args, "id");
+			if (!id) throw new Error("todo.list needs a session id");
+			let worktree = "";
+			try {
+				worktree = readMeta(id).worktree;
+			} catch {
+				throw new Error(`todo.list needs a known session: ${id}`);
+			}
+			return { ok: true, items: todoList(worktree) };
+		},
 		"session.goal": (args) => {
 			const id = text(args, "id");
 			if (!id) throw new Error("session.goal needs a session id");
@@ -96,5 +161,12 @@ export function extraCommands(
 		},
 		// The side question never emits an item or appends to the log; ask() owns the one call.
 		ask: (args) => ask({ id: text(args, "id"), text: text(args, "text"), wire }),
+		"about.get": () => aboutInfo(),
+		// The one apply path: the same reconcile a settings save calls, then a fresh count.
+		// No restart, no window, no second configuration loader.
+		"config.reload": async () => {
+			await mcp.reconcile(readMcpServers());
+			return { ok: true, servers: readMcpServers().length };
+		},
 	};
 }

@@ -1,0 +1,32 @@
+/* Message navigation and selection quote. Imported by transcript.css. */
+/* The landed item's 1.5s flash: a soft ring that fades, never a colour-only cue. */
+@keyframes tr-landed {
+	0% { box-shadow: inset 0 0 0 1px var(--accent); background: var(--bg-hover); }
+	100% { box-shadow: inset 0 0 0 1px transparent; background: transparent; }
+}
+.tr-item.is-flash {
+	animation: tr-landed 1.5s ease-out;
+	border-radius: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+	.tr-item.is-flash {
+		animation: none;
+		box-shadow: inset 0 0 0 1px var(--accent);
+	}
+}
+
+/* The floating action sits just above the native selection (placed by JS). */
+.tr-quote-selection {
+	position: fixed;
+	z-index: 6;
+	padding: 3px 9px;
+	border: 1px solid var(--line-strong);
+	border-radius: 6px;
+	background: var(--bg-layer);
+	color: var(--text-base);
+	font: calc(11px * var(--scale)) / 1.5 var(--ui);
+	cursor: pointer;
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+.tr-quote-selection:hover { background: var(--bg-hover); }
+.tr-quote-selection:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

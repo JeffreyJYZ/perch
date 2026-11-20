@@ -15,12 +15,20 @@ export interface TodoItem {
 /** ToolContext carries a worktree but no session id, so that is the per-session key. */
 const lists = new Map<string, TodoItem[]>();
 
+/** Monotonic write count. A read or a page refresh never moves it. */
+let revisions = 0;
+
+export function todoRevision(): number {
+	return revisions;
+}
+
 export function todoList(worktree: string): TodoItem[] {
 	return lists.get(worktree)?.map((item) => ({ ...item })) ?? [];
 }
 
 export function clearTodos(): void {
 	lists.clear();
+	revisions = 0;
 }
 
 export const todoParameters = {
@@ -78,6 +86,7 @@ function runTodo(call: ToolCall, ctx: ToolContext): ToolResult {
 	if (active > 1) return refuse(`todo allows only one in_progress item; got ${active}`);
 
 	lists.set(ctx.worktree, items.map((item) => ({ ...item })));
+	revisions += 1;
 	return okResult({
 		items,
 		total: items.length,

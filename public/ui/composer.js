@@ -7,6 +7,7 @@ import { acceptFiles, visionRefusal, drawChips as drawChipsInto } from "./attach
 import { mountCommandList } from "./command-list.js";
 import { buildComposer } from "./composer-dom.js";
 import { mount as mountGoalLine } from "./goal-line.js";
+import { mount as mountTodoPill } from "./todo-pill.js";
 
 function msg(e) {
 	if (e == null) return "request failed";
@@ -179,4 +180,5 @@ export function mount(root, ctx) {
 	ctx.subscribe(update);
 	update();
 	mountGoalLine(root, ctx, ta);
+	mountTodoPill(root, ctx, ta);
 }

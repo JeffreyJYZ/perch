@@ -125,115 +125,140 @@ One row per feature a person can see. Internal plumbing, machines and services a
 
 ## Table 2: perch-crust parity
 
-Perch surface is read from `src/protocol/commands.ts` and `public/ui/`. Verdicts: present, partial,
-missing. The last column names the file that would close a partial or missing row.
+Re-verdict against the working tree on 2026-11-21 (HEAD `ea6d776`, plus the in-flight sources,
+copy-ID and `/ask` lanes). Perch surface is read from `src/protocol/commands.ts`, `src/rpc/extra.ts`,
+`src/agent/loop/*`, `main.ts`, `crust.config.ts` and `public/ui/*`. Verdicts: `present` only when a
+person can reach it from the page today, `partial` when a surface exists but is limited, `missing`
+otherwise, `blocked` when the reason is external to this app and named in the row. A handler nobody
+can invoke is `missing`, never `present`. The last column names the file that would close a partial
+or missing row.
 
 | Feature | Perch surface | Verdict | File to close |
 | --- | --- | --- | --- |
-| Command palette | `mod+k` is bindable but `keys.js` has no surface | missing | `public/ui/palette.js` |
-| Search commands | Only the leading-slash list in `command-list.js` | missing | `public/ui/palette.js` |
+| Command palette | `mod+k` opens `palette.js`; filters actions and sessions, no files/settings search or highlight preview | partial | `public/ui/palette.js` |
+| Search commands | Palette actions and the leading-slash list; no `commands.search` command | partial | `public/ui/palette.js` |
 | Home | Single transcript; no home route | missing | `public/ui/home.js` |
-| Session search on home | `sidebar.js` lists titles, no search field | missing | `public/ui/sidebar.js` |
-| Add project | `worktree.pick` on New session | partial | `public/ui/sidebar.js` |
-| Session tabs | One active session in `state.activeId` | missing | `public/ui/app.js` |
-| Previous/next session | No cycling key | missing | `public/ui/keys.js` |
-| Previous/next unread session | Unread dots exist in `sidebar.js` | missing | `public/ui/keys.js` |
-| Recently closed tabs | No closed-tab store | missing | `public/ui/sidebar.js` |
-| Sidebar toggle | Rail is always visible | partial | `public/ui/keys.js` |
-| Sidebar view | One flat session list | missing | `public/ui/sidebar.js` |
+| Session search on home | `sidebar-search.js` filters session titles, worktrees and ids; no home field | partial | `public/ui/home.js` |
+| Add project | `worktree.pick` on New session; no project records | partial | `public/ui/sidebar.js` |
+| Session tabs | `tabs.js` strip above the transcript: add, close, activate by index; no drag reorder or close others/right/left/below | partial | `public/ui/tabs.js` |
+| Previous/next session | `keys.js` cycles via `mod+]` and `mod+[` | present | — |
+| Previous/next unread session | `nextUnread` on `mod+shift+]` only; no previous-unread chord | partial | `public/ui/keys.js` |
+| Recently closed tabs | `tab.reopen` on `mod+shift+t`, stack in `sessionStorage`; no hold-key menu | present | — |
+| Sidebar toggle | `toggleRail` on `mod+b` sets `data-sidebar`, and `keys.css` hides the rail | present | — |
+| Sidebar view | Three rail tabs (Sessions, Files, SOURCES); no Recent, projects or customize | partial | `public/ui/sidebar.js` |
 | Sidebar peek | No hover preview | missing | `public/ui/sidebar.js` |
 | Back and forward | No history stack | missing | `public/ui/keys.js` |
 | Home toggle | No home surface to toggle | missing | `public/ui/app.js` |
-| Bottom panel | `jobs.js` and `schedule.js` panels, no toggle | partial | `public/ui/jobs.js` |
-| Focus input | No focus key | missing | `public/ui/keys.js` |
+| Bottom panel | `jobs.js` and `schedule.js` show and hide themselves; no `mod+j` toggle | partial | `public/ui/jobs.js` |
+| Focus input | No focus-input chord | missing | `public/ui/keys.js` |
 | Move to background | No background state | missing | `src/protocol/commands.ts` |
-| Toggle review | `/diff` renders a note, no pane | missing | `public/ui/transcript.js` |
+| Toggle review | Per-turn review rows in `transcript-diff.js` open the `diff` answer; no `mod+shift+r` pane | partial | `public/ui/transcript-diff.js` |
 | Add selection to context | No selection capture | missing | `public/ui/transcript.js` |
 | Previous/next message | No message navigation | missing | `public/ui/transcript.js` |
-| Toggle MCPs | MCP pane in settings, no dialog or key | partial | `public/ui/mcp-pane.js` |
-| Auto-accept permissions | Approval card has a For session decision | partial | `public/ui/settings.js` |
-| Export logs | No native menu or log export | missing | `src/main.ts` |
+| Toggle MCPs | `mcp-pane.js` adds, removes and toggles servers in settings; no dialog or chord | partial | `public/ui/mcp-pane.js` |
+| Auto-accept permissions | `permissions-pane.js` sets off/readOnly/all and an always-allowed list; approval card offers For session | present | — |
+| Export logs | Debug bar on `mod+shift+d`; Save… calls `dialog.savePanel` then `fs.writeTextFile` | present | — |
 | Reload configuration | No reload command | missing | `src/protocol/commands.ts` |
-| New session | `sidebar.js` calls `worktree.pick` then `session.new` | present | — |
-| Undo and redo | `/undo` only, no redo | partial | `src/protocol/commands.ts` |
-| Compact session | `/compact` via `commands.js` | present | — |
-| Fork from message | No fork command | missing | `src/protocol/commands.ts` |
+| New session | `commands.js` calls `worktree.pick` then `session.new` | present | — |
+| Undo and redo | `/undo` runs; redo is the native Edit menu row on `Cmd+Shift+Z` | present | — |
+| Compact session | `/compact` and the Session menu row | present | — |
+| Fork from message | Fork button in `transcript-actions.js` calls `session.fork` with the item seq | present | — |
 | Export session | `session-menu.js` exports Markdown and JSON | present | — |
-| Import session | No import command | missing | `src/protocol/commands.ts` |
-| Rename and delete session | `sidebar.js` inline rename, two-press delete | present | — |
-| Copy IDs | No ID copy control | missing | `public/ui/session-menu.js` |
-| Session location | `session-menu.js` Move with worktree path | present | — |
+| Import session | `/import <path>` calls `session.import` and creates a fresh session | present | — |
+| Rename and delete session | `sidebar.js` inline rename, two-press delete, plus `/rename` and `/delete` | present | — |
+| Copy IDs | `session-menu.js` Copy ID button copies the active id and shows Copied for two seconds | present | — |
+| Session location | `session-menu.js` Move with a worktree path input | present | — |
 | Session reference | No linked-session menu | missing | `public/ui/transcript.js` |
 | Permission dock | `approval.js`, keys 1, 2, 3 and Escape | present | — |
 | Question dock | No question renderer | missing | `public/ui/question-dock.js` |
 | Elicitation dock | No elicitation renderer | missing | `public/ui/question-dock.js` |
 | Web search dialog | No search provider setting | missing | `public/ui/settings.js` |
-| Timeline search | `search.js`, literal find, `mod+f` | present | — |
-| Quote and comment | No quote action | missing | `public/ui/transcript.js` |
-| Jump to latest | No follow control | missing | `public/ui/transcript.js` |
-| Turn diffs | `/diff` prints a command note | partial | `public/ui/transcript.js` |
-| Background activity chips | `jobs.js` and `schedule.js` panels, no chips | partial | `public/ui/jobs.js` |
-| Usage limit tray | `meter.js` shows tokens and cost, no limit tray | partial | `public/ui/meter.js` |
+| Timeline search | `search.js`, literal find, `mod+f`, previous/next match | present | — |
+| Quote and comment | Quote button in `transcript-actions.js` inserts `> ` lines; no comment field | partial | `public/ui/transcript-actions.js` |
+| Jump to latest | `transcript.js` Jump to latest button | present | — |
+| Turn diffs | Review rows and `/diff` show changed files and diffs; no comments or side pane | partial | `public/ui/transcript-diff.js` |
+| Background activity chips | `jobs.js` and `schedule.js` panels, no chips above the composer | partial | `public/ui/jobs.js` |
+| Usage limit tray | `meter.js` shows tokens and cost, no limit warning or free-model offer | partial | `public/ui/meter.js` |
 | Quota dialogs | No allowance or quota dialog | missing | `public/ui/settings.js` |
-| Prompt composer | `composer.js`, Enter sends, Escape clears or cancels | present | — |
+| Prompt composer | `composer.js`, Enter sends, Shift+Enter newline, Escape clears or cancels | present | — |
 | Attachments | `attach.js`, picker and drag-drop with chips | present | — |
-| Slash commands | `command-list.js`, five names, literal filter | present | — |
+| Slash commands | `command-list.js`, eight names, literal filter | present | — |
 | Mode toggle | No shell mode | missing | `public/ui/composer.js` |
-| Queue and steer | No queue UI and no steer delivery | missing | `public/ui/composer.js` |
-| Todos pill | No todo state or pill | missing | `public/ui/composer.js` |
-| Model selection | `settings.js` model select from `model.list` | present | — |
+| Queue and steer | `queue-strip.js` lists and removes queued prompts; running sends use `delivery: "queue"`; no reorder, undo or steer control | partial | `public/ui/composer.js` |
+| Todos pill | `todo` tool keeps a list per worktree; no composer pill | missing | `public/ui/composer.js` |
+| Model selection | `model-picker.js` filters `model.list` and marks the current model; settings select also works; no favorites or recent | partial | `public/ui/model-picker.js` |
 | Model variant cycle | No variant handling | missing | `public/ui/composer.js` |
 | Agent cycle | No agent list or cycle command | missing | `src/protocol/commands.ts` |
-| Connect provider | `settings.js` base URL and API key only | partial | `public/ui/settings.js` |
-| View usage | `meter.js` turn cost only | missing | `public/ui/meter.js` |
-| Voice call | No voice surface | missing | `public/ui/voice.js` |
-| New session draft | Native folder picker then immediate session | partial | `public/ui/sidebar.js` |
+| Connect provider | `provider-pane.js` sets base URL and API key, keychain-backed on macOS; no provider catalog | partial | `public/ui/settings.js` |
+| View usage | `meter.js` shows last-turn and session totals, not allowance or Console budgets | missing | `public/ui/meter.js` |
+| Voice call | blocked — crust 0.2.5 microphone is bundle-only and this app has no capture UI yet | blocked | `public/ui/voice.js` |
+| New session draft | Native folder picker then immediate session; no branch, MCP or workspace choice | partial | `public/ui/sidebar.js` |
 | Project selector | `worktree.pick` picks a folder, no project list | missing | `public/ui/sidebar.js` |
 | Location dialog | Native folder picker | partial | `public/ui/sidebar.js` |
 | Worktree branch selector | No branch list | missing | `public/ui/sidebar.js` |
 | Cycle location | No worktree cycling | missing | `src/protocol/commands.ts` |
-| Settings dialog | `settings.js` opens over the page | present | — |
-| Preferences and general | Base URL, model, theme, server toggle, font size | partial | `public/ui/settings.js` |
-| Appearance | Dark and light theme, font size scale | partial | `public/ui/settings.js` |
-| Notifications and sounds | Banner and control notes, no system alerts | missing | `src/main.ts` |
-| Keyboard shortcuts | Four bindable actions, text fields, fixed send | partial | `public/ui/keybinds-pane.js` |
+| Settings dialog | `settings.js` opens over the page, `mod+,` and Close control | present | — |
+| Preferences and general | Base URL, key, model, theme, server toggle, font size, permissions, keybinds; no language, shell, fonts or spellcheck | partial | `public/ui/settings.js` |
+| Appearance | Dark and light theme plus font size; no tabs layout or reduce motion | partial | `public/ui/settings.js` |
+| Notifications and sounds | Banner and control notes; turn-done OS notification only while the window is hidden; no sounds or per-event alerts | partial | `public/ui/notify-ui.js` |
+| Keyboard shortcuts | 19 bindable actions in text fields with conflict refusals and fixed Enter; no record, unbind button, reset or six groups | partial | `public/ui/keybinds-pane.js` |
 | Projects | No project records, only a picked folder | missing | `public/ui/settings.js` |
 | Worktrees | `session.move` and `worktree.pick`, no list | partial | `public/ui/settings.js` |
-| Providers and accounts | One base URL and one write-only API key | partial | `public/ui/settings.js` |
+| Providers and accounts | One base URL, one write-only key, no account switch | partial | `public/ui/settings.js` |
 | Models settings | Dropdown of `model.list`, no enable or disable | partial | `public/ui/settings.js` |
 | Extensions | MCP pane only, no plugins or skills | partial | `public/ui/mcp-pane.js` |
-| Servers | One boolean server toggle | partial | `public/ui/server-field.js` |
+| Servers | One loopback-server boolean, no switcher or web-search preference | partial | `public/ui/server-field.js` |
 | Experimental | No experiment flags | missing | `public/ui/settings.js` |
 | Timeline detail | Font size only | partial | `public/ui/settings.js` |
 | About | No about pane | missing | `public/ui/settings.js` |
-| Review pane | `/diff` note under the prompt | partial | `public/ui/transcript.js` |
-| File tree pane | No file browser | missing | `public/ui/sidebar.js` |
-| Browser pane | No web view | missing | `public/ui/browser.js` |
-| Terminal pane | `jobs.js` lists and kills jobs | partial | `public/ui/jobs.js` |
-| Context pane | `meter.js` cost and `session.stats` line | partial | `public/ui/session-menu.js` |
-| Session details | `session-menu.js` export, stats, move | partial | `public/ui/session-menu.js` |
-| Sources pane | No source list | missing | `public/ui/transcript.js` |
-| Side question | No one-shot question command | missing | `src/protocol/commands.ts` |
-| Goal | No goal state | missing | `public/ui/composer.js` |
-| Debug bar | No diagnostics bar | missing | `src/main.ts` |
-| Office preview | Markdown only, no Office renderers | missing | `public/ui/transcript.js` |
-| Updater | No update surface | missing | `src/main.ts` |
-| Pairing | No pairing surface | missing | `src/main.ts` |
-| SSH servers | No SSH server registry | missing | `public/ui/server-field.js` |
-| WSL servers | No WSL surface | missing | `public/ui/server-field.js` |
-| App menu | No native menu configured | missing | `src/main.ts` |
-| File menu | No native menu configured | missing | `src/main.ts` |
-| Edit menu | No native menu configured | missing | `src/main.ts` |
-| View menu | No native menu configured | missing | `src/main.ts` |
-| Go menu | No native menu configured | missing | `src/main.ts` |
-| Window menu | No native menu configured | missing | `src/main.ts` |
-| Help menu | No native menu configured | missing | `src/main.ts` |
-| Zoom and fullscreen | Font size only, no webview zoom or fullscreen | partial | `src/main.ts` |
-| First-launch onboarding | Boot opens the first session directly | missing | `public/ui/app.js` |
-| Migration status | No migration reporting | missing | `src/main.ts` |
-| Deep links | No link handler | missing | `src/main.ts` |
-| Notifications and toasts | `#banner` and inline control notes | partial | `src/main.ts` |
-| Server connect and auth | One server boolean in settings | partial | `public/ui/server-field.js` |
-| Multi-window routing | One window, last session in `sessionStorage` | missing | `src/main.ts` |
-| Locale and RTL | `lang` and `dir` from `navigator.language`, no picker | partial | `public/ui/settings.js` |
+| Review pane | `transcript-diff.js` review rows inside the transcript; no side pane or comments | partial | `public/ui/transcript-diff.js` |
+| File tree pane | Files rail tab browses and opens files in the viewer; no reveal, copy path or download | partial | `public/ui/file-tree.js` |
+| Browser pane | blocked — no nested webview in crust | blocked | `public/ui/browser.js` |
+| Terminal pane | blocked — no persistent pty without an FFI or dependency; `jobs.js` only lists, outputs and kills backend jobs | blocked | `public/ui/terminal.js` |
+| Context pane | `meter.js` popover shows last-turn tokens and cost plus `session.stats`; no system prompt or raw messages | partial | `public/ui/meter.js` |
+| Session details | `session-menu.js` export, stats, move, Copy ID; no branch, worktree or sign-in controls | partial | `public/ui/session-menu.js` |
+| Sources pane | SOURCES rail tab lists paths touched by the active session's tools and opens them in the Files viewer | present | — |
+| Side question | `/ask <question>` calls the `ask` handler and draws `$ ` plus the answer as a note | present | — |
+| Goal | `goal-line.js` edits and clears a goal stored in session meta and sent as a system line; no pause or resume control | partial | `public/ui/goal-line.js` |
+| Debug bar | `mod+shift+d` opens `debug-bar.js`: log tail, level/source filters, Copy and Save… | present | — |
+| Office preview | blocked — no document renderers; the transcript renders Markdown only | blocked | `public/ui/transcript.js` |
+| Updater | blocked — no updater section in `crust.config.ts` and no update surface in crust/platform scope | blocked | `main.ts` |
+| Pairing | blocked — no pairing transport in crust/platform scope | blocked | `main.ts` |
+| SSH servers | blocked — no SSH transport in crust/platform scope | blocked | `public/ui/server-field.js` |
+| WSL servers | blocked — no WSL surface in crust/platform scope | blocked | `public/ui/server-field.js` |
+| App menu | Native App menu has Quit only; Settings sits in the View menu, no About, CLI install, reload, restart, logs or hide | partial | `src/menu-tree.ts` |
+| File menu | No File menu; New Session, Cmd+N and Open Session in New Window sit in the Session menu | partial | `src/menu-tree.ts` |
+| Edit menu | Native Edit menu has Undo and Redo; crust's menu spec has no cut/copy/paste/delete/select-all roles | partial | `src/menu-tree.ts` |
+| View menu | Native View menu has Settings, Search and zoom in/out/reset; no sidebar, terminal, reload, dev tools or fullscreen | partial | `src/menu-tree.ts` |
+| Go menu | No Go menu; previous/next session still reachable on `mod+[` and `mod+]` | partial | `src/menu-tree.ts` |
+| Window menu | No Window menu and no minimize, maximize or close-window rows | missing | `src/menu-tree.ts` |
+| Help menu | No Help menu | missing | `src/menu-tree.ts` |
+| Zoom and fullscreen | Font-size zoom through the View menu and settings; no webview zoom or fullscreen | partial | `main.ts` |
+| First-launch onboarding | `onboarding.js` shows steps and a settings or new-session CTA when no sessions exist; no project seed or draft session | partial | `public/ui/onboarding.js` |
+| Migration status | No migration reporting | missing | `main.ts` |
+| Deep links | `perch` scheme in `crust.config.ts`, `parsePerchLink` in `src/deeplink.ts` and query targets in `public/ui/deeplink.js`; OS delivery needs a built bundle | present | — |
+| Notifications and toasts | `#banner`, inline control notes and one turn-done OS notification per hidden turn; no sounds | partial | `public/ui/notify-ui.js` |
+| Server connect and auth | One loopback-server boolean, no password, pairing link, QR or sign-in | partial | `public/ui/server-field.js` |
+| Multi-window routing | Session menu opens a named window with `?session=`, and `applyBoot` opens that target; each window keeps its own session in `sessionStorage` | present | — |
+| Locale and RTL | `setLocale()` sets `lang` and `dir` from `navigator.language`; no picker | partial | `public/ui/settings.js` |
+
+## Counts
+
+- present: 26
+- partial: 44
+- missing: 28
+- blocked: 8
+- total: 106
+
+## Features perch has that the reference does not count
+
+One bullet per feature. Each is reachable today and has no row in the 106 above; anything already
+counted by a reference row is left out, even where this app's version is richer.
+
+- Scheduled prompts — a `Scheduled` panel above the composer lists due prompts with a Cancel control, and a prompt can be scheduled from the page; `public/ui/schedule.js`, `src/agent/schedule/scheduler.ts`, `src/rpc/schedule.ts`.
+- Loopback HTTP server — off by default; the `Loopback server` checkbox in Settings binds 127.0.0.1 on a random port from the next launch and answers session, prompt and poll requests under a bearer token; `public/ui/server-field.js`, `src/server/api.ts`, `src/server/routes.ts`.
+- Server token file — `server.json` in the app data dir holds the bearer token and bound port at mode 0600 so a local client can find the server, and is removed when the server stops; `src/server/token.ts`.
+- Transcript content copy — Copy buttons on each message, fenced code block and tool card copy that item's text to the clipboard; `public/ui/transcript-actions.js`.
+
+reference rows 106 · present + partial 70 · extras 4
 

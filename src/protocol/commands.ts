@@ -23,6 +23,10 @@
  * - `poll {id,cursor}` → `Poll`
  * - `permission.answer {id,request,decision}` → `true`
  * - `settings.get` → `Settings`
+ * - `about.get` → `{ name, version, id, crustVersion, model, dataDir, logPath }` — identity from
+ *   `app.info()`, the model from one settings read; no identity string lives in the page
+ * - `config.reload` → `{ ok, servers }` — runs the settings-save reconcile path once, re-reads the
+ *   settings file and answers the server count; never restarts, never opens a window
  * - `ui.state` → `{ fontSize, theme, pending }` — the settings tick and the menu mailbox in one answer
  * - `settings.save {baseUrl,model,theme,apiKey?,keybinds?}` → `Settings`
  * - `model.list` → `ModelInfo[]`
@@ -41,6 +45,8 @@
  *   meta file; `set` trims `text`, `clear` removes the key, `get` reads it back
  * - `ask {id,text}` → `{ ok, text }` — one side completion with no history; the answer is a page
  *   note only, never a session item, so the next turn's request body carries none of it
+ * - `todo.list {id}` → `{ ok, items }` — the model's todo map for the session's worktree; the
+ *   page reads this one list and never keeps a copy of its own
  */
 export const COMMANDS = [
 	"session.list",
@@ -61,6 +67,8 @@ export const COMMANDS = [
 	"settings.get",
 	"ui.state",
 	"settings.save",
+	"about.get",
+	"config.reload",
 	"model.list",
 	"worktree.pick",
 	"file.list",
@@ -75,6 +83,7 @@ export const COMMANDS = [
 	"unread.seen",
 	"session.goal",
 	"ask",
+	"todo.list",
 ] as const;
 
 /** The name the page passes to `window.crust.invoke`. */

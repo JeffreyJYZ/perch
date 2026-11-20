@@ -1,0 +1,61 @@
+/* Project groups in the session rail. One worktree keeps the flat list; two or
+   more fold under a native <details>, so no JS owns expand/collapse. */
+
+/* A group wrapper is a list item, not a row: undo the row box from sidebar.css. */
+.session-list li.session-group {
+	display: block;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border-radius: 0;
+	background: transparent;
+}
+
+.session-list li.session-group:hover { background: transparent; }
+
+.worktree-group { display: block; }
+
+/* summary is the first child of details; the count sits beside the folder name. */
+.worktree-summary {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 7px 8px 3px;
+	list-style: none;
+	font-size: calc(10px * var(--scale));
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+	cursor: default;
+}
+
+/* list-style:none removes the native triangle, so draw an explicit cue and keep
+   it next to the label (not pushed to the far edge of a wide rail). */
+.worktree-summary::before {
+	content: "▸";
+	flex: 0 0 auto;
+	font-size: calc(9px * var(--scale));
+	color: var(--text-muted);
+}
+
+.worktree-group[open] > .worktree-summary::before { content: "▾"; }
+
+.worktree-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.worktree-count {
+	flex: 0 0 auto;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-muted);
+}
+
+.worktree-rows {
+	list-style: none;
+	margin: 0;
+	padding: 0 0 4px;
+}

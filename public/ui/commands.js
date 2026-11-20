@@ -105,6 +105,8 @@ export function createCommander({ ctx, invoke, note, controls, applyTheme, refre
 			}
 			case "settings.open":
 				controls.settings?.open?.();
+				// The settings pane scrolls to a Help-menu section once, then clears the key.
+				ctx.state.set("settingsSection", payload.section ?? "");
 				return;
 			case "settings.close":
 				controls.settings?.close?.();

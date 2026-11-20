@@ -104,6 +104,9 @@ export function resolveTable(saved = {}) {
 
 function keyOfEvent(event) {
   let lower = String(event?.key ?? "").toLowerCase();
+  // Browsers report arrows as ArrowUp/ArrowDown/ArrowLeft/ArrowRight; the chord
+  // alphabet names them up/down/left/right, so fold the prefix before matching.
+  if (lower.startsWith("arrow") && lower.length > 5) lower = lower.slice(5);
   // A real Shift+] / Shift+[ press reports } / { on a US layout; fold it back to the
   // bracket so the stored mod+shift+] chord resolves in the browser too, not just in tests.
   if (event?.shiftKey && lower === "}") lower = "]";

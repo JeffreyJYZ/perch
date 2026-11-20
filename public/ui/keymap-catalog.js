@@ -2,7 +2,7 @@
 // keymap.js. Split from keymap.js so the grammar and the bindings each stay under the line cap.
 
 export const MODIFIERS = ["mod", "ctrl", "alt", "shift"];
-export const NAMED_KEYS = ["enter", "tab", "escape", "up", "down", "space"];
+export const NAMED_KEYS = ["enter", "tab", "escape", "up", "down", "left", "right", "space"];
 /** Digits are tab-index chords; the comma and brackets carry settings and session navigation. */
 const PLAIN_KEYS = ",[]123456789";
 
@@ -45,6 +45,12 @@ export const BINDABLE = [
   "activateTab7",
   "activateTab8",
   "activateTab9",
+  // moving through a conversation and a window history
+  "focusInput",
+  "historyBack",
+  "historyForward",
+  "previousMessage",
+  "nextMessage",
 ];
 
 /** The chords the window answers to when the saved table is empty. */
@@ -69,6 +75,11 @@ export const DEFAULT_CHORDS = Object.freeze({
   activateTab7: "mod+7",
   activateTab8: "mod+8",
   activateTab9: "mod+9",
+  focusInput: "mod+l",
+  historyBack: "mod+alt+left",
+  historyForward: "mod+alt+right",
+  previousMessage: "alt+up",
+  nextMessage: "alt+down",
 });
 
 /** Enter with no modifier is send. Fixed, never stored or rebound. */

@@ -11,7 +11,28 @@ export const ACTIONS = Object.freeze([
 	{ label: "Diff", command: "command.run", payload: { text: "/diff" } },
 	{ label: "Toggle theme", command: "theme.toggle" },
 	{ label: "Model", command: "model.pick" },
+	{ label: "About", command: "settings.open", payload: { section: "about" } },
+	{ label: "Reload configuration", effect: "config.reload" },
 ]);
+
+/** Draw a one-line note through view state, the same surface the buttons use. */
+function note(ctx, text) {
+	const items = [...(ctx.state?.get?.("items") ?? []), { kind: "note", text }];
+	ctx.state?.set?.("items", items);
+}
+
+/** A backend command whose answer is a note; the failure stays the backend's own sentence. */
+async function runEffect(ctx, entry) {
+	let answer;
+	try {
+		answer = await globalThis.window?.crust?.invoke?.(entry.effect);
+	} catch (error) {
+		note(ctx, error?.message ? String(error.message) : String(error));
+		return;
+	}
+	if (!answer) return;
+	note(ctx, `Configuration reloaded: ${answer.servers} servers.`);
+}
 
 function entriesOf(ctx) {
 	const actions = ACTIONS.map((action) => ({ section: "Actions", ...action }));
@@ -117,11 +138,17 @@ export function mount(host, ctx) {
 		document.getElementById("prompt")?.focus?.();
 	}
 
-	function run() {
+	async function run() {
 		const entry = shown[selected];
 		if (!entry) return;
 		close();
-		void ctx.command(entry.command, entry.payload ?? {});
+		if (entry.effect) {
+			await runEffect(ctx, entry);
+			return;
+		}
+		await ctx.command(entry.command, entry.payload ?? {});
+		// The commander opens the pane; the section key makes settings.js scroll to it.
+		if (entry.payload?.section) ctx.state?.set?.("settingsSection", entry.payload.section);
 	}
 
 	input.addEventListener("input", draw);

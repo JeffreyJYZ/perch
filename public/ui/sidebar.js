@@ -1,7 +1,8 @@
 // Session list. Reads ctx.state.sessions/activeId; every action goes through ctx.command.
 // Unread dots come from unread.list; opening a session clears its dot and marks it seen.
 
-import { createSearch, drawSessions } from "./sidebar-search.js";
+import { createSearch } from "./sidebar-search.js";
+import { drawGroups } from "./sidebar-groups.js";
 
 const REFRESH_MS = 2000;
 
@@ -36,6 +37,7 @@ export function mount(root, ctx) {
 	let unread = {}; // id → events after the seen cursor
 	let lastActive = ctx.state?.get("activeId") ?? null;
 	let timer = null;
+	const openState = new Map(); // worktree → <details> open, memory-only
 
 	function act(name, args, fail) {
 		note.textContent = "";
@@ -85,7 +87,7 @@ export function mount(root, ctx) {
 	}
 
 	function render() {
-		drawSessions(list, filter, ctx.state.sessions || [], ctx.state.activeId, row);
+		drawGroups(list, filter, ctx.state.sessions || [], ctx.state.activeId, row, openState);
 	}
 
 	function row(s, isActive) {

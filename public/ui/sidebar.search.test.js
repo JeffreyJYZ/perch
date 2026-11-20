@@ -1,7 +1,7 @@
 // Session search on the rail. Fake DOM and fake bridge; no network, no real app.
 import { expect, test } from "bun:test";
 import { mount } from "./sidebar.js";
-import { find, make, textOf } from "./test-dom.js";
+import { all, find, make, textOf } from "./test-dom.js";
 
 function harness() {
 	const previous = globalThis.document;
@@ -52,7 +52,8 @@ function harness() {
 		list,
 		type,
 		calls,
-		rows: () => list.children,
+		// Rows can live inside <details> wrappers; find them at any depth.
+		rows: () => all(list, "session-row"),
 		restore: () => {
 			globalThis.document = previous;
 		},
@@ -111,7 +112,7 @@ test('a query with no match draws the single muted sentence', async () => {
 	try {
 		await h.ui.refresh();
 		h.type("zzz");
-		expect(h.rows().length).toBe(1);
+		expect(h.rows().length).toBe(0);
 		const line = find(h.list, "session-empty");
 		expect(textOf(line)).toBe('No session matches "zzz".');
 	} finally {

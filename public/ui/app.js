@@ -18,6 +18,7 @@ import { mount as mountSettings } from "./settings.js";
 import { mount as mountPalette } from "./palette.js";
 import { mount as mountModelPicker } from "./model-picker.js";
 import { mount as mountOnboarding } from "./onboarding.js";
+import { mount as mountHome } from "./home.js";
 import { createCommander } from "./commands.js";
 import { mountStatus, ACTIVE_KEY } from "./status.js";
 import { mountStateTick } from "./state-tick.js";
@@ -27,6 +28,11 @@ import { applyBoot, wrapRouter } from "./deeplink.js";
 import { mount as mountTabs, wrapTabsRouter } from "./tabs.js";
 import { mount as mountNotify } from "./notify-ui.js";
 import { invoke as bridgeInvoke, note as bridgeNote, applyTheme, setLocale } from "./app-bridge.js";
+import { createHistory } from "./history.js";
+
+// One session-history recorder for the whole window. Rail, tab, home and palette
+// all funnel through openSession; travel reopens without feeding the recorder.
+export const sessionHistory = createHistory();
 
 const byId = (id) => document.getElementById(id);
 const listeners = new Set();
@@ -57,9 +63,10 @@ async function refreshSessions() {
 	if (sessions) ctx.state.set("sessions", sessions);
 }
 
-async function openSession(id) {
+async function openSession(id, options = {}) {
 	const opened = await invoke("session.open", { id });
 	if (!opened) return;
+	if (options.record !== false) sessionHistory.record(id);
 	controls.notify?.disarm?.();
 	controls.tabs?.add(id);
 	// session.open already drew the replayed items. Ask for the log's tail so the
@@ -71,6 +78,11 @@ async function openSession(id) {
 	ctx.state.set("queue", opened.queue ?? []);
 	ctx.state.set("activeId", id);
 	controls.poll.start(id, at);
+}
+
+function travel(direction) {
+	const id = direction === "back" ? sessionHistory.back() : sessionHistory.forward();
+	if (id) void openSession(id, { record: false });
 }
 
 export async function boot() {
@@ -99,8 +111,10 @@ export async function boot() {
 	searchBar.hidden = true;
 	byId("transcript").parentNode.insertBefore(searchBar, byId("transcript"));
 	controls.search = mountSearch(searchBar, ctx);
-	mountTranscript(byId("transcript"), ctx);
+	controls.search.isOpen = () => !searchBar.hidden;
+	controls.transcript = mountTranscript(byId("transcript"), ctx);
 	mountOnboarding(byId("onboarding-host"), ctx);
+	mountHome(byId("home-host"), ctx);
 	mountQueueStrip(byId("queue-strip"), ctx);
 	mountComposer(byId("composer"), ctx);
 	controls.jobs = mountJobs(byId("jobs-host"), ctx);
@@ -121,6 +135,7 @@ export async function boot() {
 	const debugHost = byId("debug-host");
 	if (debugHost) controls.debug = mountDebugBar(debugHost, ctx);
 	controls.app = byId("app");
+	controls.history = { back: () => travel("back"), forward: () => travel("forward") };
 	mountKeys(document, ctx, controls);
 	router = createCommander({
 		ctx,
