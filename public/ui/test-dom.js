@@ -29,6 +29,14 @@ export function make(tag) {
 			contains(c) {
 				return node.className.split(/\s+/).includes(c);
 			},
+			toggle(c, force) {
+				const set = new Set(node.className.split(/\s+/).filter(Boolean));
+				const want = force === undefined ? !set.has(c) : Boolean(force);
+				if (want) set.add(c);
+				else set.delete(c);
+				node.className = [...set].join(" ");
+				return want;
+			},
 		},
 		append(...kids) {
 			for (const kid of kids) {

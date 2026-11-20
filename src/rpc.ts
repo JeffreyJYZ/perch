@@ -90,10 +90,6 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 			if (!worktree) throw new Error("session.new needs a worktree");
 			return sessions.create(worktree, basename(worktree));
 		},
-		// Each item carries its log seq so a message's Fork button can cut there.
-		"session.open": (args) => openWithSeq(text(args, "id")),
-		"session.fork": (args) =>
-			forkSession(text(args, "id"), args.seq, (sessionId) => loop.running(sessionId)),
 		"session.rename": (args) => {
 			sessions.rename(text(args, "id"), text(args, "title"));
 			return true;

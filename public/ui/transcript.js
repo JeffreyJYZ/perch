@@ -64,6 +64,9 @@ export function mount(root, ctx) {
 		if (gap <= TAIL_EPSILON) following = true;
 		else if (gap > viewport) following = false;
 		button.hidden = !streaming() || following || gap <= viewport;
+		// A hairline fade only when there is content above the fold, so the first line of a
+		// fresh transcript is never dimmed.
+		if (typeof root.scrollTop === "number") root.classList.toggle("is-scrolled", root.scrollTop > 2);
 		if (following) toTail();
 	}
 	root.addEventListener("scroll", sync);
