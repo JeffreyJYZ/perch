@@ -8,6 +8,8 @@ import { AgentLoop } from "./agent/loop.ts";
 import { SessionBus } from "./agent/loop/events.ts";
 import { listModels, streamChat, type Wire } from "./agent/provider.ts";
 import { PermissionGate } from "./agent/permission.ts";
+import { readMcpServers } from "./agent/mcp/config.ts";
+import { McpHost } from "./agent/mcp/host.ts";
 import { createToolRegistry } from "./agent/tools/index.ts";
 import type { ToolExecutor } from "./agent/tools/types.ts";
 import { COMMANDS, type Decision } from "./protocol.ts";
@@ -23,6 +25,7 @@ export interface RpcDeps {
 	gate?: PermissionGate;
 	loop?: AgentLoop;
 	tools?: ToolExecutor;
+	mcp?: McpHost;
 	apiKey?: () => string;
 	pick?: () => Promise<{ path: string | null }>;
 }
@@ -55,10 +58,18 @@ export function registerCommands(deps: RpcDeps = {}): void {
 	const bus = deps.bus ?? new SessionBus(sessions);
 	const gate = deps.gate ?? new PermissionGate(bus);
 	const tools = deps.tools ?? createToolRegistry();
+	// MCP notes are transcript lines, not tool errors. They land in every open session and in the
+	// backend log, so a server that will not start is named once without failing anybody's turn.
+	const note = (line: string): void => {
+		console.log(`  mcp    ${line}`);
+		for (const meta of sessions.list()) bus.emit(meta.id, { type: "note", text: line });
+	};
+	const mcp = deps.mcp ?? new McpHost(tools, { note });
 	const wire = defaultWire(deps.apiKey ?? (() => ""));
 	const loop =
 		deps.loop ??
-		new AgentLoop({ bus, gate, tools, stream: streamChat, wire });
+		new AgentLoop({ bus, gate, tools: mcp, stream: streamChat, wire });
+	void mcp.reconcile(readMcpServers());
 	const handlers: Record<(typeof COMMANDS)[number], Handler> = {
 		"session.list": () => sessions.list(),
 		"session.new": (args) => {
@@ -116,11 +127,15 @@ export function registerCommands(deps: RpcDeps = {}): void {
 			if (theme === "dark" || theme === "light") patch.theme = theme;
 			const key = text(args, "apiKey");
 			if (key) patch.apiKey = key;
-			return settings.save(patch);
+			const saved = settings.save(patch);
+			// The pane is written later; this wave reloads the configured servers on every save.
+			void mcp.reconcile(readMcpServers());
+			return saved;
 		},
 		"model.list": async () => await listModels(wire()),
 		"worktree.pick": async () =>
 			deps.pick ? await deps.pick() : { path: null },
 	};
 	for (const name of COMMANDS) app.command(name, handlers[name]);
+	if (typeof app.on === "function") app.on("before-quit", () => mcp.close());
 }

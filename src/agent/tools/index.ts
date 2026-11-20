@@ -4,6 +4,8 @@ import { register as registerBash } from "./bash.ts";
 import { register as registerPatch } from "./patch.ts";
 import { register as registerFs } from "./fs-register.ts";
 import { register as registerWebTodo } from "./web-todo-register.ts";
+import { register as registerSkill } from "./skill.ts";
+import { register as registerExecute } from "./execute.ts";
 
 /** All built-in tools, in the order the model sees them. */
 export function createToolRegistry(): ToolRegistry {
@@ -12,5 +14,7 @@ export function createToolRegistry(): ToolRegistry {
 	registerPatch(registry);
 	registerFs(registry);
 	registerWebTodo(registry);
+	registerSkill(registry);
+	registerExecute(registry);
 	return registry;
 }
