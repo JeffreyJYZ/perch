@@ -70,6 +70,7 @@ const call = async (args: Record<string, unknown>): Promise<Record<string, unkno
 
 /** The durable edge: a name added to COMMANDS without a handler fails this immediately. */
 test("every command the page may call has a registered handler", () => {
+	expect(COMMANDS).toContain("schedule");
 	for (const name of COMMANDS) {
 		expect(commands.has(name), `${name} is in COMMANDS but has no handler`).toBe(true);
 	}
@@ -155,6 +156,15 @@ test("settings.save validates MCP entries by field and keeps the stored list int
 		expect(() => save({ mcpServers: servers })).toThrow(refusal);
 	}
 	expect((await current()).mcpServers).toHaveLength(1);
+});
+
+test("settings.save keeps the pane's server flag across unrelated saves", async () => {
+	await save({ server: true });
+	expect((await current()).server).toBe(true);
+	await save({ theme: "light" });
+	expect((await current()).server).toBe(true);
+	await save({ server: false });
+	expect((await current()).server).toBe(false);
 });
 
 test("settings.save carries a chord table through to settings.get", async () => {

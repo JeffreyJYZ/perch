@@ -25,6 +25,7 @@
  * - `compact {id}` → `{ ok: true, text }` — folds the oldest exchanges once
  * - `undo {id}` → `{ ok: true, restored, removed, note }` or `{ ok: false, reason }`
  * - `jobs {op, id?, maxChars?}` → `{ ok, jobs }`, `{ ok, output }` or `{ ok, killedPid }`
+ * - `schedule {op, id?, when?, prompt?, session?}` → `{ ok, entries }`, `{ ok, id }` or `{ ok: false, reason }`
  * - `unread.list` → `{ [id]: count }` — events after the seen cursor, per session
  * - `unread.seen {id}` → the cursor now marked seen
  */
@@ -49,6 +50,7 @@ export const COMMANDS = [
 	"compact",
 	"undo",
 	"jobs",
+	"schedule",
 	"unread.list",
 	"unread.seen",
 ] as const;

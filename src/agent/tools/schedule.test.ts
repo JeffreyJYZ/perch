@@ -6,6 +6,7 @@ import { resetDataDir, setDataDir } from "../../store/paths.ts";
 import { REFUSAL } from "../schedule/limits.ts";
 import { Scheduler, setActiveScheduler } from "../schedule/scheduler.ts";
 import { ScheduleStore } from "../schedule/store.ts";
+import { createToolRegistry } from "./index.ts";
 import { ToolRegistry } from "./registry.ts";
 import { register, scheduleTool } from "./schedule.ts";
 import type { ToolContext } from "./types.ts";
@@ -42,6 +43,10 @@ afterEach(() => {
 	setActiveScheduler(undefined);
 	resetDataDir();
 	rmSync(dir, { recursive: true, force: true });
+});
+
+test("the loop is offered the tool through the real registry", () => {
+	expect(createToolRegistry().names()).toContain("schedule");
 });
 
 test("the tool registers once under its own name", () => {

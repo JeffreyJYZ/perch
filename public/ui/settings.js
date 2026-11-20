@@ -2,6 +2,7 @@
 import { mount as mountMcp } from "./mcp-pane.js";
 import { mount as mountKeybinds } from "./keybinds-pane.js";
 import { apply as applyTheme, fontRefusal, FONT_MAX, FONT_MIN } from "./theme.js";
+import { serverField } from "./server-field.js";
 
 function msg(e) {
 	if (e == null) return "request failed";
@@ -67,6 +68,8 @@ export function mount(root, ctx) {
 	}
 	themeWrap.append(themeLabel, theme);
 
+	const server = serverField();
+
 	const fontWrap = document.createElement("div");
 	fontWrap.className = "field";
 	const fontLabel = document.createElement("label");
@@ -107,7 +110,7 @@ export function mount(root, ctx) {
 	save.textContent = "Save settings";
 
 	const keys = mountKeybinds(ctx);
-	form.append(title, base.wrap, modelWrap, themeWrap, fontWrap, keyWrap, keys.element, note, save);
+	form.append(title, base.wrap, modelWrap, themeWrap, server.wrap, fontWrap, keyWrap, keys.element, note, save);
 	root.append(form);
 
 	function fillModels() {
@@ -132,6 +135,7 @@ export function mount(root, ctx) {
 		if (chosen && document.activeElement !== modelSelect) modelSelect.value = s.model || chosen;
 		if (document.activeElement !== modelInput) modelInput.value = s.model || "";
 		if (document.activeElement !== theme) theme.value = s.theme === "light" ? "light" : "dark";
+		if (document.activeElement !== server.input) server.input.checked = s.server === true;
 		if (document.activeElement !== font) font.value = s.fontSize == null ? "" : String(s.fontSize);
 		keyState.textContent = s.keyStored
 			? "API key: a key is stored. The value is never shown; paste a new one to replace it."
@@ -171,6 +175,7 @@ export function mount(root, ctx) {
 			baseUrl,
 			model,
 			theme: theme.value === "light" ? "light" : "dark",
+			server: server.input.checked === true,
 			fontSize: rawFont, // "" clears; the store clamps and notes an out-of-range value
 			keybinds: keys.read(),
 		};

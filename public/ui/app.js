@@ -7,6 +7,7 @@ import { mount as mountTranscript } from "./transcript.js";
 import { mount as mountSearch } from "./search.js";
 import { mount as mountKeys } from "./keys.js";
 import { mount as mountJobs } from "./jobs.js";
+import { mount as mountSchedule } from "./schedule.js";
 import { mount as mountSessionMenu } from "./session-menu.js";
 import { mount as mountComposer } from "./composer.js";
 import { mount as mountMeter } from "./meter.js";
@@ -131,6 +132,7 @@ export async function boot() {
 	mountTranscript(byId("transcript"), ctx);
 	mountComposer(byId("composer"), ctx);
 	controls.jobs = mountJobs(byId("jobs-host"), ctx);
+	controls.schedule = mountSchedule(byId("schedule-host"), ctx);
 	mountApproval(byId("approval-host"), ctx);
 	mountSettings(byId("settings"), ctx);
 	controls.settings = {

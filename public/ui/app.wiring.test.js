@@ -19,6 +19,7 @@ const HOST_IDS = [
 	"approval-host",
 	"composer",
 	"jobs-host",
+	"schedule-host",
 	"banner",
 	"stream-line",
 	"turn-state",
@@ -44,6 +45,7 @@ function harness() {
 		nodes["approval-host"],
 		nodes.composer,
 		nodes["jobs-host"],
+		nodes["schedule-host"],
 		nodes.banner,
 		nodes["stream-line"],
 	);
@@ -85,6 +87,18 @@ function harness() {
 						keybinds: { chords: {}, refusals: [] },
 					};
 				}
+				if (name === "schedule" && args?.op === "list") {
+					return {
+						entries: [
+							{
+								id: "sched-a",
+								session: "a",
+								prompt: "check build",
+								dueAt: Date.now() + 120_000,
+							},
+						],
+					};
+				}
 				if (name === "model.list" || name === "session.list") return [];
 				return undefined;
 			},
@@ -118,6 +132,25 @@ test("the jobs host is mounted and draws a row for one background job", async ()
 		expect(h.calls.some(([ns, name, args]) => ns === "app" && name === "jobs" && args?.op === "list")).toBe(
 			true,
 		);
+	} finally {
+		h.restore();
+	}
+});
+
+test("the schedule host is mounted and draws a due row from the schedule command", async () => {
+	const h = harness();
+	try {
+		expect(page).toContain('id="schedule-host"');
+		await boot();
+		await Bun.sleep(0);
+		const host = h.nodes["schedule-host"];
+		expect(find(host, "schedule-panel")).not.toBeNull();
+		const row = find(host, "schedule-row");
+		expect(textOf(row)).toContain("check build");
+		expect(textOf(row)).toContain("in 2m");
+		expect(
+			h.calls.some(([ns, name, args]) => ns === "app" && name === "schedule" && args?.op === "list"),
+		).toBe(true);
 	} finally {
 		h.restore();
 	}

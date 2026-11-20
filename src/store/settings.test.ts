@@ -112,6 +112,15 @@ test("an untouched save leaves the file byte-identical", () => {
 	expect(readFileSync(settingsPath(), "utf8")).toBe(before);
 });
 
+test("server is off by default, toggles, and survives an unrelated save", () => {
+	expect(read().server).toBe(false);
+	expect(save({ server: true }).server).toBe(true);
+	expect(JSON.parse(readFileSync(settingsPath(), "utf8")).server).toBe(true);
+	expect(save({ model: "m2" }).server).toBe(true);
+	expect(save({ server: false }).server).toBe(false);
+	expect("server" in JSON.parse(readFileSync(settingsPath(), "utf8"))).toBe(false);
+});
+
 test("font size is stored only when set and read back", () => {
 	const size = (FONT_MIN + FONT_MAX) / 2;
 	const saved = save({ fontSize: size });

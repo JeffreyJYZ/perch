@@ -4,7 +4,7 @@
  */
 import { basename } from "node:path";
 import { app as defaultApp, type App } from "crust";
-import { capture, forgetSnapshot } from "./agent/git/snapshot.ts";
+import { forgetSnapshot } from "./agent/git/snapshot.ts";
 import { restore } from "./agent/git/restore.ts";
 import { compactSession } from "./agent/loop/compact.ts";
 import { SessionBus } from "./agent/loop/events.ts";
@@ -16,9 +16,10 @@ import { McpHost } from "./agent/mcp/host.ts";
 import { createToolRegistry } from "./agent/tools/index.ts";
 import type { ToolExecutor } from "./agent/tools/types.ts";
 import { COMMANDS, type Decision } from "./protocol.ts";
-import { attachmentsFrom } from "./rpc/attachments.ts";
 import { diffCommand } from "./rpc/diff.ts";
 import { extraCommands, type DelegatedCommands } from "./rpc/extra.ts";
+import { promptCommand } from "./rpc/prompt.ts";
+import { configureScheduler, scheduleCommand } from "./rpc/schedule.ts";
 import { persistServers, settingsView, validateServers } from "./store/mcp-servers.ts";
 import * as sessions from "./store/session.ts";
 import * as settings from "./store/settings.ts";
@@ -47,10 +48,6 @@ export interface RpcHandle {
 function text(args: Args, key: string): string {
 	const value = args[key];
 	return typeof value === "string" ? value : "";
-}
-
-function firstLine(value: string): string {
-	return value.split(/\r?\n/, 1)[0]?.trim().slice(0, 120) || "(untitled)";
 }
 
 function decisionOf(value: unknown): Decision {
@@ -105,18 +102,7 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 			sessions.remove(id);
 			return true;
 		},
-		prompt: async (args) => {
-			const id = text(args, "id");
-			const prompt = text(args, "text");
-			const attachments = attachmentsFrom(args.attachments);
-			const { meta, items } = sessions.open(id);
-			if (items.length === 0) sessions.rename(id, firstLine(prompt));
-			// The snapshot is a git tree object captured before the turn can touch the worktree.
-			const snap = await capture(meta.worktree, id);
-			if (!snap.ok) bus.emit(id, { type: "note", text: snap.reason });
-			loop.prompt({ session: id, text: prompt, worktree: meta.worktree, items, attachments });
-			return true;
-		},
+		prompt: (args) => promptCommand(args, { bus, loop }),
 		cancel: (args) => {
 			loop.cancel(text(args, "id"));
 			return true;
@@ -148,6 +134,8 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 			if (theme === "dark" || theme === "light") patch.theme = theme;
 			// Present means apply ("" clears through the store); absent means leave it alone.
 			if (typeof args.fontSize !== "undefined") patch.fontSize = args.fontSize;
+			// The pane's checkbox is a boolean; an absent field leaves the stored flag alone.
+			if (typeof args.server === "boolean") patch.server = args.server;
 			// A chord table is an object, so presence — not truthiness — is the signal.
 			if ("keybinds" in args) patch.keybinds = args.keybinds;
 			const key = text(args, "apiKey");
@@ -163,6 +151,7 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 		"model.list": async () => await listModels(wire()),
 		"worktree.pick": async () =>
 			deps.pick ? await deps.pick() : { path: null },
+		schedule: (args) => scheduleCommand(args),
 		diff: diffCommand,
 	};
 	// Sessions and jobs handlers come from extra.ts; COMMANDS alone gates the page.
@@ -187,5 +176,17 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 		if (!handler) throw new Error(`unknown command ${name}`);
 		return handler(args);
 	};
+	// One scheduler per process, armed here so a due entry takes the same prompt path as
+	// the page and the HTTP server. `note` logs: a deleted session has no bus to emit into.
+	configureScheduler({
+		dispatch: (session, text) => {
+			void promptCommand({ id: session, text }, { bus, loop }).catch((error) =>
+				console.log(`  schedule ${session}: ${String(error)}`),
+			);
+		},
+		sessionExists: (id) => sessions.list().some((meta) => meta.id === id),
+		note: (session, text) => console.log(`  schedule ${session}: ${text}`),
+		defaultSession: () => sessions.list()[0]?.id ?? "",
+	});
 	return { dispatch, bus, loop };
 }

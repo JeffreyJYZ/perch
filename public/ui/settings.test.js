@@ -130,6 +130,20 @@ test("font field shows the store's clamp line and never blocks the save", () => 
 	}
 });
 
+test("the server toggle rides every settings.save", () => {
+	const h = harness();
+	try {
+		mount(h.root, h.ctx);
+		const toggle = find(h.root, "Loopback server");
+		expect(toggle.checked).toBe(false);
+		toggle.checked = true;
+		h.root.children[0].fire("submit");
+		expect(h.calls[0]?.[1].server).toBe(true);
+	} finally {
+		h.restore();
+	}
+});
+
 test("chord edits ride the same settings.save as every other field", () => {
 	const h = harness();
 	try {

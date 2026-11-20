@@ -1,5 +1,5 @@
-// settings.json holds baseUrl, model, theme, (when set) fontSize and the keybind table. The key
-// never lands in the file or an event; `keyStored` is filled from the keychain on every read.
+// settings.json holds baseUrl, model, theme, (when set) fontSize, the keybind table and
+// `server`. The key never lands in the file or an event; `keyStored` comes from the keychain.
 // Chords are parsed and written by the one grammar in keymap.js, shared with the page.
 
 import { readFileSync } from "node:fs";
@@ -18,11 +18,13 @@ export interface KeybindsView {
 type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & {
 	fontSize?: number;
 	keybinds?: Record<string, string>;
+	server?: boolean;
 };
-/** The page sees fontSize only when it was set; absence means the CSS default of 14. */
+/** The page sees fontSize only when set; `server` is always present, off by default. */
 export type SettingsWithFont = Settings & {
 	fontSize?: number;
 	keybinds: KeybindsView;
+	server: boolean;
 };
 
 export const FONT_MIN = 10;
@@ -43,6 +45,8 @@ export interface SavePatch {
 	fontSize?: unknown;
 	/** Chord table. Present means apply; refused entries keep their defaults. */
 	keybinds?: unknown;
+	/** Present means set the flag; absent leaves the stored value alone. */
+	server?: unknown;
 }
 
 let noteFn: (text: string) => void = (text) => console.warn(`  settings  ${text}`);
@@ -91,6 +95,7 @@ export function read(): SettingsWithFont {
 		model: typeof stored.model === "string" ? stored.model : DEFAULT_SETTINGS.model,
 		theme: stored.theme === "light" || stored.theme === "dark" ? stored.theme : DEFAULT_SETTINGS.theme,
 		keyStored: keyStored(),
+		server: stored.server === true,
 		...(fontSize === undefined ? {} : { fontSize }),
 		keybinds: { chords: table.chords, refusals: table.refusals },
 	};
@@ -99,6 +104,7 @@ export function read(): SettingsWithFont {
 export function save(patch: SavePatch): SettingsWithFont {
 	const current = read();
 	const fontSize = "fontSize" in patch ? fontSizeOf(patch.fontSize) : current.fontSize;
+	const server = "server" in patch ? patch.server === true : current.server;
 	let keybinds = readStored().keybinds;
 	if ("keybinds" in patch) {
 		// Keep what was typed: read() resolves it again so a refusal survives a reopen. A refused
@@ -116,6 +122,7 @@ export function save(patch: SavePatch): SettingsWithFont {
 		baseUrl: typeof patch.baseUrl === "string" ? patch.baseUrl : current.baseUrl,
 		model: typeof patch.model === "string" ? patch.model : current.model,
 		theme: patch.theme === "light" || patch.theme === "dark" ? patch.theme : current.theme,
+		...(server ? { server } : {}),
 		...(fontSize === undefined ? {} : { fontSize }),
 		...(keybinds && Object.keys(keybinds).length > 0 ? { keybinds } : {}),
 	};
