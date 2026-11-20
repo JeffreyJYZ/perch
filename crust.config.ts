@@ -24,7 +24,10 @@ export default {
 			// The multi-window menu row parks window.create on the page; the page owns the plugin
 			// call because the window grant travels with its document, not with the backend.
 			{ name: "window", actions: ["window:create"] },
+			// The page posts turn-done notifications itself. Both actions are needed: the
+			// mount asks permission once, then each hidden boundary posts one notify.
+			{ name: "notification", actions: ["notification:notify", "notification:requestPermission"] },
 		],
-		grants: { main: ["app", "logging", "window"] },
+		grants: { main: ["app", "logging", "window", "notification"] },
 	},
 } satisfies CrustConfig;

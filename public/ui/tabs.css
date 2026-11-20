@@ -1,0 +1,74 @@
+/* One 30px row of session tabs above the transcript. Dark-first through the shared palette;
+   light is the same cascade with [data-theme="light"] tokens. Single row, scrolls on overflow. */
+
+.tab-strip {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  block-size: calc(30px * var(--scale));
+  min-block-size: calc(30px * var(--scale));
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-block-end: 1px solid var(--line);
+  scrollbar-width: none;
+}
+.tab-strip::-webkit-scrollbar { display: none; }
+
+.tab-strip .tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6px * var(--scale));
+  flex: none;
+  max-inline-size: calc(200px * var(--scale));
+  padding-inline: calc(10px * var(--scale));
+  border: 0;
+  border-inline-end: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: calc(12px * var(--scale));
+  line-height: 1;
+  cursor: pointer;
+}
+.tab-strip .tab:hover { background: var(--bg-hover); }
+.tab-strip .tab[aria-selected="true"] {
+  background: var(--bg-active);
+  color: var(--text-base);
+}
+/* Shape, not colour alone: the selected tab keeps a border in forced-colours mode. */
+.tab-strip .tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2px solid var(--accent);
+}
+
+.tab-label {
+  display: block;
+  max-inline-size: calc(160px * var(--scale));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-running {
+  flex: none;
+  inline-size: calc(6px * var(--scale));
+  block-size: calc(6px * var(--scale));
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.tab-close {
+  visibility: hidden;
+  flex: none;
+  color: var(--text-muted);
+  font-size: calc(14px * var(--scale));
+  line-height: 1;
+}
+.tab:hover .tab-close,
+.tab:focus-within .tab-close {
+  visibility: visible;
+}
+.tab-close:hover { color: var(--text-base); }

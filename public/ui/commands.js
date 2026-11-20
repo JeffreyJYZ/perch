@@ -1,7 +1,7 @@
 // ctx.command router. Every cross-module action passes through here; no lane
 // reaches into another lane's DOM or calls the bridge for a write directly.
 
-const SLASH = ["compact", "undo", "diff", "rename", "delete"];
+const SLASH = ["compact", "undo", "diff", "rename", "delete", "import"];
 const unknown = (name) => `no command named "${name}"; try compact, undo, diff, rename or delete`;
 
 /** Draw a command answer as a structured note in the transcript. */
@@ -127,6 +127,15 @@ export function createCommander({ ctx, invoke, note, controls, applyTheme, refre
 				const arg = m ? (m[2] ?? "").trim() : "";
 				if (!SLASH.includes(name)) {
 					answer(ctx, { text: unknown(name) });
+					return;
+				}
+				if (name === "import") {
+					// Import creates its own session, so it needs no active id. The one
+					// handler is the backend's session.import; its answer names the new id.
+					const result = await invoke("session.import", { path: arg });
+					if (result === undefined) return;
+					await refreshSessions();
+					answer(ctx, { text: `imported session "${result.id}"` });
 					return;
 				}
 				const id = active();

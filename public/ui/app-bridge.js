@@ -1,0 +1,50 @@
+// Bridge calls, transcript notes and the two document-wide appearance helpers. Split from
+// app.js so the boot list stays under the line cap; the only state here is what ctx carries.
+
+export function note(ctx, text) {
+  const items = [...(ctx.state?.get("items") ?? []), { kind: "note", text }];
+  ctx.state?.set("items", items);
+}
+
+export function refusedNote(ctx, text) {
+  const items = ctx.state?.get("items") ?? [];
+  const last = items[items.length - 1];
+  if (last?.kind === "note" && last.text === text) return;
+  note(ctx, text);
+}
+
+export async function invoke(ctx, name, args = {}, options = {}) {
+  try {
+    // The two-argument form is the app form: `invoke(name, args)` reaches `app.invoke`, which
+    // runs `app.command(name)`. Passing "app" as the first argument takes the *plugin* form
+    // instead and asks for `app.<name>`, a command no app registers — every call came back
+    // `unknown-command` while the bridge, the grants and the handlers were all fine.
+    return await window.crust.invoke(name, args);
+  } catch (error) {
+    const sentence = `${name} refused: ${error?.message ? String(error.message) : String(error)}`;
+    // Boot calls own their failure: one transcript note, never state.error, never #banner.
+    if (options.boot) {
+      refusedNote(ctx, sentence);
+      return undefined;
+    }
+    if (options.quiet) {
+      options.onFailure?.(sentence);
+      return undefined;
+    }
+    ctx.state?.patch({ error: sentence });
+    refusedNote(ctx, sentence);
+    return undefined;
+  }
+}
+
+export function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
+}
+
+export function setLocale() {
+  const locale = navigator.language;
+  document.documentElement.lang = locale;
+  document.documentElement.dir = /^(ar|ckb|dv|fa|he|ku|ps|sd|ug|ur|yi)(?:-|$)/i.test(locale)
+    ? "rtl"
+    : "ltr";
+}

@@ -33,12 +33,12 @@ async function withDoc(fn) {
 test("a bare slash opens the list; filtering is literal", async () => {
 	await withDoc(() => {
 		const h = harness();
-		expect(NAMES).toEqual(["compact", "undo", "redo", "diff", "rename", "delete"]);
+		expect(NAMES).toEqual(["compact", "undo", "redo", "diff", "rename", "delete", "import"]);
 		expect(h.list.isOpen()).toBe(false);
 		h.ta.value = "/";
 		h.list.onInput();
 		expect(h.list.isOpen()).toBe(true);
-		expect(all(h.root, "cmd-row").length).toBe(6);
+		expect(all(h.root, "cmd-row").length).toBe(7);
 		expect(all(h.root, "cmd-row").map((r) => r.textContent)).toContain("/redo");
 		h.ta.value = "/di";
 		h.list.onInput();
@@ -94,5 +94,16 @@ test("the list stays closed while approval is waiting", async () => {
 		h.ta.value = "/";
 		h.list.onInput();
 		expect(h.list.isOpen()).toBe(false);
+	});
+});
+
+test("import is listed and picking it leaves a space for the path", async () => {
+	await withDoc(() => {
+		const h = harness();
+		h.ta.value = "/imp";
+		h.list.onInput();
+		expect(all(h.root, "cmd-row").map((r) => r.textContent)).toEqual(["/import"]);
+		h.ta.fire("keydown", { key: "Enter" });
+		expect(h.ta.value).toBe("/import ");
 	});
 });

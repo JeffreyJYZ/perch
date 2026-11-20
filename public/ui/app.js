@@ -23,6 +23,9 @@ import { mountStatus, ACTIVE_KEY } from "./status.js";
 import { mountStateTick } from "./state-tick.js";
 import { mountFilesRail } from "./file-tree.js";
 import { applyBoot, wrapRouter } from "./deeplink.js";
+import { mount as mountTabs, wrapTabsRouter } from "./tabs.js";
+import { mount as mountNotify } from "./notify-ui.js";
+import { invoke as bridgeInvoke, note as bridgeNote, applyTheme, setLocale } from "./app-bridge.js";
 
 const byId = (id) => document.getElementById(id);
 const listeners = new Set();
@@ -42,52 +45,10 @@ const ctx = {
 	state: null,
 };
 
-function note(text) {
-	const items = [...(ctx.state?.get("items") ?? []), { kind: "note", text }];
-	ctx.state?.set("items", items);
-}
-
-function refusedNote(text) {
-	const items = ctx.state?.get("items") ?? [];
-	const last = items[items.length - 1];
-	if (last?.kind === "note" && last.text === text) return;
-	note(text);
-}
+const note = (text) => bridgeNote(ctx, text);
 
 export async function invoke(name, args = {}, options = {}) {
-	try {
-		// The two-argument form is the app form: `invoke(name, args)` reaches `app.invoke`, which
-		// runs `app.command(name)`. Passing "app" as the first argument takes the *plugin* form
-		// instead and asks for `app.<name>`, a command no app registers — every call came back
-		// `unknown-command` while the bridge, the grants and the handlers were all fine.
-		return await window.crust.invoke(name, args);
-	} catch (error) {
-		const sentence = `${name} refused: ${error?.message ? String(error.message) : String(error)}`;
-		// Boot calls own their failure: one transcript note, never state.error, never #banner.
-		if (options.boot) {
-			refusedNote(sentence);
-			return undefined;
-		}
-		if (options.quiet) {
-			options.onFailure?.(sentence);
-			return undefined;
-		}
-		ctx.state?.patch({ error: sentence });
-		refusedNote(sentence);
-		return undefined;
-	}
-}
-
-function applyTheme(theme) {
-	document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
-}
-
-function setLocale() {
-	const locale = navigator.language;
-	document.documentElement.lang = locale;
-	document.documentElement.dir = /^(ar|ckb|dv|fa|he|ku|ps|sd|ug|ur|yi)(?:-|$)/i.test(locale)
-		? "rtl"
-		: "ltr";
+	return bridgeInvoke(ctx, name, args, options);
 }
 
 async function refreshSessions() {
@@ -98,6 +59,8 @@ async function refreshSessions() {
 async function openSession(id) {
 	const opened = await invoke("session.open", { id });
 	if (!opened) return;
+	controls.notify?.disarm?.();
+	controls.tabs?.add(id);
 	// session.open already drew the replayed items. Ask for the log's tail so the
 	// poll loop does not draw that history a second time; the stored cursor is a floor.
 	const tail = await invoke("poll", { id, cursor: Number.MAX_SAFE_INTEGER });
@@ -119,6 +82,8 @@ export async function boot() {
 	mountSessionMenu(byId("session-meta").parentNode, ctx);
 	// The Files rail is optional in the small test DOM; boot stays green without it.
 	controls.files = mountFilesRail(ctx, byId);
+	// The tab strip sits directly above the transcript. No host in the small test DOM: no strip.
+	controls.tabs = mountTabs(byId("tab-strip"), ctx, { openSession, stopPoll: () => controls.poll.stop() });
 	// The search bar is this lane's element: it lives directly above the transcript.
 	const searchBar = document.createElement("div");
 	searchBar.id = "search";
@@ -133,13 +98,10 @@ export async function boot() {
 	controls.schedule = mountSchedule(byId("schedule-host"), ctx);
 	mountApproval(byId("approval-host"), ctx);
 	mountSettings(byId("settings"), ctx);
+	const settingsPanel = byId("settings");
 	controls.settings = {
-		open: () => {
-			byId("settings").hidden = false;
-		},
-		close: () => {
-			byId("settings").hidden = true;
-		},
+		open: () => (settingsPanel.hidden = false),
+		close: () => (settingsPanel.hidden = true),
 	};
 	byId("settings-open").addEventListener("click", () => ctx.command("settings.open"));
 	byId("settings-close").addEventListener("click", () => ctx.command("settings.close"));
@@ -147,7 +109,6 @@ export async function boot() {
 	// surface to open; actions route back through the same commander as the buttons.
 	controls.palette = mountPalette(byId("palette-host"), ctx);
 	controls.modelPicker = mountModelPicker(byId("model-host"), ctx);
-	// The bar is optional in the small test DOM; boot stays green when the host is absent.
 	const debugHost = byId("debug-host");
 	if (debugHost) controls.debug = mountDebugBar(debugHost, ctx);
 	controls.app = byId("app");
@@ -162,8 +123,10 @@ export async function boot() {
 		openSession,
 	});
 	router = wrapRouter(router, { crust: window.crust, invoke, refreshSessions, openSession });
+	router = wrapTabsRouter(router, controls.tabs);
 	controls.stateTick = mountStateTick({ ctx, invoke, applyTheme });
 	mountStatus(ctx);
+	controls.notify = mountNotify(ctx);
 	mountMeter(byId("session-meta"), ctx);
 
 	if (!window.crust) {

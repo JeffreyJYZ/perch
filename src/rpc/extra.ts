@@ -12,6 +12,7 @@ import {
 	stats as sessionStats,
 	type ExportFormat,
 } from "../store/export.ts";
+import { importSession } from "../store/import.ts";
 import * as unread from "../store/unread.ts";
 
 /** Command names whose handlers live in this module or in allHandlers, not the inline literal. */
@@ -23,6 +24,7 @@ export type DelegatedCommands = Exclude<
 	| "session.open"
 	| "session.fork"
 	| "session.export"
+	| "session.import"
 	| "session.stats"
 	| "session.move"
 	| "file.list"
@@ -60,6 +62,7 @@ export function extraCommands(
 			forkSession(text(args, "id"), args.seq, (id) => loop.running(id)),
 		"session.export": (args) =>
 			exportSession(text(args, "id"), text(args, "format") as ExportFormat),
+		"session.import": (args) => importSession(text(args, "path")),
 		"session.stats": (args) => sessionStats(text(args, "id")),
 		"session.move": (args) => {
 			const id = text(args, "id");

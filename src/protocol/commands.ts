@@ -10,6 +10,7 @@
  * - `session.open {id}` → `{ meta: SessionMeta; items: Item[] }`
  * - `session.rename {id,title}` / `session.delete {id}` → `true`
  * - `session.export {id,format}` → `{ ok, path }` — markdown or json beside the log
+ * - `session.import {path}` → `{ ok, id }` — reads a json export into a fresh session; never overwrites
  * - `session.stats {id}` → turns, tool calls, failures and tokens
  * - `session.move {id,worktree}` → the updated `SessionMeta`
  * - `session.fork {id,seq}` → `{ ok, id }` — a new session holding events up to that message
@@ -44,6 +45,7 @@ export const COMMANDS = [
 	"session.rename",
 	"session.delete",
 	"session.export",
+	"session.import",
 	"session.stats",
 	"session.move",
 	"session.fork",

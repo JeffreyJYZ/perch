@@ -120,3 +120,15 @@ test("rename and delete act on the active session and say what they did", async 
 		expect(textOf(find(h.root, "tr-command"))).toContain('deleted session "s1"');
 	});
 });
+
+test("/import routes the path to session.import and the note names the new id", async () => {
+	await withDoc(async () => {
+		const h = harness({ "session.import": { ok: true, id: "20260101-000000-1" } });
+		await h.command("command.run", { text: "/import /tmp/export.json" });
+		expect(h.calls[0]).toEqual({
+			name: "session.import",
+			args: { path: "/tmp/export.json" },
+		});
+		expect(textOf(find(h.root, "tr-command"))).toContain('imported session "20260101-000000-1"');
+	});
+});

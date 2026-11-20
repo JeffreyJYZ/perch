@@ -47,6 +47,7 @@ test("the page can reach every command the handlers provide", () => {
 test("the page can invoke the sessions, jobs and unread commands", () => {
 	for (const name of [
 		"session.export",
+		"session.import",
 		"session.stats",
 		"session.move",
 		"jobs",

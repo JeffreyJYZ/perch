@@ -18,6 +18,7 @@
 		<link rel="stylesheet" href="/ui/palette.css" />
 		<link rel="stylesheet" href="/ui/model-picker.css" />
 		<link rel="stylesheet" href="/ui/debug-bar.css" />
+		<link rel="stylesheet" href="/ui/tabs.css" />
 	</head>
 	<body>
 		<div id="app" class="app" data-poll="idle">
@@ -44,7 +45,8 @@
 				</header>
 
 				<div id="onboarding-host" class="onboarding-host"></div>
-				<div id="transcript" class="transcript" tabindex="0"></div>
+				<div id="tab-strip" class="tab-strip" role="tablist" aria-label="Open sessions"></div>
+				<div id="transcript" class="transcript" tabindex="0" role="tabpanel" aria-label="Session transcript"></div>
 				<p id="stream-line" class="sr-only" aria-live="polite"></p>
 				<div id="approval-host" class="approval-host"></div>
 				<div id="queue-strip" class="queue-strip" aria-label="Queued prompts" hidden></div>

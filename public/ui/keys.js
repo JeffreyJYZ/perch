@@ -103,8 +103,24 @@ export function mount(target, ctx, controls) {
 				event.preventDefault?.();
 				controls?.debug?.toggle?.();
 				break;
-			default:
+			case "closeTab":
+				event.preventDefault?.();
+				ctx.command?.("tab.close");
 				break;
+			case "reopenTab":
+				event.preventDefault?.();
+				ctx.command?.("tab.reopen");
+				break;
+			default: {
+				// mod+1…9 come through as activateTab1…9. One branch keeps the switch
+				// from growing nine near-identical cases, and the index stays data.
+				const m = /^activateTab([1-9])$/.exec(action ?? "");
+				if (m) {
+					event.preventDefault?.();
+					ctx.command?.("tab.activate", { index: Number(m[1]) });
+				}
+				break;
+			}
 		}
 	}
 	target.addEventListener("keydown", keydown);
