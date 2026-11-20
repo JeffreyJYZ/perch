@@ -1,0 +1,67 @@
+// URL/body construction and the `/models` listing parser.
+
+import type { ModelInfo } from "../../protocol";
+import { ProviderError } from "./retry";
+
+type Obj = Record<string, unknown>;
+const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null;
+const str = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
+const num = (v: unknown): number | undefined =>
+	typeof v === "number" && v > 0 ? v : undefined;
+
+function rootUrl(base: string): string {
+	let root = base.trim();
+	while (root.endsWith("/")) root = root.slice(0, -1);
+	const suffix = "/chat/completions";
+	if (root.endsWith(suffix)) root = root.slice(0, -suffix.length);
+	while (root.endsWith("/")) root = root.slice(0, -1);
+	return root;
+}
+
+export function chatUrl(base: string): string {
+	return `${rootUrl(base)}/chat/completions`;
+}
+
+export function modelsUrl(base: string): string {
+	return `${rootUrl(base)}/models`;
+}
+
+export function requestBody(model: string, messages: unknown[], tools: unknown[]): string {
+	const body: Obj = {
+		model,
+		messages,
+		stream: true,
+		stream_options: { include_usage: true },
+	};
+	if (tools.length) body.tools = tools;
+	return JSON.stringify(body);
+}
+
+/** Parse `data[]` and/or `models[]` into sorted, deduplicated `ModelInfo[]`. */
+export function parseModels(body: string): ModelInfo[] {
+	let json: unknown;
+	try {
+		json = JSON.parse(body);
+	} catch {
+		throw new ProviderError("model list is not JSON");
+	}
+	if (!isObj(json)) throw new ProviderError("model list is not an object");
+	const raw = [
+		...(Array.isArray(json.data) ? json.data : []),
+		...(Array.isArray(json.models) ? json.models : []),
+	];
+	const found = new Map<string, ModelInfo>();
+	for (const entry of raw) {
+		if (!isObj(entry)) continue;
+		const id = (str(entry.id) ?? str(entry.name) ?? "").trim();
+		if (!id) continue;
+		let context = num(entry.context_length) ?? num(entry.context_window);
+		if (!context && isObj(entry.top_provider)) {
+			context = num(entry.top_provider.context_length);
+		}
+		const name = str(entry.name) ?? id;
+		const prev = found.get(id);
+		found.set(id, { id, name: prev?.name ?? name, context: prev?.context ?? context });
+	}
+	return [...found.values()].sort((a, b) => a.id.localeCompare(b.id));
+}

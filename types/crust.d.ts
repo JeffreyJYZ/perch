@@ -1,0 +1,47 @@
+// The crust surface this app uses.
+//
+// crust exports TypeScript rather than a `dist/`, so a plain check type-checks crust's own sources
+// too — and one of them trips the `Uint8Array` / `BodyInit` change in current DOM typings, which is
+// theirs to fix, not ours. Mapping the module here keeps `bun check` about this repo's code; the
+// real package still answers at runtime, and `crust doctor` and `crust build` prove the actual API
+// rather than a declaration.
+
+declare module "crust" {
+	export interface WindowConfig {
+		label: string;
+		url?: string;
+		width?: number;
+		height?: number;
+		minWidth?: number;
+		minHeight?: number;
+		title?: string;
+		material?: string;
+	}
+
+	export interface CrustConfig {
+		app: {
+			id: string;
+			name: string;
+			version: string;
+			icon?: string;
+			activate?: "always" | "first" | "never";
+		};
+		windows: WindowConfig[];
+		dev?: { url?: string; beforeDevCommand?: string };
+		build?: { assets?: string; beforeBuildCommand?: string; urlScheme?: string };
+		security?: {
+			capabilities?: { name: string; actions: string[] }[];
+			grants?: Record<string, string[]>;
+		};
+	}
+
+	export interface App {
+		command(name: string, handler: (args: Record<string, unknown>) => unknown | Promise<unknown>): void;
+		on(event: string, listener: (...args: unknown[]) => void): void;
+		invoke(name: string, args?: Record<string, unknown>): Promise<unknown>;
+		quit(): void;
+		run(): Promise<void>;
+	}
+
+	export const app: App;
+}

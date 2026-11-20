@@ -1,0 +1,126 @@
+/**
+ * The thirteen page commands. Every name comes from `protocol.ts`, so the page and the backend
+ * cannot drift; the loop, store and provider stay behind their own seams.
+ */
+import { basename } from "node:path";
+import { app as defaultApp, type App } from "crust";
+import { AgentLoop } from "./agent/loop.ts";
+import { SessionBus } from "./agent/loop/events.ts";
+import { listModels, streamChat, type Wire } from "./agent/provider.ts";
+import { PermissionGate } from "./agent/permission.ts";
+import { ToolRegistry } from "./agent/tools/registry.ts";
+import type { ToolExecutor } from "./agent/tools/types.ts";
+import { COMMANDS, type Decision } from "./protocol.ts";
+import * as sessions from "./store/session.ts";
+import * as settings from "./store/settings.ts";
+
+type Args = Record<string, unknown>;
+type Handler = (args: Args) => unknown | Promise<unknown>;
+
+export interface RpcDeps {
+	app?: App;
+	bus?: SessionBus;
+	gate?: PermissionGate;
+	loop?: AgentLoop;
+	tools?: ToolExecutor;
+	apiKey?: () => string;
+	pick?: () => Promise<{ path: string | null }>;
+}
+
+function text(args: Args, key: string): string {
+	const value = args[key];
+	return typeof value === "string" ? value : "";
+}
+
+function firstLine(value: string): string {
+	return value.split(/\r?\n/, 1)[0]?.trim().slice(0, 120) || "(untitled)";
+}
+
+function decisionOf(value: unknown): Decision {
+	return value === "once" || value === "session" || value === "reject" ? value : "reject";
+}
+
+function defaultWire(apiKey: () => string): () => Wire {
+	return () => {
+		const current = settings.read();
+		if (!current.baseUrl) throw new Error("provider base URL is not set");
+		const key = apiKey();
+		if (!key) throw new Error("provider key is not set");
+		return { baseUrl: current.baseUrl, apiKey: key, model: current.model };
+	};
+}
+
+export function registerCommands(deps: RpcDeps = {}): void {
+	const app = deps.app ?? defaultApp;
+	const bus = deps.bus ?? new SessionBus(sessions);
+	const gate = deps.gate ?? new PermissionGate(bus);
+	const tools = deps.tools ?? new ToolRegistry();
+	const wire = defaultWire(deps.apiKey ?? (() => ""));
+	const loop =
+		deps.loop ??
+		new AgentLoop({ bus, gate, tools, stream: streamChat, wire });
+	const handlers: Record<(typeof COMMANDS)[number], Handler> = {
+		"session.list": () => sessions.list(),
+		"session.new": (args) => {
+			const worktree = text(args, "worktree");
+			if (!worktree) throw new Error("session.new needs a worktree");
+			return sessions.create(worktree, basename(worktree));
+		},
+		"session.open": (args) => sessions.open(text(args, "id")),
+		"session.rename": (args) => {
+			sessions.rename(text(args, "id"), text(args, "title"));
+			return true;
+		},
+		"session.delete": (args) => {
+			loop.forget(text(args, "id"));
+			bus.clear(text(args, "id"));
+			sessions.remove(text(args, "id"));
+			return true;
+		},
+		prompt: (args) => {
+			const id = text(args, "id");
+			const prompt = text(args, "text");
+			const { meta, items } = sessions.open(id);
+			if (items.length === 0) sessions.rename(id, firstLine(prompt));
+			loop.prompt({ session: id, text: prompt, worktree: meta.worktree, items });
+			return true;
+		},
+		cancel: (args) => {
+			loop.cancel(text(args, "id"));
+			return true;
+		},
+		poll: (args) => {
+			const id = text(args, "id");
+			const raw = args.cursor;
+			const cursor = typeof raw === "number" && Number.isFinite(raw) ? Math.max(0, raw) : 0;
+			// A page that reloaded asks for the tail cursor first: poll with MAX_SAFE_INTEGER.
+			if (cursor >= Number.MAX_SAFE_INTEGER - 1) return { cursor: bus.cursor(id), events: [] };
+			return bus.since(id, Math.floor(cursor));
+		},
+		"permission.answer": (args) => {
+			const request = args.request;
+			if (typeof request !== "object" || request === null) return false;
+			const value = request as { id?: unknown; tool?: unknown };
+			const id = typeof value.id === "string" && value.id ? value.id : text(args, "id");
+			if (typeof value.tool !== "string") return false;
+			return loop.answer(id, { id, tool: value.tool }, decisionOf(args.decision));
+		},
+		"settings.get": () => settings.read(),
+		"settings.save": (args) => {
+			const patch: Parameters<typeof settings.save>[0] = {};
+			for (const key of ["baseUrl", "model"] as const) {
+				const value = text(args, key);
+				if (value) patch[key] = value;
+			}
+			const theme = args.theme;
+			if (theme === "dark" || theme === "light") patch.theme = theme;
+			const key = text(args, "apiKey");
+			if (key) patch.apiKey = key;
+			return settings.save(patch);
+		},
+		"model.list": async () => await listModels(wire()),
+		"worktree.pick": async () =>
+			deps.pick ? await deps.pick() : { path: null },
+	};
+	for (const name of COMMANDS) app.command(name, handlers[name]);
+}

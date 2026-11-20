@@ -1,16 +1,48 @@
 <!doctype html>
-<html>
+<html lang="en">
 	<head>
 		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="dark light" />
 		<title>perch-crust</title>
 		<link rel="stylesheet" href="/style.css" />
+		<link rel="stylesheet" href="/ui/sidebar.css" />
+		<link rel="stylesheet" href="/ui/transcript.css" />
+		<link rel="stylesheet" href="/ui/panels.css" />
 	</head>
 	<body>
-		<main>
-			<h1>perch-crust</h1>
-			<p id="answer">asking the backend…</p>
-			<p id="status">window.crust.invoke("greet", { name })</p>
-		</main>
-		<script src="/app.js"></script>
+		<div id="app" class="app" data-poll="idle">
+			<aside id="sidebar" class="sidebar" aria-label="Sessions">
+				<div class="sidebar-head">
+					<span class="eyebrow">Sessions</span>
+					<button id="settings-open" type="button">Settings</button>
+				</div>
+			</aside>
+
+			<main class="main">
+				<header class="main-head">
+					<div class="head-text">
+						<span class="eyebrow">Session</span>
+						<h1 id="session-title">No session</h1>
+						<p id="session-meta">Pick a folder to begin.</p>
+					</div>
+					<span id="turn-state" class="turn" data-running="false">idle</span>
+				</header>
+
+				<div id="transcript" class="transcript" tabindex="0"></div>
+				<p id="stream-line" class="sr-only" aria-live="polite"></p>
+				<div id="approval-host" class="approval-host"></div>
+				<div id="composer" class="composer-root"></div>
+				<p id="banner" class="banner" role="status" aria-live="polite"></p>
+			</main>
+
+			<section id="settings" class="settings-root" aria-label="Settings" hidden>
+				<div class="settings-head">
+					<span class="eyebrow">Settings</span>
+					<button id="settings-close" type="button">Close</button>
+				</div>
+			</section>
+		</div>
+		<script type="module" src="/ui/app.js"></script>
 	</body>
 </html>
