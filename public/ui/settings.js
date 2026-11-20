@@ -1,4 +1,6 @@
 // Settings. The API key is write-only: show only whether one is stored, never its value.
+import { mount as mountMcp } from "./mcp-pane.js";
+import { apply as applyTheme, FONT_MAX, FONT_MIN } from "./theme.js";
 
 function msg(e) {
 	if (e == null) return "request failed";
@@ -18,6 +20,18 @@ function field(text, placeholder, aria) {
 	input.setAttribute("aria-label", aria || text);
 	wrap.append(label, input);
 	return { wrap, input };
+}
+
+/** The line the store produces when it clamps; shown on the field instead of blocking the save. */
+function fontRefusal(raw) {
+	if (raw === "") return "";
+	const size = Number(raw);
+	if (!Number.isFinite(size)) {
+		return `Font size ${JSON.stringify(raw)} is not a number; using the default.`;
+	}
+	const drawn = Math.min(FONT_MAX, Math.max(FONT_MIN, size));
+	if (drawn === size) return "";
+	return `Font size ${size} outside ${FONT_MIN}–${FONT_MAX}; drawn at ${drawn}.`;
 }
 
 export function mount(root, ctx) {
@@ -64,6 +78,23 @@ export function mount(root, ctx) {
 	}
 	themeWrap.append(themeLabel, theme);
 
+	const fontWrap = document.createElement("div");
+	fontWrap.className = "field";
+	const fontLabel = document.createElement("label");
+	fontLabel.className = "field-label";
+	fontLabel.textContent = "Font size";
+	const font = document.createElement("input");
+	font.type = "number";
+	font.min = String(FONT_MIN);
+	font.max = String(FONT_MAX);
+	font.step = "1";
+	font.className = "field-input";
+	font.setAttribute("aria-label", `Font size (${FONT_MIN}–${FONT_MAX})`);
+	const fontHint = document.createElement("p");
+	fontHint.className = "field-hint";
+	fontHint.setAttribute("aria-live", "polite");
+	fontWrap.append(fontLabel, font, fontHint);
+
 	const keyWrap = document.createElement("div");
 	keyWrap.className = "field";
 	const keyLabel = document.createElement("label");
@@ -86,7 +117,7 @@ export function mount(root, ctx) {
 	save.type = "submit";
 	save.textContent = "Save settings";
 
-	form.append(title, base.wrap, modelWrap, themeWrap, keyWrap, note, save);
+	form.append(title, base.wrap, modelWrap, themeWrap, fontWrap, keyWrap, note, save);
 	root.append(form);
 
 	function fillModels() {
@@ -111,17 +142,22 @@ export function mount(root, ctx) {
 		if (chosen && document.activeElement !== modelSelect) modelSelect.value = s.model || chosen;
 		if (document.activeElement !== modelInput) modelInput.value = s.model || "";
 		if (document.activeElement !== theme) theme.value = s.theme === "light" ? "light" : "dark";
+		if (document.activeElement !== font) font.value = s.fontSize == null ? "" : String(s.fontSize);
 		keyState.textContent = s.keyStored
 			? "API key: a key is stored. The value is never shown; paste a new one to replace it."
 			: "API key: none stored. Paste a key and save to add one.";
 	}
 
-	function act(patch, fail) {
+	function act(patch, fail, after) {
 		note.textContent = "";
 		try {
-			Promise.resolve(ctx.command("settings.save", patch)).catch((e) => {
-				note.textContent = fail + " — " + msg(e);
-			});
+			void Promise.resolve(ctx.command("settings.save", patch))
+				.then(() => {
+					if (after) after();
+				})
+				.catch((e) => {
+					note.textContent = fail + " — " + msg(e);
+				});
 		} catch (e) {
 			note.textContent = fail + " — " + msg(e);
 		}
@@ -139,9 +175,19 @@ export function mount(root, ctx) {
 			note.textContent = "Model: choose or type a model id.";
 			return;
 		}
-		const patch = { baseUrl, model, theme: theme.value === "light" ? "light" : "dark" };
+		const rawFont = font.value.trim();
+		fontHint.textContent = fontRefusal(rawFont);
+		const patch = {
+			baseUrl,
+			model,
+			theme: theme.value === "light" ? "light" : "dark",
+			fontSize: rawFont, // "" clears; the store clamps and notes an out-of-range value
+		};
 		if (key.value) patch.apiKey = key.value;
-		act(patch, "Settings: save failed");
+		act(patch, "Settings: save failed", () => {
+			const saved = ctx.state.settings;
+			if (saved) applyTheme(saved.theme, saved.fontSize);
+		});
 		key.value = ""; // never keep the secret in the field
 		note.textContent = note.textContent || "Settings: saved.";
 	}
@@ -149,4 +195,5 @@ export function mount(root, ctx) {
 	form.addEventListener("submit", submit);
 	ctx.subscribe(render);
 	render();
+	mountMcp(form, ctx);
 }

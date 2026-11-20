@@ -1,0 +1,123 @@
+import { expect, test } from "bun:test";
+import { mount } from "./composer.js";
+
+function make(tag) {
+	return {
+		tagName: tag,
+		children: [],
+		listeners: {},
+		className: "",
+		textContent: "",
+		hidden: false,
+		value: "",
+		classList: { add() {}, remove() {} },
+		append(...kids) {
+			this.children.push(...kids);
+		},
+		replaceChildren(...kids) {
+			this.children = kids;
+		},
+		setAttribute(key, value) {
+			this[key] = value;
+		},
+		addEventListener(type, fn) {
+			(this.listeners[type] ||= []).push(fn);
+		},
+		fire(type, event = {}) {
+			for (const fn of this.listeners[type] || []) fn({ preventDefault() {}, ...event });
+		},
+		click() {
+			this.fire("click");
+		},
+	};
+}
+
+function find(node, className) {
+	if (node.className === className) return node;
+	for (const child of node.children || []) {
+		const hit = find(child, className);
+		if (hit) return hit;
+	}
+	return null;
+}
+
+function harness(models) {
+	const root = make("div");
+	const sent = [];
+	const ctx = {
+		state: {
+			turn: "idle",
+			approval: null,
+			activeId: "s1",
+			get: (key) => ({ settings: { model: "acme/vision" }, models })[key],
+		},
+		subscribe() {},
+		command(name, args) {
+			sent.push({ name, args });
+		},
+	};
+	mount(root, ctx);
+	return { root, sent, form: find(root, "composer"), input: root.children[0].children[1].children[1] };
+}
+
+const file = (name, type, size, bytes = "QUJD") => ({ name, type, size, bytes });
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+class FakeReader {
+	readAsDataURL(input) {
+		this.result = `data:${input.type};base64,${input.bytes}`;
+		queueMicrotask(() => this.onload?.());
+	}
+}
+
+test("file input, chips and a vision model: submit carries base64 attachments", async () => {
+	const previousDocument = globalThis.document;
+	const previousReader = globalThis.FileReader;
+	globalThis.document = { createElement: make };
+	globalThis.FileReader = FakeReader;
+	try {
+		const models = [{ id: "acme/vision", vision: true }];
+		const { root, sent, form, input } = harness(models);
+		expect(find(root, "attach-pick").textContent).toBe("Attach image");
+		input.files = [file("shot.png", "image/png", 4)];
+		input.fire("change");
+		await settle();
+		const chip = find(root, "attach-chip");
+		expect(chip).not.toBeNull();
+		expect(find(chip, "attach-chip").children[0].src).toBe("data:image/png;base64,QUJD");
+		const ta = find(root, "composer-input");
+		ta.value = "look";
+		form.fire("submit");
+		expect(sent[0].name).toBe("prompt.send");
+		expect(sent[0].args.attachments).toEqual([
+			{ name: "shot.png", mediaType: "image/png", bytes: "QUJD" },
+		]);
+		expect(find(root, "attach-chip")).toBeNull();
+	} finally {
+		globalThis.document = previousDocument;
+		globalThis.FileReader = previousReader;
+	}
+});
+
+test("unsupported file and no-vision model both refuse before any command", async () => {
+	const previousDocument = globalThis.document;
+	const previousReader = globalThis.FileReader;
+	globalThis.document = { createElement: make };
+	globalThis.FileReader = FakeReader;
+	try {
+		const { root, sent, form, input } = harness([]);
+		input.files = [file("bad.svg", "image/svg+xml", 4)];
+		input.fire("change");
+		expect(find(root, "control-note").textContent).toContain("unsupported image type");
+		input.files = [file("shot.png", "image/png", 4)];
+		input.fire("change");
+		await settle();
+		find(root, "composer-input").value = "look";
+		form.fire("submit");
+		expect(sent.length).toBe(0);
+		expect(find(root, "control-note").textContent).toContain('"acme/vision" does not state it');
+	} finally {
+		globalThis.document = previousDocument;
+		globalThis.FileReader = previousReader;
+	}
+});

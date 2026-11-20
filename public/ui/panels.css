@@ -37,6 +37,50 @@
 	padding-top: 6px;
 }
 
+.composer-attachments {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding-top: 6px;
+}
+
+.attach-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.attach-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	border: 1px solid var(--line);
+	padding: 2px 4px;
+	font: calc(11px * var(--scale))/1.4 var(--mono);
+	color: var(--faint);
+}
+
+.attach-chip img {
+	width: 28px;
+	height: 28px;
+	object-fit: cover;
+}
+
+.attach-chip button {
+	border: 0;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+	font-size: 14px;
+	line-height: 1;
+}
+
+.composer.dragging {
+	outline: 1px dashed var(--accent);
+	outline-offset: -2px;
+}
+
 .approval-host:has(.approval:not([hidden])) {
 	border-top: 1px solid var(--accent);
 	padding: 12px 22px 0;

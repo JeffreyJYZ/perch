@@ -47,8 +47,9 @@ export function createCommander({ ctx, invoke, note, controls, applyTheme, refre
 					note("No session open. Create one before sending.");
 					return;
 				}
-				if (typeof payload.text !== "string" || payload.text.trim() === "") return;
-				const ok = await invoke("prompt", { id, text: payload.text });
+				const text = typeof payload.text === "string" ? payload.text : "";
+				if (!text.trim() && !(payload.attachments || []).length) return;
+				const ok = await invoke("prompt", { id, text, attachments: payload.attachments });
 				if (ok !== undefined) {
 					ctx.state.set("streamLine", "");
 					controls.poll.wake();

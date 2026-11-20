@@ -1,4 +1,8 @@
 // Prompt box. Enter sends, Shift+Enter newline, Esc clears the draft then cancels a running turn.
+// Images ride below the text: file button or drag-drop, a chip per image with a remove control,
+// then base64 attachments on the prompt.send payload.
+
+import { acceptFiles, visionRefusal } from "./attach.js";
 
 function msg(e) {
 	if (e == null) return "request failed";
@@ -8,7 +12,6 @@ function msg(e) {
 export function mount(root, ctx) {
 	const form = document.createElement("form");
 	form.className = "composer";
-
 	const label = document.createElement("label");
 	label.className = "label";
 	label.textContent = "Prompt";
@@ -17,9 +20,24 @@ export function mount(root, ctx) {
 	ta.rows = 3;
 	label.append(ta);
 
+	const attachRow = document.createElement("div");
+	attachRow.className = "composer-attachments";
+	const file = document.createElement("input");
+	file.type = "file";
+	file.accept = "image/png,image/jpeg,image/gif,image/webp";
+	file.multiple = true;
+	file.hidden = true;
+	const pick = document.createElement("button");
+	pick.type = "button";
+	pick.className = "attach-pick";
+	pick.textContent = "Attach image";
+	const chips = document.createElement("div");
+	chips.className = "attach-chips";
+	attachRow.append(pick, file, chips);
+
 	const hint = document.createElement("p");
 	hint.className = "composer-hint";
-	hint.textContent = "Enter send · Shift+Enter newline · Esc clears the draft; Esc again cancels a running turn";
+	hint.textContent = "Enter send · Shift+Enter newline · drop images here · Esc clears the draft; Esc again cancels a running turn";
 	const note = document.createElement("p");
 	note.className = "control-note";
 	note.setAttribute("aria-live", "polite");
@@ -34,46 +52,87 @@ export function mount(root, ctx) {
 	stop.textContent = "Stop";
 	stop.hidden = true;
 	bar.append(send, stop);
-
-	form.append(label, hint, note, bar);
+	form.append(label, attachRow, hint, note, bar);
 	root.append(form);
 
+	const pending = { attachments: [], loading: 0 };
+	const setNote = (text) => {
+		note.textContent = text;
+	};
 	function running() {
 		return ctx.state.turn === "running";
 	}
 	function waiting() {
-		return !!ctx.state.approval; // the approval card owns the keyboard while up
+		return !!ctx.state.approval;
 	}
 	function act(name, args, fail) {
-		note.textContent = "";
+		setNote("");
 		try {
 			Promise.resolve(ctx.command(name, args)).catch((e) => {
-				note.textContent = fail + " — " + msg(e);
+				setNote(fail + " — " + msg(e));
 			});
 		} catch (e) {
-			note.textContent = fail + " — " + msg(e);
+			setNote(fail + " — " + msg(e));
+		}
+	}
+	function drawChips() {
+		chips.replaceChildren();
+		for (const a of pending.attachments) {
+			const chip = document.createElement("span");
+			chip.className = "attach-chip";
+			const img = document.createElement("img");
+			img.src = `data:${a.mediaType};base64,${a.bytes}`;
+			img.alt = a.name;
+			const name = document.createElement("span");
+			name.textContent = a.name;
+			const remove = document.createElement("button");
+			remove.type = "button";
+			remove.textContent = "×";
+			remove.setAttribute("aria-label", `Remove ${a.name}`);
+			remove.addEventListener("click", () => {
+				pending.attachments = pending.attachments.filter((x) => x !== a);
+				update();
+			});
+			chip.append(img, name, remove);
+			chips.append(chip);
 		}
 	}
 	function update() {
-		send.disabled = ta.value.trim().length === 0 || running() || waiting();
+		drawChips();
+		send.disabled =
+			(ta.value.trim().length === 0 && pending.attachments.length === 0) ||
+			running() ||
+			waiting() ||
+			pending.loading > 0;
 		send.textContent = waiting() ? "Waiting for approval" : "Send";
 		stop.hidden = !running() || waiting();
 	}
+	const takeFiles = (files) => acceptFiles(files, pending, setNote, update);
 
 	function submit() {
 		if (waiting()) return;
 		const text = ta.value.trim();
-		if (!text) {
-			note.textContent = "Prompt: write something before sending.";
+		if (!text && pending.attachments.length === 0) {
+			setNote("Prompt: write something or attach an image before sending.");
 			return;
 		}
 		const id = ctx.state.activeId;
 		if (!id) {
-			note.textContent = "Prompt: open a session first.";
+			setNote("Prompt: open a session first.");
 			return;
 		}
+		if (pending.attachments.length) {
+			const refusal = visionRefusal(ctx.state.get("settings")?.model, ctx.state.get("models"));
+			if (refusal) {
+				setNote(refusal);
+				return;
+			}
+		}
+		const args = { id, text };
+		if (pending.attachments.length) args.attachments = pending.attachments.slice();
 		ta.value = "";
-		act("prompt.send", { id, text }, "Prompt: not sent");
+		pending.attachments = [];
+		act("prompt.send", args, "Prompt: not sent");
 		update();
 	}
 
@@ -81,7 +140,7 @@ export function mount(root, ctx) {
 		if (waiting()) return;
 		const id = ctx.state.activeId;
 		if (!id) {
-			note.textContent = "Stop: no active session.";
+			setNote("Stop: no active session.");
 			return;
 		}
 		act("prompt.cancel", { id }, "Stop: could not cancel the turn");
@@ -94,8 +153,9 @@ export function mount(root, ctx) {
 			submit();
 		} else if (ev.key === "Escape") {
 			ev.preventDefault();
-			if (ta.value.length) {
+			if (ta.value.length || pending.attachments.length) {
 				ta.value = "";
+				pending.attachments = [];
 				note.textContent = "Prompt: draft cleared.";
 				update();
 			} else if (running()) {
@@ -109,6 +169,21 @@ export function mount(root, ctx) {
 
 	ta.addEventListener("input", update);
 	ta.addEventListener("keydown", onKey);
+	pick.addEventListener("click", () => file.click());
+	file.addEventListener("change", () => {
+		takeFiles(file.files);
+		file.value = "";
+	});
+	form.addEventListener("dragover", (ev) => {
+		ev.preventDefault();
+		form.classList.add("dragging");
+	});
+	form.addEventListener("dragleave", () => form.classList.remove("dragging"));
+	form.addEventListener("drop", (ev) => {
+		ev.preventDefault();
+		form.classList.remove("dragging");
+		takeFiles(ev.dataTransfer?.files);
+	});
 	form.addEventListener("submit", (ev) => {
 		ev.preventDefault();
 		submit();

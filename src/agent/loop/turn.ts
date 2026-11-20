@@ -1,7 +1,9 @@
 /** One prompt, one turn: capped rounds, a closing report, and exactly one finish. */
-import type { Item } from "../../protocol.ts";
+import type { Item, ModelInfo } from "../../protocol.ts";
+import { listModels } from "../provider.ts";
 import type { PermissionGate } from "../permission.ts";
 import type { ToolExecutor } from "../tools/types.ts";
+import { compactMessages, takeForcedCompact } from "./compact.ts";
 import type { SessionBus } from "./events.ts";
 import { assistantWithTools, itemsToMessages, STEP_LIMIT } from "./messages.ts";
 import { round, type Stream, type Wire } from "./round.ts";
@@ -23,6 +25,9 @@ export interface TurnDeps {
 	signal: AbortSignal;
 	finish: (cancelled: boolean) => void;
 	maxRounds?: number;
+	/** A known window skips the listing. Tests inject one or `listModels`; short turns skip both. */
+	contextWindow?: number;
+	listModels?: (wire: Wire) => Promise<ModelInfo[]>;
 }
 
 export async function runTurn(deps: TurnDeps): Promise<void> {
@@ -30,6 +35,28 @@ export async function runTurn(deps: TurnDeps): Promise<void> {
 	const messages = itemsToMessages(deps.items);
 	messages.push({ role: "user", content: deps.text });
 	deps.bus.emit(deps.session, { type: "item", item: { kind: "user", text: deps.text } });
+
+	// Fold before the first request, never mid-turn: one fold, one note, recent tail untouched.
+	// Only a bare first prompt skips the listing: there is no earlier exchange to fold yet.
+	const forced = takeForcedCompact(deps.session);
+	let contextWindow = deps.contextWindow;
+	if (!forced && contextWindow === undefined && messages.length > 1) {
+		try {
+			const current = deps.wire();
+			const listed = await (deps.listModels ?? listModels)(current);
+			contextWindow = listed.find((entry) => entry.id === current.model)?.context;
+		} catch {
+			// No listing means no stated window; forced folds still proceed below.
+		}
+	}
+	if (forced || (contextWindow !== undefined && contextWindow > 0)) {
+		const folded = compactMessages(messages, { contextWindow, force: forced });
+		if (folded.happened) {
+			messages.splice(0, messages.length, ...folded.messages);
+			if (!forced) deps.bus.emit(deps.session, { type: "note", text: folded.note });
+		}
+	}
+
 	let finished = false;
 	const finish = (cancelled: boolean): void => {
 		if (finished) return;

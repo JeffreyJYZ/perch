@@ -4,10 +4,13 @@
  */
 import { basename } from "node:path";
 import { app as defaultApp, type App } from "crust";
-import { AgentLoop } from "./agent/loop.ts";
+import { capture, forgetSnapshot } from "./agent/git/snapshot.ts";
+import { restore } from "./agent/git/restore.ts";
 import { diffPath, fileDiff, mergeDiffs } from "./agent/git/diff.ts";
 import { writtenPaths } from "./agent/git/last-turn.ts";
+import { compactSession } from "./agent/loop/compact.ts";
 import { SessionBus } from "./agent/loop/events.ts";
+import { AgentLoop } from "./agent/loop.ts";
 import { listModels, streamChat, type Wire } from "./agent/provider.ts";
 import { PermissionGate } from "./agent/permission.ts";
 import { readMcpServers } from "./agent/mcp/config.ts";
@@ -15,6 +18,7 @@ import { McpHost } from "./agent/mcp/host.ts";
 import { createToolRegistry } from "./agent/tools/index.ts";
 import type { ToolExecutor } from "./agent/tools/types.ts";
 import { COMMANDS, type Decision } from "./protocol.ts";
+import { persistServers, settingsView, validateServers } from "./store/mcp-servers.ts";
 import * as sessions from "./store/session.ts";
 import * as settings from "./store/settings.ts";
 
@@ -72,7 +76,8 @@ export function registerCommands(deps: RpcDeps = {}): void {
 		deps.loop ??
 		new AgentLoop({ bus, gate, tools: mcp, stream: streamChat, wire });
 	void mcp.reconcile(readMcpServers());
-	const handlers: Record<(typeof COMMANDS)[number], Handler> = {
+	// compact and undo are supplied by allHandlers below, not by this literal.
+	const handlers: Record<Exclude<(typeof COMMANDS)[number], "compact" | "undo">, Handler> = {
 		"session.list": () => sessions.list(),
 		"session.new": (args) => {
 			const worktree = text(args, "worktree");
@@ -85,16 +90,21 @@ export function registerCommands(deps: RpcDeps = {}): void {
 			return true;
 		},
 		"session.delete": (args) => {
-			loop.forget(text(args, "id"));
-			bus.clear(text(args, "id"));
-			sessions.remove(text(args, "id"));
+			const id = text(args, "id");
+			forgetSnapshot(id);
+			loop.forget(id);
+			bus.clear(id);
+			sessions.remove(id);
 			return true;
 		},
-		prompt: (args) => {
+		prompt: async (args) => {
 			const id = text(args, "id");
 			const prompt = text(args, "text");
 			const { meta, items } = sessions.open(id);
 			if (items.length === 0) sessions.rename(id, firstLine(prompt));
+			// The snapshot is a git tree object captured before the turn can touch the worktree.
+			const snap = await capture(meta.worktree, id);
+			if (!snap.ok) bus.emit(id, { type: "note", text: snap.reason });
 			loop.prompt({ session: id, text: prompt, worktree: meta.worktree, items });
 			return true;
 		},
@@ -118,7 +128,7 @@ export function registerCommands(deps: RpcDeps = {}): void {
 			if (typeof value.tool !== "string") return false;
 			return loop.answer(id, { id, tool: value.tool }, decisionOf(args.decision));
 		},
-		"settings.get": () => settings.read(),
+		"settings.get": () => settingsView(),
 		"settings.save": (args) => {
 			const patch: Parameters<typeof settings.save>[0] = {};
 			for (const key of ["baseUrl", "model"] as const) {
@@ -127,12 +137,17 @@ export function registerCommands(deps: RpcDeps = {}): void {
 			}
 			const theme = args.theme;
 			if (theme === "dark" || theme === "light") patch.theme = theme;
+			// Present means apply ("" clears through the store); absent means leave it alone.
+			if (typeof args.fontSize !== "undefined") patch.fontSize = args.fontSize;
 			const key = text(args, "apiKey");
 			if (key) patch.apiKey = key;
-			const saved = settings.save(patch);
-			// The pane is written later; this wave reloads the configured servers on every save.
+			// Validate first: a bad entry must not disturb the stored server list.
+			const servers = "mcpServers" in args ? validateServers(args.mcpServers) : readMcpServers();
+			settings.save(patch);
+			persistServers(servers);
+			// One apply path: every save reloads the configured servers into the running host.
 			void mcp.reconcile(readMcpServers());
-			return saved;
+			return settingsView();
 		},
 		"model.list": async () => await listModels(wire()),
 		"worktree.pick": async () =>
@@ -165,6 +180,21 @@ export function registerCommands(deps: RpcDeps = {}): void {
 			return mergeDiffs(results);
 		},
 	};
-	for (const name of COMMANDS) app.command(name, handlers[name]);
+	// Entries other lanes own the behaviour for. They stay dormant until their names land in
+	// COMMANDS (image lane owns protocol.ts this wave); the strict type above still guards the core.
+	const allHandlers = {
+		...handlers,
+		compact: (args: Args) =>
+			compactSession(text(args, "id"), {
+				open: sessions.open,
+				note: (id, text) => bus.emit(id, { type: "note", text }),
+			}),
+		undo: async (args: Args) => {
+			const id = text(args, "id");
+			if (!id) return { ok: false, reason: "undo needs a session id" };
+			return await restore(id, loop.running(id));
+		},
+	};
+	for (const name of COMMANDS) app.command(name, allHandlers[name]);
 	if (typeof app.on === "function") app.on("before-quit", () => mcp.close());
 }

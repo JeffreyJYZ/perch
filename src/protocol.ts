@@ -104,6 +104,55 @@ export interface ModelInfo {
 	context?: number;
 	/** Per-token prices, when the provider states them. Absent means no money. */
 	pricing?: { prompt?: number; completion?: number };
+	/** Absent means the provider did not state vision support, so images must be refused. */
+	vision?: boolean;
+}
+
+/** An image attached to a prompt. `bytes` is base64, no `data:` prefix. */
+export interface Attachment {
+	name: string;
+	mediaType: string;
+	bytes: string;
+}
+
+/** Page and backend enforce the same caps before any request leaves. */
+export const ATTACHMENT_LIMITS = { bytes: 10 * 1024 * 1024, files: 4 } as const;
+
+/** Types the composer accepts; anything else gets a refusal naming the file. */
+export const IMAGE_MEDIA_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"] as const;
+
+export function isImageMediaType(value: string): boolean {
+	return (IMAGE_MEDIA_TYPES as readonly string[]).includes(value);
+}
+
+export function dataUrl(a: Attachment): string {
+	return `data:${a.mediaType};base64,${a.bytes}`;
+}
+
+/** One OpenAI-compatible image content part. */
+export function imagePart(a: Attachment): { type: "image_url"; image_url: { url: string } } {
+	return { type: "image_url", image_url: { url: dataUrl(a) } };
+}
+
+/** Text alone, or text plus image parts in order. */
+export function promptContent(text: string, attachments: readonly Attachment[] = []) {
+	if (attachments.length === 0) return text;
+	return [{ type: "text" as const, text }, ...attachments.map(imagePart)];
+}
+
+/** Refusal when the selected model's provider did not state vision support. */
+export function visionRefusal(model: string): string {
+	return `Images need a model whose provider states vision support; "${model}" does not state it.`;
+}
+
+/** Reads one raw provider model entry; undefined means vision was not stated. */
+export function statedVision(raw: unknown): boolean | undefined {
+	if (typeof raw !== "object" || raw === null) return undefined;
+	const entry = raw as Record<string, unknown>;
+	if (typeof entry.vision === "boolean") return entry.vision;
+	const list = entry.input_modalities ?? entry.modalities;
+	if (Array.isArray(list)) return list.some((v) => v === "image" || v === "image_url");
+	return undefined;
 }
 
 /**
@@ -113,7 +162,8 @@ export interface ModelInfo {
  * - `session.new {worktree}` → `SessionMeta`
  * - `session.open {id}` → `{ meta: SessionMeta; items: Item[] }`
  * - `session.rename {id,title}` / `session.delete {id}` → `true`
- * - `prompt {id,text}` → `true` — the turn starts and its events arrive by polling
+ * - `prompt {id,text,attachments?}` → `true` — attachments are `{name,mediaType,bytes}`; the turn
+ *   starts and its events arrive by polling
  * - `cancel {id}` → `true`
  * - `poll {id,cursor}` → `Poll`
  * - `permission.answer {id,request,decision}` → `true`
@@ -122,6 +172,8 @@ export interface ModelInfo {
  * - `model.list` → `ModelInfo[]`
  * - `worktree.pick` → `{ path: string | null }` — the native folder picker
  * - `diff {id,path?}` → `{ ok, files: [{ path, diff }], truncated? }` or `{ ok: false, reason }`
+ * - `compact {id}` → `{ ok: true, text }` — folds the oldest exchanges once
+ * - `undo {id}` → `{ ok: true, restored, removed, note }` or `{ ok: false, reason }`
  */
 export const COMMANDS = [
 	"session.list",
@@ -138,6 +190,8 @@ export const COMMANDS = [
 	"model.list",
 	"worktree.pick",
 	"diff",
+	"compact",
+	"undo",
 ] as const;
 
 /** The name the page passes to `window.crust.invoke`. */

@@ -110,3 +110,49 @@ test("a path arg narrows to one file and refuses a file outside the turn", async
 		reason: 'refusing path "../escape.txt": resolves outside worktree',
 	});
 });
+
+const save = (args: Record<string, unknown>): Record<string, unknown> =>
+	commands.get("settings.save")?.(args) as Record<string, unknown>;
+const current = async (): Promise<Record<string, unknown>> =>
+	(await commands.get("settings.get")?.({})) as Record<string, unknown>;
+
+test("settings.save passes fontSize through when present and leaves it when absent", async () => {
+	await save({ fontSize: 24 });
+	expect((await current()).fontSize).toBe(20); // clamped, never a refused save
+	await save({ theme: "light" });
+	expect((await current()).fontSize).toBe(20);
+	await save({ fontSize: "" });
+	expect("fontSize" in (await current())).toBe(false); // empty clears
+});
+
+test("settings.save validates MCP entries by field and keeps the stored list intact", async () => {
+	await save({ mcpServers: [{ name: "alpha", transport: "stdio", command: "npx alpha" }] });
+	expect((await current()).mcpServers).toHaveLength(1);
+	const cases: [unknown, string][] = [
+		[[{ name: "", transport: "stdio", command: "x" }], 'MCP server "name": enter a name.'],
+		[
+			[
+				{ name: "alpha", transport: "stdio", command: "x" },
+				{ name: "alpha", transport: "stdio", command: "y" },
+			],
+			'MCP server "name": duplicate name "alpha".',
+		],
+		[[{ name: "beta", transport: "stdio" }], 'MCP server "command": a Local server needs a command.'],
+		[
+			[{ name: "beta", transport: "http", url: "ftp://x" }],
+			'MCP server "url": a Remote server needs an http(s) URL.',
+		],
+	];
+	for (const [servers, refusal] of cases) {
+		expect(() => save({ mcpServers: servers })).toThrow(refusal);
+	}
+	expect((await current()).mcpServers).toHaveLength(1);
+});
+
+test("settings.save preserves the MCP list on an unrelated save", async () => {
+	await save({ mcpServers: [{ name: "alpha", transport: "http", url: "https://x.test/mcp" }] });
+	await save({ model: "provider/model" });
+	expect((await current()).mcpServers).toEqual([
+		{ name: "alpha", transport: "http", url: "https://x.test/mcp" },
+	]);
+});
