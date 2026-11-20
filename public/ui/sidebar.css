@@ -15,6 +15,20 @@
 	padding: 12px;
 }
 
+/* Settings lives at the foot of the rail: three tabs plus a label do not fit one 248px row,
+   and a footer never competes with the session list for width. */
+.sidebar-foot {
+	margin-top: auto;
+	padding: 8px 12px;
+	border-top: 1px solid var(--line);
+}
+
+.sidebar-foot button {
+	font-size: calc(11px * var(--scale));
+	padding: 2px 6px;
+	color: var(--text-muted);
+}
+
 .sidebar-head button { font-size: calc(11px * var(--scale)); padding: 2px 6px; color: var(--text-muted); }
 
 .sidebar-tools {
