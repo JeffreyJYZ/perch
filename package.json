@@ -1,0 +1,13 @@
+{
+	"name": "perch-crust",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "crust dev",
+		"build": "crust build"
+	},
+	"dependencies": {
+		"crust": "github:JeffreyJYZ/crust#v0.2.2"
+	}
+}

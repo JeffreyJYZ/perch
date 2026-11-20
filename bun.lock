@@ -1,0 +1,17 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "perch-crust",
+      "dependencies": {
+        "crust": "github:JeffreyJYZ/crust#v0.2.2",
+      },
+    },
+  },
+  "packages": {
+    "cac": ["cac@7.1.0", "", {}, "sha512-LMDU/U2yA4IPIY8KT0NsNPWEYZvAMkbgyspxJ6btJaYV+WMDOHAZCmB0lsTObiHaRS1V/ztKAl7+TSkTqXyeoA=="],
+
+    "crust": ["crust@github:JeffreyJYZ/crust#8e79a85", { "dependencies": { "cac": "^7.1.0" }, "bin": { "crust": "src/cli/index.ts" } }, "JeffreyJYZ-crust-8e79a85", "sha512-L07MAl3XoDzVPg+TT7IoJoEA4ukhcvamZi0ZuW2QIb9RI8/lA5uVe8HXJhPoBVqipKt5nvXRSbdE/9eMPLK11Q=="],
+  }
+}
