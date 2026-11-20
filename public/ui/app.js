@@ -46,13 +46,17 @@ function refusedNote(text) {
 	note(text);
 }
 
-async function invoke(name, args = {}) {
+export async function invoke(name, args = {}, options = {}) {
 	try {
 		return await window.crust.invoke("app", name, args);
 	} catch (error) {
-		const message = error?.message ? String(error.message) : String(error);
-		ctx.state?.patch({ error: `${name} refused: ${message}` });
-		refusedNote(`${name} refused: ${message}`);
+		const sentence = `${name} refused: ${error?.message ? String(error.message) : String(error)}`;
+		if (options.quiet) {
+			options.onFailure?.(sentence);
+			return undefined;
+		}
+		ctx.state?.patch({ error: sentence });
+		refusedNote(sentence);
 		return undefined;
 	}
 }

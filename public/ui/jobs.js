@@ -1,6 +1,7 @@
 // Jobs lane: a small panel over the process-wide job registry. Refreshed on the page's event
 // stream (any transcript or turn change) plus a slow tick so a job that finishes between turns
 // still updates. Stop sends the backend's own kill command; no local process state lives here.
+import { failureSentence, mountPanelError } from "./panel-error.js";
 
 const REFRESH_MS = 1500;
 
@@ -36,37 +37,61 @@ export function mount(root, ctx) {
 	const list = document.createElement("div");
 	list.className = "jobs-list";
 	el.append(head, list);
+	const error = mountPanelError(el);
 	if (root) root.appendChild(el);
 
 	let stopped = false;
 	let busy = false;
 	let timer = null;
+	let failed = false;
+	const onFailure = (sentence) => {
+		failed = true;
+		error.show(sentence);
+		el.hidden = false;
+	};
 
 	async function kill(id) {
-		await ctx.invoke("jobs", { op: "kill", id });
-		await refresh();
+		error.clear();
+		failed = false;
+		try {
+			const answer = await ctx.invoke("jobs", { op: "kill", id }, { quiet: true, onFailure });
+			if (stopped || failed) return;
+			if (answer !== undefined) await refresh();
+		} catch (cause) {
+			if (!stopped) onFailure(failureSentence("jobs", cause));
+		}
 	}
 
 	async function refresh() {
 		if (stopped || busy) return;
 		busy = true;
+		failed = false;
 		try {
-			const answer = await ctx.invoke("jobs", { op: "list" });
-			if (stopped) return;
+			const answer = await ctx.invoke("jobs", { op: "list" }, { quiet: true, onFailure });
+			if (stopped || failed) return;
+			error.clear();
 			const all = Array.isArray(answer?.jobs) ? answer.jobs : [];
 			el.hidden = all.length === 0;
 			list.replaceChildren(...all.map((job) => row(job, kill)));
 			head.textContent = `Jobs (${all.filter((job) => job.running).length} running)`;
+		} catch (cause) {
+			if (!stopped) onFailure(failureSentence("jobs", cause));
 		} finally {
 			busy = false;
 		}
 	}
 
 	const unsubscribe = ctx.subscribe((keys) => {
-		if (keys.includes("items") || keys.includes("turn") || keys.includes("jobs")) void refresh();
+		if (keys.includes("items") || keys.includes("turn") || keys.includes("jobs")) {
+			error.clear(); // an event is permission to try once more
+			void refresh();
+		}
 	});
 	if (typeof globalThis.setInterval === "function") {
-		timer = globalThis.setInterval(() => void refresh(), REFRESH_MS);
+		// A refusal stops the 1.5 s tick; only an event or a user action restarts it.
+		timer = globalThis.setInterval(() => {
+			if (!error.refused) void refresh();
+		}, REFRESH_MS);
 		if (typeof timer?.unref === "function") timer.unref();
 	}
 

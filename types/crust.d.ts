@@ -44,4 +44,16 @@ declare module "crust" {
 	}
 
 	export const app: App;
+
+	/** The app-side structured logger: same file, level filter and redaction as crust's own lines. */
+	export interface AppLogger {
+		trace(message: string, fields?: Record<string, unknown>): void;
+		debug(message: string, fields?: Record<string, unknown>): void;
+		info(message: string, fields?: Record<string, unknown>): void;
+		warn(message: string, fields?: Record<string, unknown>): void;
+		error(message: string, fields?: Record<string, unknown>): void;
+		tag(name: string): AppLogger;
+	}
+	export const log: AppLogger;
+	export function createLog(tag?: string): AppLogger;
 }

@@ -1,6 +1,7 @@
 // OpenAI-compatible streaming chat client. No dependency beyond the platform's
 // `fetch`; the API key is sent as a bearer header and never logged or returned.
 
+import { log } from "../log.ts";
 import type { ModelInfo } from "../protocol";
 import {
 	abortableSleep,
@@ -64,6 +65,8 @@ export async function* streamChat(
 			} catch {
 				/* the status is enough */
 			}
+			// Status and a short body only: no bearer header, no prompt, no full response.
+			log.warn("provider non-2xx", { status: response.status, body: errorBody.slice(0, 256) });
 			const failure = new ProviderError(`provider ${response.status}`, response.status, errorBody);
 			const decision = decideRetry({
 				attempt,
@@ -175,6 +178,8 @@ export async function listModels(
 		headers: requestHeaders(wire.apiKey, "application/json"),
 	});
 	if (!response.ok) {
+		const body = (await response.text()).slice(0, 256);
+		log.warn("provider non-2xx", { status: response.status, body });
 		throw new ProviderError(`model list ${response.status}`, response.status);
 	}
 	return parseModels(await response.text());

@@ -4,14 +4,29 @@ import { mount } from "./jobs.js";
 
 function harness(initial) {
 	const previous = globalThis.document;
+	const previousInterval = globalThis.setInterval;
+	const previousClear = globalThis.clearInterval;
 	globalThis.document = { createElement: make };
+	const timers = [];
+	globalThis.setInterval = (fn) => {
+		timers.push(fn);
+		return timers.length;
+	};
+	globalThis.clearInterval = () => {};
 	let jobs = initial;
+	let failing = false;
 	const calls = [];
 	const listeners = new Set();
 	const ctx = {
-		invoke: async (name, args) => {
-			calls.push([name, args]);
-			if (name === "jobs" && args.op === "list") return { jobs };
+		invoke: async (name, args, options) => {
+			calls.push([name, args, options]);
+			if (name === "jobs" && args.op === "list") {
+				if (failing) {
+					options?.onFailure?.("jobs refused: gate shut");
+					return undefined;
+				}
+				return { jobs };
+			}
 			if (name === "jobs" && args.op === "kill") {
 				jobs = jobs.map((job) => (job.id === args.id ? { ...job, running: false, exitCode: null } : job));
 				return { ok: true };
@@ -31,8 +46,20 @@ function harness(initial) {
 		calls,
 		listeners,
 		emit: (keys) => ctx.emit(keys),
-		setJobs: (next) => { jobs = next; },
-		restore: () => { globalThis.document = previous; },
+		fail: (value) => {
+			failing = value;
+		},
+		tick: () => {
+			for (const fn of timers) fn();
+		},
+		setJobs: (next) => {
+			jobs = next;
+		},
+		restore: () => {
+			globalThis.document = previous;
+			globalThis.setInterval = previousInterval;
+			globalThis.clearInterval = previousClear;
+		},
 	};
 }
 
@@ -83,6 +110,50 @@ test("an empty registry hides the panel; a transcript event refreshes it", async
 		await Bun.sleep(0);
 		expect(panel.element.hidden).toBe(false);
 		expect(textOf(panel.element)).toContain("exit 7");
+		panel.stop();
+	} finally {
+		h.restore();
+	}
+});
+
+test("ten failing polls draw one replaced line; the tick stops until an event", async () => {
+	const h = harness([running]);
+	try {
+		const panel = mount(make("div"), h.ctx);
+		await Bun.sleep(0);
+		h.fail(true);
+		for (let i = 0; i < 10; i++) await panel.refresh();
+		const lines = all(panel.element, "jobs-error");
+		expect(lines.length).toBe(1);
+		expect(lines[0].textContent).toBe("jobs refused: gate shut");
+		expect(panel.element.hidden).toBe(false);
+		const before = h.calls.length;
+		for (let i = 0; i < 10; i++) h.tick();
+		await Bun.sleep(0);
+		expect(h.calls.length).toBe(before);
+		panel.stop();
+	} finally {
+		h.restore();
+	}
+});
+
+test("a healthy event clears the panel line, and a rejection never escapes refresh", async () => {
+	const h = harness([running]);
+	try {
+		const panel = mount(make("div"), h.ctx);
+		await Bun.sleep(0);
+		h.fail(true);
+		await panel.refresh();
+		expect(all(panel.element, "jobs-error").length).toBe(1);
+		h.fail(false);
+		h.emit(["items"]);
+		await Bun.sleep(0);
+		expect(all(panel.element, "jobs-error").length).toBe(0);
+		h.ctx.invoke = async () => {
+			throw new Error("boom");
+		};
+		await panel.refresh();
+		expect(textOf(panel.element)).toContain("jobs refused: boom");
 		panel.stop();
 	} finally {
 		h.restore();

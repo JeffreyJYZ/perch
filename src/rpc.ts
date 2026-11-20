@@ -16,6 +16,7 @@ import { McpHost } from "./agent/mcp/host.ts";
 import { createToolRegistry } from "./agent/tools/index.ts";
 import type { ToolExecutor } from "./agent/tools/types.ts";
 import { COMMANDS, type Decision } from "./protocol.ts";
+import { createDispatch } from "./rpc/dispatch.ts";
 import { diffCommand } from "./rpc/diff.ts";
 import { extraCommands, type DelegatedCommands } from "./rpc/extra.ts";
 import { promptCommand } from "./rpc/prompt.ts";
@@ -43,6 +44,7 @@ export interface RpcHandle {
 	dispatch: (name: string, args?: Args) => unknown | Promise<unknown>;
 	bus: SessionBus;
 	loop: AgentLoop;
+	count: number;
 }
 
 function text(args: Args, key: string): string {
@@ -169,18 +171,15 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 			return await restore(id, loop.running(id));
 		},
 	};
-	for (const name of COMMANDS) app.command(name, allHandlers[name]);
+	const dispatch = createDispatch(allHandlers);
+	// The page goes through the same wrapper as the scheduler and the HTTP routes.
+	for (const name of COMMANDS) app.command(name, (args) => dispatch(name, args));
 	if (typeof app.on === "function") app.on("before-quit", () => mcp.close());
-	const dispatch = (name: string, args: Args = {}): unknown | Promise<unknown> => {
-		const handler = allHandlers[name as keyof typeof allHandlers];
-		if (!handler) throw new Error(`unknown command ${name}`);
-		return handler(args);
-	};
 	// One scheduler per process, armed here so a due entry takes the same prompt path as
 	// the page and the HTTP server. `note` logs: a deleted session has no bus to emit into.
 	configureScheduler({
 		dispatch: (session, text) => {
-			void promptCommand({ id: session, text }, { bus, loop }).catch((error) =>
+			void Promise.resolve(dispatch("prompt", { id: session, text })).catch((error) =>
 				console.log(`  schedule ${session}: ${String(error)}`),
 			);
 		},
@@ -188,5 +187,5 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 		note: (session, text) => console.log(`  schedule ${session}: ${text}`),
 		defaultSession: () => sessions.list()[0]?.id ?? "",
 	});
-	return { dispatch, bus, loop };
+	return { dispatch, bus, loop, count: COMMANDS.length };
 }

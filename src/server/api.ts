@@ -2,6 +2,7 @@
  * A second transport onto the same store and loop. It binds loopback on a random port, writes
  * its token at 0600, and removes that file when stopped. A bind failure is one note, not a crash.
  */
+import { errorLine, log } from "../log.ts";
 import type { SessionMeta } from "../protocol.ts";
 import { getDataDir } from "../store/paths.ts";
 import { handle, type Dispatch } from "./routes.ts";
@@ -35,7 +36,8 @@ export function startServer(deps: ServerDeps): ServerHandle | undefined {
 			fetch: (req) => handle(req, { dispatch: deps.dispatch, list: deps.list, token }),
 		});
 		const port = server.port ?? deps.port ?? 0;
-		writeServerFile(token, port, dataDir);
+		const path = writeServerFile(token, port, dataDir);
+		log.info("server bound", { port, path });
 		return {
 			token,
 			port,
@@ -48,6 +50,7 @@ export function startServer(deps: ServerDeps): ServerHandle | undefined {
 			},
 		};
 	} catch (error) {
+		errorLine("server bind", error);
 		note(`could not bind ${hostname}: ${error instanceof Error ? error.message : String(error)}`);
 		return undefined;
 	}

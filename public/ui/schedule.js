@@ -1,5 +1,6 @@
 // Schedule lane: a small panel over the page's schedule command. Reuses the jobs-panel classes
 // so it needs no new CSS. Refresh follows the same event subscription and slow tick as jobs.js.
+import { failureSentence, mountPanelError } from "./panel-error.js";
 
 const REFRESH_MS = 1500;
 
@@ -40,37 +41,60 @@ export function mount(root, ctx) {
 	const list = document.createElement("div");
 	list.className = "jobs-list";
 	el.append(head, list);
+	const error = mountPanelError(el);
 	if (root) root.appendChild(el);
 
 	let stopped = false;
 	let busy = false;
 	let timer = null;
+	let failed = false;
+	const onFailure = (sentence) => {
+		failed = true;
+		error.show(sentence);
+		el.hidden = false;
+	};
 
 	async function cancel(id) {
-		await ctx.invoke("schedule", { op: "cancel", id });
-		await refresh();
+		error.clear();
+		failed = false;
+		try {
+			const answer = await ctx.invoke("schedule", { op: "cancel", id }, { quiet: true, onFailure });
+			if (stopped || failed) return;
+			if (answer !== undefined) await refresh();
+		} catch (cause) {
+			if (!stopped) onFailure(failureSentence("schedule", cause));
+		}
 	}
 
 	async function refresh() {
 		if (stopped || busy) return;
 		busy = true;
+		failed = false;
 		try {
-			const answer = await ctx.invoke("schedule", { op: "list" });
-			if (stopped) return;
+			const answer = await ctx.invoke("schedule", { op: "list" }, { quiet: true, onFailure });
+			if (stopped || failed) return;
+			error.clear();
 			const all = Array.isArray(answer?.entries) ? answer.entries : [];
 			el.hidden = all.length === 0;
 			list.replaceChildren(...all.map((entry) => row(entry, cancel)));
 			head.textContent = `Scheduled (${all.length})`;
+		} catch (cause) {
+			if (!stopped) onFailure(failureSentence("schedule", cause));
 		} finally {
 			busy = false;
 		}
 	}
 
 	const unsubscribe = ctx.subscribe((keys) => {
-		if (keys.includes("items") || keys.includes("turn") || keys.includes("schedule")) void refresh();
+		if (keys.includes("items") || keys.includes("turn") || keys.includes("schedule")) {
+			error.clear();
+			void refresh();
+		}
 	});
 	if (typeof globalThis.setInterval === "function") {
-		timer = globalThis.setInterval(() => void refresh(), REFRESH_MS);
+		timer = globalThis.setInterval(() => {
+			if (!error.refused) void refresh();
+		}, REFRESH_MS);
 		if (typeof timer?.unref === "function") timer.unref();
 	}
 

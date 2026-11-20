@@ -4,6 +4,7 @@
  */
 import { app } from "crust";
 import { createDialogPlugin, createKeychainPlugin } from "crust/plugin";
+import { errorLine, log } from "./src/log.ts";
 import { registerCommands } from "./src/rpc.ts";
 import { startServer, type ServerHandle } from "./src/server/api.ts";
 import { serverEnabled } from "./src/server/config.ts";
@@ -84,24 +85,32 @@ async function pickWorktree(): Promise<{ path: string | null }> {
 	}
 }
 
-await installKeychain();
-const rpc = registerCommands({ apiKey, pick: pickWorktree });
-let server: ServerHandle | undefined;
-app.on("ready", () => {
-	console.log("  ready     perch-crust backend listening");
-	if (!serverEnabled()) return;
-	server = startServer({
-		dispatch: rpc.dispatch,
-		list: () => sessions.list(),
-		note: (line) => console.log(`  server    ${line}`),
+log.info("boot start");
+try {
+	await installKeychain();
+	const rpc = registerCommands({ apiKey, pick: pickWorktree });
+	log.info("commands registered", { count: rpc.count });
+	let server: ServerHandle | undefined;
+	app.on("ready", () => {
+		console.log("  ready     perch-crust backend listening");
+		log.info("ready");
+		if (!serverEnabled()) return;
+		server = startServer({
+			dispatch: rpc.dispatch,
+			list: () => sessions.list(),
+			note: (line) => console.log(`  server    ${line}`),
+		});
+		if (server) console.log(`  server    listening on 127.0.0.1:${server.port}`);
 	});
-	if (server) console.log(`  server    listening on 127.0.0.1:${server.port}`);
-});
-app.on("window-all-closed", () => {
-	console.log("  window    closed; quitting");
-});
-app.on("before-quit", () => {
-	server?.stop();
-	server = undefined;
-});
-await app.run();
+	app.on("window-all-closed", () => {
+		console.log("  window    closed; quitting");
+	});
+	app.on("before-quit", () => {
+		server?.stop();
+		server = undefined;
+	});
+	await app.run();
+} catch (error) {
+	errorLine("boot", error);
+	throw error;
+}
