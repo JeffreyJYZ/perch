@@ -1,7 +1,9 @@
 // Transcript lane: draws ctx.state.items, nothing else. New items are appended;
 // a streaming delta mutates one item's text, so only that item's body is redrawn.
-// Item builders live in transcript-items.js beside this file (200-line cap).
+// Item builders live in transcript-items.js; copy/quote in transcript-actions.js.
 import { buildItem, updateItem } from "./transcript-items.js";
+import { decorate } from "./transcript-actions.js";
+import { changedPaths, buildReviewRow, drawReview } from "./transcript-diff.js";
 
 const JUMP_LABEL = "Jump to latest";
 const TAIL_EPSILON = 2; // px; inside this the view counts as following the tail
@@ -72,6 +74,68 @@ export function mount(root, ctx) {
 	});
 
 	let recs = []; // records parallel to the rendered items, keyed by identity
+
+	// Review: one row per finished turn that wrote files. The row asks `diff`
+	// only when opened, once; a refusal becomes its own line and ends asking.
+	const ids = new WeakMap();
+	let seq = 0;
+	let reviewKey = null;
+	let reviewRec = null;
+	let review = { status: "idle", files: [], reason: "" };
+	function identity(obj) {
+		if (!obj || typeof obj !== "object") return "";
+		if (!ids.has(obj)) ids.set(obj, ++seq);
+		return String(ids.get(obj));
+	}
+	function openReview() {
+		// Collapse/re-expand, or any number of renders, never re-invoke.
+		if (review.status !== "idle") return;
+		review = { status: "loading", files: [], reason: "" };
+		if (reviewRec) drawReview(reviewRec, review);
+		const id = readState(ctx).activeId;
+		let answer;
+		try {
+			answer = ctx.invoke?.("diff", { id });
+		} catch (error) {
+			answer = { ok: false, reason: error?.message ? String(error.message) : String(error) };
+		}
+		void Promise.resolve(answer).then((result) => {
+			if (review.status !== "loading") return; // a new turn started meanwhile
+			if (result?.ok === false) {
+				review = { status: "error", files: [], reason: String(result.reason ?? "") };
+			} else if (Array.isArray(result?.files)) {
+				review = { status: "done", files: result.files, reason: "" };
+			} else {
+				review = { status: "error", files: [], reason: "diff answered no files" };
+			}
+			if (reviewRec) drawReview(reviewRec, review);
+		}, (error) => {
+			if (review.status !== "loading") return;
+			const reason = error?.message ? String(error.message) : String(error);
+			review = { status: "error", files: [], reason };
+			if (reviewRec) drawReview(reviewRec, review);
+		});
+	}
+	function syncReview(state, items) {
+		const paths = state.turn === "idle" ? changedPaths(items) : [];
+		const last = items.length ? items[items.length - 1] : null;
+		const key = paths.length
+			? `${state.activeId ?? ""}|${identity(last)}|${paths.join("\u0000")}`
+			: null;
+		if (key !== reviewKey) {
+			reviewKey = key;
+			review = { status: "idle", files: [], reason: "" };
+			reviewRec?.node.remove();
+			reviewRec = null;
+		}
+		if (!key) return;
+		if (!reviewRec) {
+			reviewRec = buildReviewRow(paths.length, openReview);
+			root.insertBefore(reviewRec.node, anchor);
+		}
+		drawReview(reviewRec, review);
+	}
+
 	function render() {
 		const state = readState(ctx);
 		const items = Array.isArray(state.items) ? state.items : [];
@@ -91,6 +155,12 @@ export function mount(root, ctx) {
 		const keep = new Set(next.map((r) => r.node));
 		for (const rec of recs) if (!keep.has(rec.node)) rec.node.remove();
 		recs = next;
+
+		// Copy/quote and code-block buttons; re-run each render because a delta
+		// replaces a streaming body's children, and every helper is idempotent.
+		for (const rec of recs) decorate(rec);
+
+		syncReview(state, items);
 
 		// Only the open streaming item announces; settled items stay quiet.
 		for (const rec of recs) {

@@ -4,6 +4,7 @@
 import type { AgentLoop } from "../agent/loop.ts";
 import { jobsCommand } from "../agent/jobs/page.ts";
 import { COMMANDS } from "../protocol.ts";
+import { fileList, fileRead } from "./files.ts";
 import {
 	exportSession,
 	moveSession,
@@ -21,6 +22,8 @@ export type DelegatedCommands = Exclude<
 	| "session.export"
 	| "session.stats"
 	| "session.move"
+	| "file.list"
+	| "file.read"
 	| "jobs"
 	| "unread.list"
 	| "unread.seen"
@@ -49,6 +52,8 @@ export function extraCommands(loop: Pick<AgentLoop, "running">): Record<ExtraNam
 			const id = text(args, "id");
 			return moveSession(id, text(args, "worktree"), loop.running(id));
 		},
+		"file.list": fileList,
+		"file.read": fileRead,
 		jobs: (args) => jobsCommand(args),
 		"unread.list": () => unread.all(),
 		"unread.seen": (args) => unread.markSeenTail(text(args, "id")),

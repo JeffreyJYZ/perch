@@ -17,6 +17,7 @@ import { createToolRegistry } from "./agent/tools/index.ts";
 import type { ToolExecutor } from "./agent/tools/types.ts";
 import { COMMANDS, type Decision } from "./protocol.ts";
 import { createDispatch } from "./rpc/dispatch.ts";
+import { uiState } from "./ui-state.ts";
 import { diffCommand } from "./rpc/diff.ts";
 import { extraCommands, type DelegatedCommands } from "./rpc/extra.ts";
 import { promptCommand } from "./rpc/prompt.ts";
@@ -126,6 +127,7 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 			return loop.answer(id, { id, tool: value.tool }, decisionOf(args.decision));
 		},
 		"settings.get": () => settingsView(),
+		"ui.state": uiState,
 		"settings.save": (args) => {
 			const patch: Parameters<typeof settings.save>[0] = {};
 			for (const key of ["baseUrl", "model"] as const) {
@@ -140,8 +142,8 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 			if (typeof args.server === "boolean") patch.server = args.server;
 			// A chord table is an object, so presence — not truthiness — is the signal.
 			if ("keybinds" in args) patch.keybinds = args.keybinds;
-			const key = text(args, "apiKey");
-			if (key) patch.apiKey = key;
+			// Absent leaves the stored key alone; "" clears it. Truthiness dropped Clear key.
+			if (typeof args.apiKey === "string") patch.apiKey = args.apiKey;
 			// Validate first: a bad entry must not disturb the stored server list.
 			const servers = "mcpServers" in args ? validateServers(args.mcpServers) : readMcpServers();
 			settings.save(patch);

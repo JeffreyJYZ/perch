@@ -72,3 +72,51 @@
 	line-height: 1.5;
 	color: var(--text-faint);
 }
+
+.provider-pane {
+	margin: 12px 0;
+}
+
+.field-presets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 4px 0;
+}
+
+.preset-chip {
+	padding: 2px 7px;
+	font-size: calc(11px * var(--scale));
+	color: var(--accent-text);
+}
+
+.field-check-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 6px 0;
+}
+
+.field-check {
+	padding: 3px 9px;
+	font-size: calc(11px * var(--scale));
+}
+
+.field-check:disabled {
+	opacity: 0.6;
+}
+
+.check-line {
+	margin: 0;
+	min-height: calc(16px * var(--scale));
+	font-size: calc(11px * var(--scale));
+	line-height: 1.5;
+	color: var(--text-muted);
+}
+
+.field-clear-key {
+	margin-top: 4px;
+	padding: 2px 7px;
+	font-size: calc(11px * var(--scale));
+	color: var(--accent-text);
+}

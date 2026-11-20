@@ -26,8 +26,9 @@ export const HOST_IDS = [
 ];
 
 export const LIST_REFUSAL = "gate shut";
+export const UI_REFUSAL = "ui.state shut";
 
-export function harness({ failLists = false, sessions = [] } = {}) {
+export function harness({ failLists = false, sessions = [], uiState, failUiState = false } = {}) {
 	const savedDocument = globalThis.document;
 	const savedWindow = globalThis.window;
 	const savedNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
@@ -64,6 +65,7 @@ export function harness({ failLists = false, sessions = [] } = {}) {
 	documentElement.style = { setProperty() {} };
 	globalThis.document = {
 		documentElement,
+		visibilityState: "visible",
 		body: make("body"),
 		createElement: make,
 		getElementById: (id) => nodes[id] ?? null,
@@ -91,6 +93,12 @@ export function harness({ failLists = false, sessions = [] } = {}) {
 				calls.push(["app.invoke", name, args]);
 				if (failLists && (name === "jobs" || name === "schedule") && args?.op === "list") {
 					throw new Error(LIST_REFUSAL);
+				}
+				if (name === "ui.state") {
+					if (failUiState) throw new Error(UI_REFUSAL);
+					return typeof uiState === "function"
+						? uiState()
+						: { theme: "dark", pending: [] };
 				}
 				if (name === "jobs" && args?.op === "list") {
 					return {
@@ -131,6 +139,8 @@ export function harness({ failLists = false, sessions = [] } = {}) {
 		nodes,
 		calls,
 		timers,
+		document: globalThis.document,
+		documentElement,
 		restore() {
 			globalThis.document = savedDocument;
 			globalThis.window = savedWindow;

@@ -1,3 +1,4 @@
+@import url("./transcript-diff.css");
 /* Transcript: one centred 760px column. Hairlines, no boxes, 1.6 line height. */
 .transcript {
 	flex: 1;
@@ -60,9 +61,10 @@
 	font: calc(12.5px * var(--scale))/1.6 var(--mono);
 	background: var(--bg-layer);
 	border-left: 2px solid var(--line-strong);
-	padding: 10px 12px;
+	padding: 10px 52px 10px 12px;
 	overflow-x: auto;
 	margin: 8px 0;
+	position: relative;
 }
 .tr-markdown :not(pre) > code {
 	font: calc(12.5px * var(--scale))/1.6 var(--mono);
@@ -186,3 +188,13 @@
 }
 .tr-follow:hover { background: var(--bg-hover); color: var(--text-base); }
 .tr-follow:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+/* Copy/quote actions: opacity-only reveal on hover AND focus-within so Tab reaches them. */
+.tr-actions { display: inline-flex; gap: 4px; margin: 2px 0 4px; opacity: 0; }
+.tr-item:hover > .tr-actions, .tr-item:focus-within > .tr-actions,
+.tr-actions:focus-within, .tr-actions .tr-action:focus-visible { opacity: 1; }
+.tr-action { min-width: 24px; min-height: 24px; padding: 1px 6px; font: calc(10.5px * var(--scale))/1.5 var(--ui); color: var(--text-faint); background: var(--bg-layer); border: 1px solid var(--line); border-radius: 5px; cursor: pointer; }
+.tr-action:hover { color: var(--text-base); background: var(--bg-hover); }
+.tr-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tr-action[data-copied] { color: var(--accent); }
+.tr-code-copy { position: absolute; top: 4px; right: 4px; }
+@media (hover: none) { .tr-actions { opacity: 1; } }

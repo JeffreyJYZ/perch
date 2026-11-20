@@ -3,25 +3,11 @@ import { mount as mountMcp } from "./mcp-pane.js";
 import { mount as mountKeybinds } from "./keybinds-pane.js";
 import { apply as applyTheme, fontRefusal, FONT_MAX, FONT_MIN } from "./theme.js";
 import { serverField } from "./server-field.js";
+import { mountProvider } from "./provider-pane.js";
 
 function msg(e) {
 	if (e == null) return "request failed";
 	return typeof e === "string" ? e : e.message || String(e);
-}
-
-function field(text, placeholder, aria) {
-	const wrap = document.createElement("div");
-	wrap.className = "field";
-	const label = document.createElement("label");
-	label.className = "field-label";
-	label.textContent = text;
-	const input = document.createElement("input");
-	input.type = "text";
-	input.className = "field-input";
-	input.placeholder = placeholder || "";
-	input.setAttribute("aria-label", aria || text);
-	wrap.append(label, input);
-	return { wrap, input };
 }
 
 export function mount(root, ctx) {
@@ -31,11 +17,7 @@ export function mount(root, ctx) {
 	title.className = "label";
 	title.textContent = "Settings";
 
-	const base = field("Base URL", "https://provider.example/v1", "Base URL");
-	const baseHint = document.createElement("p");
-	baseHint.className = "field-hint";
-	baseHint.textContent = "Provider endpoint, without a trailing slash.";
-	base.wrap.append(baseHint);
+	const provider = mountProvider(ctx, () => act({ apiKey: "" }, "Settings: clear key failed"));
 
 	const modelWrap = document.createElement("div");
 	modelWrap.className = "field";
@@ -93,20 +75,6 @@ export function mount(root, ctx) {
 	fontHint.setAttribute("aria-live", "polite");
 	fontWrap.append(fontLabel, font, fontHint);
 
-	const keyWrap = document.createElement("div");
-	keyWrap.className = "field";
-	const keyLabel = document.createElement("label");
-	keyLabel.className = "field-label";
-	keyLabel.textContent = "API key";
-	const key = document.createElement("input");
-	key.type = "password";
-	key.className = "field-input";
-	key.autocomplete = "off";
-	key.placeholder = "Paste a new key to replace the stored one";
-	key.setAttribute("aria-label", "API key (write only)");
-	const keyState = document.createElement("p");
-	keyState.className = "field-hint";
-	keyWrap.append(keyLabel, key, keyState);
 	const note = document.createElement("p");
 	note.className = "control-note";
 	note.setAttribute("aria-live", "polite");
@@ -115,7 +83,7 @@ export function mount(root, ctx) {
 	save.textContent = "Save settings";
 
 	const keys = mountKeybinds(ctx);
-	form.append(title, base.wrap, modelWrap, themeWrap, server.wrap, fontWrap, keyWrap, keys.element, note, save);
+	form.append(title, provider.element, modelWrap, themeWrap, server.wrap, fontWrap, keys.element, note, save);
 	root.append(form);
 
 	function fillModels() {
@@ -134,7 +102,7 @@ export function mount(root, ctx) {
 	function render() {
 		const s = ctx.state.settings;
 		if (!s) return;
-		if (document.activeElement !== base.input) base.input.value = s.baseUrl || "";
+		provider.render(s);
 		fillModels();
 		const chosen = modelSelect.hidden ? null : modelSelect.value;
 		if (chosen && document.activeElement !== modelSelect) modelSelect.value = s.model || chosen;
@@ -142,9 +110,6 @@ export function mount(root, ctx) {
 		if (document.activeElement !== theme) theme.value = s.theme === "light" ? "light" : "dark";
 		if (document.activeElement !== server.input) server.input.checked = s.server === true;
 		if (document.activeElement !== font) font.value = s.fontSize == null ? "" : String(s.fontSize);
-		keyState.textContent = s.keyStored
-			? "API key: a key is stored. The value is never shown; paste a new one to replace it."
-			: "API key: none stored. Paste a key and save to add one.";
 	}
 
 	function act(patch, fail, after) {
@@ -164,7 +129,7 @@ export function mount(root, ctx) {
 
 	function submit(ev) {
 		ev.preventDefault();
-		const baseUrl = base.input.value.trim();
+		const baseUrl = provider.baseUrl();
 		if (!baseUrl) {
 			note.textContent = "Base URL: enter a URL.";
 			return;
@@ -183,13 +148,12 @@ export function mount(root, ctx) {
 			server: server.input.checked === true,
 			fontSize: rawFont, // "" clears; the store clamps and notes an out-of-range value
 			keybinds: keys.read(),
+			...provider.takeKey(), // empty field means "leave the stored key alone"
 		};
-		if (key.value) patch.apiKey = key.value;
 		act(patch, "Settings: save failed", () => {
 			const saved = ctx.state.settings;
 			if (saved) applyTheme(saved.theme, saved.fontSize);
 		});
-		key.value = ""; // never keep the secret in the field
 		note.textContent = note.textContent || "Settings: saved.";
 	}
 

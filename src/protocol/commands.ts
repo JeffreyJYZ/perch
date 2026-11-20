@@ -18,9 +18,12 @@
  * - `poll {id,cursor}` → `Poll`
  * - `permission.answer {id,request,decision}` → `true`
  * - `settings.get` → `Settings`
+ * - `ui.state` → `{ fontSize, theme, pending }` — the settings tick and the menu mailbox in one answer
  * - `settings.save {baseUrl,model,theme,apiKey?,keybinds?}` → `Settings`
  * - `model.list` → `ModelInfo[]`
  * - `worktree.pick` → `{ path: string | null }` — the native folder picker
+ * - `file.list {id,path?,showHidden?}` → `{ path, entries: [{ name, kind, size }] }` or `{ ok: false, reason }`
+ * - `file.read {id,path}` → `{ path, text, bytes, truncated }` or `{ ok: false, reason }`
  * - `diff {id,path?}` → `{ ok, files: [{ path, diff }], truncated? }` or `{ ok: false, reason }`
  * - `compact {id}` → `{ ok: true, text }` — folds the oldest exchanges once
  * - `undo {id}` → `{ ok: true, restored, removed, note }` or `{ ok: false, reason }`
@@ -44,9 +47,12 @@ export const COMMANDS = [
 	"poll",
 	"permission.answer",
 	"settings.get",
+	"ui.state",
 	"settings.save",
 	"model.list",
 	"worktree.pick",
+	"file.list",
+	"file.read",
 	"diff",
 	"compact",
 	"undo",

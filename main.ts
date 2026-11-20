@@ -120,13 +120,19 @@ async function pickWorktree(): Promise<{ path: string | null }> {
 
 /** Zoom persists through settings.fontSize; reset clears the field back to scale 1. */
 function registerZoomCommands(): void {
+  let clampedAt = 0;
   app.command("zoom", (args) => {
     const current = readSettings().fontSize ?? DEFAULT_FONT_SIZE;
     const reset = args.reset === true;
     const delta = args.delta === -1 ? -1 : args.delta === 1 ? 1 : 0;
-    const fontSize = reset
-      ? ""
-      : Math.min(FONT_MAX, Math.max(FONT_MIN, current + delta));
+    const drawn = Math.min(FONT_MAX, Math.max(FONT_MIN, current + delta));
+    // One sentence per boundary, not one per extra keypress at the boundary.
+    if (!reset && delta !== 0 && drawn === current && clampedAt !== drawn &&
+        (drawn === FONT_MIN || drawn === FONT_MAX)) {
+      clampedAt = drawn;
+      log.warn(`Font size stops at ${FONT_MIN}–${FONT_MAX}; zoom is at ${drawn}.`);
+    }
+    const fontSize = reset ? "" : drawn;
     const view = saveSettings({ fontSize });
     log.info("zoom", { fontSize: view.fontSize ?? null, reset });
     return view;

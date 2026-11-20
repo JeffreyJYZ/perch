@@ -7,6 +7,7 @@
 		<title>perch-crust</title>
 		<link rel="stylesheet" href="/style.css" />
 		<link rel="stylesheet" href="/ui/sidebar.css" />
+		<link rel="stylesheet" href="/ui/file-tree.css" />
 		<link rel="stylesheet" href="/ui/transcript.css" />
 		<link rel="stylesheet" href="/ui/onboarding.css" />
 		<link rel="stylesheet" href="/ui/keys.css" />
@@ -18,11 +19,16 @@
 	</head>
 	<body>
 		<div id="app" class="app" data-poll="idle">
-			<aside id="sidebar" class="sidebar" aria-label="Sessions">
+			<aside id="sidebar" class="sidebar" aria-label="Sessions" data-rail="sessions">
 				<div class="sidebar-head">
-					<span class="eyebrow">Sessions</span>
+					<div id="rail-tabs" class="rail-tabs" role="tablist" aria-label="Rail">
+						<button id="rail-sessions" class="rail-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="session-pane">Sessions</button>
+						<button id="rail-files" class="rail-tab" type="button" role="tab" aria-selected="false" aria-controls="file-pane">Files</button>
+					</div>
 					<button id="settings-open" type="button">Settings</button>
 				</div>
+				<div id="session-pane" class="rail-pane" role="tabpanel" aria-labelledby="rail-sessions"></div>
+				<div id="file-pane" class="rail-pane file-tree" role="tabpanel" aria-labelledby="rail-files" hidden></div>
 			</aside>
 
 			<main class="main">
@@ -55,6 +61,7 @@
 				</div>
 				<div id="jobs-host" class="jobs-host"></div>
 				<div id="schedule-host" class="schedule-host"></div>
+				<div id="file-viewer-host" class="file-viewer-host"></div>
 				<p id="banner" class="banner" role="status" aria-live="polite"></p>
 			</main>
 

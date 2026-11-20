@@ -1,0 +1,53 @@
+/* Review row and diff blocks. Loaded by transcript.css; style.css untouched.
+   No green token in the palette, so the addition tint is local; deletion mixes
+   the existing --danger. Both are twelve percent, never a new global token. */
+.transcript {
+	--diff-del: color-mix(in oklab, var(--danger) 12%, transparent);
+	--diff-add: color-mix(in oklab, #46c07a 12%, transparent);
+}
+.tr-review {
+	max-width: 760px;
+	margin: 0 auto 14px;
+}
+.tr-review-head {
+	display: block;
+	cursor: pointer;
+	list-style: none;
+	font-size: calc(11px * var(--scale));
+	line-height: 1.6;
+	letter-spacing: 0.04em;
+	color: var(--text-faint);
+}
+.tr-review-head::before { content: "▸ "; }
+.tr-review[open] > .tr-review-head::before { content: "▾ "; }
+.tr-review-head:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+.tr-review-body { margin-top: 6px; }
+.tr-review-loading,
+.tr-review-refusal {
+	font: calc(11px * var(--scale))/1.6 var(--mono);
+	color: var(--text-muted);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	margin: 2px 0;
+}
+.tr-diff-path {
+	display: block;
+	font: calc(11px * var(--scale))/1.5 var(--mono);
+	color: var(--text-faint);
+	margin-top: 6px;
+}
+.tr-diff {
+	font: calc(12px * var(--scale))/1.6 var(--mono);
+	color: var(--text-base);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	margin: 2px 0;
+	padding: 4px 6px;
+	overflow-x: auto;
+}
+.tr-diff-line--add { background: var(--diff-add); }
+.tr-diff-line--del { background: var(--diff-del); }
+@media (forced-colors: active) {
+	.tr-diff-line--add { outline: 1px solid LinkText; }
+	.tr-diff-line--del { outline: 1px solid Mark; }
+}

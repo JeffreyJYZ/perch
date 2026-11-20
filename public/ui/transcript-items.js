@@ -2,6 +2,7 @@
 // 200-line cap. The command-note case is the only new behaviour here.
 import { renderMarkdown } from "./markdown.js";
 import { buildCommandNote } from "./command-note.js";
+import { tintCommandDiffs } from "./transcript-diff.js";
 
 const COLLAPSED = "3.6em"; // tool output shows ~3 lines until expanded
 let detailSeq = 0;
@@ -123,6 +124,8 @@ export function buildItem(item) {
 			break;
 		case "command": {
 			const built = buildCommandNote(item, { make, label });
+			// /diff opens the same renderer as the review row: same tinted lines.
+			tintCommandDiffs(built.node);
 			rec.node = built.node;
 			rec.body = built.textEl;
 			rec.text = item.text ?? "";

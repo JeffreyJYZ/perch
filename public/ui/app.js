@@ -18,6 +18,8 @@ import { mount as mountModelPicker } from "./model-picker.js";
 import { mount as mountOnboarding } from "./onboarding.js";
 import { createCommander } from "./commands.js";
 import { mountStatus, ACTIVE_KEY } from "./status.js";
+import { mountStateTick } from "./state-tick.js";
+import { mountFilesRail } from "./file-tree.js";
 
 const byId = (id) => document.getElementById(id);
 const listeners = new Set();
@@ -108,8 +110,11 @@ export async function boot() {
 	mountState(document.body, ctx);
 	controls.poll = mountPoll(byId("app"), ctx);
 	// Session controls live with the session in the main header, not in the rail.
-	mountSidebar(byId("sidebar"), ctx);
+	const sessionPane = byId("session-pane");
+	mountSidebar(sessionPane ?? byId("sidebar"), ctx);
 	mountSessionMenu(byId("session-meta").parentNode, ctx);
+	// The Files rail is optional in the small test DOM; boot stays green without it.
+	controls.files = mountFilesRail(ctx, byId);
 	// The search bar is this lane's element: it lives directly above the transcript.
 	const searchBar = document.createElement("div");
 	searchBar.id = "search";
@@ -148,6 +153,7 @@ export async function boot() {
 		refreshSessions,
 		openSession,
 	});
+	controls.stateTick = mountStateTick({ ctx, invoke, applyTheme });
 	mountStatus(ctx);
 	mountMeter(byId("session-meta"), ctx);
 
@@ -164,6 +170,7 @@ export async function boot() {
 	if (settings) {
 		ctx.state.set("settings", settings);
 		applyTheme(settings.theme);
+		controls.stateTick.seed(settings);
 	}
 	if (models) ctx.state.set("models", models);
 	if (sessions) ctx.state.set("sessions", sessions);

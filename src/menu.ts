@@ -1,112 +1,25 @@
 /**
- * The application menu, as data first and a native adapter second.
- *
- * crust 0.2.6's menu grammar (`node_modules/crust/src/plugins/menu-spec.ts`) has labels, ids,
- * separators and accelerators but **no `role` field**. Native edit commands (Cut, Copy, Paste,
- * Select All) therefore cannot be requested through it, and are omitted below rather than
- * replaced with a handler that would do something else.
- *
- * Every leaf carries the name of an app command. `buildMenu` binds it to an injected action;
- * `main.ts` supplies actions that call `app.invoke`, so a selection and a page call run the same
- * handler. The tree is plain data, so a test proves item → action without AppKit.
+ * The native adapter. The menu tree lives in `menu-tree.ts` as data; this file binds each leaf to
+ * an action, drives crust's AppKit adapter, and parks page-surface actions in the ui-state mailbox
+ * so the page's tick opens them. Selection and page clicks reach the same backend commands.
  */
-
 import type { App } from "crust";
 import { createMenuPlugin, type MenuAdapter } from "crust/plugin";
-import { log } from "./log.ts";
 import * as sessions from "./store/session.ts";
 import type { NativeLoader } from "./notify.ts";
+import { push } from "./ui-state.ts";
 
-export const ACTION_NAMES = [
-  "app.quit",
-  "edit.undo",
-  "view.zoomIn",
-  "view.zoomOut",
-  "view.zoomReset",
-  "session.new",
-  "session.compact",
-  "session.undo",
-] as const;
-
-export type MenuActionName = (typeof ACTION_NAMES)[number];
-
-export type MenuAction = () => unknown | Promise<unknown>;
-export type MenuActions = Record<MenuActionName, MenuAction>;
-
-/** `role` is deliberately absent: crust 0.2.6 has no role concept in its menu spec. */
-export interface MenuItem {
-  label: string;
-  id: string;
-  accelerator?: string;
-  action?: MenuActionName;
-  onClick?: MenuAction;
-  submenu?: MenuItem[];
-}
-
-/** Menu rows, with the action names fixed here so the test can map them to spies. */
-export function buildMenu(actions: MenuActions): MenuItem[] {
-  const leaf = (
-    label: string,
-    action: MenuActionName,
-    accelerator?: string,
-  ): MenuItem => ({
-    label,
-    id: action,
-    action,
-    accelerator,
-    onClick: () => actions[action](),
-  });
-  return [
-    {
-      label: "App",
-      id: "app",
-      submenu: [leaf("Quit perch", "app.quit", "Cmd+Q")],
-    },
-    {
-      label: "Edit",
-      id: "edit",
-      submenu: [leaf("Undo", "edit.undo", "Cmd+Z")],
-    },
-    {
-      label: "View",
-      id: "view",
-      submenu: [
-        leaf("Zoom In", "view.zoomIn", "Cmd+="),
-        leaf("Zoom Out", "view.zoomOut", "Cmd+-"),
-        leaf("Actual Size", "view.zoomReset", "Cmd+0"),
-      ],
-    },
-    {
-      label: "Session",
-      id: "session",
-      submenu: [
-        leaf("New Session", "session.new", "Cmd+N"),
-        leaf("Compact Session", "session.compact"),
-        leaf("Undo Turn", "session.undo"),
-      ],
-    },
-  ];
-}
-
-/** Selectable rows only: containers and separators are not click targets. */
-export function leaves(items: readonly MenuItem[]): MenuItem[] {
-  const out: MenuItem[] = [];
-  for (const item of items) {
-    if (item.submenu) out.push(...leaves(item.submenu));
-    else out.push(item);
-  }
-  return out;
-}
-
-/** The shape crust's `menu.setAppMenu` accepts: no handlers cross the bridge. */
-export function toSpec(items: readonly MenuItem[]): Record<string, unknown>[] {
-  return items.map((item) => {
-    const spec: Record<string, unknown> = { label: item.label, id: item.id };
-    if (item.accelerator) spec.accelerator = item.accelerator;
-    if (item.submenu) spec.submenu = toSpec(item.submenu);
-    return spec;
-  });
-}
+export {
+  ACTION_NAMES,
+  buildMenu,
+  leaves,
+  toSpec,
+  type MenuAction,
+  type MenuActionName,
+  type MenuActions,
+  type MenuItem,
+} from "./menu-tree.ts";
+import { buildMenu, leaves, toSpec, type MenuActions } from "./menu-tree.ts";
 
 /** Most recently touched session: the id a menu action needs when no page is in scope. */
 function currentSessionId(): string {
@@ -116,10 +29,16 @@ function currentSessionId(): string {
 }
 
 /** Menu selections and page clicks reach these same commands through `app.invoke`. */
-export function menuActions(app: App): MenuActions {
+export function menuActions(
+  app: App,
+  enqueue: (action: string, args?: Record<string, unknown>) => unknown = push,
+): MenuActions {
   return {
     "app.quit": () => app.invoke("quit"),
     "edit.undo": () => app.invoke("undo", { id: currentSessionId() }),
+    "edit.redo": () => app.invoke("redo", { id: currentSessionId() }),
+    "view.settings": () => enqueue("settings.open"),
+    "view.search": () => enqueue("search.open"),
     "view.zoomIn": () => app.invoke("zoom", { delta: 1 }),
     "view.zoomOut": () => app.invoke("zoom", { delta: -1 }),
     "view.zoomReset": () => app.invoke("zoom", { reset: true }),
