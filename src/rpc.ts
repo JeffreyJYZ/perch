@@ -37,6 +37,13 @@ export interface RpcDeps {
 	pick?: () => Promise<{ path: string | null }>;
 }
 
+/** The transport-independent handle. A second transport calls `dispatch`, never a second loop. */
+export interface RpcHandle {
+	dispatch: (name: string, args?: Args) => unknown | Promise<unknown>;
+	bus: SessionBus;
+	loop: AgentLoop;
+}
+
 function text(args: Args, key: string): string {
 	const value = args[key];
 	return typeof value === "string" ? value : "";
@@ -60,7 +67,7 @@ function defaultWire(apiKey: () => string): () => Wire {
 	};
 }
 
-export function registerCommands(deps: RpcDeps = {}): void {
+export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 	const app = deps.app ?? defaultApp;
 	const bus = deps.bus ?? new SessionBus(sessions);
 	const gate = deps.gate ?? new PermissionGate(bus);
@@ -175,4 +182,10 @@ export function registerCommands(deps: RpcDeps = {}): void {
 	};
 	for (const name of COMMANDS) app.command(name, allHandlers[name]);
 	if (typeof app.on === "function") app.on("before-quit", () => mcp.close());
+	const dispatch = (name: string, args: Args = {}): unknown | Promise<unknown> => {
+		const handler = allHandlers[name as keyof typeof allHandlers];
+		if (!handler) throw new Error(`unknown command ${name}`);
+		return handler(args);
+	};
+	return { dispatch, bus, loop };
 }

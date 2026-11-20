@@ -5,7 +5,10 @@
 import { app } from "crust";
 import { createDialogPlugin, createKeychainPlugin } from "crust/plugin";
 import { registerCommands } from "./src/rpc.ts";
+import { startServer, type ServerHandle } from "./src/server/api.ts";
+import { serverEnabled } from "./src/server/config.ts";
 import { KEYCHAIN_ACCOUNT, KEYCHAIN_SERVICE, keychain, setKeychain } from "./src/store/keychain.ts";
+import * as sessions from "./src/store/session.ts";
 import * as unread from "./src/store/unread.ts";
 
 type SecretResult = { ok: true; found: boolean; secret?: string } | { ok: false; message?: string };
@@ -83,7 +86,7 @@ async function pickWorktree(): Promise<{ path: string | null }> {
 }
 
 await installKeychain();
-registerCommands({ apiKey, pick: pickWorktree });
+const rpc = registerCommands({ apiKey, pick: pickWorktree });
 // Unread counts and the seen cursor. Separate from the protocol's COMMANDS so this
 // lane needs no edit to rpc.ts; app:invoke already grants every app command.
 app.command("unread.list", () => unread.all());
@@ -92,10 +95,22 @@ app.command("unread.seen", (args: Record<string, unknown>) => {
 	if (!id) throw new Error("unread.seen needs a session id");
 	return { id, seq: unread.markSeenTail(id) };
 });
+let server: ServerHandle | undefined;
 app.on("ready", () => {
 	console.log("  ready     perch-crust backend listening");
+	if (!serverEnabled()) return;
+	server = startServer({
+		dispatch: rpc.dispatch,
+		list: () => sessions.list(),
+		note: (line) => console.log(`  server    ${line}`),
+	});
+	if (server) console.log(`  server    listening on 127.0.0.1:${server.port}`);
 });
 app.on("window-all-closed", () => {
 	console.log("  window    closed; quitting");
+});
+app.on("before-quit", () => {
+	server?.stop();
+	server = undefined;
 });
 await app.run();
