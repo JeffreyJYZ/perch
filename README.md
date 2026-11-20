@@ -26,45 +26,53 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 
 ### Sessions
 
+- Land on a home panel when sessions exist but none is open: a short recent-sessions list with New session and Open folder actions. Onboarding takes its place when there are no sessions yet.
 - Start a session in a folder you pick, then rename, delete, move to another worktree, or fork it at a chosen message.
 - Keep several sessions open in a tab strip; activate a tab by number, close one, and reopen the last closed tab.
-- Cycle to the next or previous session, or jump to the next one with unread events.
+- See sessions grouped by worktree in the rail when more than one project is present. Each group is a collapsible folder with a session count, and rail search crosses group boundaries.
+- Cycle to the next or previous session, jump to the next one with unread events, or travel back and forward through the sessions you visited.
 - Search sessions from the rail and see which ones have unread events; unread is cleared when you open a session.
-- Export a session to Markdown or JSON beside its log, and import a JSON export into a new session.
+- Export a session to Markdown or JSON beside its log, import a JSON export into a new session, or copy the active session id from the session menu.
 - Compact the oldest exchanges of a session, undo or redo a git snapshot, and read a session's turns, tool calls, failures and tokens.
 
 ### Composer
 
-- Send a prompt with Enter and add a newline with Shift+Enter; while a turn runs, Enter queues the next prompt instead of sending it immediately.
+- Send a prompt with Enter and add a newline with Shift+Enter; while a turn runs, Enter queues the next prompt instead of sending it immediately. Move the caret to the end of the input from anywhere with mod+l.
+- Queued prompts collect in a strip above the composer, each with a remove button. The strip never holds a draft and never cancels a turn.
 - Attach images with the file button or by drag-and-drop, remove them from chips before sending, and get a refusal when the chosen model cannot see images.
-- Open the slash command list with a leading `/`: compact, undo, redo, diff, rename, delete, import.
+- Open the slash command list with a leading `/`: compact, undo, redo, diff, rename, delete, import, ask. `/ask <question>` returns one side completion as a note and never enters the session log.
 - Cancel a running turn, or press Escape to clear a draft and then cancel.
-- Set a session goal from the composer and see it alongside the turn.
-- Answer a tool permission request with once, session, or reject from the approval card.
+- Set a session goal in the line above the composer, with Edit and Clear controls. The goal lives in the session's metadata and the line is hidden when no goal is set.
+- Read the model's todo list from the small `N/M todos` pill above the composer. Click it to expand a read-only list; it re-reads on idle and on session open.
 
 ### Tools
 
 - Let the agent run shell commands, patch and write files, spawn and inspect background jobs, keep a web todo list, use skills, execute code, and schedule prompts.
-- Approve or reject each tool call; approvals can be remembered for the session.
+- Answer a permission card with once, session, or reject, using the buttons or keys 1, 2 and 3; Escape rejects.
+- Choose an auto-approve mode in settings: off asks every time, readOnly skips read-only tools, all skips every card. An always-allowed tool list skips the question in any mode.
 - Configure MCP servers in settings; the running host reconciles them and reports a dead server once per session as a note.
 
 ### Views
 
-- Read a transcript with prose, reasoning, tool cards, unified diffs and notes; copy, review, follow or fork from a message.
-- Browse the project in the Files rail and see the files a session touched in the Sources pane; selecting a source opens it in the Files rail.
+- Read a transcript with prose, reasoning, tool cards, unified diffs and notes; copy, quote, review, follow or fork from a message. Selecting transcript text adds a floating Quote selection button that prefixes each line into the composer draft.
+- Move between message boundaries with alt+up and alt+down. The landing item flashes and the caret stays in the composer.
+- Browse the project in the Files rail and see the files a session touched in the Sources pane; selecting a source opens it in the Files rail. Edited paths sort first, and each row shows the verb and a call count.
 - Run an in-transcript search and view a session diff.
 - Watch background jobs and scheduled prompts in their own panels.
+- Tail the run's own log in the debug bar, filtered by level and source, and use Save… to write the visible lines to a path through the native save panel.
 - Toggle dark/light theme and change font size from settings or the View menu.
 
 ### Settings
 
 - Set the provider base URL and API key; the key is write-only and stored in the macOS keychain when available.
-- Pick a model from the provider's list or type a model id, and switch theme, font size and keybindings.
-- Edit tool approvals and MCP servers, and turn the optional HTTP server on or off.
+- Pick a model from the provider's list or type a model id, and switch theme, font size, keybindings and tool approvals.
+- Edit MCP servers and turn the optional HTTP server on or off. The palette's Reload configuration row re-reads the settings file, reconciles the configured servers once and reports the count; it does not restart the app.
+- Read the About section at the foot of the pane for app name, version, app id, crust version and model, with copy buttons for the data directory and log path.
 
 ### Desktop
 
-- Use the native menu for app and view actions, including Zoom In, Zoom Out and Actual Size.
+- Use the native menu for app, edit, view, session and help actions, including Zoom In, Zoom Out and Actual Size.
+- Open Keyboard Shortcuts or About perch from the Help menu; each scrolls settings to its section.
 - Open the app from a `perch://` deep link; registration happens at build time in the macOS bundle.
 - Get one OS notification when a turn finishes while the window is hidden.
 - Open more than one window from the menu.
