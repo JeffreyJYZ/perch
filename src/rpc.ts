@@ -19,13 +19,13 @@ import { createToolRegistry } from "./agent/tools/index.ts";
 import type { ToolExecutor } from "./agent/tools/types.ts";
 import { COMMANDS, type Decision } from "./protocol.ts";
 import { attachmentsFrom } from "./rpc/attachments.ts";
+import { extraCommands, type DelegatedCommands } from "./rpc/extra.ts";
 import { persistServers, settingsView, validateServers } from "./store/mcp-servers.ts";
 import * as sessions from "./store/session.ts";
 import * as settings from "./store/settings.ts";
 
 type Args = Record<string, unknown>;
 type Handler = (args: Args) => unknown | Promise<unknown>;
-
 export interface RpcDeps {
 	app?: App;
 	bus?: SessionBus;
@@ -76,8 +76,7 @@ export function registerCommands(deps: RpcDeps = {}): void {
 		deps.loop ??
 		new AgentLoop({ bus, gate, tools: mcp, stream: streamChat, wire });
 	void mcp.reconcile(readMcpServers());
-	// compact and undo are supplied by allHandlers below, not by this literal.
-	const handlers: Record<Exclude<(typeof COMMANDS)[number], "compact" | "undo">, Handler> = {
+	const handlers: Record<DelegatedCommands, Handler> = {
 		"session.list": () => sessions.list(),
 		"session.new": (args) => {
 			const worktree = text(args, "worktree");
@@ -181,9 +180,10 @@ export function registerCommands(deps: RpcDeps = {}): void {
 			return mergeDiffs(results);
 		},
 	};
-	// Entries other lanes own the behaviour for; COMMANDS still gates what the page can call.
+	// Sessions and jobs handlers come from extra.ts; COMMANDS alone gates the page.
 	const allHandlers = {
 		...handlers,
+		...extraCommands(loop),
 		compact: (args: Args) =>
 			compactSession(text(args, "id"), {
 				open: sessions.open,

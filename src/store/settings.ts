@@ -1,14 +1,29 @@
-// settings.json holds exactly baseUrl, model, theme and (when set) fontSize. The key never lands in
-// the file or an event; `keyStored` is filled from the keychain on every read.
+// settings.json holds baseUrl, model, theme, (when set) fontSize and the keybind table. The key
+// never lands in the file or an event; `keyStored` is filled from the keychain on every read.
+// Chords are parsed and written by the one grammar in keymap.js, shared with the page.
 
 import { readFileSync } from "node:fs";
+import { resolveTable } from "../../public/ui/keymap.js";
 import type { Settings } from "../protocol.ts";
 import { KEYCHAIN_ACCOUNT, KEYCHAIN_SERVICE, keychain, keyStored } from "./keychain.ts";
 import { fileExists, settingsPath, writeJsonAtomic } from "./paths.ts";
 
-type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & { fontSize?: number };
+export interface KeybindsView {
+	/** The chord each action answers to after saved bindings are applied. */
+	chords: Record<string, string>;
+	/** Why a saved chord could not be used, in words naming both actions on a conflict. */
+	refusals: string[];
+}
+
+type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & {
+	fontSize?: number;
+	keybinds?: Record<string, string>;
+};
 /** The page sees fontSize only when it was set; absence means the CSS default of 14. */
-export type SettingsWithFont = Settings & { fontSize?: number };
+export type SettingsWithFont = Settings & {
+	fontSize?: number;
+	keybinds: KeybindsView;
+};
 
 export const FONT_MIN = 10;
 export const FONT_MAX = 20;
@@ -26,6 +41,8 @@ export interface SavePatch {
 	apiKey?: string;
 	/** 10–20. Empty, null or absent clears it back to the default. */
 	fontSize?: unknown;
+	/** Chord table. Present means apply; refused entries keep their defaults. */
+	keybinds?: unknown;
 }
 
 let noteFn: (text: string) => void = (text) => console.warn(`  settings  ${text}`);
@@ -68,23 +85,39 @@ function fontSizeOf(value: unknown): number | undefined {
 export function read(): SettingsWithFont {
 	const stored = readStored();
 	const fontSize = fontSizeOf(stored.fontSize);
+	const table = resolveTable(stored.keybinds);
 	return {
 		baseUrl: typeof stored.baseUrl === "string" ? stored.baseUrl : DEFAULT_SETTINGS.baseUrl,
 		model: typeof stored.model === "string" ? stored.model : DEFAULT_SETTINGS.model,
 		theme: stored.theme === "light" || stored.theme === "dark" ? stored.theme : DEFAULT_SETTINGS.theme,
 		keyStored: keyStored(),
 		...(fontSize === undefined ? {} : { fontSize }),
+		keybinds: { chords: table.chords, refusals: table.refusals },
 	};
 }
 
 export function save(patch: SavePatch): SettingsWithFont {
 	const current = read();
 	const fontSize = "fontSize" in patch ? fontSizeOf(patch.fontSize) : current.fontSize;
+	let keybinds = readStored().keybinds;
+	if ("keybinds" in patch) {
+		// Keep what was typed: read() resolves it again so a refusal survives a reopen. A refused
+		// entry is never applied — resolveTable leaves that action on its default.
+		const raw = patch.keybinds as Record<string, unknown>;
+		const kept: Record<string, string> = {};
+		for (const [action, chord] of Object.entries(raw ?? {})) {
+			if (typeof chord === "string") kept[action] = chord;
+		}
+		const table = resolveTable(kept);
+		for (const refusal of table.refusals) noteFn(refusal);
+		keybinds = kept;
+	}
 	const next: Stored = {
 		baseUrl: typeof patch.baseUrl === "string" ? patch.baseUrl : current.baseUrl,
 		model: typeof patch.model === "string" ? patch.model : current.model,
 		theme: patch.theme === "light" || patch.theme === "dark" ? patch.theme : current.theme,
 		...(fontSize === undefined ? {} : { fontSize }),
+		...(keybinds && Object.keys(keybinds).length > 0 ? { keybinds } : {}),
 	};
 	writeJsonAtomic(settingsPath(), next);
 

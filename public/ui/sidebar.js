@@ -1,4 +1,7 @@
 // Session list. Reads ctx.state.sessions/activeId; every action goes through ctx.command.
+// Unread dots come from unread.list; opening a session clears its dot and marks it seen.
+
+const REFRESH_MS = 2000;
 
 function msg(e) {
 	if (e == null) return "request failed";
@@ -21,6 +24,9 @@ export function mount(root, ctx) {
 	root.append(tools, list);
 
 	let armedId = null; // delete needs a second press
+	let unread = {}; // id → events after the seen cursor
+	let lastActive = ctx.state?.get("activeId") ?? null;
+	let timer = null;
 
 	function act(name, args, fail) {
 		note.textContent = "";
@@ -34,6 +40,40 @@ export function mount(root, ctx) {
 	}
 
 	newBtn.addEventListener("click", () => act("session.new", undefined, "New session: no folder chosen"));
+
+	async function refresh() {
+		if (typeof ctx.invoke !== "function") return;
+		const answer = await ctx.invoke("unread.list");
+		if (answer && typeof answer === "object" && !Array.isArray(answer)) {
+			unread = answer;
+			render();
+		}
+	}
+
+	async function seen(id) {
+		if (!id || typeof ctx.invoke !== "function") return;
+		await ctx.invoke("unread.seen", { id });
+	}
+
+	function onActive(next) {
+		const prev = lastActive;
+		lastActive = next;
+		if (next) {
+			// Opening marks seen at the current tail. Clear the dot now, without a reload.
+			if (unread[next]) {
+				unread = { ...unread, [next]: 0 };
+				render();
+			}
+			void seen(next).then(refresh);
+		} else {
+			void refresh();
+		}
+		// Leaving a session marks it seen at its tail, so events watched while open
+		// do not become unread the moment the person switches away. A deleted one is gone.
+		if (prev && prev !== next && (ctx.state.sessions || []).some((s) => s.id === prev)) {
+			void seen(prev);
+		}
+	}
 
 	function render() {
 		const sessions = ctx.state.sessions || [];
@@ -89,7 +129,16 @@ export function mount(root, ctx) {
 			act("session.delete", { id: s.id }, "Delete session: could not delete");
 		});
 
-		li.append(select, rename, del);
+		const count = isActive ? 0 : Number(unread[s.id]) || 0;
+		if (count > 0) {
+			const dot = document.createElement("span");
+			dot.className = "unread-dot";
+			dot.textContent = String(count);
+			dot.setAttribute("aria-label", `${count} new event${count === 1 ? "" : "s"}`);
+			li.append(dot, select, rename, del);
+		} else {
+			li.append(select, rename, del);
+		}
 		return li;
 	}
 
@@ -131,6 +180,20 @@ export function mount(root, ctx) {
 		input.addEventListener("blur", () => finish(false));
 	}
 
-	ctx.subscribe(render);
+	ctx.subscribe((keys) => {
+		if (Array.isArray(keys) && keys.includes("activeId")) onActive(ctx.state.get("activeId"));
+		render();
+	});
+	if (typeof ctx.invoke === "function" && typeof setInterval === "function") {
+		timer = setInterval(() => void refresh(), REFRESH_MS);
+	}
+	void refresh();
 	render();
+	return {
+		refresh,
+		stop() {
+			if (timer !== null) clearInterval(timer);
+			timer = null;
+		},
+	};
 }

@@ -102,6 +102,20 @@
 	border-color: var(--accent);
 }
 
+.unread-dot {
+	flex: 0 0 auto;
+	min-width: 18px;
+	height: 18px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0 5px;
+	border-radius: 9px;
+	background: var(--accent);
+	color: var(--canvas);
+	font-size: calc(10px * var(--scale));
+}
+
 .session-rename {
 	flex: 1 1 100%;
 	width: 100%;

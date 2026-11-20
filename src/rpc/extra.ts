@@ -1,0 +1,40 @@
+// Page commands from the sessions and jobs lanes, kept out of rpc.ts so the
+// registration loop there stays the single place COMMANDS is enforced.
+
+import type { AgentLoop } from "../agent/loop.ts";
+import { jobsCommand } from "../agent/jobs/page.ts";
+import { COMMANDS } from "../protocol.ts";
+import {
+	exportSession,
+	moveSession,
+	stats as sessionStats,
+	type ExportFormat,
+} from "../store/export.ts";
+
+/** Command names whose handlers live in this module or in allHandlers, not the inline literal. */
+export type DelegatedCommands = Exclude<
+	(typeof COMMANDS)[number],
+	"compact" | "undo" | "session.export" | "session.stats" | "session.move" | "jobs"
+>;
+
+type Args = Record<string, unknown>;
+type Handler = (args: Args) => unknown | Promise<unknown>;
+
+function text(args: Args, key: string): string {
+	const value = args[key];
+	return typeof value === "string" ? value : "";
+}
+
+/** Handlers whose behaviour other lanes own; the page still needs COMMANDS entries. */
+export function extraCommands(loop: Pick<AgentLoop, "running">): Record<string, Handler> {
+	return {
+		"session.export": (args) =>
+			exportSession(text(args, "id"), text(args, "format") as ExportFormat),
+		"session.stats": (args) => sessionStats(text(args, "id")),
+		"session.move": (args) => {
+			const id = text(args, "id");
+			return moveSession(id, text(args, "worktree"), loop.running(id));
+		},
+		jobs: (args) => jobsCommand(args),
+	};
+}

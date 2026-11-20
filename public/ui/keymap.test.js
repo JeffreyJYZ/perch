@@ -1,0 +1,81 @@
+// Keymap tests. No browser: a press is a plain event-like object, so these run with bun test.
+import { expect, test } from "bun:test";
+import { DEFAULT_CHORDS, format, parse, resolve, resolveTable } from "./keymap.js";
+
+const ev = (key, mods = {}) => ({
+	key,
+	shiftKey: false,
+	altKey: false,
+	metaKey: false,
+	ctrlKey: false,
+	...mods,
+});
+const cmd = (key, mods = {}) => ev(key, { metaKey: true, ...mods });
+
+test("an empty table leaves every chord as it is today", () => {
+	expect(resolve(cmd(","))).toBe("settings");
+	expect(resolve(cmd("f"))).toBe("search");
+	expect(resolve(ev("f", { ctrlKey: true }))).toBe("search"); // today's handler takes ctrl too
+	expect(resolve(cmd("k"))).toBe("palette");
+	expect(resolve(ev("Enter"))).toBe("send");
+	expect(resolve(ev("Enter", { shiftKey: true }))).toBe(null); // newline stays a newline
+	expect(resolve(cmd("n"))).toBe(null); // newSession has no chord today
+	expect(resolve(ev("ArrowLeft"))).toBe(null); // a key outside the grammar answers nothing
+});
+
+test("a rebound chord is the only one that fires; the old chord is dead", () => {
+	const saved = { search: "mod+j" };
+	expect(resolve(cmd("j"), saved)).toBe("search");
+	expect(resolve(cmd("f"), saved)).toBe(null);
+	expect(resolve(ev("f", { ctrlKey: true }), saved)).toBe(null);
+	expect(resolve(cmd(","), saved)).toBe("settings"); // other defaults untouched
+});
+
+test("a chord two actions want is refused with both names and no binding changes", () => {
+	const { chords, refusals, accepted } = resolveTable({ search: "mod+k" });
+	expect(refusals).toHaveLength(1);
+	expect(refusals[0]).toContain("search");
+	expect(refusals[0]).toContain("palette");
+	expect(refusals[0]).toContain("one key answers one action");
+	expect(chords.search).toBe(DEFAULT_CHORDS.search);
+	expect(chords.palette).toBe(DEFAULT_CHORDS.palette);
+	expect(accepted).toEqual({});
+});
+
+test("a chord that cannot be parsed is refused and never applied", () => {
+	const { chords, refusals, accepted } = resolveTable({ search: "hyper+f" });
+	expect(refusals[0]).toContain("not a chord");
+	expect(chords.search).toBe(DEFAULT_CHORDS.search);
+	expect(accepted).toEqual({});
+});
+
+test("newSession starts unbound and takes a chord when one is saved", () => {
+	expect(resolve(cmd("n"))).toBe(null);
+	expect(resolve(cmd("n"), { newSession: "mod+n" })).toBe("newSession");
+	// the page passes back the resolved view, whose unbound entries are empty strings
+	expect(resolve(cmd("k"), { settings: "mod+,", search: "mod+f", palette: "mod+k", newSession: "" })).toBe(
+		"palette",
+	);
+});
+
+test("send is fixed: a saved chord for it is refused", () => {
+	const { refusals, accepted } = resolveTable({ send: "mod+enter" });
+	expect(refusals[0]).toContain("send is fixed to Enter");
+	expect(accepted).toEqual({});
+});
+
+test("one grammar reads a chord the way it writes it", () => {
+	for (const text of ["mod+,", "mod+k", "ctrl+c", "mod+shift+k", "alt+enter"]) {
+		expect(format(parse(text))).toBe(text);
+	}
+	expect(format(parse("shift+mod+K"))).toBe("mod+shift+k");
+	expect(format(parse("mod+Enter"))).toBe("mod+enter");
+});
+
+test("text that is not a chord is refused in words", () => {
+	expect(() => parse("")).toThrow("not empty");
+	expect(() => parse("k")).toThrow("holds a modifier");
+	expect(() => parse("hyper+k")).toThrow("not a modifier");
+	expect(() => parse("mod+")).toThrow("not one key");
+	expect(() => parse("mod+shift+shift+k")).toThrow("twice");
+});

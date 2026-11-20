@@ -1,6 +1,7 @@
 /** Registry assembly. Each tool lane appends its own import and register call; nobody rewrites this file. */
 import { ToolRegistry } from "./registry.ts";
 import { register as registerBash } from "./bash.ts";
+import { register as registerJobs } from "../jobs/tool.ts";
 import { register as registerPatch } from "./patch.ts";
 import { register as registerFs } from "./fs-register.ts";
 import { register as registerWebTodo } from "./web-todo-register.ts";
@@ -11,6 +12,7 @@ import { register as registerExecute } from "./execute.ts";
 export function createToolRegistry(): ToolRegistry {
 	const registry = new ToolRegistry();
 	registerBash(registry);
+	registerJobs(registry);
 	registerPatch(registry);
 	registerFs(registry);
 	registerWebTodo(registry);

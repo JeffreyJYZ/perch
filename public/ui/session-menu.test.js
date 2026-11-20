@@ -1,0 +1,96 @@
+import { expect, test } from "bun:test";
+import { formatStats, mount } from "./session-menu.js";
+import { mount as mountState } from "./state.js";
+import { find, make, textOf } from "./test-dom.js";
+
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+function harness(backend = {}) {
+	const listeners = new Set();
+	const ctx = {
+		subscribe(fn) {
+			listeners.add(fn);
+			return () => listeners.delete(fn);
+		},
+		emit(keys) {
+			for (const fn of Array.from(listeners)) fn(keys);
+		},
+		state: null,
+	};
+	const state = mountState({}, ctx);
+	state.set("activeId", "s1");
+	state.set("sessions", [
+		{ id: "s1", title: "fixture", worktree: "/work", model: "", createdAt: 0, updatedAt: 0 },
+	]);
+	const calls = [];
+	ctx.invoke = async (name, args) => {
+		calls.push({ name, args });
+		const value = backend[name];
+		return typeof value === "function" ? await value(args) : value;
+	};
+	const root = make("div");
+	const controls = mount(root, ctx);
+	return { state, root, calls, controls };
+}
+
+async function withDoc(fn) {
+	const prev = globalThis.document;
+	globalThis.document = { createElement: make };
+	try {
+		await fn();
+	} finally {
+		globalThis.document = prev;
+	}
+}
+
+test("formatStats is one line with tool names, failures and tokens", () => {
+	expect(
+		formatStats({
+			turns: 1,
+			toolCalls: { write: 1, grep: 1 },
+			failedCalls: 1,
+			tokensIn: 150,
+			tokensOut: 20,
+		}),
+	).toBe("1 turns · write×1, grep×1 · 1 failed · 150 in / 20 out");
+});
+
+test("export buttons invoke the right format and draw the path", async () => {
+	await withDoc(async () => {
+		const h = harness({
+			"session.export": (a) => ({ ok: true, path: `/data/sessions/s1.${a.format === "json" ? "json" : "md"}` }),
+		});
+		find(h.root, "session-export").click();
+		await tick();
+		expect(h.calls[0]).toEqual({ name: "session.export", args: { id: "s1", format: "markdown" } });
+		expect(textOf(find(h.root, "session-menu-note"))).toContain("/data/sessions/s1.md");
+	});
+});
+
+test("a refusal is drawn verbatim and names the path", async () => {
+	await withDoc(async () => {
+		const refusal = 'refusing to export session "s1": "/data/sessions/s1.md" already exists; choose another name.';
+		const h = harness({ "session.export": () => Promise.reject(new Error(refusal)) });
+		find(h.root, "session-export").click();
+		await tick();
+		expect(textOf(find(h.root, "session-menu-note"))).toBe(refusal);
+	});
+});
+
+test("move refreshes sessions so the sidebar reflects the new worktree without a restart", async () => {
+	await withDoc(async () => {
+		const h = harness({
+			"session.move": () => ({ id: "s1", worktree: "/new", title: "fixture" }),
+			"session.list": () => [
+				{ id: "s1", title: "fixture", worktree: "/new", model: "", createdAt: 0, updatedAt: 0 },
+			],
+		});
+		const input = find(h.root, "session-move-path");
+		input.value = "/new";
+		find(h.root, "session-move").click();
+		await tick();
+		await tick();
+		expect(h.state.get("sessions")[0].worktree).toBe("/new");
+		expect(textOf(find(h.root, "session-menu-note"))).toBe("Moved to /new");
+	});
+});

@@ -1,4 +1,6 @@
 /** One shell command, worktree cwd, whole-group kill on timeout, bounded combined output. */
+import { jobs } from "../jobs/registry.ts";
+import { startJob } from "../jobs/spawn.ts";
 import { runCommand } from "./bash-run.ts";
 import {
 	answer,
@@ -74,9 +76,21 @@ async function execute(call: ToolCall, ctx: ToolContext): Promise<ToolResult> {
 			`bash maxOutput must be a number between 100 and ${MAX_OUTPUT_CEILING} characters`,
 		);
 	}
+	const background = args.background;
+	if (background !== undefined && typeof background !== "boolean") {
+		return refuse("bash background must be a boolean");
+	}
 	const cwd = worktreeDir(ctx.worktree);
 	if (!cwd) return refuse("bash needs an existing worktree directory");
 	if (ctx.signal.aborted) return refuse("bash cancelled");
+
+	// A detached job returns now: its output goes to a file, its exit is a status on the record,
+	// and the process group outlives this tool call. timeout/maxOutput do not apply to a job.
+	if (background === true) {
+		const started = await startJob(command, cwd, jobs);
+		if (!started.ok) return refuse(started.reason);
+		return answer({ ok: true, background: true, jobId: started.jobId, pid: started.pid });
+	}
 
 	const run = await runCommand(command, cwd, timeoutMs, ctx.signal);
 	if (run.reason) return refuse(run.reason);
@@ -123,13 +137,18 @@ async function execute(call: ToolCall, ctx: ToolContext): Promise<ToolResult> {
 export const bashTool: ToolInfo = {
 	name: "bash",
 	description:
-		"Run one shell command with the session worktree as cwd. Returns combined stdout+stderr in order, the exit code and a timeout/output cap. Refusals are {ok:false,reason}.",
+		"Run one shell command with the session worktree as cwd. Returns combined stdout+stderr in order, the exit code and a timeout/output cap. background:true returns {jobId,pid} immediately for a detached job whose output goes to a file; use the jobs tool to read or kill it. Refusals are {ok:false,reason}.",
 	parameters: {
 		type: "object",
 		properties: {
 			command: {
 				type: "string",
 				description: "The shell command to run.",
+			},
+			background: {
+				type: "boolean",
+				description:
+					"Spawn detached and return {jobId,pid} immediately; output goes to a temp file and the job outlives this call. Read it with the jobs tool.",
 			},
 			timeout: {
 				type: "integer",
