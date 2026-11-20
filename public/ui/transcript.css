@@ -14,7 +14,7 @@
 
 .tr-label {
 	display: block;
-	font: 10px/1.5 var(--mono);
+	font: calc(10px * var(--scale))/1.5 var(--mono);
 	letter-spacing: 0.12em;
 	color: var(--faint);
 }
@@ -30,7 +30,7 @@
 
 .tr-note-text {
 	color: var(--faint);
-	font-size: 12px;
+	font-size: calc(12px * var(--scale));
 }
 
 .tr-assistant .tr-body {
@@ -48,7 +48,7 @@
 }
 
 .tr-markdown pre {
-	font: 12.5px/1.6 var(--mono);
+	font: calc(12.5px * var(--scale))/1.6 var(--mono);
 	background: var(--surface);
 	border-left: 1px solid var(--line-strong);
 	padding: 10px 12px;
@@ -57,7 +57,7 @@
 }
 
 .tr-markdown :not(pre) > code {
-	font: 12.5px/1.6 var(--mono);
+	font: calc(12.5px * var(--scale))/1.6 var(--mono);
 	background: var(--surface);
 	border: 1px solid var(--line);
 	padding: 1px 4px;
@@ -91,7 +91,7 @@
 	text-align: left;
 	border: 0;
 	padding: 2px 0;
-	font: 11.5px/1.6 var(--mono);
+	font: calc(11.5px * var(--scale))/1.6 var(--mono);
 }
 
 .tr-tool-head::before {
@@ -122,7 +122,7 @@
 }
 
 .tr-tool-detail pre {
-	font: 12.5px/1.6 var(--mono);
+	font: calc(12.5px * var(--scale))/1.6 var(--mono);
 	color: var(--muted);
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
@@ -131,5 +131,5 @@
 
 .tr-empty {
 	color: var(--faint);
-	font-size: 12px;
+	font-size: calc(12px * var(--scale));
 }

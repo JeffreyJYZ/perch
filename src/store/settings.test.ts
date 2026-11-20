@@ -6,6 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
 	DEFAULT_SETTINGS,
+	FONT_MAX,
+	FONT_MIN,
 	KEYCHAIN_ACCOUNT,
 	KEYCHAIN_SERVICE,
 	type KeychainDriver,
@@ -101,4 +103,53 @@ test("a JSON value that is not an object is treated as corrupt", () => {
 	writeFileSync(settingsPath(), "42", "utf8");
 	expect(read().model).toBe(DEFAULT_SETTINGS.model);
 	expect(notes).toHaveLength(1);
+});
+
+test("an untouched save leaves the file byte-identical", () => {
+	save({ baseUrl: "https://x/v1", model: "m1", theme: "dark" });
+	const before = readFileSync(settingsPath(), "utf8");
+	save({ baseUrl: "https://x/v1", model: "m1", theme: "dark" });
+	expect(readFileSync(settingsPath(), "utf8")).toBe(before);
+});
+
+test("font size is stored only when set and read back", () => {
+	const size = (FONT_MIN + FONT_MAX) / 2;
+	const saved = save({ fontSize: size });
+	expect(saved.fontSize).toBe(size);
+	expect(JSON.parse(readFileSync(settingsPath(), "utf8")).fontSize).toBe(size);
+	expect(notes).toHaveLength(0);
+});
+
+test("an out-of-range size is clamped with a note and still saved", () => {
+	const above = save({ fontSize: FONT_MAX + 9 });
+	expect(above.fontSize).toBe(FONT_MAX);
+	expect(notes).toHaveLength(1);
+	expect(notes[0]).toContain(`drawn at ${FONT_MAX}`);
+	save({ fontSize: FONT_MIN - 9 });
+	expect(read().fontSize).toBe(FONT_MIN);
+});
+
+test("an empty size clears the key and returns to the default", () => {
+	save({ fontSize: FONT_MAX });
+	const cleared = save({ fontSize: "" });
+	expect("fontSize" in cleared).toBe(false);
+	expect(Object.keys(JSON.parse(readFileSync(settingsPath(), "utf8"))).sort()).toEqual([
+		"baseUrl",
+		"model",
+		"theme",
+	]);
+});
+
+test("a non-numeric size notes and uses the default", () => {
+	const saved = save({ fontSize: "large" });
+	expect("fontSize" in saved).toBe(false);
+	expect(notes).toHaveLength(1);
+	expect(notes[0]).toContain("not a number");
+});
+
+test("a hand-edited out-of-range size is clamped on read", () => {
+	save({ fontSize: FONT_MAX });
+	writeFileSync(settingsPath(), JSON.stringify({ fontSize: FONT_MAX + 30 }), "utf8");
+	expect(read().fontSize).toBe(FONT_MAX);
+	expect(notes[0]).toContain(`drawn at ${FONT_MAX}`);
 });

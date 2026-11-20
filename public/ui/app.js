@@ -4,7 +4,9 @@ import { mount as mountState } from "./state.js";
 import { mount as mountPoll } from "./poll.js";
 import { mount as mountSidebar } from "./sidebar.js";
 import { mount as mountTranscript } from "./transcript.js";
+import { mount as mountSearch } from "./search.js";
 import { mount as mountComposer } from "./composer.js";
+import { mount as mountMeter } from "./meter.js";
 import { mount as mountApproval } from "./approval.js";
 import { mount as mountSettings } from "./settings.js";
 import { createCommander } from "./commands.js";
@@ -114,6 +116,12 @@ async function boot() {
 	mountState(document.body, ctx);
 	controls.poll = mountPoll(byId("app"), ctx);
 	mountSidebar(byId("sidebar"), ctx);
+	// The search bar is this lane's element: it lives directly above the transcript.
+	const searchBar = document.createElement("div");
+	searchBar.id = "search";
+	searchBar.hidden = true;
+	byId("transcript").parentNode.insertBefore(searchBar, byId("transcript"));
+	controls.search = mountSearch(searchBar, ctx);
 	mountTranscript(byId("transcript"), ctx);
 	mountComposer(byId("composer"), ctx);
 	mountApproval(byId("approval-host"), ctx);
@@ -128,6 +136,12 @@ async function boot() {
 	};
 	byId("settings-open").addEventListener("click", () => ctx.command("settings.open"));
 	byId("settings-close").addEventListener("click", () => ctx.command("settings.close"));
+	document.addEventListener("keydown", (event) => {
+		if ((event.metaKey || event.ctrlKey) && String(event.key ?? "").toLowerCase() === "f") {
+			event.preventDefault();
+			controls.search?.open();
+		}
+	});
 	router = createCommander({
 		ctx,
 		invoke,
@@ -138,6 +152,7 @@ async function boot() {
 		openSession,
 	});
 	watchState();
+	mountMeter(byId("session-meta"), ctx);
 
 	if (!window.crust) {
 		note("Bridge unavailable — open this page from crust. No commands can run.");

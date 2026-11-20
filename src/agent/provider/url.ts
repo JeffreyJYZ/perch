@@ -8,6 +8,11 @@ const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null;
 const str = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
 const num = (v: unknown): number | undefined =>
 	typeof v === "number" && v > 0 ? v : undefined;
+/** Prices arrive as decimal strings on OpenRouter; zero is a stated price, not a missing one. */
+const price = (v: unknown): number | undefined => {
+	const n = typeof v === "number" || typeof v === "string" ? Number(v) : Number.NaN;
+	return Number.isFinite(n) && n >= 0 ? n : undefined;
+};
 
 function rootUrl(base: string): string {
 	let root = base.trim();
@@ -60,8 +65,18 @@ export function parseModels(body: string): ModelInfo[] {
 			context = num(entry.top_provider.context_length);
 		}
 		const name = str(entry.name) ?? id;
+		const rawPrice = isObj(entry.pricing) ? entry.pricing : undefined;
+		const stated =
+			rawPrice && (price(rawPrice.prompt) !== undefined || price(rawPrice.completion) !== undefined)
+				? { prompt: price(rawPrice.prompt), completion: price(rawPrice.completion) }
+				: undefined;
 		const prev = found.get(id);
-		found.set(id, { id, name: prev?.name ?? name, context: prev?.context ?? context });
+		found.set(id, {
+			id,
+			name: prev?.name ?? name,
+			context: prev?.context ?? context,
+			pricing: prev?.pricing ?? stated,
+		});
 	}
 	return [...found.values()].sort((a, b) => a.id.localeCompare(b.id));
 }

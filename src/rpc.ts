@@ -1,10 +1,12 @@
 /**
- * The thirteen page commands. Every name comes from `protocol.ts`, so the page and the backend
+ * The page commands. Every name comes from `protocol.ts`, so the page and the backend
  * cannot drift; the loop, store and provider stay behind their own seams.
  */
 import { basename } from "node:path";
 import { app as defaultApp, type App } from "crust";
 import { AgentLoop } from "./agent/loop.ts";
+import { diffPath, fileDiff, mergeDiffs } from "./agent/git/diff.ts";
+import { writtenPaths } from "./agent/git/last-turn.ts";
 import { SessionBus } from "./agent/loop/events.ts";
 import { listModels, streamChat, type Wire } from "./agent/provider.ts";
 import { PermissionGate } from "./agent/permission.ts";
@@ -135,6 +137,33 @@ export function registerCommands(deps: RpcDeps = {}): void {
 		"model.list": async () => await listModels(wire()),
 		"worktree.pick": async () =>
 			deps.pick ? await deps.pick() : { path: null },
+		diff: async (args) => {
+			const id = text(args, "id");
+			if (!id) return { ok: false, reason: "diff needs a session id" };
+			let opened: ReturnType<typeof sessions.open>;
+			try {
+				opened = sessions.open(id);
+			} catch (error) {
+				return { ok: false, reason: error instanceof Error ? error.message : String(error) };
+			}
+			const written = writtenPaths(opened.meta.worktree, opened.items);
+			if (written.length === 0) {
+				return { ok: false, reason: "the last finished turn wrote no files" };
+			}
+			const raw = text(args, "path");
+			if (raw) {
+				const path = diffPath(opened.meta.worktree, raw);
+				if (!path.ok) return path;
+				if (!written.includes(path.path)) {
+					return { ok: false, reason: `path "${raw}" was not written in the last finished turn` };
+				}
+				return await fileDiff(opened.meta.worktree, raw);
+			}
+			const results = await Promise.all(
+				written.map(async (path) => await fileDiff(opened.meta.worktree, path)),
+			);
+			return mergeDiffs(results);
+		},
 	};
 	for (const name of COMMANDS) app.command(name, handlers[name]);
 	if (typeof app.on === "function") app.on("before-quit", () => mcp.close());

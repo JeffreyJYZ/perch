@@ -1,0 +1,112 @@
+import { afterEach, beforeEach, expect, test } from "bun:test";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { App } from "crust";
+import type { McpHost } from "./agent/mcp/host.ts";
+import type { Item } from "./protocol.ts";
+import { COMMANDS } from "./protocol.ts";
+import { registerCommands } from "./rpc.ts";
+import { resetDataDir, setDataDir } from "./store/paths.ts";
+import * as sessions from "./store/session.ts";
+
+type Handler = (args: Record<string, unknown>) => unknown | Promise<unknown>;
+
+let data: string;
+let worktree: string;
+let commands: Map<string, Handler>;
+
+function git(...args: string[]): void {
+	const run = Bun.spawnSync(["git", ...args], { cwd: worktree, stdout: "ignore", stderr: "pipe" });
+	if (run.exitCode !== 0) throw new Error(`git ${args.join(" ")}: ${String(run.stderr)}`);
+}
+
+function sessionWith(items: Item[]): string {
+	const meta = sessions.create(worktree, "rpc diff");
+	for (const item of items) {
+		sessions.append(meta.id, { seq: 0, at: 0, type: "item", item });
+	}
+	return meta.id;
+}
+
+const finishedTurn = (target: string): Item[] => [
+	{ kind: "assistant", text: "previous ending" },
+	{ kind: "tool", id: "t1", name: "write", status: "ok", output: "{}", target },
+	{ kind: "assistant", text: "last ending" },
+];
+
+beforeEach(() => {
+	data = mkdtempSync(join(tmpdir(), "perch-rpcdata-"));
+	worktree = mkdtempSync(join(tmpdir(), "perch-rpcwt-"));
+	git("init", "-q");
+	git("config", "user.email", "probe@local");
+	git("config", "user.name", "probe");
+	writeFileSync(join(worktree, "file.txt"), "old\n");
+	git("add", "file.txt");
+	git("commit", "-qm", "base");
+	setDataDir(data);
+	commands = new Map();
+	const app = {
+		command(name: string, handler: Handler) {
+			commands.set(name, handler);
+		},
+		on() {},
+		invoke: async () => undefined,
+		quit() {},
+		run: async () => {},
+	} as unknown as App;
+	const mcp = { reconcile: async () => {}, close() {} } as unknown as McpHost;
+	registerCommands({ app, mcp });
+});
+afterEach(() => {
+	resetDataDir();
+	rmSync(data, { recursive: true, force: true });
+	rmSync(worktree, { recursive: true, force: true });
+});
+
+const call = async (args: Record<string, unknown>): Promise<Record<string, unknown>> =>
+	(await commands.get("diff")?.(args)) as Record<string, unknown>;
+
+test("registers diff as a page command", () => {
+	expect(COMMANDS).toContain("diff");
+	expect(commands.has("diff")).toBe(true);
+});
+
+test("diff needs an id and says when the last turn wrote nothing", async () => {
+	expect(await call({})).toEqual({ ok: false, reason: "diff needs a session id" });
+	const empty = sessionWith([]);
+	expect(await call({ id: empty })).toEqual({
+		ok: false,
+		reason: "the last finished turn wrote no files",
+	});
+});
+
+test("answers with the exact file/diff shape for the last turn's writes", async () => {
+	const id = sessionWith(finishedTurn("file.txt"));
+	writeFileSync(join(worktree, "file.txt"), "new\n");
+	const got = await call({ id });
+	expect(got.ok).toBe(true);
+	expect(got.truncated).toBeUndefined();
+	const files = got.files as { path: string; diff: string }[];
+	expect(files).toHaveLength(1);
+	expect(files[0]?.path).toBe("file.txt");
+	expect(files[0]?.diff).toContain("-old");
+	expect(files[0]?.diff).toContain("+new");
+});
+
+test("a path arg narrows to one file and refuses a file outside the turn", async () => {
+	const id = sessionWith(finishedTurn("file.txt"));
+	writeFileSync(join(worktree, "file.txt"), "new\n");
+	writeFileSync(join(worktree, "other.txt"), "other\n");
+	const one = await call({ id, path: "file.txt" });
+	expect(one.ok).toBe(true);
+	expect((one.files as { path: string }[])[0]?.path).toBe("file.txt");
+	expect(await call({ id, path: "other.txt" })).toEqual({
+		ok: false,
+		reason: 'path "other.txt" was not written in the last finished turn',
+	});
+	expect(await call({ id, path: "../escape.txt" })).toEqual({
+		ok: false,
+		reason: 'refusing path "../escape.txt": resolves outside worktree',
+	});
+});

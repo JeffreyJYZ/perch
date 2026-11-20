@@ -6,6 +6,7 @@ import type { SessionBus } from "./events.ts";
 import { assistantWithTools, itemsToMessages, STEP_LIMIT } from "./messages.ts";
 import { round, type Stream, type Wire } from "./round.ts";
 import { runToolCalls } from "./tools.ts";
+import { meterTurn } from "./usage.ts";
 
 export const MAX_ROUNDS = 12;
 
@@ -25,6 +26,7 @@ export interface TurnDeps {
 }
 
 export async function runTurn(deps: TurnDeps): Promise<void> {
+	const reportUsage = meterTurn(deps);
 	const messages = itemsToMessages(deps.items);
 	messages.push({ role: "user", content: deps.text });
 	deps.bus.emit(deps.session, { type: "item", item: { kind: "user", text: deps.text } });
@@ -85,6 +87,8 @@ export async function runTurn(deps: TurnDeps): Promise<void> {
 			deps.bus.emit(deps.session, { type: "note", text: `turn failed: ${text}` });
 		}
 	} finally {
+		// One report per turn, before the status idle that closes the stream.
+		await reportUsage();
 		finish(deps.signal.aborted);
 	}
 }

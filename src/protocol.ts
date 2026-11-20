@@ -61,7 +61,21 @@ export type AgentEvent =
 	| { seq: number; at: number; type: "status"; turn: "idle" | "running" }
 	| { seq: number; at: number; type: "permission"; request: PermissionRequest }
 	| { seq: number; at: number; type: "permission-resolved"; id: string; decision: Decision }
+	| { seq: number; at: number; type: "usage"; usage: UsageReport }
 	| { seq: number; at: number; type: "note"; text: string };
+
+/** One turn's token totals and money, as the provider stated them. */
+export interface UsageReport {
+	input: number;
+	cacheRead: number;
+	output: number;
+	/** input + cacheRead. */
+	prompt: number;
+	contextWindow?: number;
+	percent?: number;
+	/** Absent means no stated price, not a free model. */
+	cost?: number;
+}
 
 /** One poll's answer: the events after the page's cursor, and the cursor to ask with next. */
 export interface Poll {
@@ -88,6 +102,8 @@ export interface ModelInfo {
 	name: string;
 	/** The context window in tokens, when the provider states one. */
 	context?: number;
+	/** Per-token prices, when the provider states them. Absent means no money. */
+	pricing?: { prompt?: number; completion?: number };
 }
 
 /**
@@ -105,6 +121,7 @@ export interface ModelInfo {
  * - `settings.save {baseUrl,model,theme,apiKey?}` → `Settings`
  * - `model.list` → `ModelInfo[]`
  * - `worktree.pick` → `{ path: string | null }` — the native folder picker
+ * - `diff {id,path?}` → `{ ok, files: [{ path, diff }], truncated? }` or `{ ok: false, reason }`
  */
 export const COMMANDS = [
 	"session.list",
@@ -120,6 +137,7 @@ export const COMMANDS = [
 	"settings.save",
 	"model.list",
 	"worktree.pick",
+	"diff",
 ] as const;
 
 /** The name the page passes to `window.crust.invoke`. */

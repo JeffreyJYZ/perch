@@ -11,6 +11,7 @@ const EMPTY = {
 	settings: null,
 	models: [],
 	streamLine: "",
+	usage: null,
 	error: "",
 };
 
@@ -56,6 +57,9 @@ function fold(data, event) {
 		case "permission-resolved":
 			if (data.approval?.id === event.id) data.approval = null;
 			return ["approval", "cursor"];
+		case "usage":
+			data.usage = event.usage ?? null;
+			return ["usage", "cursor"];
 		case "note":
 			data.items.push({ kind: "note", text: String(event.text ?? "") });
 			return ["items", "cursor"];
@@ -107,7 +111,8 @@ export function mount(root, ctx) {
 			data.openItem = null;
 			data.owners.clear();
 			data.streamLine = "";
-			notify(["items", "cursor", "turn", "approval", "streamLine"]);
+			data.usage = null;
+			notify(["items", "cursor", "turn", "approval", "streamLine", "usage"]);
 		},
 		snapshot: () => ({ ...data }),
 	});
