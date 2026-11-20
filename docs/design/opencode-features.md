@@ -158,7 +158,7 @@ or missing row.
 | Toggle MCPs | `mcp-pane.js` adds, removes and toggles servers in settings; no dialog or chord | partial | `public/ui/mcp-pane.js` |
 | Auto-accept permissions | `permissions-pane.js` sets off/readOnly/all and an always-allowed list; approval card offers For session | present | — |
 | Export logs | Debug bar on `mod+shift+d`; Save… calls `dialog.savePanel` then `fs.writeTextFile` | present | — |
-| Reload configuration | No reload command | missing | `src/protocol/commands.ts` |
+| Reload configuration | Palette row invokes `config.reload`, which reconciles MCP servers and draws `Configuration reloaded: N servers.`; agents, commands, skills and plugins are not reloaded | partial | `src/rpc/extra.ts` |
 | New session | `commands.js` calls `worktree.pick` then `session.new` | present | — |
 | Undo and redo | `/undo` runs; redo is the native Edit menu row on `Cmd+Shift+Z` | present | — |
 | Compact session | `/compact` and the Session menu row | present | — |
@@ -185,7 +185,7 @@ or missing row.
 | Slash commands | `command-list.js`, eight names, literal filter | present | — |
 | Mode toggle | No shell mode | missing | `public/ui/composer.js` |
 | Queue and steer | `queue-strip.js` lists and removes queued prompts; running sends use `delivery: "queue"`; no reorder, undo or steer control | partial | `public/ui/composer.js` |
-| Todos pill | `todo` tool keeps a list per worktree; no composer pill | missing | `public/ui/composer.js` |
+| Todos pill | `todo-pill.js` shows `2/5 todos` above the input with a read-only popover of status glyphs, read from `todo.list` on idle and session open | present | — |
 | Model selection | `model-picker.js` filters `model.list` and marks the current model; settings select also works; no favorites or recent | partial | `public/ui/model-picker.js` |
 | Model variant cycle | No variant handling | missing | `public/ui/composer.js` |
 | Agent cycle | No agent list or cycle command | missing | `src/protocol/commands.ts` |
@@ -202,7 +202,7 @@ or missing row.
 | Appearance | Dark and light theme plus font size; no tabs layout or reduce motion | partial | `public/ui/settings.js` |
 | Notifications and sounds | Banner and control notes; turn-done OS notification only while the window is hidden; no sounds or per-event alerts | partial | `public/ui/notify-ui.js` |
 | Keyboard shortcuts | 19 bindable actions in text fields with conflict refusals and fixed Enter; no record, unbind button, reset or six groups | partial | `public/ui/keybinds-pane.js` |
-| Projects | No project records, only a picked folder | missing | `public/ui/settings.js` |
+| Projects | `sidebar-groups.js` folds sessions into collapsible worktree groups with folder names and counts; no project records, icon, color or settings pane | partial | `public/ui/sidebar-groups.js` |
 | Worktrees | `session.move` and `worktree.pick`, no list | partial | `public/ui/settings.js` |
 | Providers and accounts | One base URL, one write-only key, no account switch | partial | `public/ui/settings.js` |
 | Models settings | Dropdown of `model.list`, no enable or disable | partial | `public/ui/settings.js` |
@@ -210,7 +210,7 @@ or missing row.
 | Servers | One loopback-server boolean, no switcher or web-search preference | partial | `public/ui/server-field.js` |
 | Experimental | No experiment flags | missing | `public/ui/settings.js` |
 | Timeline detail | Font size only | partial | `public/ui/settings.js` |
-| About | No about pane | missing | `public/ui/settings.js` |
+| About | `about-pane.js` section in Settings shows name, version, app id, crust version, model, data dir and log path from `about.get`, with copy buttons; no contributors, license or notices | partial | `public/ui/about-pane.js` |
 | Review pane | `transcript-diff.js` review rows inside the transcript; no side pane or comments | partial | `public/ui/transcript-diff.js` |
 | File tree pane | Files rail tab browses and opens files in the viewer; no reveal, copy path or download | partial | `public/ui/file-tree.js` |
 | Browser pane | blocked — no nested webview in crust | blocked | `public/ui/browser.js` |
@@ -232,7 +232,7 @@ or missing row.
 | View menu | Native View menu has Settings, Search and zoom in/out/reset; no sidebar, terminal, reload, dev tools or fullscreen | partial | `src/menu-tree.ts` |
 | Go menu | No Go menu; previous/next session still reachable on `mod+[` and `mod+]` | partial | `src/menu-tree.ts` |
 | Window menu | No Window menu and no minimize, maximize or close-window rows | missing | `src/menu-tree.ts` |
-| Help menu | No Help menu | missing | `src/menu-tree.ts` |
+| Help menu | Native Help menu has Keyboard Shortcuts and About perch rows that open those settings sections; no docs, forum, logs, feedback or bug report | partial | `src/menu-tree.ts` |
 | Zoom and fullscreen | Font-size zoom through the View menu and settings; no webview zoom or fullscreen | partial | `main.ts` |
 | First-launch onboarding | `onboarding.js` shows steps and a settings or new-session CTA when no sessions exist; no project seed or draft session | partial | `public/ui/onboarding.js` |
 | Migration status | No migration reporting | missing | `main.ts` |
@@ -244,9 +244,9 @@ or missing row.
 
 ## Counts
 
-- present: 26
-- partial: 44
-- missing: 28
+- present: 31
+- partial: 49
+- missing: 18
 - blocked: 8
 - total: 106
 
@@ -260,5 +260,5 @@ counted by a reference row is left out, even where this app's version is richer.
 - Server token file — `server.json` in the app data dir holds the bearer token and bound port at mode 0600 so a local client can find the server, and is removed when the server stops; `src/server/token.ts`.
 - Transcript content copy — Copy buttons on each message, fenced code block and tool card copy that item's text to the clipboard; `public/ui/transcript-actions.js`.
 
-reference rows 106 · present + partial 70 · extras 4
+reference rows 106 · present + partial 80 · extras 4
 
