@@ -9,7 +9,6 @@ import { startServer, type ServerHandle } from "./src/server/api.ts";
 import { serverEnabled } from "./src/server/config.ts";
 import { KEYCHAIN_ACCOUNT, KEYCHAIN_SERVICE, keychain, setKeychain } from "./src/store/keychain.ts";
 import * as sessions from "./src/store/session.ts";
-import * as unread from "./src/store/unread.ts";
 
 type SecretResult = { ok: true; found: boolean; secret?: string } | { ok: false; message?: string };
 type WriteResult = { ok: boolean; message?: string };
@@ -87,14 +86,6 @@ async function pickWorktree(): Promise<{ path: string | null }> {
 
 await installKeychain();
 const rpc = registerCommands({ apiKey, pick: pickWorktree });
-// Unread counts and the seen cursor. Separate from the protocol's COMMANDS so this
-// lane needs no edit to rpc.ts; app:invoke already grants every app command.
-app.command("unread.list", () => unread.all());
-app.command("unread.seen", (args: Record<string, unknown>) => {
-	const id = typeof args?.id === "string" ? args.id : "";
-	if (!id) throw new Error("unread.seen needs a session id");
-	return { id, seq: unread.markSeenTail(id) };
-});
 let server: ServerHandle | undefined;
 app.on("ready", () => {
 	console.log("  ready     perch-crust backend listening");
