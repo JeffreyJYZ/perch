@@ -1,7 +1,9 @@
 // Page commands from the sessions and jobs lanes, kept out of rpc.ts so the
 // registration loop there stays the single place COMMANDS is enforced.
 
+import { ask } from "../agent/ask.ts";
 import type { AgentLoop } from "../agent/loop.ts";
+import type { Wire } from "../agent/provider.ts";
 import { jobsCommand } from "../agent/jobs/page.ts";
 import { COMMANDS } from "../protocol.ts";
 import { forkSession, openWithSeq } from "../store/fork.ts";
@@ -14,6 +16,7 @@ import {
 } from "../store/export.ts";
 import { importSession } from "../store/import.ts";
 import * as unread from "../store/unread.ts";
+import * as goal from "../store/goal.ts";
 
 /** Command names whose handlers live in this module or in allHandlers, not the inline literal. */
 export type DelegatedCommands = Exclude<
@@ -32,6 +35,8 @@ export type DelegatedCommands = Exclude<
 	| "jobs"
 	| "unread.list"
 	| "unread.seen"
+	| "session.goal"
+	| "ask"
 >;
 
 type Args = Record<string, unknown>;
@@ -50,6 +55,7 @@ function text(args: Args, key: string): string {
 /** Handlers whose behaviour other lanes own; the page still needs COMMANDS entries. */
 export function extraCommands(
 	loop: Pick<AgentLoop, "running" | "queueItems">,
+	wire: () => Wire,
 ): Record<ExtraNames, Handler> {
 	return {
 		// Each item carries its log seq, so a message's Fork button can cut there.
@@ -73,5 +79,22 @@ export function extraCommands(
 		jobs: (args) => jobsCommand(args),
 		"unread.list": () => unread.all(),
 		"unread.seen": (args) => unread.markSeenTail(text(args, "id")),
+		"session.goal": (args) => {
+			const id = text(args, "id");
+			if (!id) throw new Error("session.goal needs a session id");
+			const op = text(args, "op");
+			if (op === "set") {
+				const value = text(args, "text").trim();
+				if (!value) throw new Error("goal text is empty");
+				return { ok: true, goal: goal.set(id, value) };
+			}
+			if (op === "clear") {
+				goal.clear(id);
+				return { ok: true, goal: null };
+			}
+			return { ok: true, goal: goal.get(id) ?? null };
+		},
+		// The side question never emits an item or appends to the log; ask() owns the one call.
+		ask: (args) => ask({ id: text(args, "id"), text: text(args, "text"), wire }),
 	};
 }

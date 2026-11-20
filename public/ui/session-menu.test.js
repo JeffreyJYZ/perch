@@ -43,6 +43,24 @@ async function withDoc(fn) {
 	}
 }
 
+async function withClipboard(writeText, fn) {
+	const prevDoc = globalThis.document;
+	const prevNav = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+	globalThis.document = { createElement: make };
+	Object.defineProperty(globalThis, "navigator", {
+		configurable: true,
+		writable: true,
+		value: { clipboard: { writeText } },
+	});
+	try {
+		await fn();
+	} finally {
+		globalThis.document = prevDoc;
+		if (prevNav) Object.defineProperty(globalThis, "navigator", prevNav);
+		else delete globalThis.navigator;
+	}
+}
+
 test("formatStats is one line with tool names, failures and tokens", () => {
 	expect(
 		formatStats({
@@ -110,5 +128,51 @@ test("controls are absent and disabled until a session is active", async () => {
 		expect(exportBtn.disabled).toBe(true);
 		expect(exportBtn.title).toBe("No active session");
 		expect(find(h.root, "session-move-path").disabled).toBe(true);
+	});
+});
+
+test("Copy ID writes exactly the active id and flashes Copied", async () => {
+	const writes = [];
+	await withClipboard((t) => { writes.push(t); return Promise.resolve(); }, async () => {
+		const h = harness();
+		const btn = find(h.root, "session-copy-id");
+		btn.click();
+		await tick();
+		expect(writes).toEqual(["s1"]);
+		expect(btn.textContent).toBe("Copied");
+	});
+});
+
+test("the Copied label returns to Copy ID after two seconds", async () => {
+	await withClipboard(() => Promise.resolve(), async () => {
+		const h = harness();
+		const btn = find(h.root, "session-copy-id");
+		btn.click();
+		await tick();
+		expect(btn.textContent).toBe("Copied");
+		await new Promise((resolve) => setTimeout(resolve, 2100));
+		expect(btn.textContent).toBe("Copy ID");
+	});
+});
+
+test("Copy ID is disabled with the shared title when no session is active", async () => {
+	await withClipboard(() => Promise.resolve(), async () => {
+		const h = harness({});
+		h.state.set("activeId", null);
+		const btn = find(h.root, "session-copy-id");
+		expect(btn.disabled).toBe(true);
+		expect(btn.title).toBe("No active session");
+	});
+});
+
+test("a total clipboard failure draws Copy failed in the menu note", async () => {
+	await withClipboard(() => Promise.reject(new Error("denied")), async () => {
+		const h = harness();
+		const btn = find(h.root, "session-copy-id");
+		btn.click();
+		await tick();
+		await tick();
+		expect(btn.textContent).toBe("Copy ID");
+		expect(textOf(find(h.root, "session-menu-note"))).toBe("Copy failed");
 	});
 });

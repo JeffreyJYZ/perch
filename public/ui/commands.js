@@ -1,7 +1,7 @@
 // ctx.command router. Every cross-module action passes through here; no lane
 // reaches into another lane's DOM or calls the bridge for a write directly.
 
-const SLASH = ["compact", "undo", "diff", "rename", "delete", "import"];
+const SLASH = ["compact", "undo", "diff", "rename", "delete", "import", "ask"];
 const unknown = (name) => `no command named "${name}"; try compact, undo, diff, rename or delete`;
 
 /** Draw a command answer as a structured note in the transcript. */
@@ -141,6 +141,13 @@ export function createCommander({ ctx, invoke, note, controls, applyTheme, refre
 				const id = active();
 				if (!id) {
 					answer(ctx, { text: `/${name} needs a session — open one first.` });
+					return;
+				}
+				// A side question draws one note and never enters the session log.
+				if (name === "ask") {
+					const result = await invoke("ask", { id, text: arg });
+					if (result === undefined) return;
+					answer(ctx, { text: `$ ${arg}\n${result.text ?? ""}` });
 					return;
 				}
 				if (name === "compact" || name === "undo" || name === "diff") {

@@ -63,6 +63,8 @@
 }
 .debug-status {
 	color: var(--text-faint);
+	/* A refused write is a whole sentence here; wrap it instead of pushing the controls out. */
+	overflow-wrap: anywhere;
 }
 
 .debug-rows {

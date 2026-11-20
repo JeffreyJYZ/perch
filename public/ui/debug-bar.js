@@ -44,17 +44,12 @@ const isRaw = (r) => Boolean(r) && typeof r.raw === "string" && r.ts === undefin
 export function parts(record) {
 	if (isRaw(record)) return { cells: ["", "", "", "", record.raw], raw: true, record };
 	const ts = typeof record?.ts === "string" ? record.ts : "";
-	return {
-		cells: [
-			ts.length >= 23 ? ts.slice(11, 23) : ts,
-			String(record?.level ?? ""),
-			String(record?.source ?? ""),
-			String(record?.event ?? ""),
-			String(record?.msg ?? ""),
-		],
-		raw: false,
-		record,
-	};
+	const cells = [
+		ts.length >= 23 ? ts.slice(11, 23) : ts,
+		String(record?.level ?? ""), String(record?.source ?? ""),
+		String(record?.event ?? ""), String(record?.msg ?? ""),
+	];
+	return { cells, raw: false, record };
 }
 
 /** Exactly the text one visible row contributes to a Copy. */
@@ -83,12 +78,14 @@ export function mount(root, ctx) {
 	const source = select("debug-source", SOURCES, "all", "Log source");
 	const copy = node("button", "debug-copy", "Copy");
 	copy.type = "button";
+	const save = node("button", "debug-save", "Save…");
+	save.type = "button";
 	const closeButton = node("button", "debug-close", "×");
 	closeButton.type = "button";
 	closeButton.setAttribute("aria-label", "Close log");
 	const status = node("span", "debug-status");
 	status.setAttribute("role", "status");
-	head.append(node("span", "debug-bar-title", "LOG"), level, source, copy, closeButton, status);
+	head.append(node("span", "debug-bar-title", "LOG"), level, source, copy, save, closeButton, status);
 	const rows = node("div", "debug-rows");
 	rows.setAttribute("role", "log");
 	bar.append(head, rows);
@@ -100,10 +97,6 @@ export function mount(root, ctx) {
 	let records = [];
 	let failure = "";
 
-	function visible() {
-		const doc = globalThis.document;
-		return !doc || (!doc.hidden && doc.visibilityState !== "hidden");
-	}
 	function shown() {
 		return stopped ? [] : records.filter((r) => passes(level.value, source.value, r));
 	}
@@ -139,7 +132,8 @@ export function mount(root, ctx) {
 		draw();
 	}
 	async function refresh() {
-		if (!open || stopped || !visible()) return;
+		const doc = globalThis.document;
+		if (!open || stopped || (doc && (doc.hidden || doc.visibilityState === "hidden"))) return;
 		let answer;
 		try {
 			const crust = globalThis.window?.crust;
@@ -167,6 +161,22 @@ export function mount(root, ctx) {
 		bar.hidden = true;
 		stopTimer(); // the moment the bar closes, the refresh stops
 	}
+	async function saveVisible() {
+		const list = shown();
+		const text = list.map(rowText).join("\n");
+		if (!text) return;
+		try {
+			const crust = globalThis.window?.crust;
+			if (!crust?.invoke) throw new Error("Bridge unavailable — open this page from crust");
+			const answer = await crust.invoke("dialog", "savePanel", { suggestedName: "perch-log.txt" });
+			const path = answer?.paths?.[0];
+			if (!path) return; // cancelled: no write, no status line
+			await crust.invoke("fs", "writeTextFile", { path, contents: text });
+			status.textContent = `Saved ${list.length} lines to ${path}.`;
+		} catch (error) {
+			status.textContent = error?.message ? String(error.message) : String(error);
+		}
+	}
 	async function copyVisible() {
 		const text = shown().map(rowText).join("\n");
 		if (!text) return;
@@ -179,6 +189,7 @@ export function mount(root, ctx) {
 	}
 
 	copy.addEventListener("click", () => void copyVisible());
+	save.addEventListener("click", () => void saveVisible());
 	closeButton.addEventListener("click", close);
 	level.addEventListener("change", draw);
 	source.addEventListener("change", draw);

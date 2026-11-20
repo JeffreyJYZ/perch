@@ -22,6 +22,7 @@ import { createCommander } from "./commands.js";
 import { mountStatus, ACTIVE_KEY } from "./status.js";
 import { mountStateTick } from "./state-tick.js";
 import { mountFilesRail } from "./file-tree.js";
+import { mount as mountSources } from "./sources.js";
 import { applyBoot, wrapRouter } from "./deeplink.js";
 import { mount as mountTabs, wrapTabsRouter } from "./tabs.js";
 import { mount as mountNotify } from "./notify-ui.js";
@@ -82,6 +83,14 @@ export async function boot() {
 	mountSessionMenu(byId("session-meta").parentNode, ctx);
 	// The Files rail is optional in the small test DOM; boot stays green without it.
 	controls.files = mountFilesRail(ctx, byId);
+	// Sources reads the transcript already in state. Its rows hand the path to the
+	// Files rail, which switches its own tab and opens the existing viewer.
+	controls.sources = mountSources(byId("sources-pane"), ctx, {
+		openPath: (path, from) => {
+			controls.files?.tabs.select("files");
+			return controls.files?.tree.open(path, from);
+		},
+	});
 	// The tab strip sits directly above the transcript. No host in the small test DOM: no strip.
 	controls.tabs = mountTabs(byId("tab-strip"), ctx, { openSession, stopPoll: () => controls.poll.stop() });
 	// The search bar is this lane's element: it lives directly above the transcript.

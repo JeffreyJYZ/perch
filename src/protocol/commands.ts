@@ -37,6 +37,10 @@
  * - `schedule {op, id?, when?, prompt?, session?}` → `{ ok, entries }`, `{ ok, id }` or `{ ok: false, reason }`
  * - `unread.list` → `{ [id]: count }` — events after the seen cursor, per session
  * - `unread.seen {id}` → the cursor now marked seen
+ * - `session.goal {id,op:"set"|"get"|"clear",text?}` → `{ ok, goal }` — goal in the session's
+ *   meta file; `set` trims `text`, `clear` removes the key, `get` reads it back
+ * - `ask {id,text}` → `{ ok, text }` — one side completion with no history; the answer is a page
+ *   note only, never a session item, so the next turn's request body carries none of it
  */
 export const COMMANDS = [
 	"session.list",
@@ -69,6 +73,8 @@ export const COMMANDS = [
 	"schedule",
 	"unread.list",
 	"unread.seen",
+	"session.goal",
+	"ask",
 ] as const;
 
 /** The name the page passes to `window.crust.invoke`. */

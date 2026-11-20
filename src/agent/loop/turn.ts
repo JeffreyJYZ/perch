@@ -1,6 +1,7 @@
 /** One prompt, one turn: capped rounds, a closing report, and exactly one finish. */
 import { visionRefusal, type Attachment, type Item, type ModelInfo } from "../../protocol.ts";
 import { read as readSettings } from "../../store/settings.ts";
+import { get as readGoal } from "../../store/goal.ts";
 import { makeApprovalRule, withApprovalRule, type ApprovalPermissions } from "./approvals.ts";
 import { listModels } from "../provider.ts";
 import type { PermissionGate } from "../permission.ts";
@@ -91,6 +92,12 @@ export async function runTurn(deps: TurnDeps): Promise<void> {
 			if (!forced) deps.bus.emit(deps.session, { type: "note", text: folded.note });
 		}
 	}
+
+	// The goal is a system line on every request. Added after compaction so a fold
+	// rewrites history but never this line, and unshifted so it is the first system
+	// message even when the fold inserted its own summary.
+	const goal = readGoal(deps.session);
+	if (goal) messages.unshift({ role: "system", content: `Session goal: ${goal}` });
 
 	let finished = false;
 	const finish = (cancelled: boolean): void => {

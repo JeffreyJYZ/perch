@@ -2,10 +2,35 @@
 // beside the session title, never into the rail. All bridge calls go via ctx.invoke.
 
 const NO_SESSION = "No active session";
+const COPY_LABEL = "Copy ID", COPIED_LABEL = "Copied", COPIED_MS = 2000;
 
 function msg(e) {
 	if (e == null) return "request failed";
 	return typeof e === "string" ? e : e.message || String(e);
+}
+
+// Same writeText + execCommand fallback the transcript uses, plus a success flag.
+function legacyCopy(text) {
+	const doc = globalThis.document;
+	if (!doc?.createElement || !doc.execCommand) return false;
+	const field = doc.createElement("textarea");
+	field.value = text;
+	field.setAttribute("readonly", "");
+	field.style.cssText = "position:fixed;top:0;opacity:0";
+	doc.body?.appendChild?.(field);
+	field.select?.();
+	try { return doc.execCommand("copy") !== false; } finally { field.remove?.(); }
+}
+
+async function copyText(text) {
+	const nav = globalThis.navigator;
+	if (nav?.clipboard?.writeText) {
+		try {
+			await nav.clipboard.writeText(text);
+			return true;
+		} catch { /* fall through to the execCommand fallback */ }
+	}
+	return legacyCopy(text);
 }
 
 /** One stats line: `1 turns · write×1, grep×1 · 1 failed · 150 in / 20 out`. */
@@ -38,12 +63,13 @@ export function mount(root, ctx) {
 	const json = button("Export JSON", "session-export session-export-json", "Export this session as JSON");
 	const statsBtn = button("Stats", "session-stats", "Show tool calls, failures and token counts");
 	const move = button("Move", "session-move", "Move this session's worktree directory");
+	const copyId = button("Copy ID", "session-copy-id", "Copy this session's ID");
 	const path = document.createElement("input");
 	path.type = "text";
 	path.className = "session-move-path";
 	path.setAttribute("aria-label", "Worktree directory");
 	path.hidden = true;
-	row.append(markdown, json, statsBtn, move, path);
+	row.append(markdown, json, statsBtn, move, copyId, path);
 
 	const note = document.createElement("p");
 	note.className = "session-menu-note control-note";
@@ -54,9 +80,16 @@ export function mount(root, ctx) {
 	const active = () => ctx.state?.get("activeId");
 	const worktreeOf = () =>
 		(ctx.state?.get("sessions") ?? []).find((s) => s.id === active())?.worktree ?? "";
-	const buttons = [markdown, json, statsBtn, move];
+	const buttons = [markdown, json, statsBtn, move, copyId];
 	let lastActive = active();
 	let armed = false;
+	let copyTimer = null;
+
+	function resetCopy() {
+		if (copyTimer !== null) clearTimeout(copyTimer);
+		copyTimer = null;
+		copyId.textContent = COPY_LABEL;
+	}
 
 	function disarm() {
 		armed = false;
@@ -86,6 +119,22 @@ export function mount(root, ctx) {
 		run("session.export", { format: "json" }, (a) => `Exported ${a.path}`),
 	);
 	statsBtn.addEventListener("click", () => run("session.stats", {}, formatStats));
+
+	copyId.addEventListener("click", () => {
+		const id = active();
+		if (!id) return;
+		resetCopy();
+		void (async () => {
+			const ok = await copyText(id);
+			if (!ok) {
+				note.textContent = "Copy failed";
+				return;
+			}
+			note.textContent = "";
+			copyId.textContent = COPIED_LABEL;
+			copyTimer = setTimeout(resetCopy, COPIED_MS);
+		})();
+	});
 
 	async function commitMove() {
 		note.textContent = "";
@@ -133,6 +182,7 @@ export function mount(root, ctx) {
 		const id = active();
 		if (id !== lastActive) {
 			disarm();
+			resetCopy();
 			lastActive = id;
 		}
 		menu.hidden = !id;

@@ -13,20 +13,27 @@ function el(tag, cls, text) {
 }
 
 export function mountRailTabs(parts, onSwitch) {
-	const { rail, sessionsTab, filesTab, sessionPane, filePane } = parts;
+	const { rail, sessionsTab, filesTab, sessionPane, filePane, sourcesTab, sourcesPane } = parts;
 	function select(which) {
 		const files = which === "files";
-		sessionsTab.className = files ? "rail-tab" : "rail-tab is-active";
+		const sources = which === "sources";
+		sessionsTab.className = files || sources ? "rail-tab" : "rail-tab is-active";
 		filesTab.className = files ? "rail-tab is-active" : "rail-tab";
-		sessionsTab.setAttribute("aria-selected", String(!files));
+		sessionsTab.setAttribute("aria-selected", String(!files && !sources));
 		filesTab.setAttribute("aria-selected", String(files));
-		sessionPane.hidden = files;
+		sessionPane.hidden = files || sources;
 		filePane.hidden = !files;
+		if (sourcesTab) {
+			sourcesTab.className = sources ? "rail-tab is-active" : "rail-tab";
+			sourcesTab.setAttribute("aria-selected", String(sources));
+		}
+		if (sourcesPane) sourcesPane.hidden = !sources;
 		if (rail) rail.dataset.rail = which;
 		onSwitch?.(which);
 	}
 	sessionsTab.addEventListener("click", () => select("sessions"));
 	filesTab.addEventListener("click", () => select("files"));
+	sourcesTab?.addEventListener("click", () => select("sources"));
 	select("sessions");
 	return { select };
 }
@@ -123,6 +130,10 @@ export function mount(root, ctx) {
 	}
 
 	async function show(path, from) {
+		// A Sources row can open a file before the Files pane's lazy load has set
+		// the id, so the viewer always reads with the session now in state.
+		const active = ctx.state?.get("activeId");
+		if (active) sessionId = active;
 		const answer = await ctx.invoke("file.read", { id: sessionId, path });
 		if (refusal(answer)) return;
 		trigger = from;
@@ -153,7 +164,7 @@ export function mount(root, ctx) {
 			if (Array.isArray(keys) && keys.includes("activeId") && !root.hidden) void load();
 		});
 	}
-	return { load, close, viewer };
+	return { load, open: show, close, viewer };
 }
 
 /** The whole rail in one call, so app.js stays a wiring list. A small test DOM has no pane. */
@@ -166,8 +177,10 @@ export function mountFilesRail(ctx, byId) {
 			rail: byId("sidebar"),
 			sessionsTab: byId("rail-sessions"),
 			filesTab: byId("rail-files"),
+			sourcesTab: byId("rail-sources"),
 			sessionPane: byId("session-pane"),
 			filePane,
+			sourcesPane: byId("sources-pane"),
 		},
 		(which) => {
 			if (which === "files") void tree.load();

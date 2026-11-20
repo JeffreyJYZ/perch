@@ -1,0 +1,58 @@
+/* One line above the textarea. No margin: showing it adds only its own row. */
+.goal-line {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0 0 6px;
+	font: calc(11px * var(--scale))/1.4 var(--mono);
+	color: var(--text-muted);
+	min-height: 1.4em;
+}
+
+.goal-line[hidden],
+.goal-line-edit[hidden],
+.goal-line-text[hidden],
+.goal-line-btn[hidden] {
+	display: none;
+}
+
+.goal-line-text {
+	flex: 1;
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: var(--text-base);
+}
+
+.goal-line-btn {
+	flex-shrink: 0;
+	border: 0;
+	background: none;
+	padding: 0 4px;
+	font: inherit;
+	color: var(--text-faint);
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.goal-line-btn:hover {
+	background: var(--bg-hover);
+	color: var(--text-base);
+}
+
+.goal-line-edit {
+	flex: 1;
+	min-width: 0;
+	background: transparent;
+	border: 0;
+	border-bottom: 1px solid var(--line-strong);
+	padding: 0;
+	font: inherit;
+	color: var(--text-base);
+}
+
+.goal-line-edit:focus {
+	outline: none;
+	border-bottom-color: var(--accent);
+}

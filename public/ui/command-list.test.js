@@ -33,12 +33,14 @@ async function withDoc(fn) {
 test("a bare slash opens the list; filtering is literal", async () => {
 	await withDoc(() => {
 		const h = harness();
-		expect(NAMES).toEqual(["compact", "undo", "redo", "diff", "rename", "delete", "import"]);
+		expect(NAMES).toEqual([
+			"compact", "undo", "redo", "diff", "rename", "delete", "import", "ask",
+		]);
 		expect(h.list.isOpen()).toBe(false);
 		h.ta.value = "/";
 		h.list.onInput();
 		expect(h.list.isOpen()).toBe(true);
-		expect(all(h.root, "cmd-row").length).toBe(7);
+		expect(all(h.root, "cmd-row").length).toBe(8);
 		expect(all(h.root, "cmd-row").map((r) => r.textContent)).toContain("/redo");
 		h.ta.value = "/di";
 		h.list.onInput();
@@ -105,5 +107,16 @@ test("import is listed and picking it leaves a space for the path", async () => 
 		expect(all(h.root, "cmd-row").map((r) => r.textContent)).toEqual(["/import"]);
 		h.ta.fire("keydown", { key: "Enter" });
 		expect(h.ta.value).toBe("/import ");
+	});
+});
+
+test("ask is listed and picking it leaves a space for the question", async () => {
+	await withDoc(() => {
+		const h = harness();
+		h.ta.value = "/as";
+		h.list.onInput();
+		expect(all(h.root, "cmd-row").map((r) => r.textContent)).toEqual(["/ask"]);
+		h.ta.fire("keydown", { key: "Enter" });
+		expect(h.ta.value).toBe("/ask ");
 	});
 });

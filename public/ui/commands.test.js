@@ -132,3 +132,15 @@ test("/import routes the path to session.import and the note names the new id", 
 		expect(textOf(find(h.root, "tr-command"))).toContain('imported session "20260101-000000-1"');
 	});
 });
+
+test("/ask draws the question and answer as one note that names no session", async () => {
+	await withDoc(async () => {
+		const h = harness({ ask: { ok: true, text: "Use the smaller model." } });
+		await h.command("command.run", { text: "/ask Which model?" });
+		expect(h.calls[0]).toEqual({ name: "ask", args: { id: "s1", text: "Which model?" } });
+		const drawn = textOf(find(h.root, "tr-command"));
+		expect(drawn).toContain("$ Which model?");
+		expect(drawn).toContain("Use the smaller model.");
+		expect(drawn.includes("s1")).toBe(false);
+	});
+});

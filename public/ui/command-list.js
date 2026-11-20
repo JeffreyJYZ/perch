@@ -3,8 +3,8 @@
 // a second Enter runs, Escape leaves ordinary typing. Split from composer.js so
 // both stay under the 200-line cap.
 
-export const NAMES = ["compact", "undo", "redo", "diff", "rename", "delete", "import"];
-const TAKES_ARG = new Set(["rename", "diff", "import"]);
+export const NAMES = ["compact", "undo", "redo", "diff", "rename", "delete", "import", "ask"];
+const TAKES_ARG = new Set(["rename", "diff", "import", "ask"]);
 
 export function mountCommandList(root, ta, ctx, opts) {
 	const list = document.createElement("div");

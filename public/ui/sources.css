@@ -1,0 +1,61 @@
+/* Sources rail pane: one hairline row per path, 11px mono path and a right marker.
+   Same dark-first tokens as the Files pane; no new palette. */
+
+.sources-pane { gap: 0; }
+
+.source-list {
+	list-style: none;
+	margin: 0;
+	padding: 0 6px;
+	overflow-y: auto;
+	min-height: 0;
+	flex: 1 1 auto;
+}
+
+.source-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 26px;
+	padding: 3px 6px;
+	border-bottom: 1px solid var(--line);
+}
+
+.source-row:hover { background: var(--bg-hover); }
+
+.source-path {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: var(--text-muted);
+	text-align: left;
+	font: calc(11px * var(--scale))/1.5 var(--mono);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.source-path:hover,
+.source-path:focus-visible { color: var(--text-base); }
+
+.source-count {
+	flex: none;
+	color: var(--text-faint);
+	font: calc(11px * var(--scale))/1.5 var(--mono);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.source-empty {
+	margin: 0;
+	padding: 6px 8px;
+	font-size: calc(11px * var(--scale));
+	line-height: 1.5;
+	color: var(--text-faint);
+}
+
+.source-empty:empty { display: none; }

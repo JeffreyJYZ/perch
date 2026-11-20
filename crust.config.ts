@@ -1,4 +1,9 @@
+import { homedir } from "node:os";
 import type { CrustConfig } from "crust";
+
+// The local type shim predates `fs`; keep the config honest at runtime, where crust validates
+// fs.scope itself. homedir() is absolute on every host, never the root the brief forbids.
+type Config = CrustConfig & { fs?: { scope: string[] } };
 
 export default {
 	app: { id: "app.crust.perch-crust", name: "perch-crust", version: "0.1.0" },
@@ -10,6 +15,8 @@ export default {
 		// `crust dev` has no Info.plist, so macOS never routes a perch:// URL to an unbundled run.
 		urlScheme: "perch",
 	},
+	// A save may only write under the user's home, never / — an absolute prefix is required.
+	fs: { scope: [homedir()] },
 	// The page calls `window.crust.invoke(name, args)` — the two-argument app form, which the client
 	// sends as wire `app.invoke` with `{name, args}`. The gate resolves that to `app:<name>` and keeps
 	// `app:invoke` as a second candidate, so the namespace grant below covers every command; naming
@@ -27,7 +34,11 @@ export default {
 			// The page posts turn-done notifications itself. Both actions are needed: the
 			// mount asks permission once, then each hidden boundary posts one notify.
 			{ name: "notification", actions: ["notification:notify", "notification:requestPermission"] },
+			// The debug bar's Save… control. Two narrow actions only: it picks a path and writes
+			// text; it never reads, lists or deletes. fs.scope above bounds where that write lands.
+			{ name: "dialog", actions: ["dialog:savePanel"] },
+			{ name: "fs", actions: ["fs:writeTextFile"] },
 		],
-		grants: { main: ["app", "logging", "window", "notification"] },
+		grants: { main: ["app", "logging", "window", "notification", "dialog", "fs"] },
 	},
-} satisfies CrustConfig;
+} satisfies Config;
