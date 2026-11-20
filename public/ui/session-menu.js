@@ -1,5 +1,7 @@
-// Sessions lane: export, stats and move controls for the active session.
-// Mounted with mount(root, ctx); every bridge call goes through ctx.invoke.
+// Session-scoped controls: export, stats and move. Mounted into the main header
+// beside the session title, never into the rail. All bridge calls go via ctx.invoke.
+
+const NO_SESSION = "No active session";
 
 function msg(e) {
 	if (e == null) return "request failed";
@@ -15,42 +17,60 @@ export function formatStats(s) {
 	return `${s.turns} turns · ${names || "no calls"} · ${s.failedCalls} failed · ${s.tokensIn} in / ${s.tokensOut} out`;
 }
 
-function button(label, cls) {
+function button(label, cls, title) {
 	const el = document.createElement("button");
 	el.type = "button";
 	el.className = cls;
 	el.textContent = label;
+	el.title = title;
+	el.dataset.title = title;
 	return el;
 }
 
 export function mount(root, ctx) {
-	const bar = document.createElement("div");
-	bar.className = "session-menu";
-	const markdown = button("Export markdown", "session-export");
-	const json = button("Export JSON", "session-export");
-	const statsBtn = button("Stats", "session-stats");
+	const menu = document.createElement("div");
+	menu.className = "session-menu";
+	menu.hidden = true;
+
+	const row = document.createElement("div");
+	row.className = "session-menu-row";
+	const markdown = button("Export MD", "session-export", "Export this session as Markdown");
+	const json = button("Export JSON", "session-export session-export-json", "Export this session as JSON");
+	const statsBtn = button("Stats", "session-stats", "Show tool calls, failures and token counts");
+	const move = button("Move", "session-move", "Move this session's worktree directory");
 	const path = document.createElement("input");
 	path.type = "text";
 	path.className = "session-move-path";
 	path.setAttribute("aria-label", "Worktree directory");
-	const move = button("Move", "session-move");
+	path.hidden = true;
+	row.append(markdown, json, statsBtn, move, path);
+
 	const note = document.createElement("p");
 	note.className = "session-menu-note control-note";
 	note.setAttribute("aria-live", "polite");
-	bar.append(markdown, json, statsBtn, path, move, note);
-	root.appendChild(bar);
+	menu.append(row, note);
+	root.appendChild(menu);
 
 	const active = () => ctx.state?.get("activeId");
 	const worktreeOf = () =>
 		(ctx.state?.get("sessions") ?? []).find((s) => s.id === active())?.worktree ?? "";
+	const buttons = [markdown, json, statsBtn, move];
+	let lastActive = active();
+	let armed = false;
+
+	function disarm() {
+		armed = false;
+		path.hidden = true;
+		path.disabled = true;
+		move.classList.remove("is-armed");
+		move.setAttribute("aria-pressed", "false");
+		note.textContent = "";
+	}
 
 	async function run(name, args, ok) {
 		note.textContent = "";
 		const id = active();
-		if (!id) {
-			note.textContent = "No session open. Open one first.";
-			return;
-		}
+		if (!id) return;
 		try {
 			const answer = await ctx.invoke(name, { id, ...args });
 			if (answer !== undefined) note.textContent = ok(answer);
@@ -65,29 +85,62 @@ export function mount(root, ctx) {
 	json.addEventListener("click", () =>
 		run("session.export", { format: "json" }, (a) => `Exported ${a.path}`),
 	);
-	statsBtn.addEventListener("click", () =>
-		run("session.stats", {}, (a) => formatStats(a)),
-	);
-	move.addEventListener("click", async () => {
+	statsBtn.addEventListener("click", () => run("session.stats", {}, formatStats));
+
+	async function commitMove() {
 		note.textContent = "";
 		const id = active();
-		if (!id) {
-			note.textContent = "No session open. Open one first.";
-			return;
-		}
+		if (!id) return;
+		const worktree = path.value.trim();
+		disarm();
 		try {
-			const meta = await ctx.invoke("session.move", { id, worktree: path.value.trim() });
+			const meta = await ctx.invoke("session.move", { id, worktree });
 			if (!meta) return;
 			const list = await ctx.invoke("session.list");
-			if (list) ctx.state.set("sessions", list); // sidebar redraws without a restart
+			if (list) ctx.state.set("sessions", list);
 			note.textContent = `Moved to ${meta.worktree}`;
 		} catch (e) {
 			note.textContent = msg(e);
 		}
+	}
+
+	move.addEventListener("click", () => {
+		if (!active()) return;
+		if (!armed) {
+			armed = true;
+			path.hidden = false;
+			path.disabled = false;
+			path.value = worktreeOf();
+			move.classList.add("is-armed");
+			move.setAttribute("aria-pressed", "true");
+			note.textContent = "Set a directory, then press Move or Enter to confirm.";
+			path.focus();
+			return;
+		}
+		void commitMove();
+	});
+	path.addEventListener("keydown", (ev) => {
+		if (ev.key === "Enter") {
+			ev.preventDefault();
+			void commitMove();
+		} else if (ev.key === "Escape") {
+			ev.preventDefault();
+			disarm();
+		}
 	});
 
 	function render() {
-		if (document.activeElement !== path) path.value = worktreeOf();
+		const id = active();
+		if (id !== lastActive) {
+			disarm();
+			lastActive = id;
+		}
+		menu.hidden = !id;
+		for (const btn of buttons) {
+			btn.disabled = !id;
+			btn.title = id ? btn.dataset.title : NO_SESSION;
+		}
+		if (id && !armed && document.activeElement !== path) path.value = worktreeOf();
 	}
 	ctx.subscribe((keys) => {
 		if (keys.includes("activeId") || keys.includes("sessions")) render();

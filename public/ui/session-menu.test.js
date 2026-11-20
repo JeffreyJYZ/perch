@@ -77,7 +77,7 @@ test("a refusal is drawn verbatim and names the path", async () => {
 	});
 });
 
-test("move refreshes sessions so the sidebar reflects the new worktree without a restart", async () => {
+test("move arms its input first, then commits and refreshes sessions", async () => {
 	await withDoc(async () => {
 		const h = harness({
 			"session.move": () => ({ id: "s1", worktree: "/new", title: "fixture" }),
@@ -86,11 +86,29 @@ test("move refreshes sessions so the sidebar reflects the new worktree without a
 			],
 		});
 		const input = find(h.root, "session-move-path");
+		const move = find(h.root, "session-move");
+		expect(input.hidden).toBe(true);
+		move.click();
+		expect(input.hidden).toBe(false);
+		expect(move.classList.contains("is-armed")).toBe(true);
 		input.value = "/new";
-		find(h.root, "session-move").click();
+		move.click();
 		await tick();
 		await tick();
 		expect(h.state.get("sessions")[0].worktree).toBe("/new");
 		expect(textOf(find(h.root, "session-menu-note"))).toBe("Moved to /new");
+		expect(input.hidden).toBe(true);
+	});
+});
+
+test("controls are absent and disabled until a session is active", async () => {
+	await withDoc(async () => {
+		const h = harness({});
+		h.state.set("activeId", null);
+		expect(find(h.root, "session-menu").hidden).toBe(true);
+		const exportBtn = find(h.root, "session-export");
+		expect(exportBtn.disabled).toBe(true);
+		expect(exportBtn.title).toBe("No active session");
+		expect(find(h.root, "session-move-path").disabled).toBe(true);
 	});
 });

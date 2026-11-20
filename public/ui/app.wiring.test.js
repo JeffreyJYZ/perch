@@ -38,6 +38,11 @@ function harness() {
 	globalThis.clearInterval = () => {};
 	const nodes = {};
 	for (const id of HOST_IDS) nodes[id] = make("div");
+	const head = make("div");
+	head.className = "head-text";
+	head.append(nodes["session-title"], nodes["session-meta"]);
+	nodes["session-meta"].parentNode = head;
+	nodes.app.append(head);
 	const main = make("main");
 	main.append(
 		nodes.sidebar,
@@ -156,16 +161,21 @@ test("the schedule host is mounted and draws a due row from the schedule command
 	}
 });
 
-test("the session controls are mounted into the sidebar before the session list", async () => {
+test("session controls live in the header, never above New session in the rail", async () => {
 	const h = harness();
 	try {
 		await boot();
 		await Bun.sleep(0);
 		const sidebar = h.nodes.sidebar;
-		expect(sidebar.children[0]?.className).toContain("session-menu");
-		expect(find(sidebar, "session-export")).not.toBeNull();
-		expect(find(sidebar, "session-stats")).not.toBeNull();
-		expect(find(sidebar, "session-move")).not.toBeNull();
+		expect(sidebar.children[0]?.className).toContain("sidebar-tools");
+		expect(textOf(sidebar.children[0])).toContain("New session");
+		expect(find(sidebar, "session-menu")).toBeNull();
+		expect(find(sidebar, "session-export")).toBeNull();
+		const menu = find(h.nodes["session-meta"].parent, "session-menu");
+		expect(menu).not.toBeNull();
+		expect(find(menu, "session-export")).not.toBeNull();
+		expect(find(menu, "session-stats")).not.toBeNull();
+		expect(find(menu, "session-move")).not.toBeNull();
 	} finally {
 		h.restore();
 	}

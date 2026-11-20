@@ -124,6 +124,48 @@
 	padding: 4px 6px;
 }
 
+/* Session controls: one compact secondary row under the session title, never a
+   toolbar in the rail. Hairline divider, small text buttons, no shadows or pills. */
+.session-menu {
+	margin-top: 8px;
+	padding-top: 6px;
+	border-top: 1px solid var(--line);
+}
+
+.session-menu-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 6px;
+}
+
+.session-menu-row button {
+	font-size: calc(10.5px * var(--scale));
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--muted);
+	border-color: var(--line);
+	padding: 2px 6px;
+}
+
+.session-menu-row .session-move.is-armed {
+	color: var(--accent);
+	border-color: var(--accent);
+}
+
+.session-move-path {
+	width: 190px;
+	max-width: 46vw;
+	background: var(--canvas);
+	border: 1px solid var(--line-strong);
+	padding: 2px 6px;
+	font: calc(11px * var(--scale))/1.4 var(--mono);
+}
+
+.session-menu-note {
+	margin-top: 4px;
+}
+
 @media (max-width: 680px) {
 	.app {
 		grid-template-columns: 168px minmax(0, 1fr);

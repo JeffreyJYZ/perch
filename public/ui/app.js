@@ -119,10 +119,9 @@ export async function boot() {
 	setLocale();
 	mountState(document.body, ctx);
 	controls.poll = mountPoll(byId("app"), ctx);
-	// The session controls belong to the sidebar host; mount them before the list so
-	// the rows never overwrite them.
-	mountSessionMenu(byId("sidebar"), ctx);
+	// Session controls live with the session in the main header, not in the rail.
 	mountSidebar(byId("sidebar"), ctx);
+	mountSessionMenu(byId("session-meta").parentNode, ctx);
 	// The search bar is this lane's element: it lives directly above the transcript.
 	const searchBar = document.createElement("div");
 	searchBar.id = "search";
