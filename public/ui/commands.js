@@ -1,6 +1,19 @@
 // ctx.command router. Every cross-module action passes through here; no lane
 // reaches into another lane's DOM or calls the bridge for a write directly.
 
+const SLASH = ["compact", "undo", "diff", "rename", "delete"];
+const unknown = (name) => `no command named "${name}"; try compact, undo, diff, rename or delete`;
+
+/** Draw a command answer as a structured note in the transcript. */
+function answer(ctx, item) {
+	const items = ctx.state?.get("items") ?? [];
+	ctx.state?.set("items", [...items, { kind: "command", ...item }]);
+}
+
+function textOf(value) {
+	return typeof value === "string" ? value : "";
+}
+
 export function createCommander({ ctx, invoke, note, controls, applyTheme, refreshSessions, openSession }) {
 	return async function command(name, payload = {}) {
 		const active = () => payload.id ?? ctx.state.get("activeId");
@@ -91,6 +104,59 @@ export function createCommander({ ctx, invoke, note, controls, applyTheme, refre
 			case "settings.close":
 				controls.settings?.close?.();
 				return;
+			case "command.run": {
+				const raw = typeof payload.text === "string" ? payload.text.trim() : "";
+				const m = /^\/(\S+)(?:\s+([\s\S]*))?$/.exec(raw);
+				const name = m ? m[1] : raw;
+				const arg = m ? (m[2] ?? "").trim() : "";
+				if (!SLASH.includes(name)) {
+					answer(ctx, { text: unknown(name) });
+					return;
+				}
+				const id = active();
+				if (!id) {
+					answer(ctx, { text: `/${name} needs a session — open one first.` });
+					return;
+				}
+				if (name === "compact" || name === "undo" || name === "diff") {
+					const wire = name === "diff" && arg ? { id, path: arg } : { id };
+					const result = await invoke(name, wire);
+					// A thrown refusal is already drawn verbatim by invoke(); only the
+					// typed { ok:false, reason } answers need drawing here. The reason
+					// is the backend's own sentence — never wrapped or rephrased.
+					if (result === undefined) return;
+					if (result.ok === false) {
+						answer(ctx, { text: textOf(result.reason) });
+					} else if (name === "compact") {
+						answer(ctx, { text: textOf(result.text) });
+					} else if (name === "undo") {
+						answer(ctx, { text: textOf(result.note), paths: result.restored ?? [] });
+					} else {
+						answer(ctx, {
+							text: result.truncated ? "diff truncated" : "",
+							blocks: result.files ?? [],
+						});
+					}
+					return;
+				}
+				if (name === "rename") {
+					const ok = await invoke("session.rename", { id, title: arg });
+					if (ok === undefined) return;
+					await refreshSessions();
+					answer(ctx, { text: `renamed session to "${arg}"` });
+					return;
+				}
+				const ok = await invoke("session.delete", { id });
+				if (ok === undefined) return;
+				controls.poll.clear(id);
+				ctx.state.set("sessions", (ctx.state.get("sessions") ?? []).filter((s) => s.id !== id));
+				if (ctx.state.get("activeId") === id) {
+					controls.poll.stop();
+					ctx.state.patch({ activeId: null, items: [], cursor: 0, turn: "idle" });
+				}
+				answer(ctx, { text: `deleted session "${id}"` });
+				return;
+			}
 			default:
 				note(`Unknown command: ${name}`);
 		}

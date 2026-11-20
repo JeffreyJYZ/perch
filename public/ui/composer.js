@@ -1,8 +1,9 @@
 // Prompt box. Enter sends, Shift+Enter newline, Esc clears the draft then cancels a running turn.
 // Images ride below the text: file button or drag-drop, a chip per image with a remove control,
-// then base64 attachments on the prompt.send payload.
+// then base64 attachments on the prompt.send payload. A leading `/` opens the command list.
 
-import { acceptFiles, visionRefusal } from "./attach.js";
+import { acceptFiles, visionRefusal, drawChips as drawChipsInto } from "./attach.js";
+import { mountCommandList } from "./command-list.js";
 
 function msg(e) {
 	if (e == null) return "request failed";
@@ -37,7 +38,7 @@ export function mount(root, ctx) {
 
 	const hint = document.createElement("p");
 	hint.className = "composer-hint";
-	hint.textContent = "Enter send · Shift+Enter newline · drop images here · Esc clears the draft; Esc again cancels a running turn";
+	hint.textContent = "Enter send · Shift+Enter newline · drop images here · Esc clears the draft; Esc again cancels a running turn · / commands";
 	const note = document.createElement("p");
 	note.className = "control-note";
 	note.setAttribute("aria-live", "polite");
@@ -75,30 +76,25 @@ export function mount(root, ctx) {
 			setNote(fail + " — " + msg(e));
 		}
 	}
+
+	// The command list owns its own DOM and keys; it reads the textarea and calls
+	// back into `update`/`run`. It only opens while the value is a bare `/name`.
+	const commands = mountCommandList(root, ta, ctx, {
+		waiting,
+		update,
+		setNote,
+		run: (text) => act("command.run", { text }, "Command: could not run"),
+	});
+
 	function drawChips() {
-		chips.replaceChildren();
-		for (const a of pending.attachments) {
-			const chip = document.createElement("span");
-			chip.className = "attach-chip";
-			const img = document.createElement("img");
-			img.src = `data:${a.mediaType};base64,${a.bytes}`;
-			img.alt = a.name;
-			const name = document.createElement("span");
-			name.textContent = a.name;
-			const remove = document.createElement("button");
-			remove.type = "button";
-			remove.textContent = "×";
-			remove.setAttribute("aria-label", `Remove ${a.name}`);
-			remove.addEventListener("click", () => {
-				pending.attachments = pending.attachments.filter((x) => x !== a);
-				update();
-			});
-			chip.append(img, name, remove);
-			chips.append(chip);
-		}
+		drawChipsInto(chips, pending.attachments, (a) => {
+			pending.attachments = pending.attachments.filter((x) => x !== a);
+			update();
+		});
 	}
 	function update() {
 		drawChips();
+		if (waiting()) commands.close();
 		send.disabled =
 			(ta.value.trim().length === 0 && pending.attachments.length === 0) ||
 			running() ||
@@ -110,6 +106,7 @@ export function mount(root, ctx) {
 	const takeFiles = (files) => acceptFiles(files, pending, setNote, update);
 
 	function submit() {
+		commands.close();
 		if (waiting()) return;
 		const text = ta.value.trim();
 		if (!text && pending.attachments.length === 0) {
@@ -137,6 +134,7 @@ export function mount(root, ctx) {
 	}
 
 	function cancel() {
+		commands.close();
 		if (waiting()) return;
 		const id = ctx.state.activeId;
 		if (!id) {
@@ -147,6 +145,7 @@ export function mount(root, ctx) {
 	}
 
 	function onKey(ev) {
+		if (commands.onKey(ev)) return;
 		if (waiting()) return;
 		if (ev.key === "Enter" && !ev.shiftKey) {
 			ev.preventDefault();
@@ -167,7 +166,10 @@ export function mount(root, ctx) {
 		}
 	}
 
-	ta.addEventListener("input", update);
+	ta.addEventListener("input", () => {
+		update();
+		commands.onInput();
+	});
 	ta.addEventListener("keydown", onKey);
 	pick.addEventListener("click", () => file.click());
 	file.addEventListener("change", () => {

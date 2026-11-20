@@ -2,7 +2,7 @@
  * Session-scoped turns. `prompt` starts one and returns; the page reads its events by polling.
  * A generation check keeps a late finish from removing a newer turn for the same session.
  */
-import type { Decision, Item, PermissionRequest } from "../protocol.ts";
+import type { Attachment, Decision, Item, PermissionRequest } from "../protocol.ts";
 import { PermissionGate } from "./permission.ts";
 import { SessionBus } from "./loop/events.ts";
 import { runTurn, type TurnDeps } from "./loop/turn.ts";
@@ -23,6 +23,7 @@ export interface PromptArgs {
 	text: string;
 	worktree: string;
 	items: Item[];
+	attachments?: Attachment[];
 }
 
 export class AgentLoop {
@@ -50,6 +51,7 @@ export class AgentLoop {
 			worktree: args.worktree,
 			text: args.text,
 			items: args.items,
+			attachments: args.attachments,
 			wire: this.deps.wire,
 			stream: this.deps.stream,
 			tools: this.deps.tools,

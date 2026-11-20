@@ -1,6 +1,6 @@
 // URL/body construction and the `/models` listing parser.
 
-import type { ModelInfo } from "../../protocol";
+import { statedVision, type ModelInfo } from "../../protocol";
 import { ProviderError } from "./retry";
 
 type Obj = Record<string, unknown>;
@@ -71,11 +71,13 @@ export function parseModels(body: string): ModelInfo[] {
 				? { prompt: price(rawPrice.prompt), completion: price(rawPrice.completion) }
 				: undefined;
 		const prev = found.get(id);
+		const vision = prev?.vision ?? statedVision(entry);
 		found.set(id, {
 			id,
 			name: prev?.name ?? name,
 			context: prev?.context ?? context,
 			pricing: prev?.pricing ?? stated,
+			...(vision === undefined ? {} : { vision }),
 		});
 	}
 	return [...found.values()].sort((a, b) => a.id.localeCompare(b.id));

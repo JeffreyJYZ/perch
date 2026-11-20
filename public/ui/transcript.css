@@ -129,6 +129,24 @@
 	margin: 4px 0;
 }
 
+.tr-command-body {
+	font-size: calc(12px * var(--scale));
+}
+.tr-command-path {
+	display: block;
+	font: calc(10px * var(--scale))/1.5 var(--mono);
+	letter-spacing: 0.12em;
+	color: var(--faint);
+	margin-top: 6px;
+}
+.tr-command-diff {
+	font: calc(12.5px * var(--scale))/1.6 var(--mono);
+	color: var(--muted);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	margin: 2px 0;
+}
+
 .tr-empty {
 	color: var(--faint);
 	font-size: calc(12px * var(--scale));

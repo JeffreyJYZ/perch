@@ -1,6 +1,11 @@
 /** Turning recorded items into the wire's message list, and the tool replies back into it. */
-import type { Item } from "../../protocol.ts";
+import { promptContent, type Attachment, type Item } from "../../protocol.ts";
 import type { ToolCall } from "../tools/types.ts";
+
+/** One user message: a plain string without attachments, content parts with them. */
+export function userMessage(text: string, attachments: readonly Attachment[]): unknown {
+	return { role: "user", content: promptContent(text, attachments) };
+}
 
 /** `unknown[]` is deliberate: the wire's message shape belongs to the provider module. */
 export function itemsToMessages(items: Item[]): unknown[] {

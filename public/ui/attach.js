@@ -68,6 +68,27 @@ export function acceptFiles(files, state, setNote, update) {
 		});
 }
 
+/** One chip per staged attachment, each with a remove control. */
+export function drawChips(host, attachments, onRemove) {
+	host.replaceChildren();
+	for (const a of attachments) {
+		const chip = document.createElement("span");
+		chip.className = "attach-chip";
+		const img = document.createElement("img");
+		img.src = `data:${a.mediaType};base64,${a.bytes}`;
+		img.alt = a.name;
+		const name = document.createElement("span");
+		name.textContent = a.name;
+		const remove = document.createElement("button");
+		remove.type = "button";
+		remove.textContent = "×";
+		remove.setAttribute("aria-label", `Remove ${a.name}`);
+		remove.addEventListener("click", () => onRemove(a));
+		chip.append(img, name, remove);
+		host.append(chip);
+	}
+}
+
 /** Refusal naming the model when its provider did not state vision support. */
 export function visionRefusal(model, models) {
 	const found = (models || []).find((entry) => entry.id === model);

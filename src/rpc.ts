@@ -18,6 +18,7 @@ import { McpHost } from "./agent/mcp/host.ts";
 import { createToolRegistry } from "./agent/tools/index.ts";
 import type { ToolExecutor } from "./agent/tools/types.ts";
 import { COMMANDS, type Decision } from "./protocol.ts";
+import { attachmentsFrom } from "./rpc/attachments.ts";
 import { persistServers, settingsView, validateServers } from "./store/mcp-servers.ts";
 import * as sessions from "./store/session.ts";
 import * as settings from "./store/settings.ts";
@@ -64,8 +65,7 @@ export function registerCommands(deps: RpcDeps = {}): void {
 	const bus = deps.bus ?? new SessionBus(sessions);
 	const gate = deps.gate ?? new PermissionGate(bus);
 	const tools = deps.tools ?? createToolRegistry();
-	// MCP notes are transcript lines, not tool errors. They land in every open session and in the
-	// backend log, so a server that will not start is named once without failing anybody's turn.
+	// MCP notes are transcript lines, not tool errors; a dead server is named once per session.
 	const note = (line: string): void => {
 		console.log(`  mcp    ${line}`);
 		for (const meta of sessions.list()) bus.emit(meta.id, { type: "note", text: line });
@@ -100,12 +100,13 @@ export function registerCommands(deps: RpcDeps = {}): void {
 		prompt: async (args) => {
 			const id = text(args, "id");
 			const prompt = text(args, "text");
+			const attachments = attachmentsFrom(args.attachments);
 			const { meta, items } = sessions.open(id);
 			if (items.length === 0) sessions.rename(id, firstLine(prompt));
 			// The snapshot is a git tree object captured before the turn can touch the worktree.
 			const snap = await capture(meta.worktree, id);
 			if (!snap.ok) bus.emit(id, { type: "note", text: snap.reason });
-			loop.prompt({ session: id, text: prompt, worktree: meta.worktree, items });
+			loop.prompt({ session: id, text: prompt, worktree: meta.worktree, items, attachments });
 			return true;
 		},
 		cancel: (args) => {
@@ -180,8 +181,7 @@ export function registerCommands(deps: RpcDeps = {}): void {
 			return mergeDiffs(results);
 		},
 	};
-	// Entries other lanes own the behaviour for. They stay dormant until their names land in
-	// COMMANDS (image lane owns protocol.ts this wave); the strict type above still guards the core.
+	// Entries other lanes own the behaviour for; COMMANDS still gates what the page can call.
 	const allHandlers = {
 		...handlers,
 		compact: (args: Args) =>

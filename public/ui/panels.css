@@ -37,6 +37,27 @@
 	padding-top: 6px;
 }
 
+/* `/` command list: a short literal-filtered menu above the prompt box. */
+.cmd-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	padding: 6px 0 2px;
+}
+.cmd-row {
+	font: calc(12px * var(--scale))/1.6 var(--mono);
+	background: var(--canvas);
+	border: 1px solid var(--line);
+	color: var(--faint);
+	padding: 2px 8px;
+	cursor: pointer;
+}
+.cmd-row.cmd-selected,
+.cmd-row:hover {
+	border-color: var(--line-strong);
+	color: var(--text);
+}
+
 .composer-attachments {
 	display: flex;
 	align-items: center;
