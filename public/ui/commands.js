@@ -62,12 +62,17 @@ export function createCommander({ ctx, invoke, note, controls, applyTheme, refre
 				}
 				const text = typeof payload.text === "string" ? payload.text : "";
 				if (!text.trim() && !(payload.attachments || []).length) return;
-				const ok = await invoke("prompt", { id, text, attachments: payload.attachments });
+				const ok = await invoke("prompt", {
+					id,
+					text,
+					attachments: payload.attachments,
+					delivery: payload.delivery,
+				});
 				if (ok !== undefined) {
 					ctx.state.set("streamLine", "");
 					controls.poll.wake();
 				}
-				return;
+				return ok;
 			}
 			case "prompt.cancel": {
 				const id = active();

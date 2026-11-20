@@ -46,10 +46,16 @@ function text(args: Args, key: string): string {
 }
 
 /** Handlers whose behaviour other lanes own; the page still needs COMMANDS entries. */
-export function extraCommands(loop: Pick<AgentLoop, "running">): Record<ExtraNames, Handler> {
+export function extraCommands(
+	loop: Pick<AgentLoop, "running" | "queueItems">,
+): Record<ExtraNames, Handler> {
 	return {
 		// Each item carries its log seq, so a message's Fork button can cut there.
-		"session.open": (args) => openWithSeq(text(args, "id")),
+		// The queue rides along, so a reopened session draws the strip without a poll.
+		"session.open": (args) => {
+			const id = text(args, "id");
+			return { ...openWithSeq(id), queue: loop.queueItems(id) };
+		},
 		"session.fork": (args) =>
 			forkSession(text(args, "id"), args.seq, (id) => loop.running(id)),
 		"session.export": (args) =>

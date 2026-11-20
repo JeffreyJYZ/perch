@@ -1,0 +1,79 @@
+/**
+ * A per-session FIFO of prompts. The turn boundary takes one entry; `remove` is the only
+ * way to drop a middle one. Every change emits a `queue` event so the page redraws the strip.
+ */
+import type { Attachment, Item } from "../../protocol.ts";
+import type { SessionBus } from "./events.ts";
+
+export type Delivery = "steer" | "queue";
+
+export interface QueuedPrompt {
+	session: string;
+	text: string;
+	attachments?: Attachment[];
+	delivery: Delivery;
+	/** Captured when queued; a boundary that cannot reopen the session still runs the prompt. */
+	worktree?: string;
+	items?: Item[];
+}
+
+export interface QueueItem {
+	text: string;
+}
+
+/** The wire shape: a queue is a list of prompt texts, nothing else. */
+export function itemsOf(list: readonly QueuedPrompt[]): QueueItem[] {
+	return list.map(({ text }) => ({ text }));
+}
+
+export class PromptQueue {
+	readonly #pending = new Map<string, QueuedPrompt[]>();
+
+	constructor(private readonly bus: SessionBus) {}
+
+	list(session: string): readonly QueuedPrompt[] {
+		return this.#pending.get(session) ?? [];
+	}
+
+	items(session: string): QueueItem[] {
+		return itemsOf(this.list(session));
+	}
+
+	/** Append and return the one-based position the caller answers with. */
+	add(session: string, prompt: QueuedPrompt): number {
+		const list = this.#pending.get(session) ?? [];
+		list.push(prompt);
+		this.#pending.set(session, list);
+		this.changed(session);
+		return list.length;
+	}
+
+	/** Take the head. The caller owes exactly one turn to what it gets back. */
+	take(session: string): QueuedPrompt | undefined {
+		const list = this.#pending.get(session);
+		if (!list?.length) return undefined;
+		const head = list.shift()!;
+		this.changed(session);
+		return head;
+	}
+
+	remove(session: string, at: unknown): QueueItem[] {
+		if (typeof at !== "number" || !Number.isInteger(at)) {
+			throw new Error("queue.remove needs an index");
+		}
+		const list = this.#pending.get(session);
+		if (!list || at < 0 || at >= list.length) throw new Error(`no queued prompt at ${at}`);
+		list.splice(at, 1);
+		this.changed(session);
+		return this.items(session);
+	}
+
+	/** A deleted session leaves no queue behind; there is no page to tell. */
+	drop(session: string): void {
+		this.#pending.delete(session);
+	}
+
+	private changed(session: string): void {
+		this.bus.emit(session, { type: "queue", items: this.items(session) });
+	}
+}

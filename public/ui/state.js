@@ -12,6 +12,7 @@ const EMPTY = {
 	models: [],
 	streamLine: "",
 	usage: null,
+	queue: [],
 	error: "",
 };
 
@@ -60,6 +61,9 @@ function fold(data, event) {
 		case "usage":
 			data.usage = event.usage ?? null;
 			return ["usage", "cursor"];
+		case "queue":
+			data.queue = Array.isArray(event.items) ? event.items.slice() : [];
+			return ["queue", "cursor"];
 		case "note":
 			data.items.push({ kind: "note", text: String(event.text ?? "") });
 			return ["items", "cursor"];
@@ -112,7 +116,8 @@ export function mount(root, ctx) {
 			data.owners.clear();
 			data.streamLine = "";
 			data.usage = null;
-			notify(["items", "cursor", "turn", "approval", "streamLine", "usage"]);
+			data.queue = [];
+			notify(["items", "cursor", "turn", "approval", "streamLine", "usage", "queue"]);
 		},
 		snapshot: () => ({ ...data }),
 	});

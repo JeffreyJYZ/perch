@@ -20,7 +20,7 @@ import { createDispatch } from "./rpc/dispatch.ts";
 import { uiState } from "./ui-state.ts";
 import { diffCommand } from "./rpc/diff.ts";
 import { extraCommands, type DelegatedCommands } from "./rpc/extra.ts";
-import { promptCommand } from "./rpc/prompt.ts";
+import { promptCommand, queueCommand } from "./rpc/prompt.ts";
 import { configureScheduler, scheduleCommand } from "./rpc/schedule.ts";
 import { persistServers, settingsView, validateServers } from "./store/mcp-servers.ts";
 import * as sessions from "./store/session.ts";
@@ -105,6 +105,7 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 			return true;
 		},
 		prompt: (args) => promptCommand(args, { bus, loop }),
+		queue: (args) => queueCommand(args, { bus, loop }),
 		cancel: (args) => {
 			loop.cancel(text(args, "id"));
 			return true;

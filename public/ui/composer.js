@@ -13,7 +13,7 @@ function msg(e) {
 }
 
 export function mount(root, ctx) {
-	const { form, ta, chips, file, pick, send, stop, note } = buildComposer(root);
+	const { form, ta, chips, file, pick, send, stop, note, hint } = buildComposer(root);
 	if (!form.parentNode && !form.parent) root.append(form);
 
 	const pending = { attachments: [], loading: 0 };
@@ -37,6 +37,24 @@ export function mount(root, ctx) {
 		}
 	}
 
+	// The answer's position draws the new chip now; the queue event that follows only redraws.
+	function sendPrompt(args) {
+		setNote("");
+		try {
+			Promise.resolve(ctx.command("prompt.send", args))
+				.then((answer) => {
+					const at = answer?.queued ? answer.position : undefined;
+					if (!Number.isInteger(at) || !ctx.state.set) return;
+					const items = (ctx.state.get("queue") ?? []).slice();
+					items[at - 1] = { text: args.text };
+					ctx.state.set("queue", items);
+				})
+				.catch((e) => setNote("Prompt: not sent — " + msg(e)));
+		} catch (e) {
+			setNote("Prompt: not sent — " + msg(e));
+		}
+	}
+
 	// The command list owns its own DOM and keys; it reads the textarea and calls
 	// back into `update`/`run`. It only opens while the value is a bare `/name`.
 	const commands = mountCommandList(root, ta, ctx, {
@@ -55,12 +73,15 @@ export function mount(root, ctx) {
 	function update() {
 		drawChips();
 		if (waiting()) commands.close();
+		// Running is not a refusal: the button stays Send and queues the next prompt.
 		send.disabled =
 			(ta.value.trim().length === 0 && pending.attachments.length === 0) ||
-			running() ||
 			waiting() ||
 			pending.loading > 0;
 		send.textContent = waiting() ? "Waiting for approval" : "Send";
+		hint.textContent = running()
+			? "Enter queues · Shift+Enter newline · / commands"
+			: "Enter send · Shift+Enter newline · / commands";
 		stop.hidden = !running() || waiting();
 	}
 	const takeFiles = (files) => acceptFiles(files, pending, setNote, update);
@@ -87,9 +108,10 @@ export function mount(root, ctx) {
 		}
 		const args = { id, text };
 		if (pending.attachments.length) args.attachments = pending.attachments.slice();
+		if (running()) args.delivery = "queue";
 		ta.value = "";
 		pending.attachments = [];
-		act("prompt.send", args, "Prompt: not sent");
+		sendPrompt(args);
 		update();
 	}
 

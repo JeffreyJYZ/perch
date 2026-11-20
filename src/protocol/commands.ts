@@ -13,8 +13,11 @@
  * - `session.stats {id}` → turns, tool calls, failures and tokens
  * - `session.move {id,worktree}` → the updated `SessionMeta`
  * - `session.fork {id,seq}` → `{ ok, id }` — a new session holding events up to that message
- * - `prompt {id,text,attachments?}` → `true` — attachments are `{name,mediaType,bytes}`; the turn
- *   starts and its events arrive by polling
+ * - `prompt {id,text,attachments?,delivery?}` → `{ok,queued,position?}` — attachments are
+ *   `{name,mediaType,bytes}`; `delivery` defaults to `"steer"`, and a prompt for a running session
+ *   is queued and answered with its one-based position, never refused
+ * - `queue {id,op,at?}` → `{ok,items:[{text}]}` — `op` is `"list"` or `"remove"`; `remove` needs
+ *   `at` and answers with the redrawn queue
  * - `cancel {id}` → `true`
  * - `poll {id,cursor}` → `Poll`
  * - `permission.answer {id,request,decision}` → `true`
@@ -45,6 +48,7 @@ export const COMMANDS = [
 	"session.move",
 	"session.fork",
 	"prompt",
+	"queue",
 	"cancel",
 	"poll",
 	"permission.answer",

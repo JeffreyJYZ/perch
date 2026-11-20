@@ -10,6 +10,7 @@ import { mount as mountJobs } from "./jobs.js";
 import { mount as mountSchedule } from "./schedule.js";
 import { mount as mountSessionMenu } from "./session-menu.js";
 import { mount as mountComposer } from "./composer.js";
+import { mount as mountQueueStrip } from "./queue-strip.js";
 import { mount as mountMeter } from "./meter.js";
 import { mount as mountDebugBar } from "./debug-bar.js";
 import { mount as mountApproval } from "./approval.js";
@@ -103,6 +104,7 @@ async function openSession(id) {
 	const stored = controls.poll.cursorFor(id);
 	const at = Math.max(stored, tail?.cursor ?? 0);
 	ctx.state.reset(opened.items ?? [], at);
+	ctx.state.set("queue", opened.queue ?? []);
 	ctx.state.set("activeId", id);
 	controls.poll.start(id, at);
 }
@@ -125,6 +127,7 @@ export async function boot() {
 	controls.search = mountSearch(searchBar, ctx);
 	mountTranscript(byId("transcript"), ctx);
 	mountOnboarding(byId("onboarding-host"), ctx);
+	mountQueueStrip(byId("queue-strip"), ctx);
 	mountComposer(byId("composer"), ctx);
 	controls.jobs = mountJobs(byId("jobs-host"), ctx);
 	controls.schedule = mountSchedule(byId("schedule-host"), ctx);

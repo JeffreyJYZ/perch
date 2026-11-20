@@ -132,6 +132,47 @@ test("unsupported file and no-vision model both refuse before any command", asyn
 	}
 });
 
+test("Send during a running turn queues, keeps its label, and draws the chip from the position", async () => {
+	const previousDocument = globalThis.document;
+	globalThis.document = { createElement: make };
+	try {
+		const root = make("div");
+		const sent = [];
+		let queue = [];
+		const ctx = {
+			state: {
+				turn: "running",
+				approval: null,
+				activeId: "s1",
+				get: (key) => ({ settings: {}, models: [], queue })[key],
+				set(key, value) {
+					if (key === "queue") queue = value;
+				},
+			},
+			subscribe() {},
+			command(name, args) {
+				sent.push({ name, args });
+				return Promise.resolve({ ok: true, queued: true, position: 1 });
+			},
+		};
+		mount(root, ctx);
+		find(root, "composer-input").value = "queued prompt";
+		find(root, "composer-input").fire("input");
+		expect(find(root, "composer-send").disabled).toBe(false);
+		expect(find(root, "composer-send").textContent).toBe("Send");
+		expect(find(root, "composer-hint").textContent).toBe(
+			"Enter queues · Shift+Enter newline · / commands",
+		);
+		find(root, "composer").fire("submit");
+		await settle();
+		expect(sent[0].name).toBe("prompt.send");
+		expect(sent[0].args).toEqual({ id: "s1", text: "queued prompt", delivery: "queue" });
+		expect(queue).toEqual([{ text: "queued prompt" }]);
+	} finally {
+		globalThis.document = previousDocument;
+	}
+});
+
 test("the shipped composer markup carries the exact seam classes and a one-line hint", async () => {
 	const page = await Bun.file(new URL("../index.html", import.meta.url)).text();
 	for (const marker of [
