@@ -21,7 +21,7 @@ test("the jobs host is mounted and draws a row for one background job", async ()
 		const row = find(host, "job-row");
 		expect(textOf(row)).toContain("make");
 		expect(find(host, "job-stop")).not.toBeNull();
-		expect(h.calls.some(([ns, name, args]) => ns === "app" && name === "jobs" && args?.op === "list")).toBe(
+		expect(h.calls.some(([ns, name, args]) => ns === "app.invoke" && name === "jobs" && args?.op === "list")).toBe(
 			true,
 		);
 	} finally {
@@ -41,7 +41,7 @@ test("the schedule host is mounted and draws a due row from the schedule command
 		expect(textOf(row)).toContain("check build");
 		expect(textOf(row)).toContain("in 2m");
 		expect(
-			h.calls.some(([ns, name, args]) => ns === "app" && name === "schedule" && args?.op === "list"),
+			h.calls.some(([ns, name, args]) => ns === "app.invoke" && name === "schedule" && args?.op === "list"),
 		).toBe(true);
 	} finally {
 		h.restore();

@@ -209,6 +209,15 @@
 	margin-top: 4px;
 }
 
+/* One refusal line, shared by the jobs and schedule panels. Quiet, wraps, no row shift. */
+.jobs-error {
+	margin: 4px 0 0;
+	font: calc(11px * var(--scale))/1.5 var(--mono);
+	color: var(--error, #b5625c);
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
 @media (max-width: 680px) {
 	.composer-root,
 	.approval-host:has(.approval:not([hidden])) {

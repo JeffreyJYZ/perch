@@ -75,8 +75,17 @@ export function harness({ failLists = false, sessions = [] } = {}) {
 	globalThis.window = {
 		crust: {
 			ready: Promise.resolve(),
-			invoke: async (namespace, name, args) => {
-				calls.push([namespace, name, args]);
+			// The page's app command is the two-argument form: `invoke(name, args)`. The client turns
+			// that into wire `app.invoke` with `{ name, args }`; the bridge has no `app.<name>`
+			// command, so a page that regresses to `invoke("app", name, args)` gets the bridge's own
+			// `unknown-command` here too, instead of passing a suite the app would fail.
+			invoke: async (name, command, args) => {
+				if (typeof command === "string") {
+					calls.push(["app", command, args]);
+					throw new Error(`app.${command}`);
+				}
+				args = command ?? {};
+				calls.push(["app.invoke", name, args]);
 				if (failLists && (name === "jobs" || name === "schedule") && args?.op === "list") {
 					throw new Error(LIST_REFUSAL);
 				}

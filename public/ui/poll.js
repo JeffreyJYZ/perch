@@ -38,6 +38,17 @@ export function mount(root, ctx) {
 	let timer = null;
 	let inFlight = false;
 	let stopped = true;
+	let noteLatched = false;
+
+	// Quiet invoke gives us the refusal sentence without the banner. Draw one
+	// transcript note per failure run; the latch is the dedupe (no second set).
+	// A success clears it in tick(), so a later failure can speak again.
+	const onFailure = (sentence) => {
+		if (noteLatched) return;
+		noteLatched = true;
+		const items = ctx.state?.get("items") ?? [];
+		ctx.state?.set("items", [...items, { kind: "note", text: sentence }]);
+	};
 
 	const clear = () => {
 		if (timer !== null) {
@@ -65,10 +76,11 @@ export function mount(root, ctx) {
 		inFlight = true;
 		let failed = false;
 		try {
-			const answer = await ctx.invoke("poll", { id, cursor });
+			const answer = await ctx.invoke("poll", { id, cursor }, { quiet: true, onFailure });
 			if (answer === undefined) {
 				failed = true;
 			} else {
+				noteLatched = false; // a success lets a later failure speak again
 				const events = Array.isArray(answer.events) ? answer.events : [];
 				if (events.length) ctx.state.applyEvents(events);
 				for (const event of events) if (Number.isFinite(event.seq)) setCursor(event.seq);
@@ -94,6 +106,7 @@ export function mount(root, ctx) {
 		},
 		start(sessionId, atCursor) {
 			stopped = false;
+			noteLatched = false;
 			id = sessionId;
 			cursor = Number.isFinite(atCursor) ? atCursor : readCursor(sessionId);
 			ctx.state.set("cursor", cursor);
