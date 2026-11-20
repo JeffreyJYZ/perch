@@ -99,6 +99,10 @@ export function mount(target, ctx, controls) {
 				event.preventDefault?.();
 				toggleRail(controls);
 				break;
+			case "debug":
+				event.preventDefault?.();
+				controls?.debug?.toggle?.();
+				break;
 			default:
 				break;
 		}

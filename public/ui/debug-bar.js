@@ -1,0 +1,187 @@
+// The run's own log, in the window. `logging` is a plugin namespace, so this is the
+// three-argument invoke form — crust.invoke("logging", "tail", args) — not the app form.
+// The answer is `{ records: ParsedLine[] }`; extra record fields stay in each row's title.
+
+const LEVELS = ["trace", "debug", "info", "warn", "error"];
+const SEVERITY = { error: 0, warn: 1, info: 2, debug: 3, trace: 4 }; // crust's order: lower is worse
+const SOURCES = ["all", "app", "bridge", "page"];
+const NAMES = ["time", "level", "source", "event", "msg"];
+const LIMIT = 200;
+const REFRESH_MS = 2000;
+
+let stylesLinked = false;
+function linkStyles() {
+	if (stylesLinked || !globalThis.document?.head) return;
+	stylesLinked = true;
+	const link = globalThis.document.createElement("link");
+	link.rel = "stylesheet";
+	link.href = "/ui/debug-bar.css";
+	globalThis.document.head.appendChild(link);
+}
+
+function node(tag, className, text) {
+	const el = globalThis.document.createElement(tag);
+	if (className) el.className = className;
+	if (text !== undefined) el.textContent = text;
+	return el;
+}
+
+function select(cls, options, value, label) {
+	const el = node("select", cls);
+	for (const option of options) {
+		const item = node("option", "", option);
+		item.value = option;
+		el.appendChild(item);
+	}
+	el.value = value;
+	el.setAttribute("aria-label", label);
+	return el;
+}
+
+const isRaw = (r) => Boolean(r) && typeof r.raw === "string" && r.ts === undefined;
+
+/** The five visible cells of one record; a raw line keeps its bytes in the message cell. */
+export function parts(record) {
+	if (isRaw(record)) return { cells: ["", "", "", "", record.raw], raw: true, record };
+	const ts = typeof record?.ts === "string" ? record.ts : "";
+	return {
+		cells: [
+			ts.length >= 23 ? ts.slice(11, 23) : ts,
+			String(record?.level ?? ""),
+			String(record?.source ?? ""),
+			String(record?.event ?? ""),
+			String(record?.msg ?? ""),
+		],
+		raw: false,
+		record,
+	};
+}
+
+/** Exactly the text one visible row contributes to a Copy. */
+export function rowText(record) {
+	const { cells, raw } = parts(record);
+	return raw ? cells[4] : cells.join(" · ");
+}
+
+function passes(level, source, record) {
+	if (isRaw(record)) return source === "all"; // a raw line has no fields to match
+	const severity = SEVERITY[record?.level];
+	if (severity === undefined || severity > SEVERITY[level]) return false;
+	return source === "all" || record?.source === source;
+}
+
+const TONE = { warn: "debug-warn", error: "debug-error" };
+
+export function mount(root, ctx) {
+	linkStyles();
+	const bar = node("div", "debug-bar");
+	bar.hidden = true;
+	bar.setAttribute("role", "region");
+	bar.setAttribute("aria-label", "Application log");
+	const head = node("div", "debug-bar-head");
+	const level = select("debug-level", LEVELS, "debug", "Minimum log level");
+	const source = select("debug-source", SOURCES, "all", "Log source");
+	const copy = node("button", "debug-copy", "Copy");
+	copy.type = "button";
+	const closeButton = node("button", "debug-close", "×");
+	closeButton.type = "button";
+	closeButton.setAttribute("aria-label", "Close log");
+	const status = node("span", "debug-status");
+	status.setAttribute("role", "status");
+	head.append(node("span", "debug-bar-title", "LOG"), level, source, copy, closeButton, status);
+	const rows = node("div", "debug-rows");
+	rows.setAttribute("role", "log");
+	bar.append(head, rows);
+	if (root) root.appendChild(bar);
+
+	let open = false;
+	let timer = null;
+	let stopped = false;
+	let records = [];
+	let failure = "";
+
+	function visible() {
+		const doc = globalThis.document;
+		return !doc || (!doc.hidden && doc.visibilityState !== "hidden");
+	}
+	function shown() {
+		return stopped ? [] : records.filter((r) => passes(level.value, source.value, r));
+	}
+	function draw() {
+		rows.replaceChildren();
+		if (failure) return void rows.appendChild(node("div", "debug-refusal", failure));
+		if (!records.length)
+			return void rows.appendChild(node("div", "debug-empty", "No log lines yet."));
+		const list = shown();
+		if (!list.length)
+			return void rows.appendChild(node("div", "debug-empty", "No matching log lines."));
+		for (const record of list) {
+			const { cells, raw, record: full } = parts(record);
+			const tone = raw ? "debug-raw" : (TONE[cells[1]] ?? "debug-other");
+			const line = node("div", `debug-row ${tone}`);
+			for (let i = 0; i < cells.length; i++) {
+				if (i) line.appendChild(node("span", "debug-sep", "·"));
+				line.appendChild(node("span", `debug-${NAMES[i]}`, cells[i]));
+			}
+			line.setAttribute("title", JSON.stringify(full));
+			rows.appendChild(line);
+		}
+	}
+	function stopTimer() {
+		if (timer === null) return;
+		globalThis.clearInterval?.(timer);
+		timer = null;
+	}
+	function refuse(error) {
+		failure = error?.message ? String(error.message) : String(error);
+		stopped = true;
+		stopTimer();
+		draw();
+	}
+	async function refresh() {
+		if (!open || stopped || !visible()) return;
+		let answer;
+		try {
+			const crust = globalThis.window?.crust;
+			if (!crust?.invoke) throw new Error("Bridge unavailable — open this page from crust");
+			answer = await crust.invoke("logging", "tail", { limit: LIMIT, level: level.value });
+		} catch (error) {
+			refuse(error);
+			return;
+		}
+		records = Array.isArray(answer?.records) ? answer.records : [];
+		draw();
+	}
+	function show() {
+		if (open) return;
+		open = true;
+		bar.hidden = false;
+		if (!stopped) {
+			timer = globalThis.setInterval(() => void refresh(), REFRESH_MS);
+			void refresh();
+		}
+	}
+	function close() {
+		if (!open) return;
+		open = false;
+		bar.hidden = true;
+		stopTimer(); // the moment the bar closes, the refresh stops
+	}
+	async function copyVisible() {
+		const text = shown().map(rowText).join("\n");
+		if (!text) return;
+		try {
+			await globalThis.navigator.clipboard.writeText(text);
+			status.textContent = "Copied";
+		} catch {
+			status.textContent = "Copy failed";
+		}
+	}
+
+	copy.addEventListener("click", () => void copyVisible());
+	closeButton.addEventListener("click", close);
+	level.addEventListener("change", draw);
+	source.addEventListener("change", draw);
+
+	return { data: () => records, toggle: () => (open ? close() : show()), close, refresh, shown };
+}

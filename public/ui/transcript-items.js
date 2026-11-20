@@ -4,7 +4,7 @@ import { renderMarkdown } from "./markdown.js";
 import { buildCommandNote } from "./command-note.js";
 import { tintCommandDiffs } from "./transcript-diff.js";
 
-const COLLAPSED = "3.6em"; // tool output shows ~3 lines until expanded
+const COLLAPSED = "4.5em"; // three whole lines at the 1.5 line-height, so a preview never clips mid-glyph
 let detailSeq = 0;
 
 function make(cls, tag = "div") {

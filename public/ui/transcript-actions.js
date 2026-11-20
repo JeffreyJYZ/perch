@@ -74,7 +74,41 @@ function byTag(node, tag, out = []) {
 	return out;
 }
 
-function messageActions(rec) {
+function msg(e) {
+	if (e == null) return "request failed";
+	return typeof e === "string" ? e : e.message || String(e);
+}
+
+// The same note the boot and command paths draw: a plain transcript item, no banner.
+function note(ctx, text) {
+	const items = ctx?.state?.get?.("items") ?? [];
+	ctx?.state?.set?.("items", [...items, { kind: "note", text: String(text) }]);
+}
+
+// `seq` rides on the item from session.open. Without it there is no cut point.
+async function forkAt(rec, ctx) {
+	const seq = rec.item?.seq;
+	if (!ctx?.invoke || !Number.isFinite(seq)) return;
+	const id = ctx.state?.get?.("activeId") ?? null;
+	let answer;
+	try {
+		answer = await ctx.invoke("session.fork", { id, seq });
+	} catch (error) {
+		note(ctx, msg(error)); // a stubbed transport's refusal, still verbatim
+		return;
+	}
+	if (answer === undefined || answer === null) return; // invoke already drew the note
+	if (answer.ok === false) {
+		note(ctx, answer.reason);
+		return;
+	}
+	if (!answer.id) return;
+	const sessions = await ctx.invoke("session.list", {});
+	if (Array.isArray(sessions)) ctx.state?.set?.("sessions", sessions);
+	ctx.command?.("session.open", { id: answer.id });
+}
+
+function messageActions(rec, ctx) {
 	if (rec.actionsEl) return;
 	const kind = rec.kind === "user" ? "user" : "assistant";
 	const source = () => rec.text ?? rec.item?.text ?? "";
@@ -85,9 +119,12 @@ function messageActions(rec) {
 	const quote = actionButton("Quote", "Quote " + kind + " message into prompt", () => {
 		if (quoteIntoComposer(source())) flash(quote, "Quoted");
 	});
+	const fork = actionButton("Fork", "Fork from here", () => {
+		void forkAt(rec, ctx);
+	});
 	const row = globalThis.document.createElement("div");
 	row.className = "tr-actions";
-	row.append(copy, quote);
+	row.append(copy, quote, fork);
 	rec.node.insertBefore(row, rec.body);
 	rec.actionsEl = row;
 }
@@ -135,8 +172,8 @@ function toolCopy(rec) {
 
 // Idempotent: re-run after every render because a streaming delta replaces the
 // body's children (and thus any code-copy buttons) with fresh markdown nodes.
-export function decorate(rec) {
-	if (rec.kind === "user" || rec.kind === "assistant") messageActions(rec);
+export function decorate(rec, ctx) {
+	if (rec.kind === "user" || rec.kind === "assistant") messageActions(rec, ctx);
 	if (rec.kind === "tool") toolCopy(rec);
 	codeCopies(rec);
 }

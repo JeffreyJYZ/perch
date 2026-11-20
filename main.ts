@@ -5,6 +5,7 @@
 import { app } from "crust";
 import { createDialogPlugin, createKeychainPlugin } from "crust/plugin";
 import config from "./crust.config.ts";
+import { adoptLaunchLink } from "./src/deeplink.ts";
 import { errorLine, log } from "./src/log.ts";
 import { installDesktopMenu } from "./src/menu.ts";
 import { installNotifications } from "./src/notify.ts";
@@ -154,6 +155,8 @@ try {
   app.on("ready", () => {
     console.log("  ready     perch-crust backend listening");
     log.info("ready");
+    const adopted = adoptLaunchLink();
+    if (adopted) log.info("deep link adopted", { kind: adopted.kind });
     const warn = (line: string) => log.warn(line);
     const failed = (error: unknown) =>
       log.warn("desktop furniture failed", {

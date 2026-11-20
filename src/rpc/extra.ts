@@ -4,6 +4,7 @@
 import type { AgentLoop } from "../agent/loop.ts";
 import { jobsCommand } from "../agent/jobs/page.ts";
 import { COMMANDS } from "../protocol.ts";
+import { forkSession, openWithSeq } from "../store/fork.ts";
 import { fileList, fileRead } from "./files.ts";
 import {
 	exportSession,
@@ -19,6 +20,8 @@ export type DelegatedCommands = Exclude<
 	| "compact"
 	| "undo"
 	| "redo"
+	| "session.open"
+	| "session.fork"
 	| "session.export"
 	| "session.stats"
 	| "session.move"
@@ -45,6 +48,10 @@ function text(args: Args, key: string): string {
 /** Handlers whose behaviour other lanes own; the page still needs COMMANDS entries. */
 export function extraCommands(loop: Pick<AgentLoop, "running">): Record<ExtraNames, Handler> {
 	return {
+		// Each item carries its log seq, so a message's Fork button can cut there.
+		"session.open": (args) => openWithSeq(text(args, "id")),
+		"session.fork": (args) =>
+			forkSession(text(args, "id"), args.seq, (id) => loop.running(id)),
 		"session.export": (args) =>
 			exportSession(text(args, "id"), text(args, "format") as ExportFormat),
 		"session.stats": (args) => sessionStats(text(args, "id")),

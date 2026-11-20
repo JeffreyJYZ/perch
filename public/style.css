@@ -122,6 +122,12 @@ a { color: var(--accent-text); }
 	height: 100vh;
 	min-height: 0;
 }
+@media (max-width: 980px) {
+	.app { grid-template-columns: 208px minmax(0, 1fr); }
+}
+@media (max-width: 780px) {
+	.app { grid-template-columns: 176px minmax(0, 1fr); }
+}
 
 .main {
 	display: flex;

@@ -12,6 +12,7 @@
  * - `session.export {id,format}` → `{ ok, path }` — markdown or json beside the log
  * - `session.stats {id}` → turns, tool calls, failures and tokens
  * - `session.move {id,worktree}` → the updated `SessionMeta`
+ * - `session.fork {id,seq}` → `{ ok, id }` — a new session holding events up to that message
  * - `prompt {id,text,attachments?}` → `true` — attachments are `{name,mediaType,bytes}`; the turn
  *   starts and its events arrive by polling
  * - `cancel {id}` → `true`
@@ -42,6 +43,7 @@ export const COMMANDS = [
 	"session.export",
 	"session.stats",
 	"session.move",
+	"session.fork",
 	"prompt",
 	"cancel",
 	"poll",

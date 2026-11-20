@@ -65,13 +65,13 @@
 }
 
 .session-list li {
-	display: flex;
+	position: relative; display: flex;
 	flex-wrap: nowrap;
 	align-items: center;
 	gap: 6px;
-	min-height: 30px;
+	min-height: 22px;
 	margin: 1px 0;
-	padding: 6px 8px;
+	padding: 6px 6px 6px 8px;
 	border-radius: 6px;
 }
 
@@ -103,12 +103,12 @@
 
 .session-list li.is-active .session-title { color: var(--text-base); }
 
-/* Hover/focus-within reveal; opacity only, so buttons stay focusable and in the a11y tree. */
+/* Hover/focus-within reveal; opacity only, so buttons stay focusable and in the a11y tree.
+   Absolute: hidden actions must not steal width from the title. */
 .session-actions {
 	display: inline-flex;
-	flex: 0 0 auto;
+	position: absolute; right: 6px; top: 4px;
 	gap: 2px;
-	margin-left: auto;
 	opacity: 0;
 }
 
@@ -191,9 +191,3 @@
 }
 
 .session-menu-note { margin-top: 4px; }
-
-@media (max-width: 680px) {
-	.app {
-		grid-template-columns: 200px minmax(0, 1fr);
-	}
-}

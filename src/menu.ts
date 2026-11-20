@@ -19,7 +19,44 @@ export {
   type MenuActions,
   type MenuItem,
 } from "./menu-tree.ts";
-import { buildMenu, leaves, toSpec, type MenuActions } from "./menu-tree.ts";
+import { buildMenu, leaves, toSpec, type MenuActions, type MenuItem } from "./menu-tree.ts";
+
+/** Appended at install time so the data-only tree in menu-tree.ts keeps its fixed rows. */
+const OPEN_IN_WINDOW = "session.openInNewWindow";
+
+function windowLabel(id: string): string {
+	return `session-${id.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 40)}`;
+}
+
+/** The row parks one action; the page turns it into window.create with the window grant. */
+function openInNewWindowAction(
+	enqueue: (action: string, args?: Record<string, unknown>) => unknown,
+	note?: (line: string) => void,
+): () => void {
+	return () => {
+		const id = currentSessionId();
+		if (!id) {
+			note?.("No session to open in a new window.");
+			return;
+		}
+		enqueue("window.create", {
+			label: windowLabel(id),
+			title: `perch — ${id}`,
+			url: `/?session=${encodeURIComponent(id)}`,
+		});
+	};
+}
+
+function withNewWindowLeaf(tree: MenuItem[], onClick: () => void): MenuItem[] {
+	const row: MenuItem = {
+		label: "Open Session in New Window",
+		id: OPEN_IN_WINDOW,
+		onClick,
+	};
+	return tree.map((item) =>
+		item.id === "session" ? { ...item, submenu: [...(item.submenu ?? []), row] } : item,
+	);
+}
 
 /** Most recently touched session: the id a menu action needs when no page is in scope. */
 function currentSessionId(): string {
@@ -90,7 +127,7 @@ export function installMenu({
   actions,
   note,
 }: MenuInstallOptions): () => void {
-  const tree = buildMenu(actions);
+  const tree = withNewWindowLeaf(buildMenu(actions), openInNewWindowAction(push, note));
   const byId = new Map(leaves(tree).map((item) => [item.id, item]));
   const result = createMenuPlugin(adapter).commands.setAppMenu({
     items: toSpec(tree),

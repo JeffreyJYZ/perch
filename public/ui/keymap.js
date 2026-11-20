@@ -28,6 +28,7 @@ export const BINDABLE = [
 	"previousSession",
 	"nextUnread",
 	"toggleSidebar",
+	"debug",
 ];
 
 /** The chords the window answers to when the saved table is empty. */
@@ -40,6 +41,7 @@ export const DEFAULT_CHORDS = Object.freeze({
 	previousSession: "mod+[",
 	nextUnread: "mod+shift+]",
 	toggleSidebar: "mod+b",
+	debug: "mod+shift+d",
 });
 
 /** Enter with no modifier is send. Fixed, never stored or rebound. */

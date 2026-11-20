@@ -4,6 +4,7 @@ import { mount as mountKeybinds } from "./keybinds-pane.js";
 import { apply as applyTheme, fontRefusal, FONT_MAX, FONT_MIN } from "./theme.js";
 import { serverField } from "./server-field.js";
 import { mountProvider } from "./provider-pane.js";
+import { mount as mountPermissions } from "./permissions-pane.js";
 
 function msg(e) {
 	if (e == null) return "request failed";
@@ -75,6 +76,8 @@ export function mount(root, ctx) {
 	fontHint.setAttribute("aria-live", "polite");
 	fontWrap.append(fontLabel, font, fontHint);
 
+	const permissions = mountPermissions();
+
 	const note = document.createElement("p");
 	note.className = "control-note";
 	note.setAttribute("aria-live", "polite");
@@ -83,7 +86,7 @@ export function mount(root, ctx) {
 	save.textContent = "Save settings";
 
 	const keys = mountKeybinds(ctx);
-	form.append(title, provider.element, modelWrap, themeWrap, server.wrap, fontWrap, keys.element, note, save);
+	form.append(title, provider.element, modelWrap, themeWrap, server.wrap, fontWrap, permissions.element, keys.element, note, save);
 	root.append(form);
 
 	function fillModels() {
@@ -110,6 +113,7 @@ export function mount(root, ctx) {
 		if (document.activeElement !== theme) theme.value = s.theme === "light" ? "light" : "dark";
 		if (document.activeElement !== server.input) server.input.checked = s.server === true;
 		if (document.activeElement !== font) font.value = s.fontSize == null ? "" : String(s.fontSize);
+		permissions.render(s);
 	}
 
 	function act(patch, fail, after) {
@@ -148,6 +152,7 @@ export function mount(root, ctx) {
 			server: server.input.checked === true,
 			fontSize: rawFont, // "" clears; the store clamps and notes an out-of-range value
 			keybinds: keys.read(),
+			permissions: permissions.read(),
 			...provider.takeKey(), // empty field means "leave the stored key alone"
 		};
 		act(patch, "Settings: save failed", () => {

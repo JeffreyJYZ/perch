@@ -278,7 +278,59 @@
 			ok: true,
 			path: `${text(args, "id") || sessions[0].id}.${text(args, "format") || "markdown"}`,
 		}),
-		"session.stats": () => ({ turns: 12, toolCalls: 3, failures: 0, tokens: 148_340 }),
+		"session.stats": () => ({
+			turns: 12,
+			toolCalls: { read: 4, bash: 2, edit: 1 },
+			failedCalls: 0,
+			tokensIn: 148_340,
+			tokensOut: 9_820,
+			firstAt: Date.now() - 86_400_000,
+			lastAt: Date.now(),
+		}),
+		"ui.state": () => ({ fontSize: settings.fontSize, theme: settings.theme, pending: [] }),
+		"file.list": (args) => {
+			const at = text(args, "path") || ".";
+			if (at !== ".") {
+				return {
+					path: at,
+					entries: [
+						{ name: "app.js", kind: "file", size: 5_820 },
+						{ name: "index.html", kind: "file", size: 1_240 },
+					],
+				};
+			}
+			return {
+				path: ".",
+				entries: [
+					{ name: "public", kind: "dir", size: 0 },
+					{ name: "src", kind: "dir", size: 0 },
+					{ name: "docs", kind: "dir", size: 0 },
+					{ name: "main.ts", kind: "file", size: 4_210 },
+					{ name: "package.json", kind: "file", size: 812 },
+				],
+			};
+		},
+		"file.read": (args) => ({
+			path: text(args, "path") || "main.ts",
+			text: [
+				'import { app } from "crust";',
+				"",
+				"// A preview file, served by the stub so the viewer has real text to draw.",
+				'app.command("ping", () => "pong");',
+				"",
+				"await app.run();",
+			].join("\n"),
+			bytes: 168,
+			truncated: false,
+		}),
+		"logging.tail": () => ({
+			records: [
+				{ ts: new Date().toISOString(), level: "info", source: "app", event: "app.log", msg: "boot start" },
+				{ ts: new Date().toISOString(), level: "debug", source: "bridge", event: "bridge.invoke", msg: "main app.session.list ok in 0.4 ms" },
+				{ ts: new Date().toISOString(), level: "info", source: "app", event: "app.log", msg: "dispatch session.open ok" },
+				{ ts: new Date().toISOString(), level: "warn", source: "app", event: "app.log", msg: "provider 429; retrying in 2s" },
+			],
+		}),
 		"session.move": (args) => {
 			const meta = sessions.find((session) => session.id === text(args, "id"));
 			if (meta && text(args, "worktree")) meta.worktree = text(args, "worktree");

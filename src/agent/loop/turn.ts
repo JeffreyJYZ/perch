@@ -1,5 +1,7 @@
 /** One prompt, one turn: capped rounds, a closing report, and exactly one finish. */
 import { visionRefusal, type Attachment, type Item, type ModelInfo } from "../../protocol.ts";
+import { read as readSettings } from "../../store/settings.ts";
+import { makeApprovalRule, withApprovalRule, type ApprovalPermissions } from "./approvals.ts";
 import { listModels } from "../provider.ts";
 import type { PermissionGate } from "../permission.ts";
 import type { ToolExecutor } from "../tools/types.ts";
@@ -29,6 +31,8 @@ export interface TurnDeps {
 	/** A known window skips the listing. Tests inject one or `listModels`; short turns skip both. */
 	contextWindow?: number;
 	listModels?: (wire: Wire) => Promise<ModelInfo[]>;
+	/** Injected by tests; the app reads the saved permissions when a tool call needs a decision. */
+	permissions?: ApprovalPermissions;
 }
 
 export async function runTurn(deps: TurnDeps): Promise<void> {
@@ -111,10 +115,13 @@ export async function runTurn(deps: TurnDeps): Promise<void> {
 			if (deps.signal.aborted) break;
 			if (result.calls.length === 0) return finish(false);
 			messages.push(assistantWithTools(result.text, result.calls));
+			// The rule is read only when a call exists: no tool call, no settings read. It removes
+			// the question for approved tools; the real gate still answers every remaining card.
+			const permissions = deps.permissions ?? readSettings().permissions;
 			await runToolCalls({
 				calls: result.calls,
 				tools: deps.tools,
-				gate: deps.gate,
+				gate: withApprovalRule(deps.gate, makeApprovalRule(permissions)),
 				session: deps.session,
 				worktree: deps.worktree,
 				signal: deps.signal,

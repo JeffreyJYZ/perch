@@ -44,6 +44,7 @@ export function mount(root, ctx) {
 	root.appendChild(anchor);
 
 	let following = true;
+	let lastSession = null;
 	function streaming() {
 		return readState(ctx).turn === "running";
 	}
@@ -138,6 +139,13 @@ export function mount(root, ctx) {
 
 	function render() {
 		const state = readState(ctx);
+		// A session switch is not a scroll: open the new conversation at its tail, even if the
+		// previous one was left scrolled up. Without this the transcript can open mid-history.
+		const session = state.activeId ?? null;
+		if (session !== lastSession) {
+			lastSession = session;
+			following = true;
+		}
 		const items = Array.isArray(state.items) ? state.items : [];
 		empty.hidden = items.length > 0;
 		const next = [];
@@ -158,7 +166,7 @@ export function mount(root, ctx) {
 
 		// Copy/quote and code-block buttons; re-run each render because a delta
 		// replaces a streaming body's children, and every helper is idempotent.
-		for (const rec of recs) decorate(rec);
+		for (const rec of recs) decorate(rec, ctx);
 
 		syncReview(state, items);
 

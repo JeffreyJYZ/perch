@@ -11,6 +11,7 @@ import { mount as mountSchedule } from "./schedule.js";
 import { mount as mountSessionMenu } from "./session-menu.js";
 import { mount as mountComposer } from "./composer.js";
 import { mount as mountMeter } from "./meter.js";
+import { mount as mountDebugBar } from "./debug-bar.js";
 import { mount as mountApproval } from "./approval.js";
 import { mount as mountSettings } from "./settings.js";
 import { mount as mountPalette } from "./palette.js";
@@ -20,6 +21,7 @@ import { createCommander } from "./commands.js";
 import { mountStatus, ACTIVE_KEY } from "./status.js";
 import { mountStateTick } from "./state-tick.js";
 import { mountFilesRail } from "./file-tree.js";
+import { applyBoot, wrapRouter } from "./deeplink.js";
 
 const byId = (id) => document.getElementById(id);
 const listeners = new Set();
@@ -142,6 +144,9 @@ export async function boot() {
 	// surface to open; actions route back through the same commander as the buttons.
 	controls.palette = mountPalette(byId("palette-host"), ctx);
 	controls.modelPicker = mountModelPicker(byId("model-host"), ctx);
+	// The bar is optional in the small test DOM; boot stays green when the host is absent.
+	const debugHost = byId("debug-host");
+	if (debugHost) controls.debug = mountDebugBar(debugHost, ctx);
 	controls.app = byId("app");
 	mountKeys(document, ctx, controls);
 	router = createCommander({
@@ -153,6 +158,7 @@ export async function boot() {
 		refreshSessions,
 		openSession,
 	});
+	router = wrapRouter(router, { crust: window.crust, invoke, refreshSessions, openSession });
 	controls.stateTick = mountStateTick({ ctx, invoke, applyTheme });
 	mountStatus(ctx);
 	mountMeter(byId("session-meta"), ctx);
@@ -175,16 +181,14 @@ export async function boot() {
 	if (models) ctx.state.set("models", models);
 	if (sessions) ctx.state.set("sessions", sessions);
 
-	let wanted = null;
-	try {
-		wanted = sessionStorage.getItem(ACTIVE_KEY);
-	} catch {
-		// Storage is a convenience, not a requirement.
-	}
-	const first =
-		wanted && sessions?.some((session) => session.id === wanted) ? wanted : sessions?.[0]?.id;
-	// No sessions: the onboarding panel owns that state, not a transcript note.
-	if (first) await openSession(first);
+	await applyBoot({
+		search: globalThis.window?.location?.search,
+		sessions,
+		activeKey: ACTIVE_KEY,
+		invoke,
+		refreshSessions,
+		openSession,
+	});
 }
 
 // A page load starts the app; a test imports the same module and calls boot() with its own DOM.

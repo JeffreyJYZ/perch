@@ -120,3 +120,16 @@
 	font-size: calc(11px * var(--scale));
 	color: var(--accent-text);
 }
+
+/* Auto-approve: the mode sits above the always-allowed list, both full-width. */
+.perm-field select.field-input {
+	cursor: pointer;
+}
+
+.perm-field input.field-input {
+	margin-top: 6px;
+}
+
+.perm-help {
+	color: var(--text-muted);
+}

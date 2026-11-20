@@ -90,7 +90,10 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 			if (!worktree) throw new Error("session.new needs a worktree");
 			return sessions.create(worktree, basename(worktree));
 		},
-		"session.open": (args) => sessions.open(text(args, "id")),
+		// Each item carries its log seq so a message's Fork button can cut there.
+		"session.open": (args) => openWithSeq(text(args, "id")),
+		"session.fork": (args) =>
+			forkSession(text(args, "id"), args.seq, (sessionId) => loop.running(sessionId)),
 		"session.rename": (args) => {
 			sessions.rename(text(args, "id"), text(args, "title"));
 			return true;
@@ -142,6 +145,8 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 			if (typeof args.server === "boolean") patch.server = args.server;
 			// A chord table is an object, so presence — not truthiness — is the signal.
 			if ("keybinds" in args) patch.keybinds = args.keybinds;
+			// The approvals block is an object; presence, not truthiness, means apply.
+			if ("permissions" in args) patch.permissions = args.permissions;
 			// Absent leaves the stored key alone; "" clears it. Truthiness dropped Clear key.
 			if (typeof args.apiKey === "string") patch.apiKey = args.apiKey;
 			// Validate first: a bad entry must not disturb the stored server list.

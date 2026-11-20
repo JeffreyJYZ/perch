@@ -4,6 +4,7 @@
 
 import { readFileSync } from "node:fs";
 import { resolveTable } from "../../public/ui/keymap.js";
+import { type ApprovalPermissions, normalizePermissions } from "../agent/loop/approvals.ts";
 import type { Settings } from "../protocol.ts";
 import { KEYCHAIN_ACCOUNT, KEYCHAIN_SERVICE, keychain, keyStored } from "./keychain.ts";
 import { fileExists, settingsPath, writeJsonAtomic } from "./paths.ts";
@@ -19,12 +20,14 @@ type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & {
 	fontSize?: number;
 	keybinds?: Record<string, string>;
 	server?: boolean;
+	permissions?: ApprovalPermissions;
 };
-/** The page sees fontSize only when set; `server` is always present, off by default. */
+/** The page sees fontSize only when set; `server` and `permissions` are always present, off by default. */
 export type SettingsWithFont = Settings & {
 	fontSize?: number;
 	keybinds: KeybindsView;
 	server: boolean;
+	permissions: ApprovalPermissions;
 };
 
 export const FONT_MIN = 10;
@@ -47,6 +50,8 @@ export interface SavePatch {
 	keybinds?: unknown;
 	/** Present means set the flag; absent leaves the stored value alone. */
 	server?: unknown;
+	/** Present means apply; a bad mode falls back to off with a note. */
+	permissions?: unknown;
 }
 
 let noteFn: (text: string) => void = (text) => console.warn(`  settings  ${text}`);
@@ -90,6 +95,8 @@ export function read(): SettingsWithFont {
 	const stored = readStored();
 	const fontSize = fontSizeOf(stored.fontSize);
 	const table = resolveTable(stored.keybinds);
+	const permissions = normalizePermissions(stored.permissions);
+	for (const note of permissions.notes) noteFn(note);
 	return {
 		baseUrl: typeof stored.baseUrl === "string" ? stored.baseUrl : DEFAULT_SETTINGS.baseUrl,
 		model: typeof stored.model === "string" ? stored.model : DEFAULT_SETTINGS.model,
@@ -98,14 +105,23 @@ export function read(): SettingsWithFont {
 		server: stored.server === true,
 		...(fontSize === undefined ? {} : { fontSize }),
 		keybinds: { chords: table.chords, refusals: table.refusals },
+		permissions: permissions.permissions,
 	};
 }
 
 export function save(patch: SavePatch): SettingsWithFont {
 	const current = read();
+	const stored = readStored();
 	const fontSize = "fontSize" in patch ? fontSizeOf(patch.fontSize) : current.fontSize;
 	const server = "server" in patch ? patch.server === true : current.server;
-	let keybinds = readStored().keybinds;
+	const normalized = normalizePermissions(
+		"permissions" in patch ? patch.permissions : stored.permissions,
+	);
+	for (const note of normalized.notes) noteFn(note);
+	const permissions = normalized.permissions;
+	// Default off with an empty list is today's behaviour: keep the file byte-identical.
+	const plainPermissions = permissions.autoApprove === "off" && permissions.alwaysAllowed.length === 0;
+	let keybinds = stored.keybinds;
 	if ("keybinds" in patch) {
 		// Keep what was typed: read() resolves it again so a refusal survives a reopen. A refused
 		// entry is never applied — resolveTable leaves that action on its default.
@@ -125,6 +141,7 @@ export function save(patch: SavePatch): SettingsWithFont {
 		...(server ? { server } : {}),
 		...(fontSize === undefined ? {} : { fontSize }),
 		...(keybinds && Object.keys(keybinds).length > 0 ? { keybinds } : {}),
+		...(plainPermissions ? {} : { permissions }),
 	};
 	writeJsonAtomic(settingsPath(), next);
 
