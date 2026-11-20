@@ -79,7 +79,7 @@ export function mount() {
 	// Font size lives in settings; no component has to know it exists.
 	if (typeof window !== "undefined" && window.crust) {
 		void window.crust.ready
-			.then(() => window.crust.invoke("app", "settings.get"))
+			.then(() => window.crust.invoke("settings.get"))
 			.then((settings) => {
 				if (settings) apply(settings.theme, settings.fontSize);
 			})

@@ -48,7 +48,11 @@ function refusedNote(text) {
 
 export async function invoke(name, args = {}, options = {}) {
 	try {
-		return await window.crust.invoke("app", name, args);
+		// The two-argument form is the app form: `invoke(name, args)` reaches `app.invoke`, which
+		// runs `app.command(name)`. Passing "app" as the first argument takes the *plugin* form
+		// instead and asks for `app.<name>`, a command no app registers — every call came back
+		// `unknown-command` while the bridge, the grants and the handlers were all fine.
+		return await window.crust.invoke(name, args);
 	} catch (error) {
 		const sentence = `${name} refused: ${error?.message ? String(error.message) : String(error)}`;
 		if (options.quiet) {
