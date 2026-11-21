@@ -14,6 +14,8 @@ import { mountProvider } from "./provider-pane.js";
 import { mount as mountPermissions } from "./permissions-pane.js";
 import { mount as mountAbout } from "./about-pane.js";
 import { mountWebSearch } from "./web-search-field.js";
+import { mountAppearanceMotion } from "./settings-appearance-motion.js";
+import { mountRailAppearance } from "./settings-appearance.js";
 
 function msg(e) {
 	if (e == null) return "request failed";
@@ -30,6 +32,10 @@ export function mount(root, ctx) {
 	const locale = mountLocale();
 	const notifications = mountNotifications();
 	const timeline = mountTimeline();
+	const appearance = mountRailAppearance(ctx);
+	const motion = mountAppearanceMotion();
+	// One Appearance section: the rail group owns the heading, motion rides inside it.
+	appearance.element.append(motion.element);
 
 	const themeWrap = document.createElement("div");
 	themeWrap.className = "field";
@@ -80,7 +86,7 @@ export function mount(root, ctx) {
 	const keys = mountKeybinds(ctx);
 	keys.element.id = "section-keybinds";
 	const about = mountAbout(ctx);
-	form.append(provider.element, models.element, worktrees.element, locale.element, notifications.element, timeline.element, themeWrap, server.wrap, fontWrap, permissions.element, webSearch.element, keys.element, note, save);
+	form.append(provider.element, models.element, worktrees.element, locale.element, notifications.element, timeline.element, appearance.element, themeWrap, server.wrap, fontWrap, permissions.element, webSearch.element, keys.element, note, save);
 	mountMcp(form, ctx);
 	mountSkills(form, ctx);
 	form.append(about.element); // About stays the last section in the pane.
@@ -95,6 +101,8 @@ export function mount(root, ctx) {
 		locale.render(s);
 		notifications.render(s);
 		timeline.render(s);
+		appearance.render(s);
+		motion.render(s);
 		if (document.activeElement !== theme) theme.value = s.theme === "light" ? "light" : "dark";
 		if (document.activeElement !== server.input) server.input.checked = s.server === true;
 		const size = Number(s.fontSize);
@@ -152,6 +160,8 @@ export function mount(root, ctx) {
 			locale: locale.read(),
 			...notifications.read(),
 			...timeline.read(),
+			...appearance.read(),
+			...motion.read(),
 			theme: theme.value === "light" ? "light" : "dark",
 			server: server.input.checked === true,
 			fontSize: rawFont, // "" clears; the store clamps and notes an out-of-range value

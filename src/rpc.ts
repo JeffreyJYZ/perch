@@ -15,6 +15,7 @@ import { createToolRegistry } from "./agent/tools/index.ts";
 import type { ToolExecutor } from "./agent/tools/types.ts";
 import { COMMANDS, type Decision } from "./protocol.ts";
 import { createDispatch } from "./rpc/dispatch.ts";
+import { settingsPatchOf } from "./rpc/settings-patch.ts";
 import { uiState } from "./ui-state.ts";
 import { diffCommand } from "./rpc/diff.ts";
 import { extraCommands, type DelegatedCommands } from "./rpc/extra.ts";
@@ -128,35 +129,7 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 		"settings.get": () => settingsView(),
 		"ui.state": uiState,
 		"settings.save": (args) => {
-			const patch: Parameters<typeof settings.save>[0] = { ...("defaultWorktree" in args ? { defaultWorktree: args.defaultWorktree } : {}) };
-			for (const key of ["baseUrl", "model"] as const) {
-				const value = text(args, key);
-				if (value) patch[key] = value;
-			}
-			const theme = args.theme;
-			if (theme === "dark" || theme === "light") patch.theme = theme;
-			// Present means apply ("" clears through the store); absent means leave it alone.
-			if (typeof args.fontSize !== "undefined") patch.fontSize = args.fontSize;
-			// The pane's checkbox is a boolean; an absent field leaves the stored flag alone.
-			if (typeof args.server === "boolean") patch.server = args.server;
-			// A chord table is an object, so presence — not truthiness — is the signal.
-			if ("keybinds" in args) patch.keybinds = args.keybinds;
-			// The approvals block is an object; presence, not truthiness, means apply.
-			if ("permissions" in args) patch.permissions = args.permissions;
-			// Present means apply ("" clears through the store); absent leaves the saved endpoint alone.
-			if ("searchEndpoint" in args) patch.searchEndpoint = args.searchEndpoint;
-			if ("sessionView" in args) patch.sessionView = args.sessionView; for (const key of ["timelineWidth", "density"] as const) if (key in args) patch[key] = args[key]; // presence means apply; defaults dropped in store
-			// The picker sends both lists explicitly; presence, not truthiness, means apply.
-			if ("recentModels" in args) patch.recentModels = args.recentModels;
-			if ("favoriteModels" in args) patch.favoriteModels = args.favoriteModels;
-			// null means all models are enabled; an old file has no key and needs no write.
-			if ("enabledModels" in args) patch.enabledModels = args.enabledModels;
-			// Presence means apply; an unknown language returns to auto in the store.
-			if ("locale" in args) patch.locale = args.locale;
-			if ("soundOnDone" in args) patch.soundOnDone = args.soundOnDone;
-			if ("soundOnFail" in args) patch.soundOnFail = args.soundOnFail;
-			// Absent leaves the stored key alone; "" clears it. Truthiness dropped Clear key.
-			if (typeof args.apiKey === "string") patch.apiKey = args.apiKey;
+			const patch = settingsPatchOf(args);
 			// Validate first: a bad entry must not disturb the stored server list.
 			const servers = "mcpServers" in args ? validateServers(args.mcpServers) : readMcpServers();
 			settings.save(patch);

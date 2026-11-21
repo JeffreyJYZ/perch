@@ -104,3 +104,4 @@
 		@starting-style { opacity: 0; translate: 0 -.25rem; }
 	}
 }
+[data-motion="reduce"] .file-actions-menu { transition: none; }

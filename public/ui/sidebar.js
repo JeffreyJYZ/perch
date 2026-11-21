@@ -7,13 +7,11 @@ import { drawGroups } from "./sidebar-groups.js";
 import { mountPeek } from "./session-peek.js";
 import { beginRename } from "./session-rename.js";
 import { mountProjectsView } from "./projects-view.js";
+import { mountRailTabs } from "./sidebar-tabs.js";
 
 const REFRESH_MS = 2000;
 
-function msg(e) {
-	if (e == null) return "request failed";
-	return typeof e === "string" ? e : e.message || String(e);
-}
+function msg(e) { return e == null ? "request failed" : typeof e === "string" ? e : e.message || String(e); }
 
 function badge(cls, text, label) {
 	const el = Object.assign(document.createElement("span"), { className: cls, textContent: text });
@@ -42,6 +40,7 @@ export function mount(root, ctx) {
 		act("settings.save", { sessionView: next }, "Session view: could not save");
 	});
 	root.append(tools, filter, views.element, list);
+	mountRailTabs(ctx);
 	const peek = mountPeek(list, ctx);
 
 	// Projects is a chip in this pane, not a fourth rail tab. Skip in test DOMs

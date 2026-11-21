@@ -1,7 +1,8 @@
 // Onboarding is a view of real state: stored key and session list. No flag, no storage.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { all, find, make, textOf } from "./test-dom.js";
-import { mount } from "./onboarding.js";
+import { draftWorktree } from "./onboarding.js";
+import { flush, harness } from "./onboarding-harness.js";
 
 let savedDocument;
 beforeAll(() => {
@@ -11,41 +12,6 @@ beforeAll(() => {
 afterAll(() => {
 	globalThis.document = savedDocument;
 });
-
-function harness({ sessions = [], keyStored = false } = {}) {
-	const root = make("div");
-	const listeners = new Set();
-	const commands = [];
-	const state = {
-		get(key) {
-			if (key === "sessions") return sessions;
-			if (key === "settings") return { keyStored };
-			return undefined;
-		},
-	};
-	const ctx = {
-		state,
-		subscribe(fn) {
-			listeners.add(fn);
-			return () => listeners.delete(fn);
-		},
-		command: (name) => commands.push(name),
-	};
-	const view = mount(root, ctx);
-	return {
-		root,
-		commands,
-		view,
-		setSessions(value) {
-			sessions = value;
-			for (const fn of [...listeners]) fn(["sessions"]);
-		},
-		setKey(value) {
-			keyStored = value;
-			for (const fn of [...listeners]) fn(["settings"]);
-		},
-	};
-}
 
 test("no key: three steps and a button that opens settings", () => {
 	const h = harness();
@@ -94,4 +60,67 @@ test("saving a key replaces the three steps without a dismiss flag", () => {
 	expect(find(h.root, "onboarding-action").textContent).toBe("New session");
 	h.setKey(false);
 	expect(all(h.root, "onboarding-step")).toHaveLength(3);
+});
+
+test("draft button asks recent once and posts session.new with the first recent path", async () => {
+	const h = harness({
+		keyStored: true,
+		entries: [{ worktree: "/repo/first" }, { worktree: "/repo/second" }],
+	});
+	expect(textOf(find(h.root, "onboarding-draft"))).toBe("Start a draft session");
+	await flush();
+	expect(h.invokes.map(([name]) => name)).toEqual(["worktree.recent"]);
+	find(h.root, "onboarding-draft").click();
+	await flush();
+	// One opener, one payload: no second session.new implementation in the panel.
+	expect(h.commands).toEqual([["session.new", { worktree: "/repo/first" }]]);
+	expect(h.invokes.map(([name]) => name)).toEqual(["worktree.recent"]);
+});
+
+test("an empty recent list falls back to the launch folder", async () => {
+	const h = harness({ keyStored: true, entries: [], launchFolder: "/launch/folder" });
+	await flush();
+	find(h.root, "onboarding-draft").click();
+	await flush();
+	expect(h.commands).toEqual([["session.new", { worktree: "/launch/folder" }]]);
+});
+
+test("choosing a project row posts the same command with that path", async () => {
+	const h = harness({
+		keyStored: true,
+		entries: [
+			{ worktree: "/repo/a" },
+			{ worktree: "/repo/b" },
+			{ worktree: "/repo/c" },
+			{ worktree: "/repo/fourth" },
+		],
+	});
+	await flush();
+	const rows = all(h.root, "onboarding-project");
+	expect(rows).toHaveLength(3);
+	expect(all(h.root, "onboarding-project-path").map(textOf)).toEqual([
+		"/repo/a",
+		"/repo/b",
+		"/repo/c",
+	]);
+	rows[1].click();
+	await flush();
+	expect(h.commands).toEqual([["session.new", { worktree: "/repo/b" }]]);
+});
+
+test("a refusal is one panel line, never a transcript note", async () => {
+	const h = harness({ keyStored: true, recentRefusal: true });
+	await flush();
+	const lines = all(h.root, "onboarding-line");
+	expect(lines).toHaveLength(1);
+	expect(lines[0].hidden).toBe(false);
+	expect(textOf(lines[0])).toBe("Recent projects could not be loaded.");
+	expect(lines[0].getAttribute("role")).toBe("status");
+	// No note() call: the transcript item list is untouched.
+	expect(h.notes).toEqual([]);
+});
+
+test("draftWorktree skips malformed entries before preferring the first path", () => {
+	expect(draftWorktree([null, { worktree: "" }, { worktree: "/good" }], "/launch")).toBe("/good");
+	expect(draftWorktree([], "/launch")).toBe("/launch");
 });

@@ -26,6 +26,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 
 ### Sessions
 
+- Start from onboarding with a draft session in the launch folder or one of three recent projects.
 - Land on a home panel when sessions exist but none is open: recent sessions capped at 8 under Today/Yesterday/Earlier, grouped by project name with its colour dot, a Recently closed list, New session and Open folder actions, and a search field that filters titles, worktrees and ids. Onboarding takes its place when there are no sessions yet.
 - Start a session in a folder you pick, then rename, delete, move to another worktree, or fork it at a chosen message.
 - Keep several sessions open in a tab strip; activate a tab by number, close one, reopen the last closed tab, close the others or one side from the `⋯` menu, and reorder by drag or Alt+Shift+Left/Right.
@@ -65,7 +66,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 - Open the embedded browser from View → Browser; it loads only the origins named in crust.config.ts and lists them, so the boundary is visible rather than implied.
 - Open the context meter for token and cost rows, the system lines the last turn carried, the roles and text of its request, and a Copy JSON control.
 - Tail the run's own log in the debug bar, filtered by level and source, and use Save… to write the visible lines to a path through the native save panel.
-- Toggle dark/light theme and change font size from settings or the View menu; a Language select switches between Auto, English, 中文 and العربية, with right-to-left layout for Arabic.
+- Toggle dark/light theme, change font size, turn on Reduce motion, and choose which rail tabs are shown and in what order from settings or the View menu; a Language select switches between Auto, English, 中文 and العربية, with right-to-left layout for Arabic.
 
 ### Settings
 

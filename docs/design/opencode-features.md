@@ -145,7 +145,7 @@ or missing row.
 | Previous/next unread session | nextUnread mod+shift+] and previousUnread mod+shift+[ , wrapping, skip read | present | `public/ui/keys.js` |
 | Recently closed tabs | `tab.reopen` on `mod+shift+t`, stack in `sessionStorage`; no hold-key menu | present | — |
 | Sidebar toggle | `toggleRail` on `mod+b` sets `data-sidebar`, and `keys.css` hides the rail | present | — |
-| Sidebar view | Sessions/Files/Sources tabs, All/Recent/Unread chips plus a Projects chip, project groups; no tab customisation | partial | `public/ui/sidebar.js` |
+| Sidebar view | Sessions/Files/Sources tabs with hide and Up/Down order, All/Recent/Unread/Projects chips, project groups | present | `public/ui/sidebar.js` |
 | Sidebar peek | Hover shows a read-only tooltip with the last assistant line | present | `public/ui/session-peek.js` |
 | Back and forward | `mod+alt+left`/`mod+alt+right` walk a 20-entry in-memory session history recorded by `openSession`; no Go menu | present | — |
 | Home toggle | mod+shift+h deselects to home and reopens the remembered session | present | `public/ui/home-toggle.js` |
@@ -199,7 +199,7 @@ or missing row.
 | Cycle location | Next project in the palette: worktrees in rail order, newest session each, wrapping | present | `public/ui/cycle.js` |
 | Settings dialog | `settings.js` opens over the page, `mod+,` and Close control | present | — |
 | Preferences and general | Base URL, key, model, theme, server toggle, font size, permissions, keybinds; no language, shell, fonts or spellcheck | partial | `public/ui/settings.js` |
-| Appearance | Dark and light theme plus font size; no tabs layout or reduce motion | partial | `public/ui/settings.js` |
+| Appearance | Dark/light theme, font size, Reduce motion and rail tab visibility/order; no webview zoom | partial | `public/ui/settings-appearance.js` |
 | Notifications and sounds | Banner and notes; hidden-only OS notices; done, failure and approval tones behind three settings; no question card exists to alert on | partial | `public/ui/notify-ui.js` |
 | Keyboard shortcuts | Every row has Record (Esc cancels, conflict refused with both names), Unbind (explicit null) and Reset all; a recorded chord fires and the old one stops answering | present | `public/ui/keybinds-pane.js` |
 | Projects | projects.json holds a name and one of three colour dots per worktree; clearing restores the basename | present | `public/ui/project-rename.js` |
@@ -234,7 +234,7 @@ or missing row.
 | Window menu | Minimize, Zoom and Close Window rows through the ui-state channel | present | `src/menu-tree.ts` |
 | Help menu | Keyboard Shortcuts, About perch, Documentation and Open logs folder | present | `src/menu-tree.ts` |
 | Zoom and fullscreen | Font-size zoom through the View menu and settings, plus window fullscreen from the View menu; no webview pinch or Ctrl-scroll zoom | partial | `main.ts` |
-| First-launch onboarding | `onboarding.js` shows steps and a settings or new-session CTA when no sessions exist; no project seed or draft session | partial | `public/ui/onboarding.js` |
+| First-launch onboarding | Steps plus Start a draft session and three recent projects; an empty list falls back to the real launch folder from about.get | present | `public/ui/onboarding.js` |
 | Migration status | No migration reporting | missing | `main.ts` |
 | Deep links | `perch` scheme in `crust.config.ts`, `parsePerchLink` in `src/deeplink.ts` and query targets in `public/ui/deeplink.js`; OS delivery needs a built bundle | present | — |
 | Notifications and toasts | `#banner`, inline control notes and one turn-done OS notification per hidden turn; no sounds | partial | `public/ui/notify-ui.js` |
@@ -244,8 +244,8 @@ or missing row.
 
 ## Counts
 
-- present: 71
-- partial: 21
+- present: 73
+- partial: 19
 - missing: 9
 - blocked: 5
 - total: 106

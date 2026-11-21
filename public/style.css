@@ -198,3 +198,19 @@ a { color: var(--accent-text); }
 }
 
 .banner:empty { min-height: 0; padding: 0; }
+
+/* Reduce motion is written by motion.js from the `reduceMotion` setting. With no attribute the
+   page keeps today's motion exactly. Only three things are switched off here: transitions, the
+   running pulse and the streaming caret. Every other animation is untouched. */
+[data-motion="reduce"] *,
+[data-motion="reduce"] *::before,
+[data-motion="reduce"] *::after {
+	transition: none !important;
+}
+
+[data-motion="reduce"] .tab-running,
+[data-motion="reduce"] [data-running="true"]::after,
+[data-motion="reduce"] [data-streaming]::after,
+[data-motion="reduce"] .tr-stream-caret {
+	animation: none !important;
+}

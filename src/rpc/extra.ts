@@ -98,6 +98,7 @@ interface AboutInfo {
 	model: string;
 	dataDir: string;
 	logPath: string;
+	cwd: string; // launch folder; onboarding's empty-recent fallback
 }
 
 /** One identity read plus one settings read; the page holds no identity constants. */
@@ -114,8 +115,8 @@ export function aboutInfo(): AboutInfo {
 		crustVersion: crustVersion(),
 		model: readSettings().model,
 		dataDir,
-		// crust's logDirs writes <dataDir>/logs/app.jsonl; keep the one formula here.
-		logPath: join(dataDir, "logs", "app.jsonl"),
+		logPath: join(dataDir, "logs", "app.jsonl"), // crust's logDirs writes here; keep the one formula.
+		cwd: process.cwd(),
 	};
 }
 

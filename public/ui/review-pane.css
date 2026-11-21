@@ -104,3 +104,4 @@
 @media (prefers-reduced-motion: no-preference) {
 	.rp-close { transition: background-color .12s, color .12s; }
 }
+[data-motion="reduce"] .rp-close { transition: none; }

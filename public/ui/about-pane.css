@@ -60,3 +60,4 @@
 .about-copy-button[data-failed] + .copy-tip { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) { .copy-tip { transition: none; } }
+[data-motion="reduce"] .copy-tip { transition: none; }

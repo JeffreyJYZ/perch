@@ -191,3 +191,6 @@
 /* Four view chips wrap inside the 176px rail; wrapping costs height, not width,
    so the row never overlaps the main column. Overrides sidebar-view.css. */
 .session-view { flex-wrap: wrap; row-gap: 4px; }
+
+/* A hidden rail tab leaves the tablist outright; keep it gone even if motion styles set display. */
+.rail-tabs .rail-tab[hidden] { display: none; }

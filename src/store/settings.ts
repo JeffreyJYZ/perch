@@ -24,11 +24,12 @@ import {
 import { patchSounds, readSounds, type SoundPatch, type SoundSettings } from "./settings-sound.ts";
 import { patchDefaultWorktree, readDefaultWorktree, type DefaultWorktreePatch, type DefaultWorktreeSettings } from "./settings-default-worktree.ts";
 import { type LayoutPatch, type LayoutSettings, patchLayout, readLayout } from "./settings-layout.ts";
+import { type MotionSettings, type RailsPatch, type RailsSettings, patchMotion, patchRails, readMotion, readRails } from "./settings-rails.ts";
 // index.ts re-exports this module; keep the old import paths working after the split.
 export { FONT_MAX, FONT_MIN, RECENT_MODELS_MAX, SESSION_VIEWS, modelIds } from "./settings-fields.ts";
 export type { KeybindsView, Locale, SavePatch } from "./settings-fields.ts";
 
-type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & Partial<LayoutSettings> & {
+type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & Partial<LayoutSettings> & Partial<RailsSettings> & Partial<MotionSettings> & {
 	/** null is an explicit unbind; it keeps the action from falling back to its default. */
 	keybinds?: Record<string, string | null>;
 	server?: boolean;
@@ -53,7 +54,7 @@ type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & Partial<LayoutSett
 	soundOnAsk?: boolean;
 };
 /** The page sees fontSize only when set; `server` and `permissions` are always present, off by default. Sounds keep their defaults: done off, failure and ask on. */
-export type SettingsWithFont = Settings & SoundSettings & DefaultWorktreeSettings & LayoutSettings & {
+export type SettingsWithFont = Settings & SoundSettings & DefaultWorktreeSettings & LayoutSettings & RailsSettings & MotionSettings & {
 	fontSize?: number;
 	keybinds: KeybindsView;
 	server: boolean;
@@ -117,16 +118,18 @@ export function read(): SettingsWithFont {
 		favoriteModels: modelIds(stored.favoriteModels),
 		enabledModels: enabledModelsOf(stored.enabledModels),
 		locale: localeOf(stored.locale),
-		...readSounds(stored), ...readDefaultWorktree(stored), ...readLayout(stored, noteFn),
+		...readSounds(stored), ...readDefaultWorktree(stored), ...readLayout(stored, noteFn), ...readRails(stored), ...readMotion(stored),
 		keybinds: { chords: table.chords, refusals: table.refusals },
 		permissions: permissions.permissions,
 	};
 }
 
-export function save(patch: SavePatch & SoundPatch & DefaultWorktreePatch & LayoutPatch): SettingsWithFont {
+export function save(patch: SavePatch & SoundPatch & DefaultWorktreePatch & LayoutPatch & RailsPatch): SettingsWithFont {
 	const current = read();
 	const stored = readStored();
 	const layout = patchLayout(patch, current, noteFn);
+	const rails = patchRails(patch, current);
+	const motion = patchMotion(patch, current);
 	const server = "server" in patch ? patch.server === true : current.server;
 	const searchEndpoint =
 		"searchEndpoint" in patch ? searchEndpointOf(patch.searchEndpoint) : current.searchEndpoint || undefined;
@@ -175,7 +178,7 @@ export function save(patch: SavePatch & SoundPatch & DefaultWorktreePatch & Layo
 		...(favoriteModels.length ? { favoriteModels } : {}),
 		...(enabledModels === null ? {} : { enabledModels }),
 		...(locale === "auto" ? {} : { locale }),
-		...sounds.stored, ...patchDefaultWorktree(patch, current), ...layout,
+		...sounds.stored, ...patchDefaultWorktree(patch, current), ...layout, ...rails, ...motion,
 		...(keybinds && Object.keys(keybinds).length > 0 ? { keybinds } : {}),
 		...(plainPermissions ? {} : { permissions }),
 	};
