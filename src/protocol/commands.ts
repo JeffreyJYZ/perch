@@ -34,6 +34,8 @@
  *   A steered entry moves to the front marked `steer`, so the next turn boundary takes it first
  * - `cancel {id}` → `true`
  * - `poll {id,cursor}` → `Poll`
+ * - `question.answer {id,answer}` → `true` — resolves the one pending question with that id; an
+ *   unknown id refuses `question.answer needs a pending question`
  * - `permission.answer {id,request,decision}` → `true`
  * - `settings.get` → `Settings`
  * - `about.get` → `{ name, version, id, crustVersion, model, dataDir, logPath }` — identity from
@@ -128,6 +130,7 @@ export const COMMANDS = [
 	"cancel",
 	"poll",
 	"permission.answer",
+	"question.answer",
 	"settings.get",
 	"ui.state",
 	"settings.save",

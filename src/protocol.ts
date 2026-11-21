@@ -42,6 +42,13 @@ export type Item =
 /** What the person answered an approval with. */
 export type Decision = "once" | "session" | "reject";
 
+/** One question the running turn is waiting on. The dock draws one button per option. */
+export interface Question {
+	id: string;
+	text: string;
+	options: string[];
+}
+
 /** An approval the running turn is waiting on. */
 export interface PermissionRequest {
 	/** Matches the tool call's id. */
@@ -61,6 +68,8 @@ export type AgentEvent =
 	| { seq: number; at: number; type: "status"; turn: "idle" | "running" }
 	| { seq: number; at: number; type: "permission"; request: PermissionRequest }
 	| { seq: number; at: number; type: "permission-resolved"; id: string; decision: Decision }
+	| { seq: number; at: number; type: "question"; question: Question }
+	| { seq: number; at: number; type: "question-resolved"; id: string; answer: string }
 	| { seq: number; at: number; type: "usage"; usage: UsageReport }
 	| ({ seq: number; at: number; type: "limit" } & LimitReport)
 	| { seq: number; at: number; type: "queue"; items: { text: string }[] }

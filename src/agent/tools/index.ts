@@ -8,6 +8,7 @@ import { register as registerWebTodo } from "./web-todo-register.ts";
 import { register as registerSkill } from "./skill.ts";
 import { register as registerExecute } from "./execute.ts";
 import { register as registerSchedule } from "./schedule.ts";
+import { register as registerAsk } from "./ask.ts";
 
 /** All built-in tools, in the order the model sees them. */
 export function createToolRegistry(): ToolRegistry {
@@ -20,5 +21,6 @@ export function createToolRegistry(): ToolRegistry {
 	registerSkill(registry);
 	registerExecute(registry);
 	registerSchedule(registry);
+	registerAsk(registry);
 	return registry;
 }

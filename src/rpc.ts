@@ -7,14 +7,16 @@ import { app as defaultApp, type App } from "crust";
 import { forgetSnapshot } from "./agent/git/snapshot.ts";
 import { SessionBus } from "./agent/loop/events.ts";
 import { AgentLoop } from "./agent/loop.ts";
-import { listModels, streamChat, type Wire } from "./agent/provider.ts";
+import { listModels, streamChat } from "./agent/provider.ts";
 import { PermissionGate } from "./agent/permission.ts";
+import { bindQuestions, currentQuestions, QuestionHub } from "./agent/question.ts";
 import { readMcpServers } from "./agent/mcp/config.ts";
 import { McpHost } from "./agent/mcp/host.ts";
 import { createToolRegistry } from "./agent/tools/index.ts";
 import type { ToolExecutor } from "./agent/tools/types.ts";
 import { COMMANDS, type Decision } from "./protocol.ts";
 import { createDispatch } from "./rpc/dispatch.ts";
+import { defaultWire } from "./rpc/wire.ts";
 import { settingsPatchOf } from "./rpc/settings-patch.ts";
 import { uiState } from "./ui-state.ts";
 import { diffCommand } from "./rpc/diff.ts";
@@ -22,7 +24,6 @@ import { extraCommands, type DelegatedCommands } from "./rpc/extra.ts";
 import { promptCommand, queueCommand } from "./rpc/prompt.ts";
 import { repairCommands } from "./rpc/repair-extra.ts";
 import { configureScheduler, scheduleCommand } from "./rpc/schedule.ts";
-import { KEYCHAIN_ACCOUNT, KEYCHAIN_SERVICE, keychain } from "./store/keychain.ts";
 import { persistServers, settingsView, validateServers } from "./store/mcp-servers.ts";
 import * as sessions from "./store/session.ts";
 import * as settings from "./store/settings.ts";
@@ -58,28 +59,10 @@ function decisionOf(value: unknown): Decision {
 	return value === "once" || value === "session" || value === "reject" ? value : "reject";
 }
 
-/** Check and turns use the active provider's own key; the caller's key is the fallback. */
-function defaultWire(fallback: () => string): () => Wire {
-	return () => {
-		const current = settings.read();
-		if (!current.baseUrl) throw new Error("provider base URL is not set");
-		const account = current.hasList ? settings.keyAccount(current.activeProvider) : KEYCHAIN_ACCOUNT;
-		let key = "";
-		try {
-			const stored = keychain().get(KEYCHAIN_SERVICE, account);
-			if (stored.found && typeof stored.secret === "string") key = stored.secret;
-		} catch {
-			// A missing keychain leaves the caller's key in place.
-		}
-		if (!key) key = fallback();
-		if (!key) throw new Error("provider key is not set");
-		return { baseUrl: current.baseUrl, apiKey: key, model: current.model };
-	};
-}
-
 export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 	const app = deps.app ?? defaultApp;
 	const bus = deps.bus ?? new SessionBus(sessions);
+	bindQuestions(new QuestionHub(bus));
 	const gate = deps.gate ?? new PermissionGate(bus);
 	const tools = deps.tools ?? createToolRegistry();
 	// MCP notes are transcript lines, not tool errors; a dead server is named once per session.
@@ -135,6 +118,11 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 			const id = typeof value.id === "string" && value.id ? value.id : text(args, "id");
 			if (typeof value.tool !== "string") return false;
 			return loop.answer(id, { id, tool: value.tool }, decisionOf(args.decision));
+		},
+		"question.answer": (args) => {
+			const answered = currentQuestions()?.answer(text(args, "id"), text(args, "answer"));
+			if (!answered) throw new Error("question.answer needs a pending question");
+			return true;
 		},
 		"settings.get": () => settingsView(),
 		"ui.state": uiState,

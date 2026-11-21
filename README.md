@@ -50,7 +50,8 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 
 ### Tools
 
-- Let the agent run shell commands, patch and write files, spawn and inspect background jobs, keep a web todo list, use skills, execute code, and schedule prompts.
+- Let the agent run shell commands, patch and write files, spawn and inspect background jobs, keep a web todo list, use skills, execute code, schedule prompts, and ask you a question with options that waits for your answer.
+- Answer an agent question in the dock above the composer, by option or free text; Escape hides it without answering.
 - Answer a permission card with once, session, or reject, using the buttons or keys 1, 2 and 3; Escape rejects.
 - Choose an auto-approve mode in settings: off asks every time, readOnly skips read-only tools, all skips every card. An always-allowed tool list skips the question in any mode.
 - Configure MCP servers in settings; the running host reconciles them and reports a dead server once per session as a note.

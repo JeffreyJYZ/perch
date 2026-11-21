@@ -4,43 +4,15 @@
  * A prompt sent while a turn runs lands in that session's FIFO instead of being refused; the
  * finish hook takes the head and sends it through the same `prompt` path a typed prompt takes.
  */
-import type { Attachment, Decision, Item, PermissionRequest } from "../protocol.ts";
-import { PermissionGate } from "./permission.ts";
+import type { Decision, Item, PermissionRequest } from "../protocol.ts";
+import type { LoopDeps, PromptArgs, PromptResult } from "./loop/loop-types.ts";
+export type { LoopDeps, PromptArgs, PromptResult } from "./loop/loop-types.ts";
+import { currentQuestions } from "./question.ts";
 import { limitEvent, watchLimits } from "./provider/limit.ts";
-import { SessionBus } from "./loop/events.ts";
-import { PromptQueue, type Delivery, type QueueItem, type QueuedPrompt } from "./loop/queue.ts";
-import { runTurn, type SessionReference, type TurnDeps } from "./loop/turn.ts";
-import type { Stream, Wire } from "./loop/round.ts";
-import type { ToolExecutor } from "./tools/types.ts";
+import { PromptQueue, type QueueItem, type QueuedPrompt } from "./loop/queue.ts";
+import { runTurn, type TurnDeps } from "./loop/turn.ts";
 import * as sessions from "../store/session.ts";
 import { forgetContext, rememberRequest } from "../rpc/session-context.ts";
-
-export interface LoopDeps {
-	bus: SessionBus;
-	gate: PermissionGate;
-	tools: ToolExecutor;
-	stream: Stream;
-	wire: () => Wire;
-	maxRounds?: number;
-	/** Reopen a session before a queued turn starts, so it sees the turn that just ended. */
-	prepare?: (session: string) => { worktree: string; items: Item[] };
-}
-
-export interface PromptArgs {
-	session: string;
-	text: string;
-	worktree: string;
-	items: Item[];
-	attachments?: Attachment[];
-	delivery?: Delivery;
-	references?: SessionReference[];
-}
-
-export interface PromptResult {
-	ok: true;
-	queued: boolean;
-	position?: number;
-}
 
 export class AgentLoop {
 	readonly #active = new Map<string, AbortController>();
@@ -139,7 +111,10 @@ export class AgentLoop {
 					this.#active.delete(args.session);
 				}
 				bus.emit(args.session, { type: "status", turn: "idle" });
-				if (cancelled) bus.emit(args.session, { type: "note", text: "turn cancelled" });
+				if (cancelled) {
+					currentQuestions()?.cancel(args.session);
+					bus.emit(args.session, { type: "note", text: "turn cancelled" });
+				}
 				// Cancellation keeps the queue; only the boundary decides when its head runs.
 				void this.drain(args.session);
 			},
@@ -178,6 +153,7 @@ export class AgentLoop {
 		const controller = this.#active.get(session);
 		if (controller) {
 			this.deps.gate.cancel(session);
+			currentQuestions()?.cancel(session);
 			controller.abort();
 			return;
 		}
@@ -195,6 +171,7 @@ export class AgentLoop {
 		this.#active.delete(session);
 		this.#queue.drop(session);
 		this.deps.gate.forget(session);
+		currentQuestions()?.cancel(session);
 		forgetContext(session);
 	}
 }

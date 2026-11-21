@@ -9,6 +9,8 @@ export interface ToolCall {
 export interface ToolContext {
 	signal: AbortSignal;
 	worktree: string;
+	/** Present on a turn's calls; absent when a tool is driven directly by a test. */
+	session?: string;
 }
 
 export interface ToolResult {

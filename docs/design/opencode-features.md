@@ -170,7 +170,7 @@ or missing row.
 | Session location | `session-menu.js` Move with a worktree path input | present | — |
 | Session reference | @session:<id> in a prompt reaches the model as one system line; the transcript keeps the typed text | present | `public/ui/palette.js` |
 | Permission dock | `approval.js`, keys 1, 2, 3 and Escape | present | — |
-| Question dock | No question renderer | missing | `public/ui/question-dock.js` |
+| Question dock | Agent asks through the ask tool; dock above the composer with option buttons or a free answer, one answer per question | present | `public/ui/question-dock.js` |
 | Elicitation dock | No elicitation renderer | missing | `public/ui/question-dock.js` |
 | Web search dialog | Web search endpoint setting, resolved per call | present | `public/ui/web-search-field.js` |
 | Timeline search | `search.js`, literal find, `mod+f`, previous/next match | present | — |
@@ -200,7 +200,7 @@ or missing row.
 | Settings dialog | `settings.js` opens over the page, `mod+,` and Close control | present | — |
 | Preferences and general | Base URL, key, model, theme, server, font size, permissions, keybinds, language, UI font, composer spellcheck and the tool shell for foreground and background commands | present | `public/ui/settings.js` |
 | Appearance | Dark/light theme, font size, page zoom, Reduce motion, rail tab visibility/order, session tabs Strip/Compact/Hidden | present | `public/ui/settings-appearance.js` |
-| Notifications and sounds | Banner and notes; hidden-only OS notices; done, failure and approval tones behind three settings; no question card exists to alert on | partial | `public/ui/notify-ui.js` |
+| Notifications and sounds | Banner and notes; hidden-only OS notices; done, failure, approval and question tones behind their settings | present | `public/ui/notify-ui.js` |
 | Keyboard shortcuts | Every row has Record (Esc cancels, conflict refused with both names), Unbind (explicit null) and Reset all; a recorded chord fires and the old one stops answering | present | `public/ui/keybinds-pane.js` |
 | Projects | projects.json holds a name and one of three colour dots per worktree; clearing restores the basename | present | `public/ui/project-rename.js` |
 | Worktrees | List with counts and a filter, Switch, Reveal, a default star the picker lists first, and Remove behind known/in-use/clean guards | present | `public/ui/settings-worktrees.js` |
@@ -244,9 +244,9 @@ or missing row.
 
 ## Counts
 
-- present: 86
-- partial: 6
-- missing: 9
+- present: 88
+- partial: 5
+- missing: 8
 - blocked: 5
 - total: 106
 

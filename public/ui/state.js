@@ -15,6 +15,7 @@ const EMPTY = {
 	streamLine: "",
 	usage: null,
 	queue: [],
+	question: null,
 	error: "",
 };
 
@@ -69,6 +70,12 @@ function fold(data, event) {
 		case "note":
 			data.items.push({ kind: "note", text: String(event.text ?? "") });
 			return ["items", "cursor"];
+		case "question":
+			data.question = event.question && typeof event.question === "object" ? event.question : null;
+			return ["question", "cursor"];
+		case "question-resolved":
+			data.question = null;
+			return ["question", "cursor"];
 		default:
 			return ["cursor"];
 	}
@@ -119,7 +126,8 @@ export function mount(root, ctx) {
 			data.streamLine = "";
 			data.usage = null;
 			data.queue = [];
-			notify(["items", "cursor", "turn", "approval", "streamLine", "usage", "queue"]);
+			data.question = null;
+			notify(["items", "cursor", "turn", "approval", "streamLine", "usage", "queue", "question"]);
 		},
 		snapshot: () => ({ ...data }),
 	});

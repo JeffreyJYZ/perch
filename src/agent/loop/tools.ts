@@ -61,6 +61,7 @@ export async function runToolCalls(deps: ToolTurnDeps): Promise<void> {
 			const result = await deps.tools.call(call, {
 				signal: deps.signal,
 				worktree: deps.worktree,
+				session: deps.session,
 			});
 			card(deps, call, result.failed ? "failed" : "ok", result.output, target, preview);
 			deps.messages.push(toolResult(call.id, result.output));
