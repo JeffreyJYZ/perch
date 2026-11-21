@@ -3,8 +3,8 @@
 
 export const MODIFIERS = ["mod", "ctrl", "alt", "shift"];
 export const NAMED_KEYS = ["enter", "tab", "escape", "up", "down", "left", "right", "space"];
-/** Digits are tab-index chords (0 is reset); comma, brackets and backtick carry settings and the dock. */
-const PLAIN_KEYS = ",.[]`0123456789";
+/** Digits are tab-index chords (0 is reset); comma, brackets, backtick and ? carry the rest. */
+const PLAIN_KEYS = ",.[]`?0123456789";
 
 export function plainKey(lower) {
   return lower.length === 1 && (/^[a-z]$/.test(lower) || PLAIN_KEYS.includes(lower));
@@ -47,11 +47,13 @@ export function chordFromEvent(event) {
   if (event.shiftKey && key === "}") key = "]";
   else if (event.shiftKey && key === "{") key = "[";
   else if (event.shiftKey && key === "~") key = "`"; // Shift+` reports ~ on a US layout
-  const primary = event.metaKey ? "mod" : event.ctrlKey ? "ctrl" : "";
+  // ? is a bare Shift+/ press on a US layout; recording it yields shift+?, not "".
+  const question = event.shiftKey && key === "?";
+  const primary = event.metaKey ? "mod" : event.ctrlKey ? "ctrl" : question ? "shift" : "";
   if (!primary || ["meta", "control", "alt", "shift"].includes(key)) return "";
   const modifiers = [primary];
   if (event.altKey) modifiers.push("alt");
-  if (event.shiftKey) modifiers.push("shift");
+  if (event.shiftKey && primary !== "shift") modifiers.push("shift");
   return [...modifiers, key].join("+");
 }
 
@@ -104,6 +106,8 @@ export const BINDABLE = [
   "previousMessage",
   "nextMessage",
   "zoomReset",
+  // ? opens the cheat sheet; it joins the same bindable table as Search and Palette.
+  "shortcuts",
 ];
 
 /** The chords the window answers to when the saved table is empty. */
@@ -141,6 +145,8 @@ const BASE_CHORDS = Object.freeze({
   nextMessage: "alt+down",
   home: "mod+shift+h",
   zoomReset: "mod+0",
+  // The ? key is Shift+/ on a US layout, so the catalog spells its chord with shift.
+  shortcuts: "shift+?",
 });
 
 // Next project wants mod+shift+], but nextUnread already owns that chord. A taken
@@ -152,3 +158,32 @@ export const DEFAULT_CHORDS = Object.freeze({
 
 /** Enter with no modifier is send. Fixed, never stored or rebound. */
 export const FIXED_SEND = "enter";
+
+/**
+ * The cheat sheet's grouping, from the same catalog as the bindings: every bindable
+ * action appears in exactly one group, so a new action cannot be hidden from the sheet.
+ */
+export const CATEGORIES = Object.freeze([
+	{ name: "General", actions: ["settings", "search", "palette", "focusInput", "cycleMode", "shortcuts"] },
+	{
+		name: "Sessions",
+		actions: [
+			"newSession", "nextSession", "previousSession", "nextUnread",
+			"previousUnread", "home", "nextProject",
+		],
+	},
+	{
+		name: "Tabs",
+		actions: [
+			"closeTab", "reopenTab", "activateTab1", "activateTab2", "activateTab3",
+			"activateTab4", "activateTab5", "activateTab6", "activateTab7",
+			"activateTab8", "activateTab9",
+		],
+	},
+	{ name: "Navigation", actions: ["historyBack", "historyForward", "previousMessage", "nextMessage"] },
+	{
+		name: "Panes",
+		actions: ["toggleBottomPanel", "toggleTerminal", "toggleReview", "toggleSidebar", "debug"],
+	},
+	{ name: "View", actions: ["zoomReset"] },
+]);

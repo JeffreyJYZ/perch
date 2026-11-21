@@ -127,6 +127,9 @@ test("controls are absent and disabled until a session is active", async () => {
 		const exportBtn = find(h.root, "session-export");
 		expect(exportBtn.disabled).toBe(true);
 		expect(exportBtn.title).toBe("No active session");
+		const notesBtn = find(h.root, "session-notes");
+		expect(notesBtn.disabled).toBe(true);
+		expect(notesBtn.title).toContain("Home has no worktree");
 		expect(find(h.root, "session-move-path").disabled).toBe(true);
 	});
 });

@@ -1,0 +1,89 @@
+/* Quick-open file dialog. Dark-first, matching the app tokens; light follows the app theme. */
+dialog.file-quick-open-dialog {
+	width: min(620px, 90vw);
+	max-height: min(70vh, 560px);
+	padding: 18px 22px;
+	color: var(--text, #eee);
+	background: var(--surface, #1c1c1e);
+	border: 1px solid var(--line-strong, #444);
+	border-radius: 10px;
+	box-shadow: 0 18px 60px rgb(0 0 0 / 45%);
+	overflow: auto;
+}
+
+dialog.file-quick-open-dialog:modal {
+	overscroll-behavior: contain;
+}
+
+dialog.file-quick-open-dialog::backdrop {
+	background: rgb(0 0 0 / 50%);
+	overflow: hidden;
+	overscroll-behavior: contain;
+}
+
+.file-quick-open-dialog h2 {
+	margin: 0 0 12px;
+}
+
+.file-quick-open-input {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 9px 11px;
+	color: inherit;
+	background: var(--canvas, #141416);
+	border: 1px solid var(--line-strong, #444);
+	border-radius: 6px;
+	font: 13px var(--mono, ui-monospace, monospace);
+}
+
+.file-quick-open-status,
+.file-quick-open-more {
+	margin: 10px 0 4px;
+	color: var(--muted, #999);
+	font: 11px var(--mono, ui-monospace, monospace);
+}
+
+.file-quick-open-more {
+	color: var(--accent, #d99b55);
+}
+
+.file-quick-open-results {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin: 8px 0 14px;
+}
+
+.file-quick-open-row {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 7px 10px;
+	text-align: left;
+	color: inherit;
+	background: transparent;
+	border: 1px solid transparent;
+	border-radius: 5px;
+	font: 12px var(--mono, ui-monospace, monospace);
+	cursor: pointer;
+}
+
+.file-quick-open-row:hover,
+.file-quick-open-row.file-quick-open-active {
+	background: var(--surface-raised, #262629);
+	border-color: var(--line-strong, #444);
+}
+
+.file-quick-open-hit {
+	background: rgb(217 155 85 / 28%);
+	border-bottom: 1px solid var(--accent, #d99b55);
+}
+
+.file-quick-open-close {
+	padding: 6px 12px;
+	color: inherit;
+	background: var(--canvas, #141416);
+	border: 1px solid var(--line-strong, #444);
+	border-radius: 5px;
+	cursor: pointer;
+}

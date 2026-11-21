@@ -36,11 +36,37 @@ test("each screen maps to exactly one parked action", () => {
 	]);
 });
 
-test("the two overlay screens map to their front-end cases and refuse in a bundle", () => {
+test("the all-session overlay maps to its front-end case and refuses in a bundle", () => {
 	expect(screenActions("search-all", WORKTREE)).toEqual([{ action: "sessionSearch.open" }]);
-	expect(screenActions("snippets", WORKTREE)).toEqual([{ action: "snippets.open" }]);
 	expect(seamActions("search-all", WORKTREE, BUNDLE_PATH)).toEqual([]);
+});
+
+test("shortcuts and digest open their dialogs without a session and refuse in a bundle", () => {
+	expect(screenActions("shortcuts", WORKTREE)).toEqual([{ action: "shortcuts.open" }]);
+	expect(screenActions("digest", WORKTREE)).toEqual([{ action: "digest.open" }]);
+	expect(seamActions("shortcuts", WORKTREE, BUNDLE_PATH)).toEqual([]);
+	expect(seamActions("digest", WORKTREE, BUNDLE_PATH)).toEqual([]);
+});
+
+test("snippets creates a session in the parked worktree before opening the picker", () => {
+	expect(screenActions("snippets", WORKTREE)).toEqual([
+		{ action: "session.new", args: { worktree: WORKTREE } },
+		{ action: "snippets.open" },
+	]);
 	expect(seamActions("snippets", WORKTREE, BUNDLE_PATH)).toEqual([]);
+});
+
+test("notes and quick-open create a session, then open their dialog, refused in a bundle", () => {
+	expect(screenActions("notes", WORKTREE)).toEqual([
+		{ action: "session.new", args: { worktree: WORKTREE } },
+		{ action: "notes.open" },
+	]);
+	expect(screenActions("quick-open", WORKTREE)).toEqual([
+		{ action: "session.new", args: { worktree: WORKTREE } },
+		{ action: "quickOpen.open" },
+	]);
+	expect(seamActions("notes", WORKTREE, BUNDLE_PATH)).toEqual([]);
+	expect(seamActions("quick-open", WORKTREE, BUNDLE_PATH)).toEqual([]);
 });
 
 test("review stays refused in a built bundle and maps to the View menu's pane", () => {
@@ -94,6 +120,10 @@ test("in dev the guard parks the same action the pure mapping returns", () => {
 		"palette",
 		"search-all",
 		"snippets",
+		"shortcuts",
+		"digest",
+		"notes",
+		"quick-open",
 		"model",
 		"terminal",
 		"browser",

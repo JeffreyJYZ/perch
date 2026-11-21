@@ -21,7 +21,8 @@ export function builtBundleMarker(execPath: string = process.execPath): string |
 }
 
 /**
- * Pure mapping: screen name → ui-state actions. One screen, one parked action.
+ * Pure mapping: screen name → ui-state actions. Most screens park one action; an
+ * overlay that needs a real session parks `session.new` before its open action.
  * `queue` is deliberately skipped; an unknown name parks nothing.
  */
 export function screenActions(name: string, worktree: string): ScreenAction[] {
@@ -42,8 +43,26 @@ export function screenActions(name: string, worktree: string): ScreenAction[] {
 			return [{ action: "palette.open" }];
 		case "search-all":
 			return [{ action: "sessionSearch.open" }];
+		case "shortcuts":
+			return [{ action: "shortcuts.open" }];
+		case "digest":
+			return [{ action: "digest.open" }];
+		// Overlays that need a real session: open one in the parked worktree first.
 		case "snippets":
-			return [{ action: "snippets.open" }];
+			return [
+				{ action: "session.new", args: { worktree } },
+				{ action: "snippets.open" },
+			];
+		case "notes":
+			return [
+				{ action: "session.new", args: { worktree } },
+				{ action: "notes.open" },
+			];
+		case "quick-open":
+			return [
+				{ action: "session.new", args: { worktree } },
+				{ action: "quickOpen.open" },
+			];
 		case "model":
 			return [{ action: "model.pick" }];
 		case "terminal":

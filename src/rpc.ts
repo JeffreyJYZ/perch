@@ -25,6 +25,7 @@ import { extraCommands, type DelegatedCommands } from "./rpc/extra.ts";
 import { promptCommand, queueCommand } from "./rpc/prompt.ts";
 import { repairCommands } from "./rpc/repair-extra.ts";
 import { sessionSearchCommand } from "./rpc/sessions-search.ts";
+import { statsDailyCommand } from "./rpc/stats-daily.ts";
 import { configureScheduler, scheduleCommand } from "./rpc/schedule.ts";
 import { persistServers, settingsView, validateServers } from "./store/mcp-servers.ts";
 import * as sessions from "./store/session.ts";
@@ -156,6 +157,7 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 		schedule: (args) => scheduleCommand(args),
 		diff: diffCommand,
 		"sessions.search": (args) => sessionSearchCommand(args),
+		"stats.daily": () => statsDailyCommand(),
 	};
 	// Sessions and jobs handlers come from extra.ts; COMMANDS alone gates the page.
 	const allHandlers = {

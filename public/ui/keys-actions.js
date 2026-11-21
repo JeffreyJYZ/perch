@@ -51,6 +51,11 @@ export function dispatch(action, event, ctx, controls) {
 			event.preventDefault?.();
 			ctx.command?.("settings.open");
 			break;
+		case "shortcuts":
+			// The ? binding and the command row land on the same cheat-sheet dialog.
+			event.preventDefault?.();
+			ctx.command?.("shortcuts.open");
+			break;
 		case "newSession":
 			event.preventDefault?.();
 			ctx.command?.("session.new");

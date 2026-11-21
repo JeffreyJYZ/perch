@@ -3,6 +3,7 @@
 // listener for the chord lives in keys.js; this file owns the dialog's own keys.
 
 import { insertReference } from "./composer-reference.js";
+import { mount as mountFileQuickOpen } from "./file-quick-open.js";
 import { nextProject } from "./cycle.js";
 import { mount as mountMcpDialog } from "./mcp-dialog.js";
 import { createCommandSearch } from "./palette-commands.js";
@@ -17,6 +18,8 @@ export const ACTIONS = Object.freeze([
 	{ label: "Settings", command: "settings.open" },
 	{ label: "Search", command: "search.open" },
 	{ label: "Search all sessions", action: (ctx) => ctx.sessionSearch?.open?.() },
+	// Same native dialog the Files rail uses; palette mounts it and publishes on ctx.
+	{ label: "Go to file…", action: (ctx) => ctx.fileQuickOpen?.open?.() },
 	// The same toggle the chord calls; app.js publishes it on ctx at mount time.
 	{ label: "Terminal", action: (ctx) => ctx.terminal?.toggle?.() },
 	// The View → Review pane row and this row park the same page action on the commander.
@@ -55,6 +58,7 @@ export function mount(host, ctx) {
 	const mcpDialog = mountMcpDialog(mcpHost, ctx);
 	ctx.mcpDialog = mcpDialog;
 	ctx.sessionSearch = mountSessionSearch(ctx);
+	ctx.fileQuickOpen = mountFileQuickOpen(mcpHost, ctx);
 
 	const dialog = document.createElement("div");
 	dialog.className = "pick-dialog";
@@ -87,11 +91,7 @@ export function mount(host, ctx) {
 	let rowEls = [];
 	let selected = 0;
 	const search = createFileSearch(ctx, { delay: ctx.searchDelay, isOpen: () => !host.hidden });
-	const commandSearch = createCommandSearch(ctx, {
-		actions: ACTIONS,
-		delay: ctx.searchDelay,
-		isOpen: () => !host.hidden,
-	});
+	const commandSearch = createCommandSearch(ctx, { actions: ACTIONS, delay: ctx.searchDelay, isOpen: () => !host.hidden });
 
 	function mark() {
 		rowEls.forEach((row, index) => {

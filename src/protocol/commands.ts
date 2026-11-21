@@ -114,6 +114,9 @@
  *   source, line, at, start }], total, more }` — case-insensitive literal search over every session's
  *   title, user, assistant and note lines; tool payloads and reasoning are skipped unless their flags
  *   are set, hits are capped and the remainder is counted as `more` rather than dropped silently
+ * - `stats.daily` → `{ ok, days: [{ date, sessions, userTurns, assistantTurns, tokensIn?, tokensOut?,
+ *   cost? }] }` — seven local days ending today, computed from the session metas and logs on disk;
+ *   a field no usage event stored stays absent, so no money or token count is fabricated
  */
 
 /**
@@ -185,6 +188,7 @@ export const COMMANDS = [
 	"snippets.save",
 	"snippets.remove",
 	"sessions.search",
+	"stats.daily",
 ] as const;
 
 /** The name the page passes to `window.crust.invoke`. */

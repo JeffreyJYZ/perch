@@ -11,6 +11,7 @@ import { mountProjectsView } from "./projects-view.js";
 import { mountRailTabs } from "./sidebar-tabs.js";
 import { badge, msg } from "./sidebar-util.js";
 import { mountPins } from "./sidebar-pins.js";
+import { mountArchive } from "./sidebar-archive.js";
 
 const REFRESH_MS = 2000;
 
@@ -35,6 +36,7 @@ export function mount(root, ctx) {
 		act("settings.save", { sessionView: next }, "Session view: could not save");
 	});
 	const pins = mountPins(views.element, render);
+	const archive = mountArchive(views.element, render, note);
 	root.append(tools, filter, views.element, list);
 	mountRailTabs(ctx);
 	const peek = mountPeek(list, ctx);
@@ -109,7 +111,8 @@ export function mount(root, ctx) {
 	}
 
 	function render() {
-		const sessions = filterByView(pins.apply(ctx.state.sessions || []), view, unread);
+		const all = ctx.state.sessions || [];
+		const sessions = filterByView(archive.apply(pins.apply(all), all), view, unread);
 		const empty = emptyMessage(view);
 		if (empty && sessions.length === 0) {
 			list.replaceChildren(emptyLine(empty));
@@ -133,6 +136,7 @@ export function mount(root, ctx) {
 		select.addEventListener("click", () => {
 			armedId = null;
 			act("session.select", { id: s.id }, "Open session: could not open");
+			archive.onOpen(s.id); // opening an archived row unarchives it, once
 		});
 		select.addEventListener("dblclick", () => beginRename(li, select, title, s.id, renameAct));
 
@@ -162,7 +166,7 @@ export function mount(root, ctx) {
 		// CSS hides actions on opacity until hover/focus; no aria-hidden or display:none.
 		const actions = document.createElement("span");
 		actions.className = "session-actions";
-		actions.append(rename, del);
+		actions.append(rename, del, archive.button(s, title));
 		li.append(select);
 		li.append(pins.button(s, title));
 		const marker = isActive ? null : unread[s.id];

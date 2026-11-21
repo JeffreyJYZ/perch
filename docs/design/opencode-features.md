@@ -263,8 +263,14 @@ counted by a reference row is left out, even where this app's version is richer.
 - Prompt snippets — a `Snippets` action beside Attach opens a native picker; pick inserts at the caret, Shift+pick replaces the draft, and saving names the snippet. Stored in a 0600 `snippets.json` with unique names; picking never sends a turn; `public/ui/snippets.js`, `src/store/snippets.ts`, `src/rpc/snippets.ts`.
 - All-session search — a `Search all sessions` palette row opens a native dialog that searches every session log's title, user, assistant and note lines, skips tool payloads and reasoning by default, caps hits with an `N more` count, and opens the matching session on Enter; `public/ui/session-search.js`, `src/rpc/sessions-search.ts`.
 - Pinned sessions — a star on each rail row with `aria-pressed` and a `Pinned` filter chip; pins live in localStorage per worktree, capped at 50, pruned when a session disappears, and pinned rows sort first within their group; `public/ui/sidebar-pins.js`.
+- Keyboard cheat sheet — a filterable native dialog listing every bindable action and its resolved chord, grouped by category, opened by shift+? and listed in Settings keybinds; `public/ui/shortcuts-dialog.js`.
+- Seven-day digest — a native dialog over the real session logs: sessions opened, user and assistant turns, tokens in/out and cost only when the journal actually stores it; absent fields omit their rows; `public/ui/digest-dialog.js`, `src/rpc/stats-daily.ts`.
+- Archived sessions — an Archive/Unarchive row action and an Archived chip; archived sessions leave All, Recent, Unread and Pinned, opening one restores it, and the set is capped and pruned; `public/ui/sidebar-archive.js`.
+- Workspace notes — a Notes header action opens a native dialog over per-worktree text with debounced save and a live word count; notes never touch the draft or send; `public/ui/notes.js`.
+- Prompt history — ArrowUp/Down at the first line recalls the last 20 prompts per worktree, Escape restores the draft, and slash commands or snippet inserts are never recorded; `public/ui/prompt-history.js`.
+- File quick-open — a `Go to file…` palette row searches the real workspace through files.search, caps the list with an honest remainder, and opens the file in the preview panel; `public/ui/file-quick-open.js`.
 
-reference rows 106 · present 92 · out-of-scope 9 · extras 8
+reference rows 106 · present 92 · out-of-scope 9 · extras 14
 
 
 ## Out of scope, with the evidence

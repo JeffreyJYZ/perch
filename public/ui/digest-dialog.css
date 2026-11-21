@@ -1,0 +1,72 @@
+/* Seven-day digest: labelled totals per local day, only for fields that exist. */
+.digest-dialog {
+	border: 1px solid #2c313a;
+	border-radius: 12px;
+	background: #14171c;
+	color: #d7dce3;
+	width: min(520px, 90vw);
+	max-height: 82vh;
+	padding: 20px 24px 24px;
+	box-shadow: 0 24px 64px rgb(0 0 0 / 55%);
+}
+.digest-dialog::backdrop {
+	background: rgb(0 0 0 / 62%);
+}
+.digest-dialog-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+.digest-dialog .eyebrow {
+	margin: 0;
+	font-size: 11px;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: #8b95a5;
+}
+.digest-dialog-close {
+	border: 1px solid #2c313a;
+	border-radius: 6px;
+	background: transparent;
+	color: #b8c0cc;
+	padding: 4px 10px;
+	cursor: pointer;
+}
+.digest-dialog-close:hover {
+	border-color: #5b8cff;
+	color: #eaf0ff;
+}
+.digest-dialog-body {
+	overflow-y: auto;
+	max-height: 60vh;
+	margin-top: 14px;
+}
+.digest-day {
+	border-top: 1px solid #242a33;
+	padding: 8px 0 10px;
+}
+.digest-day-title {
+	margin: 0 0 4px;
+	font-size: 12px;
+	font-family: ui-monospace, monospace;
+	color: #8fb4ff;
+}
+.digest-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 2px 0;
+	font-size: 13px;
+}
+.digest-label { color: #aab4c2; }
+.digest-value {
+	font-family: ui-monospace, monospace;
+	color: #e4e9f0;
+}
+.digest-dialog-error {
+	margin: 8px 0 0;
+	color: #ff8f8f;
+	font-size: 12px;
+}

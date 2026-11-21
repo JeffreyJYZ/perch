@@ -1,0 +1,81 @@
+/* Cheat sheet: a native dialog in the app's neutral dark canvas. */
+.shortcuts-dialog {
+	border: 1px solid #2c313a;
+	border-radius: 12px;
+	background: #14171c;
+	color: #d7dce3;
+	width: min(720px, 90vw);
+	max-height: 82vh;
+	padding: 20px 24px 24px;
+	box-shadow: 0 24px 64px rgb(0 0 0 / 55%);
+}
+.shortcuts-dialog::backdrop {
+	background: rgb(0 0 0 / 62%);
+}
+.shortcuts-dialog-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+.shortcuts-dialog .eyebrow {
+	margin: 0;
+	font-size: 11px;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: #8b95a5;
+}
+.shortcuts-dialog-close {
+	border: 1px solid #2c313a;
+	border-radius: 6px;
+	background: transparent;
+	color: #b8c0cc;
+	padding: 4px 10px;
+	cursor: pointer;
+}
+.shortcuts-dialog-close:hover {
+	border-color: #5b8cff;
+	color: #eaf0ff;
+}
+.shortcuts-filter {
+	width: 100%;
+	margin: 16px 0 8px;
+	box-sizing: border-box;
+	border: 1px solid #2c313a;
+	border-radius: 6px;
+	background: #0e1115;
+	color: #e4e9f0;
+	padding: 8px 10px;
+	font: inherit;
+}
+.shortcuts-dialog-body {
+	overflow-y: auto;
+	max-height: 60vh;
+}
+.shortcuts-group {
+	margin: 14px 0 0;
+}
+.shortcuts-group-title {
+	margin: 0 0 6px;
+	font-size: 11px;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: #6f7d92;
+}
+.shortcuts-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 3px 0;
+	font-size: 13px;
+}
+.shortcuts-action {
+	color: #c6ced9;
+}
+.shortcuts-chord {
+	font-family: ui-monospace, monospace;
+	font-size: 12px;
+	color: #8fb4ff;
+	white-space: nowrap;
+}

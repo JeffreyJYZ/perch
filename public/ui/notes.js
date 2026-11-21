@@ -1,0 +1,140 @@
+// Per-worktree scratchpad in localStorage. The Notes action opens a native dialog;
+// text saves debounced, Esc/Done flush it, and the prompt draft is never touched.
+
+export const NOTE_SAVE_MS = 400;
+export const NOTES_KEY = "perch.notes.v1";
+
+function store() {
+	try {
+		return globalThis.localStorage ?? null;
+	} catch {
+		return null;
+	}
+}
+
+export function readNotes() {
+	let raw;
+	try {
+		raw = store()?.getItem(NOTES_KEY);
+	} catch {
+		return {};
+	}
+	if (!raw) return {};
+	let value;
+	try {
+		value = JSON.parse(raw);
+	} catch {
+		return {};
+	}
+	if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+	const out = {};
+	for (const [key, text] of Object.entries(value)) {
+		if (typeof key === "string" && typeof text === "string") out[key] = text;
+	}
+	return out;
+}
+
+export function writeNote(key, text) {
+	if (!key) return;
+	const all = readNotes();
+	all[key] = String(text ?? "");
+	try {
+		store()?.setItem(NOTES_KEY, JSON.stringify(all));
+	} catch {
+		// Private mode or a full quota: the note stays in the open dialog.
+	}
+}
+
+export function countWords(text) {
+	return String(text ?? "")
+		.trim()
+		.split(/\s+/)
+		.filter(Boolean).length;
+}
+
+/** Adds the Notes header action and its dialog to the session menu row. */
+export function mountNotes(row, ctx, keyOf) {
+	const button = document.createElement("button");
+	button.type = "button";
+	button.className = "session-notes";
+	button.textContent = "Notes";
+	button.title = "Open a session — notes belong to a worktree";
+	button.dataset.title = button.title;
+	button.dataset.titleOff = "Home has no worktree — open a session to write notes";
+	row.append(button);
+
+	const dialog = document.createElement("dialog");
+	dialog.className = "project-dialog notes-dialog";
+	const heading = document.createElement("h2");
+	heading.id = "notes-title";
+	heading.className = "eyebrow";
+	heading.textContent = "Notes";
+	dialog.setAttribute("aria-labelledby", heading.id);
+	const textarea = document.createElement("textarea");
+	textarea.className = "notes-input";
+	textarea.rows = 12;
+	textarea.autofocus = true;
+	textarea.setAttribute("aria-label", "Worktree notes");
+	const count = document.createElement("p");
+	count.className = "notes-count";
+	count.setAttribute("aria-live", "polite");
+	const done = document.createElement("button");
+	done.type = "button";
+	done.className = "notes-done";
+	done.textContent = "Done";
+	dialog.append(heading, textarea, count, done);
+	row.append(dialog);
+
+	let timer = null;
+	let openKey = "";
+
+	function flush() {
+		if (timer !== null) {
+			clearTimeout(timer);
+			timer = null;
+		}
+		if (openKey) writeNote(openKey, textarea.value ?? "");
+	}
+
+	function close() {
+		flush();
+		openKey = "";
+		if (!dialog.open) return;
+		if (typeof dialog.close === "function") dialog.close();
+		else {
+			dialog.open = false;
+			dialog.fire?.("close");
+		}
+	}
+
+	button.addEventListener("click", () => {
+		const key = keyOf();
+		if (!key) return;
+		openKey = key;
+		textarea.value = readNotes()[key] ?? "";
+		count.textContent = `${countWords(textarea.value)} words`;
+		if (typeof dialog.showModal === "function") dialog.showModal();
+		else dialog.open = true;
+		textarea.focus?.();
+	});
+
+	textarea.addEventListener?.("input", () => {
+		const value = textarea.value ?? "";
+		count.textContent = `${countWords(value)} words`;
+		if (timer !== null) clearTimeout(timer);
+		timer = setTimeout(() => {
+			timer = null;
+			if (openKey) writeNote(openKey, textarea.value ?? "");
+		}, NOTE_SAVE_MS);
+	});
+	done.addEventListener?.("click", close);
+	dialog.addEventListener?.("cancel", (ev) => {
+		ev?.preventDefault?.();
+		close();
+	});
+	dialog.addEventListener?.("close", () => {
+		openKey = "";
+	});
+
+	return { button, dialog, textarea, count, close, flush, open: () => button.fire("click") };
+}

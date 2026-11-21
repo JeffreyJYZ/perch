@@ -10,11 +10,9 @@ import { DISABLED_HINT, buildComposer, setDisabled } from "./composer-dom.js";
 import { mount as mountMode } from "./composer-mode.js";
 import { grow } from "./composer-height.js";
 import { mountAddons } from "./composer-addons.js";
+import { activeKey, mountHistory } from "./prompt-history.js";
 
-function msg(e) {
-	if (e == null) return "request failed";
-	return typeof e === "string" ? e : e.message || String(e);
-}
+const msg = (e) => (e == null ? "request failed" : typeof e === "string" ? e : e.message || String(e));
 
 export function mount(root, ctx) {
 	const { form, ta, chips, file, pick, send, stop, note, hint, foot } = buildComposer(root);
@@ -28,6 +26,7 @@ export function mount(root, ctx) {
 		note.textContent = text;
 	};
 	const sessionId = () => ctx.state.get?.("activeId") ?? ctx.state.activeId ?? null;
+	const history = mountHistory(ta, ctx, () => activeKey(ctx));
 	function running() {
 		return ctx.state.turn === "running";
 	}
@@ -121,6 +120,7 @@ export function mount(root, ctx) {
 				return;
 			}
 		}
+		history.record(text);
 		const args = { id, text };
 		if (pending.attachments.length) args.attachments = pending.attachments.slice();
 		if (running()) args.delivery = "queue";
@@ -143,6 +143,7 @@ export function mount(root, ctx) {
 		if (sessionId() == null) return;
 		if (commands.onKey(ev)) return;
 		if (waiting()) return;
+		if (history.onKey(ev)) return;
 		if (ev.key === "Enter" && !ev.shiftKey) {
 			ev.preventDefault();
 			submit();

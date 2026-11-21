@@ -5,6 +5,7 @@ import { keysInclude } from "./state-keys.js";
 import { copyText } from "./session-copy.js";
 import { mountBranch } from "./session-branch.js";
 import { formatStats, mountDetails } from "./session-details.js";
+import { mountNotes } from "./notes.js";
 
 export { formatStats };
 
@@ -54,7 +55,8 @@ export function mount(root, ctx) {
 	const active = () => ctx.state?.get("activeId");
 	const worktreeOf = () =>
 		(ctx.state?.get("sessions") ?? []).find((s) => s.id === active())?.worktree ?? "";
-	const buttons = [markdown, json, detailsBtn, move, copyId];
+	const notesBtn = mountNotes(row, ctx, () => worktreeOf() || active() || "").button;
+	const buttons = [markdown, json, detailsBtn, notesBtn, move, copyId];
 	mountBranch(row, ctx, note, buttons, active, copyId);
 	mountDetails(detailsBtn, ctx, row);
 	let lastActive = active();
@@ -163,7 +165,7 @@ export function mount(root, ctx) {
 		menu.hidden = !id;
 		for (const btn of buttons) {
 			btn.disabled = !id;
-			btn.title = id ? btn.dataset.title : NO_SESSION;
+			btn.title = id ? btn.dataset.title : btn.dataset.titleOff || NO_SESSION;
 		}
 		if (id && !armed && document.activeElement !== path) path.value = worktreeOf();
 	}

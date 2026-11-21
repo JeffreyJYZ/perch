@@ -3,6 +3,19 @@
 import { createHelpActions } from "./command-support.js";
 import { runSlash } from "./command-slash.js";
 import { createMenuNav } from "./menu-nav.js";
+import { mountShortcuts } from "./shortcuts-dialog.js";
+import { mountDigest } from "./digest-dialog.js";
+
+/** Mount an overlay on first use; no app.js change, no work until the command runs. */
+function overlay(ctx, key, mount) {
+	if (ctx[key]) return ctx[key];
+	const host = globalThis.document?.body;
+	if (!host) return undefined;
+	const view = mount(ctx);
+	host.appendChild(view.dialog);
+	ctx[key] = view;
+	return view;
+}
 
 export function createCommander({
 	ctx, invoke, note, controls, applyTheme, refreshSessions, openSession,
@@ -120,6 +133,21 @@ export function createCommander({
 			case "mcp.open": ctx.mcpDialog?.open?.(); return;
 			case "sessionSearch.open": ctx.sessionSearch?.open?.(); return;
 			case "snippets.open": ctx.snippets?.open?.(); return;
+			case "shortcuts.open":
+				overlay(ctx, "shortcutsDialog", mountShortcuts)?.open();
+				return;
+			case "digest.open":
+				overlay(ctx, "digestDialog", mountDigest)?.open();
+				return;
+			case "notes.open":
+				// Same native dialog the session menu's Notes button opens.
+				if (ctx.notes?.open) ctx.notes.open();
+				else globalThis.document?.querySelector?.(".session-notes")?.click?.();
+				return;
+			case "quickOpen.open":
+				// The palette mounts this dialog and publishes it on ctx at boot.
+				ctx.fileQuickOpen?.open?.();
+				return;
 			case "file.open":
 				controls.files?.tabs.select("files");
 				return controls.files?.tree.open(payload.path);
