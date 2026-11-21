@@ -145,7 +145,7 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 			if ("permissions" in args) patch.permissions = args.permissions;
 			// Present means apply ("" clears through the store); absent leaves the saved endpoint alone.
 			if ("searchEndpoint" in args) patch.searchEndpoint = args.searchEndpoint;
-			if ("sessionView" in args) patch.sessionView = args.sessionView; // presence means apply
+			if ("sessionView" in args) patch.sessionView = args.sessionView; for (const key of ["timelineWidth", "density"] as const) if (key in args) patch[key] = args[key]; // presence means apply; defaults dropped in store
 			// The picker sends both lists explicitly; presence, not truthiness, means apply.
 			if ("recentModels" in args) patch.recentModels = args.recentModels;
 			if ("favoriteModels" in args) patch.favoriteModels = args.favoriteModels;

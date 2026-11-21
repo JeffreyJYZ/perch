@@ -57,9 +57,6 @@ export function buildMenu(
     accelerator,
     onClick: () => actions[action](),
   });
-  const edit = [leaf("Undo", "edit.undo", "Cmd+Z")];
-  // The row only exists once the redo command lands; COMMANDS is that single source of truth.
-  if (commands.includes("redo")) edit.push(leaf("Redo", "edit.redo", "Cmd+Shift+Z"));
   // Help rows park a section-scoped settings.open on the ui-state channel. The page's tick
   // drains it; no backend command is invented for a page-surface action.
   const help = (label: string, section: string, id: string): MenuItem => ({
@@ -88,7 +85,7 @@ export function buildMenu(
     id,
     onClick: () => push("window", { op }),
   });
-  // File and Go rows park a page action on the same ui-state mailbox the Window bar uses.
+  // File, Go and Edit rows park a page action on the same ui-state mailbox the Window bar uses.
   // The page's tick hands it to its commander; no backend command is invented for a page surface.
   const pageRow = (label: string, action: string, accelerator?: string): MenuItem => ({
     label,
@@ -96,6 +93,17 @@ export function buildMenu(
     accelerator,
     onClick: () => push(action),
   });
+  // Cut/Copy/Paste/Select All are page edits: each row parks an action the page runs against the
+  // focused editable or the transcript selection. Undo/Redo stay backend commands and are kept.
+  const edit = [
+    pageRow("Cut", "edit.cut", "Cmd+X"),
+    pageRow("Copy", "edit.copy", "Cmd+C"),
+    pageRow("Paste", "edit.paste", "Cmd+V"),
+    pageRow("Select All", "edit.selectAll", "Cmd+A"),
+    leaf("Undo", "edit.undo", "Cmd+Z"),
+  ];
+  // The row only exists once the redo command lands; COMMANDS is that single source of truth.
+  if (commands.includes("redo")) edit.push(leaf("Redo", "edit.redo", "Cmd+Shift+Z"));
   return [
     {
       label: "App",

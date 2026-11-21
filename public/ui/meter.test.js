@@ -13,7 +13,7 @@ const stats = {
 	firstAt: 1_700_000_000_000, lastAt: 1_700_000_060_000,
 };
 const flush = async () => { await Promise.resolve(); await Promise.resolve(); };
-function rig(usage = turn, answer = stats, failWith = null) {
+function rig(usage = turn, answer = stats, failWith = null, context = { ok: true, system: [], messages: [] }) {
 	const previous = globalThis.document;
 	const doc = {
 		head: make("head"), listeners: {}, createElement: make,
@@ -39,6 +39,7 @@ function rig(usage = turn, answer = stats, failWith = null) {
 		subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 		invoke: async (name, args, options) => {
 			calls.push([name, args, options]);
+			if (name === "session.context") return structuredClone(context);
 			if (failWith) options?.onFailure?.(failWith);
 			return failWith ? undefined : structuredClone(answer);
 		},
@@ -77,7 +78,10 @@ test("opening calls session.stats exactly once; closing and reopening calls agai
 	const r = rig();
 	try {
 		r.button.click();
-		expect(r.calls).toEqual([["session.stats", { id: "s1" }, expect.any(Object)]]);
+		expect(r.calls).toEqual([
+			["session.stats", { id: "s1" }, expect.any(Object)],
+			["session.context", { id: "s1" }, expect.any(Object)],
+		]);
 		expect(r.calls[0][2].quiet).toBe(true);
 		expect(r.button.attributes["aria-expanded"]).toBe("true");
 		expect(r.popover.hidden).toBe(false);
@@ -86,12 +90,12 @@ test("opening calls session.stats exactly once; closing and reopening calls agai
 		r.emit(["usage"]);
 		r.emit(["activeId"]);
 		r.emit(["usage", "activeId"]);
-		expect(r.calls.length).toBe(1); // renders never fetch
+		expect(r.calls.length).toBe(2); // renders never fetch
 		r.button.click();
 		expect(r.popover.hidden).toBe(true);
 		expect(r.button.attributes["aria-expanded"]).toBe("false");
 		r.button.click();
-		expect(r.calls.length).toBe(2);
+		expect(r.calls.length).toBe(4);
 		await flush();
 		expect(textOf(r.popover)).toContain("started");
 	} finally { r.restore(); }
@@ -120,7 +124,7 @@ test("a refusal is the popover's own line, verbatim, and a second open retries",
 		expect(textOf(r.popover)).toContain("session.stats refused: boom");
 		r.button.click();
 		r.button.click();
-		expect(r.calls.length).toBe(2);
+		expect(r.calls.length).toBe(4);
 	} finally { r.restore(); }
 });
 test("Escape closes and returns focus; outside pointerdown closes", async () => {
@@ -143,19 +147,14 @@ test("Escape closes and returns focus; outside pointerdown closes", async () => 
 		expect(r.popover.hidden).toBe(false);
 	} finally { r.restore(); }
 });
-test("focus moves into the popover only when it has a focusable child", async () => {
+test("focus moves to the popover's Copy JSON control on open", async () => {
 	const r = rig();
 	try {
 		r.button.focused = false;
 		r.button.click();
 		await flush();
 		expect(r.button.focused).toBeFalsy();
-		const link = make("a");
-		r.popover.appendChild(link);
-		r.button.click();
-		r.button.click();
-		await flush();
-		expect(link.focused).toBe(true);
+		expect(find(r.popover, "context-copy").focused).toBe(true);
 	} finally { r.restore(); }
 });
 test("no stated window drops the meter and its open popover", () => {

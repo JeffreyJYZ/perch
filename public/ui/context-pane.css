@@ -1,0 +1,62 @@
+/* Skins the nodes context-pane.js builds. Full text stays in the DOM and in `title`. */
+.context-pane {
+	margin-top: 8px;
+	padding-top: 8px;
+	border-top: 1px solid var(--line);
+}
+.context-line {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 4;
+	line-clamp: 4;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+	font-family: var(--mono);
+	font-size: calc(11px * var(--scale));
+	color: var(--text-base);
+}
+.context-message {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	min-inline-size: 0;
+	font-size: calc(11px * var(--scale));
+}
+.context-role {
+	flex: none;
+	color: var(--text-faint);
+	text-transform: uppercase;
+}
+/* The row's `title` carries the untruncated text; Copy JSON carries the whole answer. */
+.context-text {
+	min-inline-size: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-family: var(--mono);
+	color: var(--text-base);
+}
+.context-empty {
+	font-style: italic;
+	color: var(--text-faint);
+}
+.context-copy {
+	min-inline-size: 24px;
+	min-block-size: 24px;
+	margin-top: 6px;
+	padding: 2px 6px;
+	font: inherit;
+	font-size: calc(11px * var(--scale));
+	color: var(--text-muted);
+	background: transparent;
+	border: 1px solid var(--line);
+	border-radius: 3px;
+	cursor: pointer;
+}
+.context-copy:hover,
+.context-copy:focus-visible { color: var(--text-base); border-color: var(--text-faint); }
+.context-status {
+	margin-inline-start: 6px;
+	font-size: calc(11px * var(--scale));
+	color: var(--text-faint);
+}

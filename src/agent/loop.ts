@@ -12,6 +12,7 @@ import { runTurn, type SessionReference, type TurnDeps } from "./loop/turn.ts";
 import type { Stream, Wire } from "./loop/round.ts";
 import type { ToolExecutor } from "./tools/types.ts";
 import * as sessions from "../store/session.ts";
+import { forgetContext, rememberRequest } from "../rpc/session-context.ts";
 
 export interface LoopDeps {
 	bus: SessionBus;
@@ -104,6 +105,7 @@ export class AgentLoop {
 
 	private start(args: PromptArgs): void {
 		const { bus } = this.deps;
+		const upstream = this.deps.stream;
 		const controller = new AbortController();
 		const generation = ++this.#generation;
 		this.#active.set(args.session, controller);
@@ -117,7 +119,12 @@ export class AgentLoop {
 			attachments: args.attachments,
 			references: args.references,
 			wire: this.deps.wire,
-			stream: this.deps.stream,
+			// Snapshot at the call, before the generator starts: the request the loop sent,
+			// never the wire object and never a header.
+			stream: (wire, messages, tools, signal) => {
+				rememberRequest(args.session, messages);
+				return upstream(wire, messages, tools, signal);
+			},
 			tools: this.deps.tools,
 			gate: this.deps.gate,
 			bus,
@@ -186,5 +193,6 @@ export class AgentLoop {
 		this.#active.delete(session);
 		this.#queue.drop(session);
 		this.deps.gate.forget(session);
+		forgetContext(session);
 	}
 }

@@ -3,6 +3,7 @@
 // whose default branch delegates here. No second cycle body exists.
 import { createBrowserPane } from "./browser-pane.js";
 import { createReviewPane } from "./review-pane.js";
+import { createEditActions } from "./edit-actions.js";
 import { runEffect } from "./palette-effect.js";
 
 function sessionsOf(ctx) {
@@ -56,7 +57,13 @@ export async function cycleUnread(ctx, direction) {
  * The page actions the File/Go rows and the capture seam park. `commands.js` delegates here in
  * its default branch, so its switch stays under the line cap. Returns true when the name was ours.
  */
-export function createMenuNav({ ctx, controls, openSession, crust = globalThis.window?.crust }) {
+export function createMenuNav({
+	ctx,
+	controls,
+	openSession,
+	crust = globalThis.window?.crust,
+	editActions = undefined,
+}) {
 	// The View → Browser row parks a page action. The pane self-mounts on first toggle, so no
 	// index.html or app.js edit is needed, and commands.js stays at its 200-line cap.
 	let browserPane = null;
@@ -66,9 +73,17 @@ export function createMenuNav({ ctx, controls, openSession, crust = globalThis.w
 	// beside the transcript on first toggle, so no index.html or app.js edit is needed.
 	let reviewPane = null;
 	const review = () => (reviewPane ??= createReviewPane({ ctx, doc: globalThis.document }));
+	// The Edit rows park page actions. One lazy editor reads the live DOM when a row is chosen,
+	// so a refusal never turns into a transcript note and no second clipboard path exists.
+	let edit = editActions ?? null;
+	const editRun = (name) => (edit ??= createEditActions()).run(name);
 	const handlers = {
 		"browser.toggle": () => browser().toggle(),
 		"review.toggle": () => review().toggle(),
+		"edit.cut": () => editRun("cut"),
+		"edit.copy": () => editRun("copy"),
+		"edit.paste": () => editRun("paste"),
+		"edit.selectAll": () => editRun("selectAll"),
 		// The App → Reload configuration row parks the palette's own effect: one note, the count,
 		// and the backend's sentence verbatim on refusal. No second note implementation here.
 		"config.reload": () => runEffect(ctx, { effect: "config.reload" }),

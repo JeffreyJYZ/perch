@@ -12,7 +12,6 @@ import { KEYCHAIN_ACCOUNT, KEYCHAIN_SERVICE, keychain, keyStored } from "./keych
 import { fileExists, settingsPath, writeJsonAtomic } from "./paths.ts";
 import {
 	enabledModelsOf,
-	fontSizeOf,
 	localeOf,
 	modelIds,
 	RECENT_MODELS_MAX,
@@ -24,12 +23,12 @@ import {
 } from "./settings-fields.ts";
 import { patchSounds, readSounds, type SoundPatch, type SoundSettings } from "./settings-sound.ts";
 import { patchDefaultWorktree, readDefaultWorktree, type DefaultWorktreePatch, type DefaultWorktreeSettings } from "./settings-default-worktree.ts";
+import { type LayoutPatch, type LayoutSettings, patchLayout, readLayout } from "./settings-layout.ts";
 // index.ts re-exports this module; keep the old import paths working after the split.
 export { FONT_MAX, FONT_MIN, RECENT_MODELS_MAX, SESSION_VIEWS, modelIds } from "./settings-fields.ts";
 export type { KeybindsView, Locale, SavePatch } from "./settings-fields.ts";
 
-type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & {
-	fontSize?: number;
+type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & Partial<LayoutSettings> & {
 	/** null is an explicit unbind; it keeps the action from falling back to its default. */
 	keybinds?: Record<string, string | null>;
 	server?: boolean;
@@ -54,7 +53,7 @@ type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & {
 	soundOnAsk?: boolean;
 };
 /** The page sees fontSize only when set; `server` and `permissions` are always present, off by default. Sounds keep their defaults: done off, failure and ask on. */
-export type SettingsWithFont = Settings & SoundSettings & DefaultWorktreeSettings & {
+export type SettingsWithFont = Settings & SoundSettings & DefaultWorktreeSettings & LayoutSettings & {
 	fontSize?: number;
 	keybinds: KeybindsView;
 	server: boolean;
@@ -103,7 +102,6 @@ export function savedSearchEndpoint(): string {
 
 export function read(): SettingsWithFont {
 	const stored = readStored();
-	const fontSize = fontSizeOf(stored.fontSize, noteFn);
 	const table = resolveTable(normalizeTable(stored.keybinds));
 	const permissions = normalizePermissions(stored.permissions);
 	for (const note of permissions.notes) noteFn(note);
@@ -119,17 +117,16 @@ export function read(): SettingsWithFont {
 		favoriteModels: modelIds(stored.favoriteModels),
 		enabledModels: enabledModelsOf(stored.enabledModels),
 		locale: localeOf(stored.locale),
-		...readSounds(stored), ...readDefaultWorktree(stored),
-		...(fontSize === undefined ? {} : { fontSize }),
+		...readSounds(stored), ...readDefaultWorktree(stored), ...readLayout(stored, noteFn),
 		keybinds: { chords: table.chords, refusals: table.refusals },
 		permissions: permissions.permissions,
 	};
 }
 
-export function save(patch: SavePatch & SoundPatch & DefaultWorktreePatch): SettingsWithFont {
+export function save(patch: SavePatch & SoundPatch & DefaultWorktreePatch & LayoutPatch): SettingsWithFont {
 	const current = read();
 	const stored = readStored();
-	const fontSize = "fontSize" in patch ? fontSizeOf(patch.fontSize, noteFn) : current.fontSize;
+	const layout = patchLayout(patch, current, noteFn);
 	const server = "server" in patch ? patch.server === true : current.server;
 	const searchEndpoint =
 		"searchEndpoint" in patch ? searchEndpointOf(patch.searchEndpoint) : current.searchEndpoint || undefined;
@@ -178,8 +175,7 @@ export function save(patch: SavePatch & SoundPatch & DefaultWorktreePatch): Sett
 		...(favoriteModels.length ? { favoriteModels } : {}),
 		...(enabledModels === null ? {} : { enabledModels }),
 		...(locale === "auto" ? {} : { locale }),
-		...sounds.stored, ...patchDefaultWorktree(patch, current),
-		...(fontSize === undefined ? {} : { fontSize }),
+		...sounds.stored, ...patchDefaultWorktree(patch, current), ...layout,
 		...(keybinds && Object.keys(keybinds).length > 0 ? { keybinds } : {}),
 		...(plainPermissions ? {} : { permissions }),
 	};

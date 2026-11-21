@@ -62,6 +62,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 - Watch background jobs and scheduled prompts in their own panels, and open a real terminal dock: mod+shift+` starts one login shell, typed keys reach the pty, output streams back, and closing the dock closes the shell.
 - Preview a file in the system panel from its row menu — a .docx, .pdf or image renders without Office — and press Preview again or Escape to hide it.
 - Open the embedded browser from View → Browser; it loads only the origins named in crust.config.ts and lists them, so the boundary is visible rather than implied.
+- Open the context meter for token and cost rows, the system lines the last turn carried, the roles and text of its request, and a Copy JSON control.
 - Tail the run's own log in the debug bar, filtered by level and source, and use Save… to write the visible lines to a path through the native save panel.
 - Toggle dark/light theme and change font size from settings or the View menu; a Language select switches between Auto, English, 中文 and العربية, with right-to-left layout for Arabic.
 
@@ -70,6 +71,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 - Set the provider base URL and API key; the key is write-only and stored in the macOS keychain when available. A catalog row fills the URL for OpenRouter, OpenAI, Ollama or LM Studio, and Custom leaves the field to you.
 - Pick a model from the provider's list or type a model id, and switch theme, language, font size, keybindings and tool approvals. The picker keeps a starred list and the last three chosen models above the full list, and Settings can disable individual models.
 - Hear a turn finish with a two-note chime, a failure and a permission card each with a lower tone, all behind their own Notifications toggles; the system notification still fires only while the window is hidden, and a card head reads NEEDS YOU.
+- Set the transcript width (Narrow/Standard/Wide) and density (Comfortable/Compact) in Settings; both apply before Save.
 - Rebind a chord by recording it — Esc cancels, and a conflict names both actions — unbind one so it answers nothing, or reset every row to its default.
 - Edit MCP servers and turn the optional HTTP server on or off. The palette's MCP servers row opens the same pane in a dialog, and Reload configuration re-reads the settings file, reconciles the configured servers once and reports the count; it does not restart the app.
 - Filter the worktree list and star one as the default, which the New session picker then lists first.
@@ -78,7 +80,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 
 ### Desktop
 
-- Use the native menu for app, file, edit, view, go, session, window and help actions, including New Session, Close Tab, Back/Forward, session cycling, Zoom In, Zoom Out, Actual Size and Toggle Fullscreen. Menu accelerators never duplicate a keymap chord, so every routing key stays rebindable.
+- Use the native menu for app, file, edit, view, go, session, window and help actions; Edit routes Cut, Copy, Paste and Select All to the focused field or the transcript selection. The bar also carries New Session, Close Tab, Back/Forward, session cycling, Zoom In, Zoom Out, Actual Size and Toggle Fullscreen. Menu accelerators never duplicate a keymap chord, so every routing key stays rebindable.
 - Open Keyboard Shortcuts or About perch from the Help menu; each scrolls settings to its section.
 - Open the app from a `perch://` deep link; registration happens at build time in the macOS bundle.
 - Get one OS notification when a turn finishes while the window is hidden.

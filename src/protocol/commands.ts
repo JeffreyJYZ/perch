@@ -12,6 +12,9 @@
  * - `session.export {id,format}` → `{ ok, path }` — markdown or json beside the log
  * - `session.import {path}` → `{ ok, id }` — reads a json export into a fresh session; never overwrites
  * - `session.stats {id}` → turns, tool calls, failures and tokens
+ * - `session.context {id}` → `{ ok, system: string[], messages: [{role,text}] }` — the last request
+ *   the loop actually sent, captured in memory only; role and text alone are kept, never the wire,
+ *   a key or a header. An unknown or never-run session answers `{ ok: true, system: [], messages: [] }`
  * - `session.move {id,worktree}` → the updated `SessionMeta`
  * - `session.peek {id}` → `{ ok, title, worktree, updatedAt, last }` — read-only hover preview;
  *   `last` is the newest assistant item's text, trimmed to 160 characters (empty when none)
@@ -90,6 +93,7 @@ export const COMMANDS = [
 	"session.export",
 	"session.import",
 	"session.stats",
+	"session.context",
 	"session.move",
 	"session.peek",
 	"session.fork",

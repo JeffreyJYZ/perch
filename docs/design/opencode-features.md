@@ -209,13 +209,13 @@ or missing row.
 | Extensions | MCP pane plus a Skills section listing discovered skills and roots; no plugin host | partial | `public/ui/settings-skills.js` |
 | Servers | One loopback-server boolean, no switcher or web-search preference | partial | `public/ui/server-field.js` |
 | Experimental | No experiment flags | missing | `public/ui/settings.js` |
-| Timeline detail | Font size only | partial | `public/ui/settings.js` |
+| Timeline detail | Width Narrow/Standard/Wide and Density Comfortable/Compact applied live; no background placement or advanced rules | partial | `public/ui/settings-timeline.js` |
 | About | `about-pane.js` section in Settings shows name, version, app id, crust version, model, data dir and log path from `about.get`, with copy buttons; no contributors, license or notices | partial | `public/ui/about-pane.js` |
 | Review pane | 240px side pane with changed files and expandable diffs from the transcript renderer; no comments or repo creation | partial | `public/ui/review-pane.js` |
 | File tree pane | Files rail tab browses and opens files; row actions Reveal in Finder, Copy path and Download copy through the save panel | present | `public/ui/file-tree.js` |
 | Browser pane | Native surface inside the window: allowlisted origins, bounds follow the host rect, URL and Go | present | `public/ui/browser-pane.js` |
 | Terminal pane | A real pty dock: control-byte parser, Enter writes CR, debounced resize, dock sits above the composer | present | `public/ui/terminal.js` |
-| Context pane | `meter.js` popover shows last-turn tokens and cost plus `session.stats`; no system prompt or raw messages | partial | `public/ui/meter.js` |
+| Context pane | Meter popover: token and cost rows, SYSTEM lines, LAST REQUEST roles and text, Copy JSON | present | `public/ui/context-pane.js` |
 | Session details | Details dialog: id, worktree, branch, model, stats totals, first/last, copy buttons | present | `public/ui/session-details.js` |
 | Sources pane | SOURCES rail tab lists paths touched by the active session's tools and opens them in the Files viewer | present | — |
 | Side question | `/ask <question>` calls the `ask` handler and draws `$ ` plus the answer as a note | present | — |
@@ -228,7 +228,7 @@ or missing row.
 | WSL servers | blocked — no WSL surface in crust/platform scope | blocked | `public/ui/server-field.js` |
 | App menu | About perch, Reload configuration, Open logs folder, Quit; no restart, hide or CLI install because crust exposes none | partial | `src/menu-tree.ts` |
 | File menu | File menu carries New Session Cmd+N, Open Session…, Close Tab Cmd+W and Close Window | present | `src/menu-tree.ts` |
-| Edit menu | Native Edit menu has Undo and Redo; crust's menu spec has no cut/copy/paste/delete/select-all roles | partial | `src/menu-tree.ts` |
+| Edit menu | Undo, Redo, Cut, Copy, Paste, Select All over the focused editable or transcript selection; no Delete row | partial | `src/menu-tree.ts` |
 | View menu | Settings, Search, zoom in/out/reset and Toggle Fullscreen; no sidebar toggle, reload, dev tools or terminal | partial | `src/menu-tree.ts` |
 | Go menu | Back, Forward, Next/Previous Session, Next/Previous Unread; no accelerator, the rebindable chord is the one keyboard route | present | `src/menu-tree.ts` |
 | Window menu | Minimize, Zoom and Close Window rows through the ui-state channel | present | `src/menu-tree.ts` |
@@ -244,8 +244,8 @@ or missing row.
 
 ## Counts
 
-- present: 68
-- partial: 24
+- present: 69
+- partial: 23
 - missing: 9
 - blocked: 5
 - total: 106

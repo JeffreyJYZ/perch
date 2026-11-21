@@ -20,6 +20,7 @@ import { read as readSettings } from "../store/settings.ts";
 import { fileCommands } from "./files-extra.ts";
 import { serverCommands } from "./server-extra.ts";
 import { sessionPeek } from "./session-peek.ts";
+import { sessionContextCommand } from "./session-context.ts";
 import {
 	exportSession,
 	moveSession,
@@ -44,6 +45,7 @@ export type DelegatedCommands = Exclude<
 	| "session.export"
 	| "session.import"
 	| "session.stats"
+	| "session.context"
 	| "session.move"
 	| "session.peek"
 	| "file.list"
@@ -136,6 +138,8 @@ export function extraCommands(
 			exportSession(text(args, "id"), text(args, "format") as ExportFormat),
 		"session.import": (args) => importSession(text(args, "path")),
 		"session.stats": (args) => sessionStats(text(args, "id")),
+		// The in-memory last request; an unknown id answers empty, never a refusal.
+		"session.context": (args) => sessionContextCommand(args),
 		// The rail's hover preview: one log read, no write, no event.
 		"session.peek": (args) => sessionPeek(text(args, "id")),
 		"session.move": (args) => {

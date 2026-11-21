@@ -1,25 +1,30 @@
 @import url("./transcript-diff.css");
 @import url("./transcript-tools.css");
 @import url("./transcript-nav.css");
-/* Transcript: a centred 48rem column of hairline cards. Mono, 13px/1.5, no shadows. */
+/* Transcript: a centred 48rem column of hairline cards. Mono, 13px/1.5, no shadows.
+   The composer shares the width token. index.html loads composer.css after this file,
+   so the parent selector keeps the override ahead of `.composer` in the cascade. */
+.main .composer {
+	max-width: calc(var(--transcript-width, 48rem) + 32px);
+}
 .transcript {
 	flex: 1;
 	min-height: 0;
 	overflow-y: auto;
 	box-sizing: border-box;
 	width: 100%;
-	max-width: calc(48rem + 32px);
+	max-width: calc(var(--transcript-width, 48rem) + 32px);
 	margin: 0 auto;
 	padding: 16px;
 	font-size: calc(13px * var(--scale));
-	line-height: 1.5;
+	line-height: var(--density-line-height, 1.5);
 	scrollbar-width: thin;
 	overscroll-behavior: contain;
 	position: relative;
 }
 .tr-item,
 .tr-empty {
-	margin: 0 0 16px;
+	margin: 0 0 calc(var(--density-gap, 8px) * 2);
 }
 /* Message cards: user right on the tinted fill, assistant left on the neutral layer. */
 .tr-user,
@@ -28,7 +33,7 @@
 .tr-note {
 	box-sizing: border-box;
 	max-width: 80%;
-	padding: 8px 12px;
+	padding: var(--density-gap, 8px) 12px;
 	border-radius: 6px;
 }
 .tr-user {
@@ -56,9 +61,9 @@
 /* Role labels: the only uppercase text in the transcript. */
 .tr-label {
 	display: block;
-	margin-bottom: 4px;
+	margin-bottom: calc(var(--density-gap, 8px) / 2);
 	font-size: calc(10px * var(--scale));
-	line-height: 1.5;
+	line-height: var(--density-line-height, 1.5);
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	color: var(--text-faint);
@@ -67,13 +72,13 @@
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
 	color: var(--text-base);
-	line-height: 1.5;
+	line-height: var(--density-line-height, 1.5);
 }
 .tr-user-text {
 	color: var(--text-base);
 }
 .tr-assistant .tr-body {
-	line-height: 1.5;
+	line-height: var(--density-line-height, 1.5);
 }
 .tr-note .tr-label {
 	display: none;
@@ -84,10 +89,10 @@
 }
 .tr-body > :first-child { margin-top: 0; }
 .tr-body > :last-child { margin-bottom: 0; }
-.tr-body p { margin: 0 0 8px; }
+.tr-body p { margin: 0 0 var(--density-gap, 8px); }
 .tr-markdown ul,
 .tr-markdown ol {
-	margin: 4px 0 8px;
+	margin: calc(var(--density-gap, 8px) / 2) 0 var(--density-gap, 8px);
 	padding-left: 22px;
 }
 .tr-markdown pre {
