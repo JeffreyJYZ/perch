@@ -63,8 +63,10 @@ export function createPageZoom({
 	/** A read-only value and a Reset button inside the existing Appearance section. */
 	function mountSettingsRow() {
 		const host = doc?.getElementById?.("section-appearance");
-		const create = doc?.createElement ?? globalThis.document?.createElement;
-		if (!host || typeof create !== "function") return null;
+		// Call through the owner: WebKit's createElement rejects a detached receiver.
+		const owner = typeof doc?.createElement === "function" ? doc : globalThis.document;
+		if (!host || typeof owner?.createElement !== "function") return null;
+		const create = (tag) => owner.createElement(tag);
 		const row = create("div");
 		row.className = "appearance-rail-row";
 		row.setAttribute?.("data-page-zoom-row", "");
