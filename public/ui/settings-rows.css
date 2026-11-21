@@ -169,3 +169,17 @@
 }
 
 .mcp-add > button { grid-column: 1 / -1; }
+
+/* Appearance: label, zoom value and Reset share one wrapping flex line, so the
+   value can never run into the action. Up/Down keep the global button look. */
+.appearance-rail-row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.appearance-rail-row > .field-label {
+	flex: 1 1 auto;
+	margin: 0;
+}

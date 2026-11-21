@@ -11,6 +11,8 @@ const COPY_FIELDS = [
 	["dataDir", "Data directory", "Copy data directory"],
 	["logPath", "Log path", "Copy log path"],
 ];
+/** Values that are filesystem paths: they break at `/`, never inside a segment. */
+const PATH_FIELDS = new Set(["dataDir", "logPath"]);
 const CONTRIBUTORS = "JeffreyJYZ";
 const LICENCE = "No licence file in this repository";
 const THIRD_PARTY_TAIL = "(MIT) and the Bun runtime (MIT)";
@@ -92,7 +94,10 @@ export function mount(ctx) {
 		const tip = document.createElement("span");
 		tip.className = "copy-tip";
 		tip.setAttribute("role", "status");
-		button.addEventListener("click", () => void copyText(value.textContent, button, tip));
+		// The exact value lives in an attribute: textContent may be split into pieces for line breaks.
+		button.addEventListener("click", () =>
+			void copyText(value.getAttribute?.("data-copy") ?? value.textContent, button, tip),
+		);
 		wrap.append(button, tip);
 		element.append(wrap);
 	}
@@ -111,11 +116,28 @@ export function mount(ctx) {
 	line.setAttribute("aria-live", "polite");
 	element.append(line);
 
+	/** A path breaks at its separators, never mid-word: `<wbr>` adds a soft break, not text. */
+	function drawPath(value, text) {
+		value.replaceChildren();
+		value.setAttribute?.("data-copy", text);
+		const parts = text.split("/");
+		parts.forEach((part, index) => {
+			if (part) value.append(document.createTextNode(part));
+			if (index < parts.length - 1) {
+				value.append(document.createTextNode("/"));
+				value.append(document.createElement("wbr"));
+			}
+		});
+	}
+
 	function draw(info) {
 		for (const [key] of [...FIELDS, ...COPY_FIELDS]) {
 			const value = values.get(key);
 			const next = info[key];
-			if (value) value.textContent = next == null || next === "" ? "—" : String(next);
+			if (!value) continue;
+			const text = next == null || next === "" ? "—" : String(next);
+			if (PATH_FIELDS.has(key)) drawPath(value, text);
+			else value.textContent = text;
 		}
 		thirdPartyRow.value.textContent = thirdParty(info.crustVersion);
 	}

@@ -57,6 +57,7 @@ export function make(tag) {
 		replaceChildren(...kids) {
 			for (const kid of this.children) kid.parent = null;
 			this.children = [];
+			this.textContent = "";
 			this.append(...kids);
 		},
 		remove() {
@@ -116,4 +117,11 @@ export function all(node, cls) {
 	const out = has(node, cls) ? [node] : [];
 	for (const kid of node.children || []) out.push(...all(kid, cls));
 	return out;
+}
+
+/** A text node: `textOf` reads its textContent, and appending it keeps the exact string. */
+export function textNode(text) {
+	const node = make("#text");
+	node.textContent = String(text);
+	return node;
 }

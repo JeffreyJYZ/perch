@@ -34,11 +34,24 @@ export function parseSkill(path: string): Skill | undefined {
 
 	let name: string | undefined;
 	let description: string | undefined;
-	for (const line of lines.slice(1, close)) {
+	const front = lines.slice(1, close);
+	for (let index = 0; index < front.length; index++) {
+		const line = front[index]!;
 		const colon = line.indexOf(":");
 		if (colon === -1) continue;
 		const key = line.slice(0, colon).trim().toLowerCase();
-		const value = unquote(line.slice(colon + 1));
+		const raw = line.slice(colon + 1).trim();
+		const block = blockStyle(raw);
+		if (block) {
+			const { value, end } = readBlock(front, index, block);
+			if (value !== "") {
+				if (key === "name") name = value;
+				else if (key === "description") description = value;
+			}
+			index = end - 1;
+			continue;
+		}
+		const value = unquote(raw);
 		if (value === "") continue;
 		if (key === "name") name = value;
 		else if (key === "description") description = value;
@@ -57,6 +70,47 @@ function unquote(raw: string): string {
 		}
 	}
 	return value;
+}
+
+/** `>`, `>-`, `>+`, `|`, `|-`, `|+` are block scalars; the chomp only says what happens to the tail. */
+type Block = { style: ">" | "|"; keep: boolean };
+
+function blockStyle(raw: string): Block | undefined {
+	const match = /^([|>])([+-]?)(?:\s+#.*)?$/.exec(raw);
+	if (!match) return undefined;
+	return { style: match[1] === ">" ? ">" : "|", keep: match[2] === "+" };
+}
+
+/** Collect indented lines until the first key at column zero, then fold or keep their breaks. */
+function readBlock(lines: string[], start: number, block: Block): { value: string; end: number } {
+	const parts: string[] = [];
+	let end = start + 1;
+	let indent = -1;
+	for (; end < lines.length; end++) {
+		const line = lines[end]!;
+		if (line.trim() === "") {
+			parts.push("");
+			continue;
+		}
+		const leading = line.length - line.trimStart().length;
+		if (indent === -1) {
+			if (leading === 0) break; // a front-matter key at column zero ends an empty block
+			indent = leading;
+		}
+		if (leading < indent) break;
+		parts.push(line.slice(indent).trimEnd());
+	}
+	if (!block.keep) while (parts.length > 0 && parts.at(-1) === "") parts.pop();
+	let value = parts[0] ?? "";
+	if (block.style === ">") {
+		for (let index = 1; index < parts.length; index++) {
+			const part = parts[index]!;
+			value += part === "" ? "\n" : parts[index - 1] === "" ? part : ` ${part}`;
+		}
+	} else {
+		value = parts.join("\n");
+	}
+	return { value, end };
 }
 
 /** A body over its share is cut on a character boundary, with the cut named in the text. */

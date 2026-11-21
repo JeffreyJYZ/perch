@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { all, find, make, textOf } from "./test-dom.js";
 import { EMPTY_SKILLS, mountSkills } from "./settings-skills.js";
 
@@ -90,6 +91,45 @@ test("the empty list draws the exact sentence and nothing else", async () => {
 		await flush();
 		expect(textOf(find(h.root, "skills-note"))).toBe(EMPTY_SKILLS);
 		expect(all(h.root, "skills-row")).toHaveLength(0);
+	} finally {
+		h.restore();
+	}
+});
+
+test("a long description clamps to two lines and keeps the full text in title and DOM", async () => {
+	const full = "Browser automation CLI for AI agents. ".repeat(8);
+	const h = harness({ ok: true, skills: [{ name: "wide", description: full, root: "/a/long/root" }] });
+	try {
+		await h.view.load();
+		await flush();
+		const row = find(h.root, "skills-row");
+		const description = find(row, "skills-description");
+		expect(description.classList.contains("skills-clamp-2")).toBe(true);
+		expect(description.getAttribute("title")).toBe(full);
+		expect(description.textContent).toBe(full);
+		expect(textOf(row)).toContain("wide");
+		expect(textOf(row)).toContain("/a/long/root");
+		const source = readFileSync(new URL("./settings-skills.js", import.meta.url), "utf8");
+		expect(source).toContain(".skills-clamp-2 { display: -webkit-box;");
+		expect(source).toContain("-webkit-line-clamp: 2; line-clamp: 2; overflow: clip;");
+	} finally {
+		h.restore();
+	}
+});
+
+test("a row shrinks to the drawer width and a long root wraps rather than widening it", async () => {
+	const root = "/Users/jyz/.agents/skills/an-exceptionally-long-folder-name/deep/SKILL.md";
+	const h = harness({ ok: true, skills: [{ name: "long", description: "short", root }] });
+	try {
+		await h.view.load();
+		await flush();
+		const row = find(h.root, "skills-row");
+		expect(find(row, "skills-name")).not.toBeNull();
+		expect(find(row, "skills-description")).not.toBeNull();
+		expect(find(row, "skills-root").textContent).toBe(root);
+		const source = readFileSync(new URL("./settings-skills.js", import.meta.url), "utf8");
+		expect(source).toMatch(/\.skills-row \{[^}]*min-width: 0;/);
+		expect(source).toMatch(/\.skills-root \{[^}]*overflow-wrap: anywhere;/);
 	} finally {
 		h.restore();
 	}

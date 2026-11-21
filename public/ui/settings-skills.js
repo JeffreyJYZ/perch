@@ -7,12 +7,13 @@ function linkStyles() {
 	const style = globalThis.document.createElement("style");
 	style.textContent = `
 .skills-pane .skills-count { margin: 0 0 4px; font-size: calc(10px * var(--scale)); letter-spacing: .12em; text-transform: uppercase; color: var(--text-faint); }
-.skills-list { display: grid; gap: 8px; margin-top: 4px; }
-.skills-rows { display: grid; gap: 8px; }
-.skills-row { display: grid; gap: 2px; padding: 8px 12px; background: var(--bg-layer); border: 1px solid var(--line); border-radius: var(--radius, 4px); }
+.skills-list { display: grid; gap: 8px; margin-top: 4px; min-width: 0; }
+.skills-rows { display: grid; gap: 8px; min-width: 0; }
+.skills-row { display: grid; gap: 2px; min-width: 0; padding: 8px 12px; background: var(--bg-layer); border: 1px solid var(--line); border-radius: var(--radius, 4px); }
 .skills-name { font: calc(12px * var(--scale))/1.5 var(--mono); color: var(--text-base); }
 .skills-description { margin: 0; font-size: calc(11px * var(--scale)); color: var(--text-muted); }
-.skills-root { font: calc(11px * var(--scale))/1.5 var(--mono); color: var(--text-faint); overflow-wrap: anywhere; }
+.skills-clamp-2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: clip; }
+.skills-root { font: calc(11px * var(--scale))/1.5 var(--mono); color: var(--text-faint); overflow-wrap: anywhere; min-width: 0; }
 .skills-note { margin: 0; min-height: calc(16px * var(--scale)); font-size: calc(11px * var(--scale)); line-height: 1.5; color: var(--text-muted); }
 `;
 	globalThis.document.head.appendChild(style);
@@ -55,7 +56,12 @@ export function mountSkills(root, ctx) {
 			name.textContent = skill.name;
 			const description = document.createElement("p");
 			description.className = "skills-description";
-			description.textContent = typeof skill.description === "string" ? skill.description : "";
+			const full = typeof skill.description === "string" ? skill.description : "";
+			description.textContent = full; // the whole text stays in the DOM and the accessible name
+			if (full !== "") {
+				description.classList.add("skills-clamp-2");
+				description.setAttribute("title", full);
+			}
 			const path = document.createElement("span");
 			path.className = "skills-root";
 			path.textContent = skill.root;

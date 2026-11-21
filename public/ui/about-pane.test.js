@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { all, find, make, textOf } from "./test-dom.js";
+import { all, find, make, textNode, textOf } from "./test-dom.js";
 import { mount } from "./about-pane.js";
 
 const INFO = {
@@ -44,7 +44,7 @@ function harness({ info = INFO, fail = false, clipboard = true } = {}) {
 			},
 		},
 	};
-	globalThis.document = { createElement: make, activeElement: null };
+	globalThis.document = { createElement: make, createTextNode: textNode, activeElement: null };
 	const listeners = new Set();
 	const state = {
 		settingsSection: "",
@@ -194,5 +194,20 @@ test("a missing crust version is dropped, never printed as undefined", async () 
 		} finally {
 			h.restore();
 		}
+	}
+});
+
+test("a path breaks at its separators and keeps the exact text for Copy", async () => {
+	const h = harness();
+	try {
+		await flush();
+		const values = all(h.root, "about-value");
+		const path = values.find((node) => textOf(node).includes("/tmp/perch-data"));
+		expect(path).toBeTruthy();
+		expect(textOf(path)).toBe(INFO.dataDir);
+		const breaks = path.children.filter((kid) => kid.tagName === "wbr");
+		expect(breaks.length).toBeGreaterThan(0);
+	} finally {
+		h.restore();
 	}
 });

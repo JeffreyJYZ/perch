@@ -29,6 +29,14 @@ export function screenActions(name: string, worktree: string): ScreenAction[] {
 			return [{ action: "session.new", args: { worktree } }];
 		case "settings":
 			return [{ action: "settings.open" }];
+		// Section captures: the same settings.open the rail uses, with the scroll target the
+		// Help menu already passes. Sections are `section-<name>` in the pane.
+		case "appearance":
+			return [{ action: "settings.open", args: { section: "appearance" } }];
+		case "extensions":
+			return [{ action: "settings.open", args: { section: "skills" } }];
+		case "about":
+			return [{ action: "settings.open", args: { section: "about" } }];
 		case "palette":
 			return [{ action: "palette.open" }];
 		case "model":

@@ -2,7 +2,7 @@
 // license field of the installed crust package, so a relicence fails instead of shipping stale text.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
-import { find, make, textOf } from "./test-dom.js";
+import { find, make, textNode, textOf } from "./test-dom.js";
 import { mount } from "./about-pane.js";
 
 const INFO = {
@@ -26,7 +26,7 @@ test("third-party crust licence token matches the installed crust package licens
 	const savedWindow = globalThis.window;
 	const savedDocument = globalThis.document;
 	globalThis.window = { crust: { invoke: async () => INFO } };
-	globalThis.document = { createElement: make, activeElement: null };
+	globalThis.document = { createElement: make, createTextNode: textNode, activeElement: null };
 	try {
 		const root = make("div");
 		root.append(mount({ state: { get: () => "" }, subscribe() {} }).element);

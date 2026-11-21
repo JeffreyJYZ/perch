@@ -92,6 +92,41 @@ test("front matter parses name, quoted description and body; a missing name fall
 	expect(parseSkill(fallback)!.description).toBeUndefined();
 });
 
+test("a > description folds its indented lines into one string", () => {
+	const path = join(base, "folded", SKILL_FILE);
+	mkdirSync(join(base, "folded"), { recursive: true });
+	writeFileSync(
+		path,
+		"---\nname: folded\ndescription: >\n  Stop and check this skill\n  before answering questions.\n---\nbody\n",
+	);
+	const skill = parseSkill(path)!;
+	expect(skill.description).toBe("Stop and check this skill before answering questions.");
+	expect(skill.description).not.toContain("\n");
+});
+
+test("a | description keeps the newline between its indented lines", () => {
+	const path = join(base, "literal", SKILL_FILE);
+	mkdirSync(join(base, "literal"), { recursive: true });
+	writeFileSync(path, "---\nname: literal\ndescription: |\n  first line\n  second line\n---\nbody\n");
+	expect(parseSkill(path)!.description).toBe("first line\nsecond line");
+});
+
+test(">- and |- strip the chomp indicator and the trailing line break", () => {
+	const folded = join(base, "strip-folded", SKILL_FILE);
+	const literal = join(base, "strip-literal", SKILL_FILE);
+	mkdirSync(join(base, "strip-folded"), { recursive: true });
+	mkdirSync(join(base, "strip-literal"), { recursive: true });
+	writeFileSync(folded, "---\ndescription: >-\n  first\n  second\n---\nbody\n");
+	writeFileSync(literal, "---\ndescription: |-\n  first\n  second\n---\nbody\n");
+	expect(parseSkill(folded)!.description).toBe("first second");
+	expect(parseSkill(literal)!.description).toBe("first\nsecond");
+	for (const path of [folded, literal]) {
+		expect(parseSkill(path)!.description).not.toContain(">-");
+		expect(parseSkill(path)!.description).not.toContain("|-");
+		expect(parseSkill(path)!.description!.endsWith("\n")).toBe(false);
+	}
+});
+
 test("a body over 64 KiB is cut on a character boundary with the cut named", () => {
 	const path = join(base, "huge", SKILL_FILE);
 	mkdirSync(join(base, "huge"), { recursive: true });
