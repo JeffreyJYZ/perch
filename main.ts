@@ -156,7 +156,7 @@ try {
   app.on("ready", () => {
     console.log("  ready     perch-crust backend listening");
     log.info("ready");
-    parkScreen(process.env.PERCH_SCREEN, process.cwd()); // dev-only capture seam
+    parkScreen(process.env.PERCH_SCREEN, process.cwd());
     const adopted = adoptLaunchLink();
     if (adopted) log.info("deep link adopted", { kind: adopted.kind });
     const warn = (line: string) => log.warn(line);

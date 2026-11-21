@@ -38,6 +38,7 @@ export default {
 					"window:minimize",
 					"window:maximize",
 					"window:close",
+					"window:label",
 				],
 			},
 			// The page posts turn-done notifications itself. `notify` asks for authorization
