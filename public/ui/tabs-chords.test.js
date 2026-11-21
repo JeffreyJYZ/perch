@@ -48,6 +48,6 @@ test("no tab chord shadows an existing binding", () => {
 test("the config grants the page the notification capability it needs", async () => {
   const config = await Bun.file(new URL("../../crust.config.ts", import.meta.url)).text();
   expect(config).toContain("notification:notify");
-  expect(config).toContain("notification:requestPermission");
+  expect(config).not.toContain("notification:requestPermission");
   expect(config).toContain('"notification"');
 });

@@ -33,6 +33,8 @@
  * - `settings.save {baseUrl,model,theme,apiKey?,keybinds?}` → `Settings`
  * - `model.list` → `ModelInfo[]`
  * - `worktree.pick` → `{ path: string | null }` — the native folder picker
+ * - `worktree.recent` → `{ ok, entries: [{ worktree, title, at }] }` — one entry per unique
+ *   worktree from `sessions.list()`, newest session first, capped at 8; `at` is `updatedAt`
  * - `file.list {id,path?,showHidden?}` → `{ path, entries: [{ name, kind, size }] }` or `{ ok: false, reason }`
  * - `file.read {id,path}` → `{ path, text, bytes, truncated }` or `{ ok: false, reason }`
  * - `diff {id,path?}` → `{ ok, files: [{ path, diff }], truncated? }` or `{ ok: false, reason }`
@@ -74,6 +76,7 @@ export const COMMANDS = [
 	"config.reload",
 	"model.list",
 	"worktree.pick",
+	"worktree.recent",
 	"file.list",
 	"file.read",
 	"diff",

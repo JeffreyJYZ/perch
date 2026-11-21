@@ -4,6 +4,7 @@
 
 export const ACTIONS = Object.freeze([
 	{ label: "New session", command: "session.new" },
+	{ label: "Move to background", command: "tab.background" },
 	{ label: "Settings", command: "settings.open" },
 	{ label: "Search", command: "search.open" },
 	{ label: "Compact", command: "command.run", payload: { text: "/compact" } },

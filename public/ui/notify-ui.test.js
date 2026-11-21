@@ -3,14 +3,14 @@
 import { expect, test } from "bun:test";
 import { createNotifier, mount } from "./notify-ui.js";
 
-function harness({ visibility = "hidden", failPermission = false } = {}) {
+function harness({ visibility = "hidden", failNotify = false } = {}) {
   const calls = [];
   const warns = [];
   let state = visibility;
   const crust = {
     async invoke(namespace, command, args) {
       calls.push([namespace, command, args]);
-      if (command === "requestPermission" && failPermission) throw new Error("denied");
+      if (command === "notify" && failNotify) throw new Error("not-implemented");
       return undefined;
     },
   };
@@ -102,16 +102,8 @@ test("mount hooks status events through the state fold; reset-style changes neve
   expect(h.notifyCalls()).toHaveLength(1);
 });
 
-test("mount asks permission once; a refusal logs one warning and posts no retry loop", async () => {
+test("a mount makes zero plugin calls until a hidden turn ends", async () => {
   const calls = [];
-  const warns = [];
-  const crust = {
-    async invoke(...args) {
-      calls.push(args);
-      if (args[1] === "requestPermission") throw new Error("denied");
-      return undefined;
-    },
-  };
   const ctx = {
     state: {
       applyEvents(events) {
@@ -123,11 +115,41 @@ test("mount asks permission once; a refusal logs one warning and posts no retry 
       },
     },
   };
-  mount(ctx, { crust, visibility: () => "hidden", warn: (line) => warns.push(line) });
+  mount(ctx, {
+    crust: {
+      async invoke(...args) {
+        calls.push(args);
+      },
+    },
+    visibility: () => "hidden",
+    warn: () => {},
+  });
   await Bun.sleep(0);
-  expect(calls.filter(([, cmd]) => cmd === "requestPermission")).toHaveLength(1);
-  expect(warns).toHaveLength(1);
-  expect(warns[0]).toContain("notification unavailable");
+  expect(calls).toEqual([]);
   ctx.state.applyEvents([running(1), idle(2)]);
-  expect(calls.filter(([, cmd]) => cmd === "notify")).toHaveLength(1);
+  expect(calls).toEqual([
+    ["notification", "notify", { title: "perch — session", body: "turn finished" }],
+  ]);
+});
+
+test("the permission probe is never called, even across many boundaries", async () => {
+  const h = harness();
+  h.notifier.onStatus(running(1), h.ctx);
+  h.notifier.onStatus(idle(2), h.ctx);
+  h.notifier.onStatus(running(3), h.ctx);
+  h.notifier.onStatus(idle(4), h.ctx);
+  await Bun.sleep(0);
+  expect(h.calls.some(([, cmd]) => cmd === "requestPermission")).toBe(false);
+});
+
+test("a notify refusal logs one quiet line and never retries", async () => {
+  const h = harness({ failNotify: true });
+  h.notifier.onStatus(running(1), h.ctx);
+  h.notifier.onStatus(idle(2), h.ctx);
+  h.notifier.onStatus(running(3), h.ctx);
+  h.notifier.onStatus(idle(4), h.ctx);
+  await Bun.sleep(0);
+  expect(h.notifyCalls()).toHaveLength(2);
+  expect(h.warns).toHaveLength(1);
+  expect(h.warns[0]).toContain("notification failed");
 });

@@ -17,9 +17,9 @@ export function commandLine(name: string, args: Args, ms: number, result: unknow
 	const failed = result instanceof Error;
 	log[failed ? "error" : "info"](
 		failed ? `dispatch ${name} failed: ${sentence(result)}` : `dispatch ${name} ok`,
-		// `keys` is a secret-shaped field name to crust's redactor (key + s), so the key list rides
-		// in `shape`: names only, never values.
-		{ command: name, ok: !failed, ms, shape: Object.keys(args) },
+		// `keys` is safe from crust 0.2.7 on: the redactor curates secret names now, so a bare `keys`
+		// survives while `apiKey`/`token`/`secret` are still masked. Names only, never values.
+		{ command: name, ok: !failed, ms, keys: Object.keys(args) },
 	);
 }
 

@@ -1,6 +1,7 @@
 // Turn-done notification. One OS notification per hidden turn boundary — the running→idle edge is
 // the boundary, so repeated idle events and per-event chatter can never draw a second one. The
-// foreground is silent. The page talks to crust's `notification` plugin, never to the backend.
+// foreground is silent. `notify` asks for authorization itself; the permission probe is not
+// implemented on darwin, so this module never calls `requestPermission`. Only `notify` can refuse.
 
 const PREFIX = "perch — ";
 const BODY = "turn finished";
@@ -43,14 +44,6 @@ export function createNotifier({
     disarm() {
       armed = false;
     },
-    /** Permission is asked once at mount. A refusal logs one line; no dialog loop. */
-    async requestPermission() {
-      try {
-        await crust?.invoke?.("notification", "requestPermission");
-      } catch (error) {
-        warnOnce(`notification unavailable: ${String(error?.message ?? error)}`);
-      }
-    },
   };
 }
 
@@ -70,6 +63,5 @@ export function mount(ctx, options = {}) {
       return apply(event);
     };
   }
-  void notifier.requestPermission();
   return notifier;
 }

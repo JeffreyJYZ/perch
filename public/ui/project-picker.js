@@ -1,0 +1,129 @@
+// The New session picker. A native <dialog> supplies focus containment, Esc dismissal
+// and focus return; the rows are only the backend's own worktree.recent answer. Every
+// choice goes through session.new — the command the native folder path uses too.
+
+const basename = (path) => path.split(/[\\/]/).filter(Boolean).pop() ?? path;
+
+export function relativeTime(at, now = Date.now()) {
+  const seconds = Math.max(0, Math.floor((now - at) / 1000));
+  if (seconds < 60) return "just now";
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
+}
+
+export function mount(host, ctx, { now = () => Date.now() } = {}) {
+  const dialog = document.createElement("dialog");
+  dialog.className = "project-dialog";
+  const heading = document.createElement("h2");
+  heading.id = "project-picker-title";
+  heading.className = "eyebrow";
+  heading.textContent = "New session";
+  dialog.setAttribute("aria-labelledby", heading.id);
+
+  const list = document.createElement("div");
+  list.className = "project-list";
+  list.setAttribute("role", "listbox");
+  list.setAttribute("aria-label", "Recent worktrees");
+
+  const folder = document.createElement("button");
+  folder.type = "button";
+  folder.className = "project-folder";
+  folder.textContent = "Choose folder…";
+  folder.autofocus = true;
+
+  dialog.append(heading, list, folder);
+  host?.append(dialog);
+  if (host) host.hidden = true;
+
+  let entries = [];
+  let rows = [];
+
+  async function start(worktree) {
+    if (typeof worktree !== "string" || !worktree) return;
+    close();
+    // Defer to the same command the native folder path uses. Its router wrapper
+    // creates the session and opens it; no second session.new implementation here.
+    await ctx.command("session.new", { worktree });
+  }
+
+  function draw() {
+    rows = [];
+    const nodes = entries.map((entry, index) => {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "project-row";
+      row.id = `project-row-${index}`;
+      row.setAttribute("role", "option");
+      row.setAttribute("aria-selected", "false");
+      row.setAttribute("aria-label", `${basename(entry.worktree)} — ${entry.worktree}`);
+      const name = document.createElement("span");
+      name.className = "project-name";
+      name.textContent = basename(entry.worktree);
+      const path = document.createElement("span");
+      path.className = "project-path";
+      path.textContent = entry.worktree;
+      const time = document.createElement("span");
+      time.className = "project-time";
+      time.textContent = relativeTime(entry.at, now());
+      row.append(name, path, time);
+      row.addEventListener("click", () => void start(entry.worktree));
+      rows.push(row);
+      return row;
+    });
+    list.replaceChildren(...nodes);
+  }
+
+  async function load() {
+    const answer = await ctx.invoke("worktree.recent", {}, { quiet: true });
+    const raw = Array.isArray(answer?.entries) ? answer.entries : [];
+    entries = raw
+      .filter((entry) => entry && typeof entry.worktree === "string" && entry.worktree)
+      .filter((entry, index, all) => all.findIndex((one) => one.worktree === entry.worktree) === index);
+    draw();
+  }
+
+  function close() {
+    if (dialog.open) dialog.close();
+  }
+
+  function open() {
+    entries = [];
+    draw();
+    if (host) host.hidden = false;
+    dialog.showModal();
+    void load();
+  }
+
+  // Native modals close on Esc; returnValue is cleared so a stale value from a
+  // previous open can never be read as a choice.
+  dialog.addEventListener("close", () => {
+    dialog.returnValue = "";
+  });
+  folder.addEventListener("click", async () => {
+    const picked = await ctx.invoke("worktree.pick");
+    if (picked?.path) await start(picked.path);
+  });
+
+  return {
+    open,
+    close,
+    isOpen: () => Boolean(dialog.open),
+    rows: () => rows.slice(),
+    dialog,
+  };
+}
+
+/** Router extension: a plain New session opens the picker; a worktree still creates. */
+export function wrapPickerRouter(router, picker) {
+  if (!picker) return router;
+  return (name, payload = {}) => {
+    if (name === "session.new" && !payload?.worktree) {
+      void picker.open();
+      return;
+    }
+    return router(name, payload);
+  };
+}

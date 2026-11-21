@@ -72,3 +72,17 @@
   visibility: visible;
 }
 .tab-close:hover { color: var(--text-base); }
+
+/* The tab's context action. Visible on hover/focus like close, so the strip stays quiet. */
+.tab-more {
+  visibility: hidden;
+  flex: none;
+  color: var(--text-muted);
+  font-size: calc(14px * var(--scale));
+  line-height: 1;
+}
+.tab:hover .tab-more,
+.tab:focus-within .tab-more {
+  visibility: visible;
+}
+.tab-more:hover { color: var(--text-base); }

@@ -28,10 +28,11 @@ export function createTabStore(storage = globalThis.sessionStorage) {
   let open = readList(storage, OPEN_KEY);
   let recent = readList(storage, RECENT_KEY);
   const listeners = new Set();
+  const notify = () => Array.from(listeners).forEach((fn) => fn());
   const persist = () => {
     writeList(storage, OPEN_KEY, open);
     writeList(storage, RECENT_KEY, recent);
-    for (const fn of Array.from(listeners)) fn();
+    notify();
   };
   return {
     get open() {
@@ -56,6 +57,16 @@ export function createTabStore(storage = globalThis.sessionStorage) {
       const next = open[at] ?? open[at - 1] ?? null;
       persist();
       return { next, closed: true };
+    },
+    // Backgrounding only drops the tab. The session keeps running and its unread
+    // count comes from the log, so no poll stop, no close and no backend write.
+    background(id) {
+      const at = open.indexOf(id);
+      if (at < 0) return false;
+      open.splice(at, 1);
+      writeList(storage, OPEN_KEY, open);
+      notify();
+      return true;
     },
     reopen() {
       const id = recent[0];
@@ -114,12 +125,18 @@ export function mount(host, ctx, { openSession, stopPoll, storage } = {}) {
       close.setAttribute("tabindex", "-1");
       close.setAttribute("aria-label", `Close ${titleOf(id)}`);
       close.textContent = "×";
-      close.addEventListener("click", (event) => {
-        event.stopPropagation?.();
-        void commands.close(id);
-      });
-      tab.append(close);
+      close.addEventListener("click", (event) => { event.stopPropagation?.(); void commands.close(id); });
+      const more = document.createElement("span");
+      more.className = "tab-more";
+      more.setAttribute("role", "button");
+      more.setAttribute("tabindex", "-1");
+      more.setAttribute("aria-label", `Move ${titleOf(id)} to background`);
+      more.textContent = "⋯";
+      more.addEventListener("click", (event) => { event.stopPropagation?.(); void commands.background(id); });
+      tab.append(more, close);
       tab.addEventListener("click", () => void commands.activate(id));
+      // Right-click is the same background action; the tab leaves, the session does not.
+      tab.addEventListener("contextmenu", (event) => { event.preventDefault?.(); void commands.background(id); });
       host.append(tab);
     }
   }
@@ -131,6 +148,9 @@ export function mount(host, ctx, { openSession, stopPoll, storage } = {}) {
     },
     activate(id) {
       if (store.has(id)) void openSession?.(id);
+    },
+    background(id = activeId()) {
+      return store.background(id);
     },
     async close(id = activeId()) {
       const { next, closed } = store.close(id);
@@ -169,6 +189,7 @@ export function wrapTabsRouter(router, tabs) {
   if (!tabs) return router;
   return (name, payload = {}) => {
     if (name === "tab.close") return tabs.close(payload.id ?? tabs.activeId());
+    if (name === "tab.background") return tabs.background(payload.id ?? tabs.activeId());
     if (name === "tab.reopen") return tabs.reopen();
     if (name === "tab.activate") return tabs.activateAt(payload.index);
     return router(name, payload);

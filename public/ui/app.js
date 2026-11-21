@@ -17,6 +17,7 @@ import { mount as mountApproval } from "./approval.js";
 import { mount as mountSettings } from "./settings.js";
 import { mount as mountPalette } from "./palette.js";
 import { mount as mountModelPicker } from "./model-picker.js";
+import { mount as mountProjectPicker, wrapPickerRouter } from "./project-picker.js";
 import { mount as mountOnboarding } from "./onboarding.js";
 import { mount as mountHome } from "./home.js";
 import { createCommander } from "./commands.js";
@@ -132,6 +133,7 @@ export async function boot() {
 	// surface to open; actions route back through the same commander as the buttons.
 	controls.palette = mountPalette(byId("palette-host"), ctx);
 	controls.modelPicker = mountModelPicker(byId("model-host"), ctx);
+	controls.projectPicker = mountProjectPicker(byId("project-picker-host"), ctx);
 	const debugHost = byId("debug-host");
 	if (debugHost) controls.debug = mountDebugBar(debugHost, ctx);
 	controls.app = byId("app");
@@ -148,6 +150,9 @@ export async function boot() {
 	});
 	router = wrapRouter(router, { crust: window.crust, invoke, refreshSessions, openSession });
 	router = wrapTabsRouter(router, controls.tabs);
+	// Outermost: a plain New session opens the recent-project picker, never the
+	// folder dialog. A payload with a worktree still takes the native create path.
+	router = wrapPickerRouter(router, controls.projectPicker);
 	controls.stateTick = mountStateTick({ ctx, invoke, applyTheme, crust: globalThis.window?.crust });
 	mountStatus(ctx);
 	controls.notify = mountNotify(ctx);

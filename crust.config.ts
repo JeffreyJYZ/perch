@@ -40,9 +40,9 @@ export default {
 					"window:close",
 				],
 			},
-			// The page posts turn-done notifications itself. Both actions are needed: the
-			// mount asks permission once, then each hidden boundary posts one notify.
-			{ name: "notification", actions: ["notification:notify", "notification:requestPermission"] },
+			// The page posts turn-done notifications itself. `notify` asks for authorization
+			// on the first post; darwin has no permission probe, so only this action is granted.
+			{ name: "notification", actions: ["notification:notify"] },
 			// The debug bar's Save… control. Two narrow actions only: it picks a path and writes
 			// text; it never reads, lists or deletes. fs.scope above bounds where that write lands.
 			{ name: "dialog", actions: ["dialog:savePanel"] },

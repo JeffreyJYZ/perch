@@ -14,6 +14,7 @@ import type { McpHost } from "../agent/mcp/host.ts";
 import { COMMANDS } from "../protocol.ts";
 import { forkSession, openWithSeq } from "../store/fork.ts";
 import { getDataDir } from "../store/paths.ts";
+import { list as listSessions } from "../store/session.ts";
 import { read as readSettings } from "../store/settings.ts";
 import { fileList, fileRead } from "./files.ts";
 import { sessionPeek } from "./session-peek.ts";
@@ -51,6 +52,7 @@ export type DelegatedCommands = Exclude<
 	| "ask"
 	| "about.get"
 	| "config.reload"
+	| "worktree.recent"
 >;
 
 type Args = Record<string, unknown>;
@@ -131,6 +133,20 @@ export function extraCommands(
 		"session.move": (args) => {
 			const id = text(args, "id");
 			return moveSession(id, text(args, "worktree"), loop.running(id));
+		},
+		// The New session picker reads this instead of the native folder dialog.
+		// sessions.list() is newest-first, so the first session seen for a worktree
+		// is its newest; `at` is the last activity, not the creation time.
+		"worktree.recent": () => {
+			const seen = new Set<string>();
+			const entries: { worktree: string; title: string; at: number }[] = [];
+			for (const session of listSessions()) {
+				if (!session.worktree || seen.has(session.worktree)) continue;
+				seen.add(session.worktree);
+				entries.push({ worktree: session.worktree, title: session.title, at: session.updatedAt });
+				if (entries.length === 8) break;
+			}
+			return { ok: true, entries };
 		},
 		"file.list": fileList,
 		"file.read": fileRead,

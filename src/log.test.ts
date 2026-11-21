@@ -47,7 +47,7 @@ test("a successful dispatch writes one ok line with name, argument keys and dura
 	expect(line.msg).toBe("dispatch ping ok");
 	expect(line.command).toBe("ping");
 	expect(line.ok).toBe(true);
-	expect(line.shape).toEqual(["id", "text"]);
+	expect(line.keys).toEqual(["id", "text"]);
 	expect(line.level).toBe("info");
 	expect(line.tag).toBe("perch");
 	expect(typeof line.ms).toBe("number");
