@@ -89,7 +89,6 @@
 
 .rp-file-body .tr-diff { font-size: calc(11px * var(--scale)); }
 
-.rp-empty,
 .rp-loading,
 .rp-refusal {
 	margin: 2px 0;
@@ -101,9 +100,9 @@
 
 .rp-refusal { color: var(--danger); }
 
-/* No session is a quiet hint, not an error: larger than the diff rows, muted,
-   and never red. No diff or status request was made, so there is nothing to fix. */
-.rp-nosession {
+/* Both empty states are quiet hints, not errors: no session and no changed files
+   read at 13px muted, never red. Only a real refusal uses .rp-refusal. */
+.rp-nosession, .rp-empty {
 	margin: 2px 0;
 	font: calc(13px * var(--scale))/1.5 var(--mono);
 	color: var(--text-muted);

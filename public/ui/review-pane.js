@@ -10,6 +10,7 @@ import {
 	drawLine,
 	EMPTY_LINE,
 	LOADING_LINE,
+	NO_FILES_REASON,
 	NO_SESSION_LINE,
 } from "./review-pane-core.js";
 
@@ -19,7 +20,6 @@ function linkStyles(doc) {
 	if (!doc?.head || linked.has(doc)) return;
 	linked.add(doc);
 	const link = doc.createElement("link");
-	link.rel = "stylesheet";
 	link.setAttribute("rel", "stylesheet");
 	link.setAttribute("href", "/ui/review-pane.css");
 	doc.head.appendChild(link);
@@ -110,8 +110,7 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 		const id = ctx?.state?.get?.("activeId") ?? null;
 		lastId = id;
 		const mine = ++ticket;
-		// No session is an empty state, not a failed diff: say so without asking
-		// the backend, so Home never shows a red diagnostic it cannot act on.
+		// No session is an empty state: say so without a request or red diagnostic.
 		if (id == null) {
 			drawLine(doc, pane.list, "rp-nosession", NO_SESSION_LINE);
 			return;
@@ -125,7 +124,9 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 		}
 		if (!visible || mine !== ticket) return;
 		if (answer && answer.ok === false) {
-			drawLine(doc, pane.list, "rp-refusal", String(answer.reason ?? "diff refused"));
+			const reason = String(answer.reason ?? "diff refused");
+			const none = reason === NO_FILES_REASON;
+			drawLine(doc, pane.list, none ? "rp-empty" : "rp-refusal", none ? EMPTY_LINE : reason);
 			return;
 		}
 		// The app bridge swallows a thrown refusal into a note and answers undefined.

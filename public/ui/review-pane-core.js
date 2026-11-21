@@ -6,6 +6,9 @@ import { tint } from "./transcript-diff.js";
 export const EMPTY_LINE = "No changes in this session yet.";
 export const NO_SESSION_LINE = "Open a session to review its changes.";
 export const LOADING_LINE = "Loading diff…";
+// The backend's no-files answer is an empty state, not a failure. Only this
+// exact reason is treated as one; every other refusal stays verbatim and red.
+export const NO_FILES_REASON = "the last finished turn wrote no files";
 
 /** `+n −n` for a single file's unified diff. The +++/--- headers are not lines of change. */
 export function counts(diff) {

@@ -1,5 +1,5 @@
-// The no-session hint is a quiet empty state: larger than the diff rows, muted,
-// never red. A real refusal keeps its own danger colour. Page-only, no app.
+// Both empty states are quiet hints: 13px muted, never red. A real refusal
+// keeps its own danger colour. Page-only, no app.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 
@@ -10,13 +10,13 @@ const rule = (selector) => {
 	return CSS.slice(at, CSS.indexOf("}", at));
 };
 
-test("the no-session copy is 13px and muted, not a red diagnostic", () => {
-	const hint = rule(".rp-nosession");
-	expect(hint).toContain("13px");
+test("both empty-state copies are 13px muted, not red diagnostics", () => {
+	const hint = rule(".rp-nosession, .rp-empty");
 	expect(hint).toContain("calc(13px * var(--scale))");
 	expect(hint).toContain("color: var(--text-muted)");
 	expect(hint).not.toContain("var(--danger)");
-	expect(hint).not.toContain("font: calc(11px"); // distinct from .rp-empty/.rp-refusal
+	expect(hint).not.toContain("font: calc(11px"); // distinct from the loading/refusal rows
+	expect(rule(".rp-loading,\n.rp-refusal")).not.toContain("rp-empty");
 });
 
 test("a real refusal still carries the danger colour", () => {

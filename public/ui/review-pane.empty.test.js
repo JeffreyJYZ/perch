@@ -2,6 +2,7 @@
 // diff is its own sentence, and a backend refusal still shows the reason. No app.
 import { expect, test } from "bun:test";
 import { find, textOf } from "./test-dom.js";
+import { EMPTY_LINE, NO_FILES_REASON } from "./review-pane-core.js";
 import { harness, settle } from "./review-pane.harness.js";
 
 const FILES = [
@@ -63,16 +64,28 @@ test("switching to no session clears the diff and asks nothing more", async () =
 	}
 });
 
-test("a refusal is drawn verbatim in the pane's own line, typed or thrown", async () => {
-	for (const answer of [
-		{ ok: false, reason: "the last finished turn wrote no files" },
-		new Error("diff forbidden for this window"),
-	]) {
+test("the no-files refusal is the muted empty sentence, with no danger class", async () => {
+	const h = harness({ ok: false, reason: NO_FILES_REASON });
+	try {
+		await h.pane.open();
+		expect(textOf(find(h.doc.body, "rp-empty"))).toBe(EMPTY_LINE);
+		expect(find(h.doc.body, "rp-refusal")).toBe(null);
+		expect(find(h.doc.body, "rp-empty").className).not.toContain("rp-refusal");
+		expect(h.rows()).toHaveLength(0);
+	} finally {
+		h.restore();
+	}
+});
+
+test("any other refusal keeps its verbatim reason and the danger class", async () => {
+	const other = "diff forbidden for this window";
+	for (const answer of [{ ok: false, reason: other }, new Error(other)]) {
 		const h = harness(answer);
 		try {
 			await h.pane.open();
-			const expected = answer instanceof Error ? answer.message : answer.reason;
-			expect(textOf(find(h.doc.body, "rp-refusal"))).toBe(expected);
+			expect(textOf(find(h.doc.body, "rp-refusal"))).toBe(other);
+			expect(find(h.doc.body, "rp-refusal").className).toContain("rp-refusal");
+			expect(find(h.doc.body, "rp-empty")).toBe(null);
 			expect(h.rows()).toHaveLength(0);
 		} finally {
 			h.restore();
