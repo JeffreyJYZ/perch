@@ -80,7 +80,7 @@ test("rail labels plus two gaps fit the 176px content width", () => {
 	expect(10 * (ADVANCE_EM + 0.04) * letters + 2 * gap).toBeGreaterThan(content);
 });
 
-test("worktree actions stay fully visible in the 340px settings drawer", () => {
+test("worktree actions stay fully visible in the settings content column", () => {
 	const row = rule(css("./settings-rows.css"), ".worktree-row");
 	const name = rule(css("./settings-rows.css"), ".worktree-name");
 	const action = rule(css("./settings-rows.css"), ".worktree-row > .field-pick");
@@ -89,15 +89,15 @@ test("worktree actions stay fully visible in the 340px settings drawer", () => {
 	expect(name).toContain("flex: 1 1 100%");
 	expect(action).toContain("flex-shrink: 0");
 	expect(first).toContain("margin-left: auto");
-	expect(css("./settings-pane.css")).toContain("width: min(340px, 88vw)");
+	expect(css("./settings-pane.css")).toContain("inset: 0");
 });
 
-test("settings labels are uppercase 10px at 0.08em in --text-faint", () => {
+test("settings labels are uppercase 10px at 0.1em in --text-faint", () => {
 	const text = css("./settings-pane.css");
 	const label = rule(text, ".settings .field-label, .settings .label");
 	expect(label).toContain("text-transform: uppercase");
 	expect(label).toContain("font-size: calc(10px * var(--scale))");
-	expect(label).toContain("letter-spacing: 0.08em");
+	expect(label).toContain("letter-spacing: 0.1em");
 	expect(label).toContain("color: var(--text-faint)");
 	expect(text).not.toContain(".settings > .field > .field-label");
 	const models = src("./settings-models.js");

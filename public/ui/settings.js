@@ -153,15 +153,13 @@ export function mount(root, ctx) {
 			return;
 		}
 		const model = models.readModel();
-		if (!model) {
-			note.textContent = "Model: choose or type a model id.";
-			return;
-		}
 		const rawFont = font.value.trim();
 		fontHint.textContent = fontRefusal(rawFont);
 		const patch = {
 			baseUrl,
-			model,
+			// A model is needed to send, not to save. model.list itself needs the key
+			// this patch may store, so an empty model must never block the save.
+			...(model ? { model } : {}),
 			enabledModels: models.readEnabled(),
 			locale: locale.read(),
 			toolShell: shell.read(),

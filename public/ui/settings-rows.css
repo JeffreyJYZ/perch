@@ -1,5 +1,7 @@
 /* Grouped setting rows: bordered cards on --bg-layer, actions right-aligned and
-   bordered, never filled bands. Shared with the MCP dialog, which reuses .mcp-row. */
+   bordered, never filled bands. Shared with the MCP dialog, which reuses .mcp-row.
+   Row rhythm follows the settings shell: 12px padding, 12px gaps, 13px text.
+   Control floors stay in plain pixels; only type scales with --scale. */
 .provider-pane {
 	margin: 0;
 }
@@ -7,19 +9,20 @@
 .field-presets {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 4px;
-	margin: 6px 0;
+	gap: 8px;
+	margin: 8px 0;
 }
 
 .preset-chip,
 .field-check,
 .field-clear-key {
-	padding: 4px 10px;
+	min-height: 30px;
+	padding: 5px 12px;
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
 	background: transparent;
 	color: var(--text-muted);
-	font-size: calc(12px * var(--scale));
+	font-size: calc(13px * var(--scale));
 }
 
 .preset-chip:hover,
@@ -33,41 +36,41 @@
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	margin: 6px 0;
+	margin: 8px 0;
 }
 
 .field-check:disabled { opacity: 0.6; }
 
 .check-line {
 	margin: 0;
-	min-height: calc(16px * var(--scale));
-	font-size: calc(11px * var(--scale));
+	min-height: 16px;
+	font-size: calc(12px * var(--scale));
 	line-height: 1.5;
 	color: var(--text-muted);
 }
 
 .perm-field select.field-input { cursor: pointer; }
-.perm-field input.field-input { margin-top: 6px; }
+.perm-field input.field-input { margin-top: 8px; }
 .perm-help { color: var(--text-muted); }
 
 /* Enabled models: one bordered card per id, mono like the id it shows. */
 .model-enabled-list {
 	display: grid;
-	gap: 4px;
-	margin-top: 8px;
+	gap: 12px;
+	margin-top: 12px;
 }
 
 .model-enabled-row {
 	display: flex;
 	align-items: center;
-	gap: 8px;
-	min-height: 28px;
-	padding: 6px 10px;
+	gap: 12px;
+	min-height: 34px;
+	padding: 12px;
 	background: var(--bg-layer);
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
 	color: var(--text-base);
-	font: calc(12px * var(--scale))/1.5 var(--mono);
+	font: calc(13px * var(--scale))/1.5 var(--mono);
 	cursor: pointer;
 }
 
@@ -76,15 +79,15 @@
 /* Worktrees: name left, Switch and Reveal right. */
 .worktree-list {
 	display: grid;
-	gap: 8px;
+	gap: 12px;
 }
 
 .worktree-row {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 8px;
-	padding: 10px 12px;
+	gap: 12px;
+	padding: 12px;
 	background: var(--bg-layer);
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
@@ -94,12 +97,12 @@
 	flex: 1 1 100%;
 	min-width: 0;
 	overflow-wrap: anywhere;
-	font: calc(12px * var(--scale))/1.5 var(--mono);
+	font: calc(13px * var(--scale))/1.5 var(--mono);
 	color: var(--text-base);
 }
 
-/* Actions keep their full width: in a 340px drawer the name owns its own line and
-   Switch/Reveal wrap below it instead of being clipped by the drawer edge. */
+/* Actions keep their full width: in the centred column the name owns its own
+   line and Switch/Reveal wrap below it instead of being clipped at narrow widths. */
 .worktree-row > .field-pick { flex-shrink: 0; }
 .worktree-row > .field-pick:first-of-type { margin-left: auto; }
 
@@ -107,16 +110,16 @@
    action at the end. The dialog hides .mcp-add and reuses the same rows. */
 .mcp-list {
 	display: grid;
-	gap: 8px;
+	gap: 12px;
 }
 
 .mcp-row {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto auto auto;
 	align-items: center;
-	gap: 8px;
+	gap: 12px;
 	min-height: 36px;
-	padding: 8px 12px;
+	padding: 12px;
 	background: var(--bg-layer);
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
@@ -127,12 +130,12 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-	font: calc(12px * var(--scale))/1.5 var(--mono);
+	font: calc(13px * var(--scale))/1.5 var(--mono);
 	color: var(--text-base);
 }
 
 .mcp-kind {
-	font-size: calc(11px * var(--scale));
+	font-size: calc(12px * var(--scale));
 	color: var(--text-faint);
 }
 
@@ -147,12 +150,13 @@
 .mcp-row > button,
 .mcp-add > button {
 	justify-self: end;
-	padding: 4px 10px;
+	min-height: 30px;
+	padding: 5px 12px;
 	background: transparent;
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
 	color: var(--text-muted);
-	font-size: calc(12px * var(--scale));
+	font-size: calc(13px * var(--scale));
 }
 
 .mcp-row > button:hover,
@@ -164,8 +168,8 @@
 .mcp-add {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
-	gap: 6px 8px;
-	margin-top: 10px;
+	gap: 12px;
+	margin-top: 12px;
 }
 
 .mcp-add > button { grid-column: 1 / -1; }

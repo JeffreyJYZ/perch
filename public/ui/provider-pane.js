@@ -3,6 +3,11 @@
 import { PROVIDER_CATALOG, presetUrl } from "./provider-catalog.js";
 import { mountAccounts } from "./provider-accounts.js";
 
+function msg(e) {
+	if (e == null) return "request failed";
+	return typeof e === "string" ? e : e.message || String(e);
+}
+
 export function mountProvider(ctx, onClear) {
 	const element = document.createElement("div");
 	element.className = "provider-pane";
@@ -72,14 +77,43 @@ export function mountProvider(ctx, onClear) {
 	clearKey.className = "field-clear-key";
 	clearKey.textContent = "Clear key";
 	clearKey.setAttribute("aria-label", "Clear stored API key");
+	const saveKey = document.createElement("button");
+	saveKey.type = "button";
+	// Same class as Clear key: both actions share one bordered control size.
+	saveKey.className = "field-clear-key field-save-key";
+	saveKey.textContent = "Save key";
+	saveKey.setAttribute("aria-label", "Save API key");
 	const keyState = document.createElement("p");
 	keyState.className = "field-hint";
+	keyState.setAttribute("role", "status");
+	keyState.setAttribute("aria-live", "polite");
 
 	let armed = false;
 	function resetClear() {
 		armed = false;
 		clearKey.textContent = "Clear key";
 	}
+	// Reading the key empties the field: the secret is never kept in the DOM.
+	function takeKey() {
+		const value = key.value;
+		key.value = "";
+		resetClear();
+		return value ? { apiKey: value } : {};
+	}
+	saveKey.addEventListener("click", () => {
+		const patch = { baseUrl: base.value.trim(), ...takeKey() };
+		if (!("apiKey" in patch)) {
+			keyState.textContent = "Enter an API key, then choose Save key.";
+			return;
+		}
+		try {
+			void Promise.resolve(ctx.command("settings.save", patch))
+				.then(() => { keyState.textContent = "API key saved."; })
+				.catch((e) => { keyState.textContent = `Save key failed — ${msg(e)}`; });
+		} catch (e) {
+			keyState.textContent = `Save key failed — ${msg(e)}`;
+		}
+	});
 	clearKey.addEventListener("click", () => {
 		if (!armed) {
 			armed = true;
@@ -117,18 +151,12 @@ export function mountProvider(ctx, onClear) {
 	check.addEventListener("click", () => void runCheck());
 
 	// Accounts sit above the catalogue row, which fills the active provider's base URL field.
-	element.append(accounts.element, presets, baseLabel, base, baseHint, checkRow, keyLabel, key, clearKey, keyState);
+	element.append(accounts.element, presets, baseLabel, base, baseHint, checkRow, keyLabel, key, clearKey, saveKey, keyState);
 
 	return {
 		element,
 		baseUrl: () => base.value.trim(),
-		// Reading the key empties the field: the secret is never kept in the DOM.
-		takeKey() {
-			const value = key.value;
-			key.value = "";
-			resetClear();
-			return value ? { apiKey: value } : {};
-		},
+		takeKey,
 		render(s) {
 			accounts.render(s);
 			if (document.activeElement !== base) base.value = s.baseUrl || "";

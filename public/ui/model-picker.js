@@ -79,6 +79,7 @@ export function mount(host, ctx) {
 			mark();
 			save();
 		});
+		node.addEventListener("keydown", onEscape);
 		rowEls.push(node);
 		entryOf.push(entry);
 		nodes.push(node);
@@ -137,6 +138,14 @@ export function mount(host, ctx) {
 		input.value = "";
 		document.getElementById("prompt")?.focus?.();
 	}
+	// Escape is a dialog-level close request, not an input shortcut: after arrowing
+	// focus may sit on a row or its star, so the container catches every bubble.
+	function onEscape(event) {
+		if (host.hidden || event.key !== "Escape") return;
+		event.preventDefault?.();
+		close();
+	}
+	dialog.addEventListener("keydown", onEscape);
 	function toggleFavorite(id) {
 		favorites = favorites.includes(id) ? favorites.filter((old) => old !== id) : [...favorites, id];
 		void ctx.command("settings.save", { favoriteModels: favorites });
@@ -149,6 +158,7 @@ export function mount(host, ctx) {
 		close();
 		void ctx.command("settings.save", { model: id, recentModels: recents });
 	}
+	input.addEventListener("keydown", onEscape);
 	input.addEventListener("input", draw);
 	input.addEventListener("keydown", (event) => {
 		if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -162,9 +172,6 @@ export function mount(host, ctx) {
 		} else if (event.key === "Enter") {
 			event.preventDefault?.();
 			save();
-		} else if (event.key === "Escape") {
-			event.preventDefault?.();
-			close();
 		} else if (event.key === "Tab") {
 			event.preventDefault?.();
 			input.focus?.();
