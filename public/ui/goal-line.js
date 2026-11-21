@@ -1,11 +1,14 @@
-// One 11px line above the composer textarea: `Goal · <text>` with Edit and Clear
-// ghost controls. Edit swaps the line for a prefilled input (Enter saves, Escape
-// cancels); with no goal the line is hidden. CSS is linked at runtime because
+// One 11px line above the composer textarea: `Goal · <text>` with Edit, Pause and
+// Clear ghost controls. A paused goal still shows a `Paused` marker but sends no
+// system line to the model. Edit swaps the line for a prefilled input (Enter saves,
+// Escape cancels); with no goal the line is hidden. CSS is linked at runtime because
 // index.html belongs to the app shell, not this lane.
 
 const LINK_ID = "goal-line-styles";
 const GOAL_LINE = "goal-line";
 const GOAL_EDIT = "goal-line-edit";
+const GOAL_PAUSE = "goal-line-pause";
+const GOAL_MARKER = "goal-line-paused";
 
 function doc(root) {
 	return root?.ownerDocument ?? globalThis.document;
@@ -41,34 +44,45 @@ function el(document, tag, cls, text) {
 
 /**
  * `ctx.invoke(name, args)` reaches `session.goal`; the line reads the active
- * session's goal on mount and whenever the active id changes.
+ * session's goal on mount and whenever the active id changes. The answer carries
+ * `{ goal, paused }`, painted straight back into the marker and the Pause control.
  */
 export function mount(root, ctx, textarea) {
 	const document = doc(root);
 	ensureStyles(document);
 	const line = el(document, "div", GOAL_LINE);
 	const label = el(document, "span", "goal-line-text");
+	const marker = el(document, "span", GOAL_MARKER, "Paused");
 	const edit = el(document, "button", "goal-line-btn", "Edit");
+	const pause = el(document, "button", `goal-line-btn ${GOAL_PAUSE}`, "Pause");
 	const clear = el(document, "button", "goal-line-btn", "Clear");
 	const input = el(document, "input", GOAL_EDIT);
 	input.type = "text";
 	edit.type = "button";
+	pause.type = "button";
 	clear.type = "button";
 	input.hidden = true;
-	line.append(label, edit, clear, input);
+	marker.hidden = true;
+	line.append(label, marker, edit, pause, clear, input);
 	const parent = textarea?.parentNode ?? root;
 	if (parent) insertBefore(parent, line, textarea);
 
 	const invoke = (name, args) => (typeof ctx.invoke === "function" ? ctx.invoke(name, args) : undefined);
 	let current = null;
+	let paused = false;
 
-	function render(goal) {
-		current = typeof goal === "string" && goal.length ? goal : null;
+	function render(text, isPaused = false) {
+		current = typeof text === "string" && text.length ? text : null;
+		paused = current ? isPaused === true : false;
 		line.hidden = !current;
 		label.textContent = current ? `Goal · ${current}` : "";
+		marker.hidden = !paused;
+		pause.textContent = paused ? "Resume" : "Pause";
+		pause.setAttribute?.("aria-pressed", String(paused));
 		input.hidden = true;
 		label.hidden = false;
 		edit.hidden = false;
+		pause.hidden = false;
 		clear.hidden = false;
 	}
 
@@ -77,7 +91,9 @@ export function mount(root, ctx, textarea) {
 		input.value = current;
 		input.hidden = false;
 		label.hidden = true;
+		marker.hidden = true;
 		edit.hidden = true;
+		pause.hidden = true;
 		clear.hidden = true;
 		input.focus?.();
 	}
@@ -91,38 +107,46 @@ export function mount(root, ctx, textarea) {
 		try {
 			const answer = await invoke("session.goal", { id, op: "get" });
 			if (ctx.state?.activeId !== id) return; // a newer session won the race
-			render(answer?.goal);
+			render(answer?.goal, answer?.paused);
 		} catch {
 			render(null);
 		}
 	}
 
 	edit.addEventListener("click", beginEdit);
+	pause.addEventListener("click", () => {
+		const id = ctx.state?.activeId;
+		if (!id || !current) return;
+		const op = paused ? "resume" : "pause";
+		Promise.resolve(invoke("session.goal", { id, op }))
+			.then((answer) => render(answer?.goal ?? current, answer?.paused ?? !paused))
+			.catch(() => render(current, paused));
+	});
 	clear.addEventListener("click", () => {
 		const id = ctx.state?.activeId;
 		if (!id) return;
 		Promise.resolve(invoke("session.goal", { id, op: "clear" }))
 			.then(() => render(null))
-			.catch(() => render(current));
+			.catch(() => render(current, paused));
 	});
 	input.addEventListener("keydown", (ev) => {
 		if (ev.key === "Escape") {
 			ev.preventDefault?.();
-			render(current);
+			render(current, paused);
 		} else if (ev.key === "Enter") {
 			ev.preventDefault?.();
 			// IME-safe: an Enter that confirms a conversion must not save a partial goal.
 			if (ev.isComposing || ev.keyCode === 229) return;
 			const value = input.value.trim();
 			if (!value) {
-				render(current);
+				render(current, paused);
 				return;
 			}
 			const id = ctx.state?.activeId;
 			if (!id) return;
 			Promise.resolve(invoke("session.goal", { id, op: "set", text: value }))
-				.then((answer) => render(answer?.goal ?? value))
-				.catch(() => render(current));
+				.then((answer) => render(answer?.goal ?? value, answer?.paused))
+				.catch(() => render(current, paused));
 		}
 	});
 
@@ -130,7 +154,7 @@ export function mount(root, ctx, textarea) {
 		if (!keys || keys.includes("activeId")) void refresh();
 	});
 	void refresh();
-	return { line, label, edit, clear, input };
+	return { line, label, marker, edit, pause, clear, input };
 }
 
-export { GOAL_LINE, GOAL_EDIT };
+export { GOAL_LINE, GOAL_EDIT, GOAL_PAUSE, GOAL_MARKER };

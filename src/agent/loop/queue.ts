@@ -71,6 +71,41 @@ export class PromptQueue {
 		return this.items(session);
 	}
 
+	/** Reorder two pending entries. Both indexes must name entries that exist right now. */
+	move(session: string, from: unknown, to: unknown): QueueItem[] {
+		const list = this.#pending.get(session) ?? [];
+		if (
+			typeof from !== "number" ||
+			typeof to !== "number" ||
+			!Number.isInteger(from) ||
+			!Number.isInteger(to) ||
+			from < 0 ||
+			to < 0 ||
+			from >= list.length ||
+			to >= list.length
+		) {
+			throw new Error("queue.move needs two in-range indexes");
+		}
+		const [prompt] = list.splice(from, 1);
+		list.splice(to, 0, prompt!);
+		this.#pending.set(session, list);
+		this.changed(session);
+		return this.items(session);
+	}
+
+	/** Bring one pending entry to the head as a steer, so the next boundary takes it first. */
+	steer(session: string, at: unknown): QueueItem[] {
+		const list = this.#pending.get(session) ?? [];
+		if (typeof at !== "number" || !Number.isInteger(at) || at < 0 || at >= list.length) {
+			throw new Error("queue.steer needs a queued prompt");
+		}
+		const [prompt] = list.splice(at, 1);
+		list.unshift({ ...prompt!, delivery: "steer" });
+		this.#pending.set(session, list);
+		this.changed(session);
+		return this.items(session);
+	}
+
 	/** A deleted session leaves no queue behind; there is no page to tell. */
 	drop(session: string): void {
 		this.#pending.delete(session);

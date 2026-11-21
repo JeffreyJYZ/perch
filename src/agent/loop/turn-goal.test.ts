@@ -8,7 +8,7 @@ import { join } from "node:path";
 import type { AgentEvent, Item, Poll } from "../../protocol.ts";
 import { resetDataDir, setDataDir } from "../../store/paths.ts";
 import { create } from "../../store/session.ts";
-import { clear, set as setGoal } from "../../store/goal.ts";
+import { clear, pause as pauseGoal, set as setGoal } from "../../store/goal.ts";
 import { PermissionGate } from "../permission.ts";
 import { streamChat } from "../provider.ts";
 import { capture, delta, sse, WIRE } from "../provider/testing.ts";
@@ -130,4 +130,29 @@ test("captured bodies: every round of a tool turn carries the goal line", async 
 	const sent = await turn(id, "check", [], { tool: true });
 	expect(sent.length).toBeGreaterThanOrEqual(2);
 	for (const body of sent) expect(firstSystem(body)).toBe("Session goal: Stay visible");
+});
+
+test("a paused goal carries no system line; resuming restores the text", async () => {
+	const id = create("/work", "paused goal").id;
+	setGoal(id, "Hold this");
+	pauseGoal(id, true);
+	const held = await turn(id, "question while paused", []);
+	expect(held.length).toBeGreaterThan(0);
+	// The assertion this lane must prove: a paused goal sends NO goal system line.
+	expect(JSON.stringify(held[0])).not.toContain("Session goal:");
+	expect(firstSystem(held[0]!)).toBe("");
+
+	pauseGoal(id, false);
+	const resumed = await turn(id, "question after resume", []);
+	expect(firstSystem(resumed[0]!)).toBe("Session goal: Hold this");
+	expect(JSON.stringify(resumed[0])).toContain("Session goal: Hold this");
+});
+
+test("a paused goal stays absent from every round of a tool turn", async () => {
+	const id = create("/work", "paused rounds").id;
+	setGoal(id, "Not on the wire");
+	pauseGoal(id, true);
+	const sent = await turn(id, "check", [], { tool: true });
+	expect(sent.length).toBeGreaterThanOrEqual(2);
+	for (const body of sent) expect(JSON.stringify(body)).not.toContain("Session goal:");
 });

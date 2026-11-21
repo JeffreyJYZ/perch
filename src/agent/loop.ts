@@ -90,6 +90,14 @@ export class AgentLoop {
 		return this.#queue.remove(session, at);
 	}
 
+	queueMove(session: string, from: unknown, to: unknown): QueueItem[] {
+		return this.#queue.move(session, from, to);
+	}
+
+	queueSteer(session: string, at: unknown): QueueItem[] {
+		return this.#queue.steer(session, at);
+	}
+
 	private start(args: PromptArgs): void {
 		const { bus } = this.deps;
 		const controller = new AbortController();

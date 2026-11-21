@@ -28,7 +28,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 
 - Land on a home panel when sessions exist but none is open: a short recent-sessions list with New session and Open folder actions. Onboarding takes its place when there are no sessions yet.
 - Start a session in a folder you pick, then rename, delete, move to another worktree, or fork it at a chosen message.
-- Keep several sessions open in a tab strip; activate a tab by number, close one, and reopen the last closed tab.
+- Keep several sessions open in a tab strip; activate a tab by number, close one, reopen the last closed tab, close the others or one side from the `⋯` menu, and reorder by drag or Alt+Shift+Left/Right.
 - See sessions grouped by worktree in the rail when more than one project is present. Each group is a collapsible folder with a session count, and rail search crosses group boundaries.
 - Cycle to the next or previous session, jump to the next one with unread events, or travel back and forward through the sessions you visited.
 - Search sessions from the rail and see which ones have unread events; unread is cleared when you open a session.
@@ -38,11 +38,11 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 ### Composer
 
 - Send a prompt with Enter and add a newline with Shift+Enter; while a turn runs, Enter queues the next prompt instead of sending it immediately. Move the caret to the end of the input from anywhere with mod+l.
-- Queued prompts collect in a strip above the composer, each with a remove button. The strip never holds a draft and never cancels a turn.
+- Queued prompts collect in a strip above the composer, each with remove, move up/down and Steer controls. The strip never holds a draft and never cancels a turn.
 - Attach images with the file button or by drag-and-drop, remove them from chips before sending, and get a refusal when the chosen model cannot see images.
 - Open the slash command list with a leading `/`: compact, undo, redo, diff, rename, delete, import, ask. `/ask <question>` returns one side completion as a note and never enters the session log.
 - Cancel a running turn, or press Escape to clear a draft and then cancel.
-- Set a session goal in the line above the composer, with Edit and Clear controls. The goal lives in the session's metadata and the line is hidden when no goal is set.
+- Set a session goal in the line above the composer, with Edit, Pause/Resume and Clear controls. The goal lives in the session's metadata and the line is hidden when no goal is set; a paused goal sends no system line.
 - Read the model's todo list from the small `N/M todos` pill above the composer. Click it to expand a read-only list; it re-reads on idle and on session open.
 - See background work at a glance: `1 job` and `2 scheduled` chips sit above the composer when there is any, and a click opens the dock those counts come from.
 

@@ -59,9 +59,11 @@ export async function promptCommand(args: Args, deps: PromptDeps): Promise<true 
 	return result.queued ? result : true;
 }
 
-/** List or remove a session's queued prompts. Removal answers with the redrawn items. */
+/** List or edit a session's queued prompts. Every mutation answers with the redrawn items. */
 export function queueCommand(args: Args, deps: PromptDeps): { ok: true; items: QueueItem[] } {
 	const id = text(args, "id");
 	if (args.op === "remove") return { ok: true, items: deps.loop.queueRemove(id, args.at) };
+	if (args.op === "move") return { ok: true, items: deps.loop.queueMove(id, args.from, args.to) };
+	if (args.op === "steer") return { ok: true, items: deps.loop.queueSteer(id, args.at) };
 	return { ok: true, items: deps.loop.queueItems(id) };
 }

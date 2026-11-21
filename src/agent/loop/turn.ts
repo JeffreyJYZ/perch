@@ -107,14 +107,16 @@ export async function runTurn(deps: TurnDeps): Promise<void> {
 		}
 	}
 
-	// The goal is a system line on every request. Added after compaction so a fold
-	// rewrites history but never this line, and unshifted so it is the first system
-	// message even when the fold inserted its own summary. Referenced sessions ride
-	// on the same boundary: the fold can rewrite history, never this line either.
+	// The goal is a system line on every request while it is not paused. Added after
+	// compaction so a fold rewrites history but never this line, and unshifted so it
+	// is the first system message even when the fold inserted its own summary. A
+	// paused goal is deliberately omitted entirely — no line, not an empty one.
+	// Referenced sessions ride on the same boundary: the fold can rewrite history,
+	// never this line either.
 	const refs = deps.references ?? [];
 	if (refs.length) messages.unshift({ role: "system", content: referenceLine(refs) });
 	const goal = readGoal(deps.session);
-	if (goal) messages.unshift({ role: "system", content: `Session goal: ${goal}` });
+	if (goal && !goal.paused) messages.unshift({ role: "system", content: `Session goal: ${goal.text}` });
 
 	let finished = false;
 	const finish = (cancelled: boolean): void => {

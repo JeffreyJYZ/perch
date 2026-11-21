@@ -140,7 +140,7 @@ or missing row.
 | Home | `home-host` draws Recent sessions (up to 8 with relative times) and New session/Open folder controls when no session is active; no projects, recently closed or time groups | partial | `public/ui/home.js` |
 | Session search on home | `sidebar-search.js` filters session titles, worktrees and ids; no home field | partial | `public/ui/home.js` |
 | Add project | `worktree.pick` on New session; no project records | partial | `public/ui/sidebar.js` |
-| Session tabs | `tabs.js` strip above the transcript: add, close, activate by index; no drag reorder or close others/right/left/below | partial | `public/ui/tabs.js` |
+| Session tabs | Strip above the transcript: add, close, close others/right/left/below, drag reorder and Alt+Shift+arrows, recently closed | present | `public/ui/tabs.js` |
 | Previous/next session | `keys.js` cycles via `mod+]` and `mod+[` | present | — |
 | Previous/next unread session | nextUnread mod+shift+] and previousUnread mod+shift+[ , wrapping, skip read | present | `public/ui/keys.js` |
 | Recently closed tabs | `tab.reopen` on `mod+shift+t`, stack in `sessionStorage`; no hold-key menu | present | — |
@@ -184,7 +184,7 @@ or missing row.
 | Attachments | `attach.js`, picker and drag-drop with chips | present | — |
 | Slash commands | `command-list.js`, eight names, literal filter | present | — |
 | Mode toggle | No shell mode | missing | `public/ui/composer.js` |
-| Queue and steer | `queue-strip.js` lists and removes queued prompts; running sends use `delivery: "queue"`; no reorder, undo or steer control | partial | `public/ui/composer.js` |
+| Queue and steer | `queue-strip.js` lists, removes, reorders (move) and steers queued prompts; no undo of a removed prompt | partial | `public/ui/queue-strip.js` |
 | Todos pill | `todo-pill.js` shows `2/5 todos` above the input with a read-only popover of status glyphs, read from `todo.list` on idle and session open | present | — |
 | Model selection | Favorites and last three chosen above the full model.list; star toggles without selecting | present | `public/ui/model-picker.js` |
 | Model variant cycle | No variant handling | missing | `public/ui/composer.js` |
@@ -219,7 +219,7 @@ or missing row.
 | Session details | Details dialog: id, worktree, branch, model, stats totals, first/last, copy buttons | present | `public/ui/session-details.js` |
 | Sources pane | SOURCES rail tab lists paths touched by the active session's tools and opens them in the Files viewer | present | — |
 | Side question | `/ask <question>` calls the `ask` handler and draws `$ ` plus the answer as a note | present | — |
-| Goal | `goal-line.js` edits and clears a goal stored in session meta and sent as a system line; no pause or resume control | partial | `public/ui/goal-line.js` |
+| Goal | `goal-line.js` edits, clears, pauses and resumes a goal; a paused goal sends no system line | present | `public/ui/goal-line.js` |
 | Debug bar | `mod+shift+d` opens `debug-bar.js`: log tail, level/source filters, Copy and Save… | present | — |
 | Office preview | blocked — no document renderers; the transcript renders Markdown only | blocked | `public/ui/transcript.js` |
 | Updater | blocked — no updater section in `crust.config.ts` and no update surface in crust/platform scope | blocked | `main.ts` |
@@ -244,8 +244,8 @@ or missing row.
 
 ## Counts
 
-- present: 50
-- partial: 39
+- present: 52
+- partial: 37
 - missing: 9
 - blocked: 8
 - total: 106

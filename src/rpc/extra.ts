@@ -29,8 +29,8 @@ import {
 import { importSession } from "../store/import.ts";
 import { readMeta } from "../store/session-files.ts";
 import * as unread from "../store/unread.ts";
-import * as goal from "../store/goal.ts";
 import { list as listProjects, save as saveProject } from "../store/projects.ts";
+import { goalCommand } from "./goal-command.ts";
 
 /** Command names whose handlers live in this module or in allHandlers, not the inline literal. */
 export type DelegatedCommands = Exclude<
@@ -173,21 +173,7 @@ export function extraCommands(
 			}
 			return { ok: true, items: todoList(worktree) };
 		},
-		"session.goal": (args) => {
-			const id = text(args, "id");
-			if (!id) throw new Error("session.goal needs a session id");
-			const op = text(args, "op");
-			if (op === "set") {
-				const value = text(args, "text").trim();
-				if (!value) throw new Error("goal text is empty");
-				return { ok: true, goal: goal.set(id, value) };
-			}
-			if (op === "clear") {
-				goal.clear(id);
-				return { ok: true, goal: null };
-			}
-			return { ok: true, goal: goal.get(id) ?? null };
-		},
+		"session.goal": (args) => goalCommand(args),
 		// The side question never emits an item or appends to the log; ask() owns the one call.
 		ask: (args) => ask({ id: text(args, "id"), text: text(args, "text"), wire }),
 		"about.get": () => aboutInfo(),

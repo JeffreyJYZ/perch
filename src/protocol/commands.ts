@@ -21,8 +21,11 @@
  *   is queued and answered with its one-based position, never refused. `@session:<id>` tokens in
  *   `text` resolve against the live session list into a reference line on the turn's requests;
  *   the transcript keeps the text exactly as typed and unknown ids are skipped
- * - `queue {id,op,at?}` → `{ok,items:[{text}]}` — `op` is `"list"` or `"remove"`; `remove` needs
- *   `at` and answers with the redrawn queue
+ * - `queue {id,op,at?,from?,to?}` → `{ok,items:[{text}]}` — `op` is `"list"`, `"remove"`, `"move"`
+ *   or `"steer"`. `remove`/`steer` need `at`; `move` needs `from` and `to`. Every change answers with
+ *   the redrawn queue. `move` refuses `queue.move needs two in-range indexes`; `steer` on an empty
+ *   queue refuses `queue.steer needs a queued prompt`. A steered entry moves to the front marked
+ *   `steer`, so the next turn boundary takes it first
  * - `cancel {id}` → `true`
  * - `poll {id,cursor}` → `Poll`
  * - `permission.answer {id,request,decision}` → `true`
@@ -51,8 +54,10 @@
  * - `schedule {op, id?, when?, prompt?, session?}` → `{ ok, entries }`, `{ ok, id }` or `{ ok: false, reason }`
  * - `unread.list` → `{ [id]: count }` — events after the seen cursor, per session
  * - `unread.seen {id}` → the cursor now marked seen
- * - `session.goal {id,op:"set"|"get"|"clear",text?}` → `{ ok, goal }` — goal in the session's
- *   meta file; `set` trims `text`, `clear` removes the key, `get` reads it back
+ * - `session.goal {id,op:"set"|"get"|"clear"|"pause"|"resume",text?}` → `{ ok, goal, paused }` —
+ *   goal in the session's meta file as `{ text, paused }`; an old string goal reads unpaused.
+ *   `set` trims `text` and clears paused, `clear` removes the key, `get` reads both back,
+ *   `pause`/`resume` flip the flag; a paused goal adds no system line to a turn
  * - `ask {id,text}` → `{ ok, text }` — one side completion with no history; the answer is a page
  *   note only, never a session item, so the next turn's request body carries none of it
  * - `todo.list {id}` → `{ ok, items }` — the model's todo map for the session's worktree; the

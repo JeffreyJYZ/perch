@@ -2,6 +2,7 @@
    light is the same cascade with [data-theme="light"] tokens. Single row, scrolls on overflow. */
 
 .tab-strip {
+  position: relative;
   display: flex;
   flex: none;
   align-items: stretch;
@@ -12,6 +13,7 @@
   border-block-end: 1px solid var(--line);
   scrollbar-width: none;
 }
+.tab-strip.has-menu { overflow: visible; }
 .tab-strip::-webkit-scrollbar { display: none; }
 
 .tab-strip .tab {
@@ -86,3 +88,56 @@
   visibility: visible;
 }
 .tab-more:hover { color: var(--text-base); }
+
+/* Reorder: the dragged tab lifts, and an inset accent line marks the drop slot. */
+.tab-strip .tab[draggable="true"] {
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.tab-strip .tab.dragging { cursor: grabbing; opacity: 0.45; }
+.tab-strip .tab.drop-before { box-shadow: inset 2px 0 var(--accent); }
+.tab-strip .tab.drop-after { box-shadow: inset -2px 0 var(--accent); }
+
+/* Strip overflow opens the close-group menu. Fixed so the strip's scroll box cannot clip it. */
+.tab-overflow {
+  flex: none;
+  align-self: center;
+  margin-inline-start: auto;
+  padding-inline: calc(8px * var(--scale));
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: calc(13px * var(--scale));
+  line-height: 1;
+  cursor: pointer;
+}
+.tab-overflow:hover,
+.tab-overflow[aria-expanded="true"] { color: var(--text-base); }
+
+.tab-menu {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  z-index: 20;
+  min-inline-size: calc(180px * var(--scale));
+  padding: calc(4px * var(--scale));
+  border: 1px solid var(--line);
+  background: var(--bg-active);
+}
+.tab-menu-item {
+  display: block;
+  inline-size: 100%;
+  padding: calc(5px * var(--scale)) calc(8px * var(--scale));
+  border: 0;
+  background: transparent;
+  color: var(--text-base);
+  font: inherit;
+  font-size: calc(12px * var(--scale));
+  text-align: start;
+  cursor: pointer;
+}
+.tab-menu-item:hover,
+.tab-menu-item:focus-visible { background: var(--bg-hover); }
+/* No motion to degrade: the drop marker and menu appear instantly, reduced motion needs no override. */
