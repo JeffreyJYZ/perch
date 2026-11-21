@@ -27,7 +27,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 ### Sessions
 
 - Start from onboarding with a draft session in the launch folder or one of three recent projects.
-- Land on a home panel when sessions exist but none is open: recent sessions capped at 8 under Today/Yesterday/Earlier, grouped by project name with its colour dot, a Recently closed list, New session and Open folder actions, and a search field that filters titles, worktrees and ids. Onboarding takes its place when there are no sessions yet.
+- Land on a home panel when sessions exist but none is open: recent sessions capped at 8 under Today/Yesterday/Earlier, grouped by project name with its colour dot, a Recently closed list, New session and Open folder actions, and a search field that filters titles, worktrees and ids. Onboarding takes its place when there are no sessions yet: the welcome starts at the content gutter with no empty session header, and the composer is visibly disabled until a session opens.
 - Start a session in a folder you pick, then rename, delete, move to another worktree, or fork it at a chosen message.
 - Keep several sessions open in a tab strip; activate a tab by number, close one, reopen the last closed tab, close the others or one side from the `⋯` menu, and reorder by drag or Alt+Shift+Left/Right.
 - See sessions grouped by worktree in the rail when more than one project is present. Each group is a collapsible folder with a session count, and rail search crosses group boundaries.
@@ -47,7 +47,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 - Set a session goal in the line above the composer, with Edit, Pause/Resume and Clear controls. The goal lives in the session's metadata and the line is hidden when no goal is set; a paused goal sends no system line.
 - Read the model's todo list from the small `N/M todos` pill above the composer. Click it to expand a read-only list; it re-reads on idle and on session open.
 - See background work at a glance: `1 job` and `2 scheduled` chips sit above the composer when there is any, and a click opens the dock those counts come from.
-- Switch Build/Plan at the head of the composer. Plan is enforced where tools run: write, edit, patch, shell and execute are refused with a result the model reads, while read-only tools keep working. The choice persists in settings.
+- Switch Build/Plan at the head of the composer, or cycle it with mod+. from anywhere. Plan is enforced where tools run: write, edit, patch, shell and execute are refused with a result the model reads, while read-only tools keep working. The choice persists in settings.
 
 ### Tools
 
@@ -109,6 +109,7 @@ Default chords below are the values in `public/ui/keymap.js`, which re-exports i
 | Settings | mod+, | Keymap default |
 | Search | mod+f | Keymap default; opens the in-transcript search bar |
 | New session | mod+t | Keymap default; opens the folder picker |
+| Cycle Build/Plan | mod+. | Keymap default; flips the mode, saves it, and affects the next tool call |
 | Next session | mod+] | Keymap default |
 | Previous session | mod+[ | Keymap default |
 | Next unread session | mod+shift+] | Keymap default |

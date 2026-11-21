@@ -34,7 +34,10 @@ function harness(settings = { mode: "build" }) {
 		},
 	};
 	const ui = mount(foot, ctx);
-	return { ui, foot, saved, state };
+	return {
+		ui, foot, saved, state,
+		emit() { for (const fn of listeners) fn(["settings"]); },
+	};
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -95,6 +98,20 @@ test("a refused save goes back to the mode still on disk", async () => {
 	expect(ui.buttons[1].getAttribute("aria-pressed")).toBe("true"); // optimistic
 	await settle();
 	expect(ui.buttons[0].getAttribute("aria-pressed")).toBe("true"); // reverted
+	expect(ui.hint.hidden).toBe(true);
+});
+
+test("the control follows a settings view applied by the palette or chord", () => {
+	const { ui, saved, state, emit } = harness();
+	state.settings = { ...state.settings, mode: "plan" };
+	emit();
+	expect(ui.buttons[1].getAttribute("aria-pressed")).toBe("true");
+	expect(ui.hint.hidden).toBe(false);
+	expect(ui.mode()).toBe("plan");
+	expect(saved).toEqual([]); // the cycle saved once; the control saved nothing twice
+	state.settings = { ...state.settings, mode: "build" };
+	emit();
+	expect(ui.buttons[0].getAttribute("aria-pressed")).toBe("true");
 	expect(ui.hint.hidden).toBe(true);
 });
 

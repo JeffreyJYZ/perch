@@ -152,6 +152,19 @@ test("Unbind writes an explicit null and leaves the action answerless", () => {
 	}
 });
 
+test("the keybinds list carries the composer cycle chord", () => {
+	const h = harness();
+	try {
+		expect(BINDABLE).toContain("cycleMode");
+		const field = findByAria(h.pane.element, "cycleMode");
+		expect(field).not.toBeNull();
+		expect(field.placeholder).toBe("mod+.");
+		expect(resolve(cmd("."))).toBe("cycleMode");
+	} finally {
+		h.restore();
+	}
+});
+
 test("Reset all clears the saved table and restores every default", () => {
 	const h = harness();
 	try {

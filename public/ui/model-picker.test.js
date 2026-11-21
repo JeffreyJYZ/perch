@@ -40,8 +40,9 @@ test("a refused call draws the backend sentence verbatim, never 'no models'", as
 	const h = await harness(new Error("provider key is not set"));
 	try {
 		await h.open();
-		const line = find(h.host, "pick-error");
-		expect(textOf(line)).toBe("model.list refused: provider key is not set");
+		const refusal = "model.list refused: provider key is not set";
+		expect(textOf(find(h.host, "pick-status-text"))).toBe(refusal);
+		expect(find(h.host, "pick-error")).toBeTruthy();
 		expect(h.picker.rows()).toHaveLength(0);
 		expect(textOf(h.host)).not.toContain("no models");
 	} finally {
@@ -56,7 +57,7 @@ test("a refusal is also handed to the settings pane line", async () => {
 		h.ctx.settingsNote = (text) => pane.push(text);
 		await h.open();
 		expect(pane).toEqual(["model.list refused: provider key is not set"]);
-		expect(textOf(find(h.host, "pick-error"))).toBe(pane[0]);
+		expect(textOf(find(h.host, "pick-status-text"))).toBe(pane[0]);
 	} finally {
 		h.restore();
 	}

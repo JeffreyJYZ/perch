@@ -32,7 +32,7 @@ function el(tag, id, cls, text) {
  * is reachable and names the action that opens a session.
  */
 export function setDisabled(parts, disabled) {
-	const { form, ta, pick, hint } = parts;
+	const { form, ta, pick, send, hint } = parts;
 	if (!ta) return;
 	ta.disabled = disabled;
 	ta.placeholder = disabled ? DISABLED_PLACEHOLDER : PLACEHOLDER;
@@ -41,6 +41,10 @@ export function setDisabled(parts, disabled) {
 		else form.classList.remove("composer-off");
 	}
 	if (pick) pick.disabled = disabled;
+	if (send?.classList) {
+		if (disabled) send.classList.add("is-disabled");
+		else send.classList.remove("is-disabled");
+	}
 	if (!hint) return;
 	if (disabled) {
 		hint.setAttribute("tabindex", "0");

@@ -85,6 +85,13 @@ test("three steps are present in order", () => {
 	expect(all(h.root, "home-empty-index").map(textOf)).toEqual(["01", "02", "03"]);
 });
 
+test("step 02 points at the real model controls", () => {
+	const h = harness();
+	const texts = all(h.root, "home-empty-text").map(textOf);
+	expect(texts[1]).toBe("use Settings → Model → Choose…, or the palette's Model command");
+	expect(texts[1]).not.toContain("session title");
+});
+
 test("one primary action and one quieter text action", () => {
 	const h = harness({ keyStored: true });
 	expect(find(h.root, "home-empty-primary").textContent).toBe("New session");

@@ -15,6 +15,12 @@ export function setBanner(text) {
 }
 
 export function mountStatus(ctx) {
+	// Home is a real state, not a styling guess: no active session means the
+	// "No session / IDLE" strip is an announcement of absence. Hide it there.
+	function drawHome() {
+		const app = byId("app");
+		if (app) app.dataset.home = String((ctx.state?.get?.("activeId") ?? null) == null);
+	}
 	ctx.subscribe((keys) => {
 		if (keysInclude(keys, "streamLine")) {
 			const line = byId("stream-line");
@@ -37,6 +43,7 @@ export function mountStatus(ctx) {
 			}
 		}
 		if (keysInclude(keys, "activeId") || keysInclude(keys, "sessions")) {
+			drawHome();
 			const meta = (ctx.state.get("sessions") ?? []).find(
 				(session) => session.id === ctx.state.get("activeId"),
 			);
@@ -48,4 +55,5 @@ export function mountStatus(ctx) {
 			if (sub) sub.textContent = meta ? [meta.model, meta.worktree].filter(Boolean).join(" · ") : "";
 		}
 	});
+	drawHome();
 }

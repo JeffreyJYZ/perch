@@ -95,8 +95,8 @@ export function mount(root, ctx) {
 	mountMcp(form, ctx);
 	mountSkills(form, ctx);
 	form.append(about.element); // About stays the last section in the pane.
-	mountIndex(form); // derived from the sections now present; safe on rebuild
 	root.append(form);
+	mountIndex(form); // derived from the sections now present; safe on rebuild
 	guard.attach(form, note);
 
 	function render() {

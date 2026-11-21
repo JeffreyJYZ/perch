@@ -23,6 +23,9 @@
 	position: relative;
 }
 
+/* Home hides the "No session / IDLE" strip; the welcome owns the top gutter. */
+.app[data-home="true"] .main-head { display: none; }
+
 .main-head {
 	display: flex;
 	align-items: flex-start;

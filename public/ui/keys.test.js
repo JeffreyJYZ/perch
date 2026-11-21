@@ -49,6 +49,12 @@ test("with no saved table the page still answers today's chords", () => {
 	expect(h.calls.commands).toEqual(["settings.open"]);
 });
 
+test("mod+. cycles the agent through the commander", () => {
+	const h = harness(undefined);
+	h.fire(".", { metaKey: true });
+	expect(h.calls.commands).toEqual(["mode.cycle"]);
+});
+
 test("detaching removes the listener", () => {
 	const h = harness(undefined);
 	h.detach();

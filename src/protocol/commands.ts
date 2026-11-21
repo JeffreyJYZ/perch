@@ -46,6 +46,10 @@
  *   count; an unknown name refuses `mcp.retry needs a configured server` before any reconcile
  * - `ui.state` → `{ fontSize, theme, pending }` — the settings tick and the menu mailbox in one answer
  * - `settings.save {baseUrl,model,theme,apiKey?,keybinds?,variant?}` → `Settings`
+ * - `mode.cycle` → `Settings` — flips the one stored mode between build and plan through the
+ *   settings-save path the composer uses, then answers the saved view. It never cancels a turn:
+ *   a call already in flight keeps the mode its round started with, and the next round reads the
+ *   new one. The Plan refusal a tool call draws is the loop's tool result, not a page note
  * - `model.list` → `ModelInfo[]`
  * - `worktree.pick` → `{ path: string | null }` — the native folder picker
  * - `worktree.recent` → `{ ok, entries: [{ worktree, title, at }] }` — one entry per unique
@@ -134,6 +138,7 @@ export const COMMANDS = [
 	"settings.get",
 	"ui.state",
 	"settings.save",
+	"mode.cycle",
 	"about.get",
 	"config.reload",
 	"mcp.retry",

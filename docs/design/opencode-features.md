@@ -171,7 +171,7 @@ or missing row.
 | Session reference | @session:<id> in a prompt reaches the model as one system line; the transcript keeps the typed text | present | `public/ui/palette.js` |
 | Permission dock | `approval.js`, keys 1, 2, 3 and Escape | present | — |
 | Question dock | Agent asks through the ask tool; dock above the composer with option buttons or a free answer, one answer per question | present | `public/ui/question-dock.js` |
-| Elicitation dock | No elicitation renderer | missing | `public/ui/question-dock.js` |
+| Elicitation dock | out-of-scope — the MCP client runs tools only and accepts no server-initiated requests, so there is no elicitation to render; agent questions use their own dock | `public/ui/question-dock.js` |
 | Web search dialog | Web search endpoint setting, resolved per call | present | `public/ui/web-search-field.js` |
 | Timeline search | `search.js`, literal find, `mod+f`, previous/next match | present | — |
 | Quote and comment | Quote inserts the `> ` block, then an optional comment lands after a blank line; Enter submits, Escape keeps the quote alone | present | `public/ui/quote-comment.js` |
@@ -179,7 +179,7 @@ or missing row.
 | Turn diffs | Review rows, `/diff` and the side pane all show changed files through one diff renderer | present | `public/ui/review-pane.js` |
 | Background activity chips | Chips above the composer read the panels' drawn heads (`1 job`, `2 scheduled`); a chip toggles the dock | present | `public/ui/activity-chips.js` |
 | Usage limit tray | LIMITS tray from provider rate-limit headers, text values, low-remaining warning at 10%; hidden when absent | present | `public/ui/limit-tray.js` |
-| Quota dialogs | No allowance or quota dialog | missing | `public/ui/settings.js` |
+| Quota dialogs | out-of-scope — perch has no plan, allowance or reset, so a quota dialog would show numbers nothing supplies; real rate-limit headers already draw in the limit tray | `public/ui/limit-tray.js` |
 | Prompt composer | `composer.js`, Enter sends, Shift+Enter newline, Escape clears or cancels | present | — |
 | Attachments | `attach.js`, picker and drag-drop with chips | present | — |
 | Slash commands | `command-list.js`, eight names, literal filter | present | — |
@@ -188,7 +188,7 @@ or missing row.
 | Todos pill | `todo-pill.js` shows `2/5 todos` above the input with a read-only popover of status glyphs, read from `todo.list` on idle and session open | present | — |
 | Model selection | Favorites and last three chosen above the full model.list; star toggles without selecting | present | `public/ui/model-picker.js` |
 | Model variant cycle | `LOW / MEDIUM / HIGH` beside the current model in the picker; saved through `settings.save` and sent as `reasoning.effort` to OpenRouter only, absent by default | present | `public/ui/model-variant.js` |
-| Agent cycle | No agent list or cycle command | missing | `src/protocol/commands.ts` |
+| Agent cycle | `mode.cycle` flips the shipped Build/Plan pair through settings.save; reachable from the palette and the free `mod+.` chord listed in keybinds, and the composer control redraws from the same saved view. A running turn is never cancelled | present | — |
 | Connect provider | Base URL with an OpenRouter/OpenAI/Ollama/LM Studio/Custom catalogue, write-only key, Check | present | `public/ui/provider-pane.js` |
 | View usage | Clicking the meter opens a native dialog: last turn, session stats and the context pane; no allowance, quota, budget or reset row exists | present | `public/ui/usage-dialog.js` |
 | Voice call | blocked — crust 0.2.5 microphone is bundle-only and this app has no capture UI yet | blocked | `public/ui/voice.js` |
@@ -208,7 +208,7 @@ or missing row.
 | Models settings | Per-model enable list (`enabledModels: string[] | null`, null = all); a disabled id stays reachable by typing it | present | `public/ui/settings-models.js` |
 | Extensions | MCP pane plus a Skills section listing discovered skills and roots; no plugin host | out-of-scope | `public/ui/settings-skills.js` |
 | Servers | MCP connections with Enable/Disable, Retry and Remove, a loopback server toggle, and a web-search endpoint the search tool uses | present | `public/ui/mcp-pane.js` |
-| Experimental | No experiment flags | missing | `public/ui/settings.js` |
+| Experimental | out-of-scope — no experiment-flag system exists; every Settings toggle is a supported, tested setting rather than a hidden flag | `public/ui/settings.js` |
 | Timeline detail | Width presets plus a 32-72rem custom value, Canvas/Raised background, Comfortable/Compact density, applied live | present | `public/ui/settings-timeline.js` |
 | About | Name, version, id, crust version, model, data dir and log path, contributors, third-party notices (crust licence read from the package) and the repository licence state | present | `public/ui/about-pane.js` |
 | Review pane | 240px side pane: changed files, expandable diffs, per-file comments, Create Git repo behind a confirm | present | `public/ui/review-pane.js` |
@@ -235,7 +235,7 @@ or missing row.
 | Help menu | Keyboard Shortcuts, About perch, Documentation and Open logs folder | present | `src/menu-tree.ts` |
 | Zoom and fullscreen | Page zoom 50-200 via Cmd+=/-/0 and Ctrl+wheel (real zoom, not font size), plus window fullscreen | present | `public/ui/page-zoom.js` |
 | First-launch onboarding | Steps plus Start a draft session and three recent projects; an empty list falls back to the real launch folder from about.get | present | `public/ui/onboarding.js` |
-| Migration status | No migration reporting | missing | `main.ts` |
+| Migration status | out-of-scope — one on-disk format has shipped, so there is no prior store to migrate or report | `src/store/settings.ts` |
 | Deep links | `perch` scheme in `crust.config.ts`, `parsePerchLink` in `src/deeplink.ts` and query targets in `public/ui/deeplink.js`; OS delivery needs a built bundle | present | — |
 | Notifications and toasts | Banner, control notes, hidden-window OS notices, and done/failure/approval tones with their own settings | present | `public/ui/notify-ui.js` |
 | Server connect and auth | Loopback server with a bearer token, a perch://connect pairing link, Copy and Open; no QR or sign-in because there is no second-device service | out-of-scope | `public/ui/pairing-link.js` |
@@ -244,9 +244,9 @@ or missing row.
 
 ## Counts
 
-- present: 91
-- out-of-scope: 5
-- missing: 5
+- present: 92
+- out-of-scope: 9
+- missing: 0
 - blocked: 5
 - total: 106
 
@@ -259,14 +259,15 @@ counted by a reference row is left out, even where this app's version is richer.
 - Loopback HTTP server — off by default; the `Loopback server` checkbox in Settings binds 127.0.0.1 on a random port from the next launch and answers session, prompt and poll requests under a bearer token; `public/ui/server-field.js`, `src/server/api.ts`, `src/server/routes.ts`.
 - Server token file — `server.json` in the app data dir holds the bearer token and bound port at mode 0600 so a local client can find the server, and is removed when the server stops; `src/server/token.ts`.
 - Transcript content copy — Copy buttons on each message, fenced code block and tool card copy that item's text to the clipboard; `public/ui/transcript-actions.js`.
+- Settings section index — a sticky index derived from the sections that actually exist, 180px at desktop and a chip strip below 720px, with scroll tracking, `aria-current`, reduced-motion-aware scrolling and focus moved to the heading; `public/ui/settings-index.js`.
 
-reference rows 106 · present 91 · out-of-scope 5 · extras 4
+reference rows 106 · present 92 · out-of-scope 9 · extras 5
 
 
 ## Out of scope, with the evidence
 
-Ten rows are not going to be built, and each one names the system it would need. Five were partials
-before this list existed; five were never started. Nothing here is waiting on polish.
+Nine rows are not going to be built, and each one names the system it would need. Five were partials
+before this list existed; four were never started. Nothing here is waiting on polish.
 
 **Partial surfaces, now closed as out of scope**
 
@@ -291,7 +292,5 @@ before this list existed; five were never started. Nothing here is waiting on po
   numbers nothing supplies. View usage is the token view instead (`public/ui/usage-dialog.js`): the last
   turn, `session.stats` and the context pane, with a row omitted whenever its field is absent. The limit
   tray still draws only rate-limit headers that actually arrived (`public/ui/limit-tray.js`).
-- **Mode toggle / Agent cycle** — this app has no agent registry or mode state; `COMMANDS` has no agent
-  entry and the prompt carries no mode.
 - **Experimental** — no experiment-flag system exists to expose.
 - **Migration status** — this is the first shipped release; there is no prior store to migrate.

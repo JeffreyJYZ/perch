@@ -23,9 +23,14 @@
 	top: 56px;
 	align-self: start;
 	max-height: calc(100vh - 72px);
-	overflow-y: auto;
+	overflow: visible;
 	overscroll-behavior: contain;
 	padding-right: 8px;
+}
+
+/* Only a genuinely overfull rail scrolls; a short list shows no stray scrollbar. */
+.settings-index.is-overflowing {
+	overflow-y: auto;
 	scrollbar-width: thin;
 }
 

@@ -83,7 +83,7 @@ export function mount(root, ctx) {
 		drawChips();
 		grow(ta);
 		const off = sessionId() == null;
-		setDisabled({ form, ta, pick, hint }, off);
+		setDisabled({ form, ta, pick, send, hint }, off);
 		if (off || waiting()) commands.close();
 		// Running is not a refusal: the button stays Send and queues the next prompt.
 		send.disabled =

@@ -91,6 +91,14 @@ button.composer-send {
 	cursor: pointer;
 }
 .composer-send:disabled { opacity: 0.5; cursor: default; }
+/* No session: Send takes the same muted tone as Attach, never a lit button. */
+.composer-send.is-disabled {
+	background: var(--bg-layer);
+	box-shadow: inset 0 0 0 1px var(--line);
+	color: var(--text-faint);
+	opacity: 0.5;
+	cursor: not-allowed;
+}
 .composer.dragging {
 	outline: 1px dashed var(--accent);
 	outline-offset: 0;

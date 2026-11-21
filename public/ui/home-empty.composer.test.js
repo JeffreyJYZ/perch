@@ -57,7 +57,9 @@ test("no session: the field says so and Send is disabled", () => {
 	const input = find(h.root, "composer-input");
 	expect(input.disabled).toBe(true);
 	expect(input.placeholder).toBe(DISABLED_PLACEHOLDER);
-	expect(find(h.root, "composer-send").disabled).toBe(true);
+	const send = find(h.root, "composer-send");
+	expect(send.disabled).toBe(true);
+	expect(send.classList.contains("is-disabled")).toBe(true);
 	expect(find(h.root, "composer").classList.contains("composer-off")).toBe(true);
 });
 
@@ -77,6 +79,14 @@ test("a submit with no session sends nothing and writes no error note", () => {
 	expect(textOf(find(h.root, "control-note"))).toBe("");
 });
 
+test("disabled Send cannot fire even when a click reaches it", () => {
+	const h = harness(null);
+	find(h.root, "composer-input").value = "hello";
+	find(h.root, "composer-send").click();
+	expect(h.sent).toEqual([]);
+	expect(textOf(find(h.root, "control-note"))).toBe("");
+});
+
 test("Escape and / do nothing while disabled", () => {
 	const h = harness(null);
 	const input = find(h.root, "composer-input");
@@ -89,12 +99,19 @@ test("Escape and / do nothing while disabled", () => {
 	expect(textOf(find(h.root, "control-note"))).toBe("");
 });
 
+test("the disabled Send takes the muted tonal class from stylesheet", async () => {
+	const css = await Bun.file(new URL("./composer.css", import.meta.url)).text();
+	expect(css).toContain(".composer-send.is-disabled {");
+	expect(css).toContain("background: var(--bg-layer)");
+});
+
 test("opening a session enables the composer and restores its normal copy", () => {
 	const h = harness(null);
 	h.setActive("s1");
 	const input = find(h.root, "composer-input");
 	expect(input.disabled).toBe(false);
 	expect(input.placeholder).toBe(PLACEHOLDER);
+	expect(find(h.root, "composer-send").classList.contains("is-disabled")).toBe(false);
 	expect(find(h.root, "composer-hint").textContent).toBe(
 		"Enter send · Shift+Enter newline · / commands",
 	);

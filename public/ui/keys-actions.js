@@ -115,6 +115,10 @@ export function dispatch(action, event, ctx, controls) {
 			event.preventDefault?.();
 			focusComposer(controls);
 			break;
+		case "cycleMode":
+			event.preventDefault?.();
+			ctx.command?.("mode.cycle");
+			break;
 		case "historyBack":
 			event.preventDefault?.();
 			controls?.history?.back?.();

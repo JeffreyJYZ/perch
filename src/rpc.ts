@@ -16,6 +16,7 @@ import { createToolRegistry } from "./agent/tools/index.ts";
 import type { ToolExecutor } from "./agent/tools/types.ts";
 import { COMMANDS, type Decision } from "./protocol.ts";
 import { createDispatch } from "./rpc/dispatch.ts";
+import { modeCycleCommand } from "./rpc/mode-cycle.ts";
 import { defaultWire } from "./rpc/wire.ts";
 import { settingsPatchOf } from "./rpc/settings-patch.ts";
 import { uiState } from "./ui-state.ts";
@@ -126,6 +127,7 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 		},
 		"settings.get": () => settingsView(),
 		"ui.state": uiState,
+		"mode.cycle": () => modeCycleCommand(),
 		"settings.save": (args) => {
 			const patch = settingsPatchOf(args);
 			// Validate first: a bad entry must not disturb the stored server list.

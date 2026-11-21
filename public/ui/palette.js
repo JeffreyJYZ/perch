@@ -25,6 +25,8 @@ export const ACTIONS = Object.freeze([
 	{ label: "Toggle theme", command: "theme.toggle" },
 	{ label: "Reference session", insert: "reference" },
 	{ label: "Model", command: "model.pick" },
+	// Same command the mod+. chord calls; one settings view feeds the composer control.
+	{ label: "Cycle agent (Build / Plan)", command: "mode.cycle" },
 	{ label: "MCP servers", command: "mcp.open" },
 	{ label: "About", command: "settings.open", payload: { section: "about" } },
 	{ label: "Reload configuration", effect: "config.reload" },

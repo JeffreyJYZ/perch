@@ -4,7 +4,7 @@
 export const MODIFIERS = ["mod", "ctrl", "alt", "shift"];
 export const NAMED_KEYS = ["enter", "tab", "escape", "up", "down", "left", "right", "space"];
 /** Digits are tab-index chords (0 is reset); comma, brackets and backtick carry settings and the dock. */
-const PLAIN_KEYS = ",[]`0123456789";
+const PLAIN_KEYS = ",.[]`0123456789";
 
 export function plainKey(lower) {
   return lower.length === 1 && (/^[a-z]$/.test(lower) || PLAIN_KEYS.includes(lower));
@@ -62,7 +62,7 @@ export function keyOf(text) {
   if (NAMED_KEYS.includes(lower)) return lower;
   if (plainKey(lower)) return lower;
   throw new Error(
-    `${text} is not one key: a letter, a digit, a bracket, a comma, or one of ${NAMED_KEYS.join(", ")}`,
+    `${text} is not one key: a letter, a digit, a bracket, a comma, a period, or one of ${NAMED_KEYS.join(", ")}`,
   );
 }
 
@@ -98,6 +98,7 @@ export const BINDABLE = [
   "activateTab9",
   // moving through a conversation and a window history
   "focusInput",
+  "cycleMode", // composer agent cycle, beside the other composer chord
   "historyBack",
   "historyForward",
   "previousMessage",
@@ -132,6 +133,8 @@ const BASE_CHORDS = Object.freeze({
   activateTab8: "mod+8",
   activateTab9: "mod+9",
   focusInput: "mod+l",
+  // mod+. is free here and is the reference's agent-cycle chord; mod+, already opens Settings.
+  cycleMode: "mod+.",
   historyBack: "mod+alt+left",
   historyForward: "mod+alt+right",
   previousMessage: "alt+up",

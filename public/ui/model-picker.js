@@ -3,8 +3,9 @@
 // through settings.save; they render above the full list, which is never hidden.
 
 import { currentLabels, mountVariant } from "./model-variant.js";
+import { statusRow, PENDING_LINE, EMPTY_LINE } from "./model-picker-status.js";
+export { PENDING_LINE, EMPTY_LINE };
 
-export const EMPTY_LINE = "The provider lists no models for this key.";
 export const FAVORITE_LABEL = "Favorites";
 export const RECENT_LABEL = "Recent";
 export const RECENT_CAP = 3;
@@ -33,22 +34,14 @@ export function mount(host, ctx) {
 	list.setAttribute("role", "listbox");
 	list.setAttribute("aria-label", "Available models");
 	input.setAttribute("aria-controls", list.id);
-	const note = el("p", "pick-note");
-	note.setAttribute("role", "status");
-	note.hidden = true;
 	const variant = mountVariant(ctx, () => draw(), () => input.focus?.());
-	dialog.append(input, variant.row, list, note);
+	dialog.append(input, variant.row, list);
 	host.append(dialog);
 	host.hidden = true;
 
 	let entries = [], shown = [], favorites = [], recents = [], enabled = null;
-	let rowEls = [], entryOf = [], selected = 0, loaded = false;
+	let rowEls = [], entryOf = [], selected = 0, loaded = false, phase = "idle", failure = "";
 
-	function say(sentence) {
-		note.textContent = sentence ?? "";
-		note.hidden = !sentence;
-		note.className = sentence ? "pick-note pick-error" : "pick-note";
-	}
 	function ids(value) {
 		return Array.isArray(value) ? [...new Set(value.filter((id) => typeof id === "string" && id))] : [];
 	}
@@ -97,25 +90,29 @@ export function mount(host, ctx) {
 		}
 	}
 	function draw() {
-		const query = input.value.toLowerCase();
-		// With an empty query the picker lists only enabled models. Typing an id
-		// deliberately widens the search, so a disabled id is never unreachable.
-		shown = entries.filter(
-			(entry) => entry.id.toLowerCase().includes(query) && (query !== "" || enabled === null || enabled.includes(entry.id)),
-		);
+		// Status rows live in the list but never in rowEls: they are not options.
 		selected = 0;
 		rowEls = [];
 		entryOf = [];
 		const nodes = [];
-		if (!entries.length) nodes.push(el("div", "pick-note", EMPTY_LINE));
-		section(FAVORITE_LABEL, favorites, nodes);
-		section(RECENT_LABEL, recents.filter((id) => !favorites.includes(id)), nodes);
-		for (const entry of shown) row(entry, nodes);
+		if (phase === "pending") nodes.push(statusRow("pick-pending", PENDING_LINE));
+		else if (phase === "empty") nodes.push(statusRow("pick-empty", EMPTY_LINE));
+		else if (phase === "error") nodes.push(statusRow("pick-error", failure, () => void load()));
+		else {
+			const query = input.value.toLowerCase();
+			// With an empty query the picker lists only enabled models. Typing an id
+			// deliberately widens the search, so a disabled id is never unreachable.
+			shown = entries.filter(
+				(entry) => entry.id.toLowerCase().includes(query) && (query !== "" || enabled === null || enabled.includes(entry.id)),
+			);
+			section(FAVORITE_LABEL, favorites, nodes);
+			section(RECENT_LABEL, recents.filter((id) => !favorites.includes(id)), nodes);
+			for (const entry of shown) row(entry, nodes);
+		}
 		list.replaceChildren(...nodes);
 		mark();
 	}
 	async function load() {
-		say("");
 		if (!loaded) {
 			const settings = ctx.state.get("settings") ?? {};
 			favorites = ids(settings.favoriteModels);
@@ -125,16 +122,24 @@ export function mount(host, ctx) {
 		// Re-read on every open: a settings save can narrow the list during this session.
 		const current = ctx.state.get("settings") ?? {};
 		enabled = Array.isArray(current.enabledModels) ? current.enabledModels : null;
+		phase = "pending";
+		draw();
 		const models = await ctx.invoke("model.list", {}, {
 			quiet: true,
-			onFailure: (s) => { say(s); ctx.settingsNote?.(s); },
+			onFailure: (sentence) => {
+				failure = sentence;
+				phase = "error";
+				ctx.settingsNote?.(sentence);
+				draw();
+			},
 		});
-		if (models === undefined) return; // the refusal is already drawn above
+		if (phase === "error") return;
 		entries = Array.isArray(models)
 			? models
 					.filter((model) => model && typeof model.id === "string")
 					.map((model) => ({ id: model.id, current: model.id === ctx.state.get("settings")?.model }))
 			: [];
+		phase = entries.length ? "ready" : "empty";
 		draw();
 	}
 	function close() {

@@ -1,6 +1,6 @@
 // Keymap tests. No browser: a press is a plain event-like object, so these run with bun test.
 import { expect, test } from "bun:test";
-import { DEFAULT_CHORDS, format, parse, resolve, resolveTable } from "./keymap.js";
+import { BINDABLE, DEFAULT_CHORDS, format, parse, resolve, resolveTable } from "./keymap.js";
 
 const ev = (key, mods = {}) => ({
 	key,
@@ -94,6 +94,22 @@ test("one grammar reads a chord the way it writes it", () => {
 	}
 	expect(format(parse("shift+mod+K"))).toBe("mod+shift+k");
 	expect(format(parse("mod+Enter"))).toBe("mod+enter");
+});
+
+test("the agent cycle chord is bound once and only cycleMode answers it", () => {
+	expect(BINDABLE).toContain("cycleMode");
+	expect(DEFAULT_CHORDS.cycleMode).toBe("mod+.");
+	expect(format(parse("mod+."))).toBe("mod+.");
+	expect(resolve(cmd("."))).toBe("cycleMode");
+	const owners = Object.entries(DEFAULT_CHORDS)
+		.filter(([, chord]) => chord === "mod+.")
+		.map(([action]) => action);
+	expect(owners).toEqual(["cycleMode"]);
+	const bound = Object.values(DEFAULT_CHORDS).filter(Boolean);
+	expect(new Set(bound).size).toBe(bound.length); // no two actions share a default chord
+	const refusal = resolveTable({ search: "mod+." }).refusals[0];
+	expect(refusal).toContain("search");
+	expect(refusal).toContain("cycleMode");
 });
 
 test("text that is not a chord is refused in words", () => {

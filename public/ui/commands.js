@@ -1,6 +1,7 @@
 // ctx.command router. Every cross-module action passes through here; no lane
 // reaches into another lane's DOM or calls the bridge for a write directly.
-import { SLASH, unknown, answer, textOf, createHelpActions } from "./command-support.js";
+import { createHelpActions } from "./command-support.js";
+import { runSlash } from "./command-slash.js";
 import { createMenuNav } from "./menu-nav.js";
 
 export function createCommander({
@@ -10,6 +11,12 @@ export function createCommander({
 	const help = createHelpActions({ invoke, crust, warn });
 	// File/Go rows park actions the switch has no case for; one delegation, one implementation.
 	const menuNav = createMenuNav({ ctx, controls, openSession });
+	// One state write for every settings answer: the composer and the chord read this only.
+	const applySettings = (saved) => {
+		if (!saved) return;
+		ctx.state.set("settings", saved);
+		applyTheme(saved.theme);
+	};
 	const commander = async function command(name, payload = {}) {
 		const active = () => payload.id ?? ctx.state.get("activeId");
 		switch (name) {
@@ -90,11 +97,13 @@ export function createCommander({
 				return;
 			}
 			case "settings.save": {
-				const saved = await invoke("settings.save", payload);
-				if (saved) {
-					ctx.state.set("settings", saved);
-					applyTheme(saved.theme);
-				}
+				applySettings(await invoke("settings.save", payload));
+				return;
+			}
+			case "mode.cycle": {
+				// The palette row and the chord both land here; the saved view is the one
+				// state change the composer control listens to. No turn is cancelled.
+				applySettings(await invoke("mode.cycle", {}));
 				return;
 			}
 			case "settings.open":
@@ -120,72 +129,9 @@ export function createCommander({
 				await commander("settings.save", { theme: current === "light" ? "dark" : "light" });
 				return;
 			}
-			case "command.run": {
-				const raw = typeof payload.text === "string" ? payload.text.trim() : "";
-				const m = /^\/(\S+)(?:\s+([\s\S]*))?$/.exec(raw);
-				const name = m ? m[1] : raw;
-				const arg = m ? (m[2] ?? "").trim() : "";
-				if (!SLASH.includes(name)) {
-					answer(ctx, { text: unknown(name) });
-					return;
-				}
-				if (name === "import") {
-					// Import creates its own session, so it needs no active id. The one
-					// handler is the backend's session.import; its answer names the new id.
-					const result = await invoke("session.import", { path: arg });
-					if (result === undefined) return;
-					await refreshSessions();
-					answer(ctx, { text: `imported session "${result.id}"` });
-					return;
-				}
-				const id = active();
-				if (!id) {
-					answer(ctx, { text: `/${name} needs a session — open one first.` });
-					return;
-				}
-				// A side question draws one note and never enters the session log.
-				if (name === "ask") {
-					const result = await invoke("ask", { id, text: arg });
-					if (result === undefined) return;
-					answer(ctx, { text: `$ ${arg}\n${result.text ?? ""}` });
-					return;
-				}
-				if (name === "compact" || name === "undo" || name === "diff") {
-					const wire = name === "diff" && arg ? { id, path: arg } : { id };
-					const result = await invoke(name, wire);
-					// A thrown refusal is already drawn verbatim by invoke(); only the
-					// typed { ok:false, reason } answers need drawing here. The reason
-					// is the backend's own sentence — never wrapped or rephrased.
-					if (result === undefined) return;
-					if (result.ok === false) {
-						answer(ctx, { text: textOf(result.reason) });
-					} else if (name === "compact") {
-						answer(ctx, { text: textOf(result.text) });
-					} else if (name === "undo") {
-						answer(ctx, { text: textOf(result.note), paths: result.restored ?? [] });
-					} else {
-						answer(ctx, { text: result.truncated ? "diff truncated" : "", blocks: result.files ?? [] });
-					}
-					return;
-				}
-				if (name === "rename") {
-					const ok = await invoke("session.rename", { id, title: arg });
-					if (ok === undefined) return;
-					await refreshSessions();
-					answer(ctx, { text: `renamed session to "${arg}"` });
-					return;
-				}
-				const ok = await invoke("session.delete", { id });
-				if (ok === undefined) return;
-				controls.poll.clear(id);
-				ctx.state.set("sessions", (ctx.state.get("sessions") ?? []).filter((s) => s.id !== id));
-				if (ctx.state.get("activeId") === id) {
-					controls.poll.stop();
-					ctx.state.patch({ activeId: null, items: [], cursor: 0, turn: "idle" });
-				}
-				answer(ctx, { text: `deleted session "${id}"` });
+			case "command.run":
+				await runSlash({ ctx, invoke, payload, controls, refreshSessions });
 				return;
-			}
 			default:
 				if (menuNav(name, payload)) return;
 				if (help[name]) {

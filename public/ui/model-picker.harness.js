@@ -9,6 +9,9 @@ const { invoke } = await import("./app.js");
 globalThis.__PERCH_NO_BOOT__ = false;
 
 export async function harness(models, settings = { model: "z-ai/glm" }) {
+	// `models` may be a per-call function: a promise keeps model.list pending so a
+	// test can observe the pending row, and a later answer can resolve a Retry.
+	let calls = 0;
 	const savedDocument = globalThis.document;
 	const savedWindow = globalThis.window;
 	let doc;
@@ -34,8 +37,9 @@ export async function harness(models, settings = { model: "z-ai/glm" }) {
 				if (typeof command === "string") throw new Error(`app.${command}`);
 				wire.push([name, command ?? {}]);
 				if (name === "model.list") {
-					if (models instanceof Error) throw models;
-					return models;
+					const answer = typeof models === "function" ? models(calls++) : models;
+					if (answer instanceof Error) throw answer;
+					return answer;
 				}
 				return undefined;
 			},

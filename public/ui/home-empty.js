@@ -4,7 +4,7 @@
 
 export const STEPS = [
 	["01", "Choose a folder", "pick the folder a session works in"],
-	["02", "Pick a model", "the model row under the session title"],
+	["02", "Pick a model", "use Settings → Model → Choose…, or the palette's Model command"],
 	["03", "Send a prompt", "type and press Enter"],
 ];
 

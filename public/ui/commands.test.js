@@ -52,6 +52,15 @@ async function withDoc(fn) {
 	}
 }
 
+test("mode.cycle applies the backend's saved view to the one settings state", async () => {
+	await withDoc(async () => {
+		const h = harness({ "mode.cycle": { mode: "plan", theme: "dark" } });
+		await h.command("mode.cycle");
+		expect(h.calls).toEqual([{ name: "mode.cycle", args: {} }]);
+		expect(h.state.get("settings")).toEqual({ mode: "plan", theme: "dark" });
+	});
+});
+
 test("a command's note reaches the transcript", async () => {
 	await withDoc(async () => {
 		const h = harness({ compact: { ok: true, text: "Folded 3 earlier messages" } });

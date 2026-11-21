@@ -73,3 +73,32 @@
 }
 
 .pick-star[aria-pressed="true"] { color: var(--accent-text); }
+
+/* One status row while model.list is unresolved, empty, or refused. It sits inside
+   the list, so it uses the row's box but none of the selectable row behaviour. */
+.pick-status {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 28px;
+	padding: 3px 12px;
+	font-family: var(--mono);
+	font-size: calc(12px * var(--scale));
+	line-height: 1.5;
+	color: var(--text-muted);
+	cursor: default;
+}
+
+.pick-status.pick-error { color: var(--danger); }
+.pick-status:hover { background: none; }
+
+.pick-retry {
+	margin-left: auto;
+	padding: 2px 0;
+	border: 0;
+	background: none;
+	color: var(--danger);
+	font: calc(12px * var(--scale))/1.5 var(--mono);
+	text-decoration: underline;
+	cursor: pointer;
+}
