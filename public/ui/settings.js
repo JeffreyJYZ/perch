@@ -1,7 +1,8 @@
 // Settings. The API key is write-only: show only whether one is stored, never its value.
 import { mount as mountMcp } from "./mcp-pane.js";
 import { mount as mountKeybinds } from "./keybinds-pane.js";
-import { apply as applyTheme, fontRefusal, FONT_MAX, FONT_MIN } from "./theme.js";
+import { apply as applyTheme, DEFAULT_FONT, fontRefusal, FONT_MAX, FONT_MIN } from "./theme.js";
+import { mount as mountConnect } from "./connect-pane.js";
 import { serverField } from "./server-field.js";
 import { mountProvider } from "./provider-pane.js";
 import { mount as mountPermissions } from "./permissions-pane.js";
@@ -16,9 +17,6 @@ function msg(e) {
 export function mount(root, ctx) {
 	const form = document.createElement("form");
 	form.className = "settings";
-	const title = document.createElement("h2");
-	title.className = "label";
-	title.textContent = "Settings";
 
 	const provider = mountProvider(ctx, () => act({ apiKey: "" }, "Settings: clear key failed"));
 
@@ -60,6 +58,7 @@ export function mount(root, ctx) {
 	themeWrap.append(themeLabel, theme);
 
 	const server = serverField();
+	mountConnect(ctx, server.wrap, server.input);
 
 	const fontWrap = document.createElement("div");
 	fontWrap.className = "field";
@@ -91,7 +90,7 @@ export function mount(root, ctx) {
 	const keys = mountKeybinds(ctx);
 	keys.element.id = "section-keybinds";
 	const about = mountAbout(ctx);
-	form.append(title, provider.element, modelWrap, themeWrap, server.wrap, fontWrap, permissions.element, webSearch.element, keys.element, note, save);
+	form.append(provider.element, modelWrap, themeWrap, server.wrap, fontWrap, permissions.element, webSearch.element, keys.element, note, save);
 	mountMcp(form, ctx);
 	form.append(about.element); // About stays the last section in the pane.
 	root.append(form);
@@ -119,7 +118,10 @@ export function mount(root, ctx) {
 		if (document.activeElement !== modelInput) modelInput.value = s.model || "";
 		if (document.activeElement !== theme) theme.value = s.theme === "light" ? "light" : "dark";
 		if (document.activeElement !== server.input) server.input.checked = s.server === true;
-		if (document.activeElement !== font) font.value = s.fontSize == null ? "" : String(s.fontSize);
+		const size = Number(s.fontSize);
+		if (document.activeElement !== font) {
+			font.value = String(Number.isFinite(size) && size > 0 ? size : DEFAULT_FONT);
+		}
 		permissions.render(s);
 		webSearch.render(s);
 		// A Help menu row parks a section on the state bus; scroll once, then clear it so

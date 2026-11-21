@@ -17,7 +17,8 @@ import { forkSession, openWithSeq } from "../store/fork.ts";
 import { getDataDir } from "../store/paths.ts";
 import { list as listSessions } from "../store/session.ts";
 import { read as readSettings } from "../store/settings.ts";
-import { fileList, fileRead } from "./files.ts";
+import { fileCommands } from "./files-extra.ts";
+import { serverCommands } from "./server-extra.ts";
 import { sessionPeek } from "./session-peek.ts";
 import {
 	exportSession,
@@ -55,7 +56,7 @@ export type DelegatedCommands = Exclude<
 	| "config.reload"
 	| "worktree.recent"
 	| "worktree.branch"
-	| "worktree.checkout"
+	| "worktree.checkout" | "server.status" | "server.token"
 >;
 
 type Args = Record<string, unknown>;
@@ -154,8 +155,8 @@ export function extraCommands(
 		"worktree.branch": (args) => worktreeBranch(text(args, "id")),
 		"worktree.checkout": (args) =>
 			worktreeCheckout(text(args, "id"), text(args, "branch"), loop.running(text(args, "id"))),
-		"file.list": fileList,
-		"file.read": fileRead,
+		...fileCommands,
+		...serverCommands,
 		jobs: (args) => jobsCommand(args),
 		"unread.list": () => unread.all(),
 		"unread.seen": (args) => unread.markSeenTail(text(args, "id")),

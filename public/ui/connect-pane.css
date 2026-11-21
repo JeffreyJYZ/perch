@@ -1,0 +1,40 @@
+/* Live loopback-server state inside the toggle block. Loaded by settings-pane.css. */
+.connect-pane {
+	margin-top: 8px;
+}
+
+.connect-status {
+	color: var(--text-muted);
+}
+
+.connect-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 6px 0;
+	font-size: calc(11px * var(--scale));
+}
+
+.connect-token-path,
+.connect-token {
+	min-width: 0;
+	overflow-wrap: anywhere;
+	font-family: var(--mono);
+}
+
+.connect-controls {
+	display: flex;
+	gap: 6px;
+	margin: 8px 0 2px;
+}
+
+.connect-reveal,
+.connect-hide {
+	padding: 3px 9px;
+	font-size: calc(11px * var(--scale));
+	color: var(--accent-text);
+}
+
+.connect-line {
+	margin: 4px 0;
+}

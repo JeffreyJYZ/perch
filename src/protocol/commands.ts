@@ -55,6 +55,10 @@
  *   note only, never a session item, so the next turn's request body carries none of it
  * - `todo.list {id}` → `{ ok, items }` — the model's todo map for the session's worktree; the
  *   page reads this one list and never keeps a copy of its own
+ * - `server.status` → `{ ok, enabled, url?, tokenPath? }` — enabled when server.json exists;
+ *   the bearer token is never part of this answer
+ * - `server.token` → `{ ok, token }` — reads the 0600 token file; refuses `the server is not
+ *   running` when absent. Call it only when Reveal is pressed.
  */
 export const COMMANDS = [
 	"session.list",
@@ -96,6 +100,8 @@ export const COMMANDS = [
 	"session.goal",
 	"ask",
 	"todo.list",
+	"server.status",
+	"server.token",
 ] as const;
 
 /** The name the page passes to `window.crust.invoke`. */

@@ -5,8 +5,6 @@
 import { basename } from "node:path";
 import { app as defaultApp, type App } from "crust";
 import { forgetSnapshot } from "./agent/git/snapshot.ts";
-import { redo, restore } from "./agent/git/restore.ts";
-import { compactSession } from "./agent/loop/compact.ts";
 import { SessionBus } from "./agent/loop/events.ts";
 import { AgentLoop } from "./agent/loop.ts";
 import { listModels, streamChat, type Wire } from "./agent/provider.ts";
@@ -21,6 +19,7 @@ import { uiState } from "./ui-state.ts";
 import { diffCommand } from "./rpc/diff.ts";
 import { extraCommands, type DelegatedCommands } from "./rpc/extra.ts";
 import { promptCommand, queueCommand } from "./rpc/prompt.ts";
+import { repairCommands } from "./rpc/repair-extra.ts";
 import { configureScheduler, scheduleCommand } from "./rpc/schedule.ts";
 import { persistServers, settingsView, validateServers } from "./store/mcp-servers.ts";
 import * as sessions from "./store/session.ts";
@@ -167,21 +166,10 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 	const allHandlers = {
 		...handlers,
 		...extraCommands(loop, wire, mcp),
-		compact: (args: Args) =>
-			compactSession(text(args, "id"), {
-				open: sessions.open,
-				note: (id, text) => bus.emit(id, { type: "note", text }),
-			}),
-		undo: async (args: Args) => {
-			const id = text(args, "id");
-			if (!id) return { ok: false, reason: "undo needs a session id" };
-			return await restore(id, loop.running(id));
-		},
-		redo: async (args: Args) => {
-			const id = text(args, "id");
-			if (!id) return { ok: false, reason: "redo needs a session id" };
-			return await redo(id, loop.running(id));
-		},
+		...repairCommands({
+			loop,
+			compact: { open: sessions.open, note: (id, text) => bus.emit(id, { type: "note", text }) },
+		}),
 	};
 	const dispatch = createDispatch(allHandlers);
 	// The page goes through the same wrapper as the scheduler and the HTTP routes.
