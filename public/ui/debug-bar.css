@@ -23,7 +23,6 @@
 	flex-direction: column;
 	background: var(--bg-deep);
 	border-top: 1px solid var(--line);
-	box-shadow: none;
 	font: 11px / 1.5 var(--mono);
 }
 .debug-bar[hidden] {
@@ -39,7 +38,10 @@
 	border-bottom: 1px solid var(--line);
 }
 .debug-bar-title {
+	font-size: calc(10px * var(--scale));
+	line-height: 1.5;
 	letter-spacing: 0.1em;
+	text-transform: uppercase;
 	color: var(--text-faint);
 }
 .debug-bar-head select {
@@ -47,7 +49,7 @@
 	color: var(--text-muted);
 	background: var(--bg-deep);
 	border: 1px solid var(--line);
-	border-radius: 4px;
+	border-radius: var(--radius, 4px);
 	padding: 1px 4px;
 }
 .debug-bar-head button {
@@ -55,7 +57,7 @@
 	color: var(--text-muted);
 	background: transparent;
 	border: 1px solid var(--line);
-	border-radius: 4px;
+	border-radius: var(--radius, 4px);
 	min-width: 24px;
 	min-height: 24px;
 	padding: 2px 8px;

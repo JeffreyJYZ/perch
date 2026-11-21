@@ -1,0 +1,171 @@
+/* Grouped setting rows: bordered cards on --bg-layer, actions right-aligned and
+   bordered, never filled bands. Shared with the MCP dialog, which reuses .mcp-row. */
+.provider-pane {
+	margin: 0;
+}
+
+.field-presets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 6px 0;
+}
+
+.preset-chip,
+.field-check,
+.field-clear-key {
+	padding: 4px 10px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: transparent;
+	color: var(--text-muted);
+	font-size: calc(12px * var(--scale));
+}
+
+.preset-chip:hover,
+.field-check:hover,
+.field-clear-key:hover {
+	border-color: var(--line-strong);
+	color: var(--text-base);
+}
+
+.field-check-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 6px 0;
+}
+
+.field-check:disabled { opacity: 0.6; }
+
+.check-line {
+	margin: 0;
+	min-height: calc(16px * var(--scale));
+	font-size: calc(11px * var(--scale));
+	line-height: 1.5;
+	color: var(--text-muted);
+}
+
+.perm-field select.field-input { cursor: pointer; }
+.perm-field input.field-input { margin-top: 6px; }
+.perm-help { color: var(--text-muted); }
+
+/* Enabled models: one bordered card per id, mono like the id it shows. */
+.model-enabled-list {
+	display: grid;
+	gap: 4px;
+	margin-top: 8px;
+}
+
+.model-enabled-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 28px;
+	padding: 6px 10px;
+	background: var(--bg-layer);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	color: var(--text-base);
+	font: calc(12px * var(--scale))/1.5 var(--mono);
+	cursor: pointer;
+}
+
+.model-enabled-row input { accent-color: var(--accent); }
+
+/* Worktrees: name left, Switch and Reveal right. */
+.worktree-list {
+	display: grid;
+	gap: 8px;
+}
+
+.worktree-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 12px;
+	background: var(--bg-layer);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+}
+
+.worktree-name {
+	flex: 1 1 100%;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	font: calc(12px * var(--scale))/1.5 var(--mono);
+	color: var(--text-base);
+}
+
+/* Actions keep their full width: in a 340px drawer the name owns its own line and
+   Switch/Reveal wrap below it instead of being clipped by the drawer edge. */
+.worktree-row > .field-pick { flex-shrink: 0; }
+.worktree-row > .field-pick:first-of-type { margin-left: auto; }
+
+/* MCP servers: list rows are cards; the add row is a bordered field with its
+   action at the end. The dialog hides .mcp-add and reuses the same rows. */
+.mcp-list {
+	display: grid;
+	gap: 8px;
+}
+
+.mcp-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto auto;
+	align-items: center;
+	gap: 8px;
+	min-height: 36px;
+	padding: 8px 12px;
+	background: var(--bg-layer);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+}
+
+.mcp-name {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font: calc(12px * var(--scale))/1.5 var(--mono);
+	color: var(--text-base);
+}
+
+.mcp-kind {
+	font-size: calc(11px * var(--scale));
+	color: var(--text-faint);
+}
+
+.mcp-target-label {
+	align-self: center;
+	font-size: calc(10px * var(--scale));
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+
+.mcp-row > button,
+.mcp-add > button {
+	justify-self: end;
+	padding: 4px 10px;
+	background: transparent;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	color: var(--text-muted);
+	font-size: calc(12px * var(--scale));
+}
+
+.mcp-row > button:hover,
+.mcp-add > button:hover {
+	border-color: var(--line-strong);
+	color: var(--text-base);
+}
+
+.mcp-add {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 6px 8px;
+	margin-top: 10px;
+}
+
+.mcp-add > button { grid-column: 1 / -1; }

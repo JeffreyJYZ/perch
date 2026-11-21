@@ -4,18 +4,16 @@
 	align-items: center;
 	gap: 8px;
 	padding: 0 0 6px;
-	font: calc(11px * var(--scale))/1.4 var(--mono);
+	font: calc(11px * var(--scale))/1.5 var(--mono);
 	color: var(--text-muted);
-	min-height: 1.4em;
+	min-height: 1.5em;
 }
-
 .goal-line[hidden],
 .goal-line-edit[hidden],
 .goal-line-text[hidden],
 .goal-line-btn[hidden] {
 	display: none;
 }
-
 .goal-line-text {
 	flex: 1;
 	min-width: 0;
@@ -24,35 +22,25 @@
 	text-overflow: ellipsis;
 	color: var(--text-base);
 }
-
 .goal-line-btn {
 	flex-shrink: 0;
-	border: 0;
+	border: 1px solid var(--line);
 	background: none;
-	padding: 0 4px;
+	padding: 2px 8px;
 	font: inherit;
-	color: var(--text-faint);
+	color: var(--text-muted);
 	border-radius: 4px;
 	cursor: pointer;
 }
-
-.goal-line-btn:hover {
-	background: var(--bg-hover);
-	color: var(--text-base);
-}
-
+.goal-line-btn:hover { background: var(--bg-hover); color: var(--text-base); }
 .goal-line-edit {
 	flex: 1;
 	min-width: 0;
-	background: transparent;
-	border: 0;
-	border-bottom: 1px solid var(--line-strong);
-	padding: 0;
+	background: var(--bg-base);
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	padding: 2px 6px;
 	font: inherit;
 	color: var(--text-base);
 }
-
-.goal-line-edit:focus {
-	outline: none;
-	border-bottom-color: var(--accent);
-}
+.goal-line-edit:focus { outline: none; border-color: var(--line-strong); }

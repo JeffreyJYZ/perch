@@ -64,8 +64,10 @@ test("style.css holds both palettes and the legacy alias block", () => {
 	};
 	const dark = block(":root");
 	const light = block('\\[data-theme="light"\\]');
-	expect(dark).toContain("--bg-base: #242424");
-	expect(light).toContain("--bg-base: #ffffff");
+	expect(dark).toContain("--bg-base: #0a0a0a");
+	expect(light).toContain("--bg-base: #fafafa");
+	expect(dark).toContain("--ui: var(--mono)");
+	expect(dark).toContain("--radius: 4px");
 	expect(dark).toMatch(/--canvas:\s*var\(--bg-base\)/);
 	expect(dark).not.toMatch(/--canvas:[^;]*!important/);
 });

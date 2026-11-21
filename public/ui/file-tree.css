@@ -1,12 +1,25 @@
 /* Files rail: the same hairline rows as the session list, 12px words and 11px paths. */
-.rail-tabs { display: flex; align-items: center; gap: 14px; }
+/* One row of content-width tabs; the 12px gap keeps neighbours apart at 176px. */
+.rail-tabs {
+	display: flex;
+	align-items: baseline;
+	gap: 12px;
+}
 
-.rail-tab {
+/* Scoped to the tablist so it outranks .sidebar-head button (0,1,1): without this,
+   that rule forces 11px text, 8px side padding and a full border on every tab. */
+.rail-tabs .rail-tab {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	text-align: left;
 	padding: 0 0 3px;
-	border-radius: 0;
+	border: 0;
 	border-bottom: 1px solid transparent;
-	font-size: calc(10px * var(--scale));
-	letter-spacing: 0.08em;
+	border-radius: 0;
+	font-size: calc(9px * var(--scale));
+	letter-spacing: 0.04em;
 	text-transform: uppercase;
 	color: var(--text-faint);
 }
@@ -31,7 +44,7 @@
 	display: flex;
 	align-items: center;
 	gap: 6px;
-	min-height: 26px;
+	min-height: calc(28px * var(--scale));
 	padding: 3px 6px;
 	border-bottom: 1px solid var(--line);
 	font-size: calc(12px * var(--scale));

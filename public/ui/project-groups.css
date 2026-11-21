@@ -44,9 +44,9 @@
 .project-rename-input {
 	flex: 1 1 auto;
 	min-width: 0;
-	background: var(--bg-hover);
-	border: 0;
-	border-radius: 6px;
+	background: var(--bg-deep);
+	border: 1px solid var(--line-strong);
+	border-radius: var(--radius, 4px);
 	padding: 2px 4px;
 	font: inherit;
 	text-transform: none;

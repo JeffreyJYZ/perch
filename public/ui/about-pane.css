@@ -1,0 +1,62 @@
+/* About: label/value pairs as cards, with the path values copyable. Also styles
+   the label/value rows the connect pane reuses for its URL and token. */
+.about {
+	margin: 16px 0 4px;
+	padding-top: 0;
+	border-top: 0;
+}
+
+.about-row {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	margin: 6px 0;
+	padding: 8px 12px;
+	background: var(--bg-layer);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	font-size: calc(12px * var(--scale));
+}
+
+.about-label {
+	flex: 0 0 92px;
+	font-size: calc(11px * var(--scale));
+	color: var(--text-faint);
+}
+
+.about-value {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	font-family: var(--mono);
+	color: var(--text-base);
+}
+
+.about-copy {
+	align-items: center;
+}
+
+.about-copy-button {
+	flex: none;
+	min-inline-size: 24px;
+	min-block-size: 24px;
+	padding: 2px 6px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: transparent;
+	color: var(--text-muted);
+}
+
+.copy-tip {
+	flex: none;
+	min-inline-size: 54px;
+	font-size: calc(10px * var(--scale));
+	color: var(--text-muted);
+	opacity: 0;
+	transition: opacity 0.15s;
+}
+
+.about-copy-button[data-copied] + .copy-tip,
+.about-copy-button[data-failed] + .copy-tip { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) { .copy-tip { transition: none; } }

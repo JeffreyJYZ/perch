@@ -16,6 +16,7 @@
 .tab-strip.has-menu { overflow: visible; }
 .tab-strip::-webkit-scrollbar { display: none; }
 
+/* Tabs are words, not pills: transparent throughout, selected by a 2px underline. */
 .tab-strip .tab {
   position: relative;
   display: inline-flex;
@@ -25,25 +26,24 @@
   max-inline-size: calc(200px * var(--scale));
   padding-inline: calc(10px * var(--scale));
   border: 0;
-  border-inline-end: 1px solid var(--line);
   background: transparent;
   color: var(--text-muted);
   font: inherit;
-  font-size: calc(12px * var(--scale));
+  font-size: calc(13px * var(--scale));
   line-height: 1;
   cursor: pointer;
 }
-.tab-strip .tab:hover { background: var(--bg-hover); }
+.tab-strip .tab:hover { color: var(--text-base); }
 .tab-strip .tab[aria-selected="true"] {
-  background: var(--bg-active);
+  background: transparent;
   color: var(--text-base);
 }
-/* Shape, not colour alone: the selected tab keeps a border in forced-colours mode. */
+/* Shape, not colour alone: a pseudo-element border survives forced-colours mode. */
 .tab-strip .tab[aria-selected="true"]::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  border-block-end: 2px solid var(--accent);
+  border-block-end: 2px solid var(--text-base);
 }
 
 .tab-label {
@@ -59,14 +59,14 @@
   inline-size: calc(6px * var(--scale));
   block-size: calc(6px * var(--scale));
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--text-muted);
 }
 
 .tab-close {
   visibility: hidden;
   flex: none;
   color: var(--text-muted);
-  font-size: calc(14px * var(--scale));
+  font-size: calc(13px * var(--scale));
   line-height: 1;
 }
 .tab:hover .tab-close,
@@ -80,7 +80,7 @@
   visibility: hidden;
   flex: none;
   color: var(--text-muted);
-  font-size: calc(14px * var(--scale));
+  font-size: calc(13px * var(--scale));
   line-height: 1;
 }
 .tab:hover .tab-more,
@@ -89,15 +89,23 @@
 }
 .tab-more:hover { color: var(--text-base); }
 
-/* Reorder: the dragged tab lifts, and an inset accent line marks the drop slot. */
+/* Reorder: the dragged tab dims; a solid 2px rule marks the drop slot (no shadow). */
 .tab-strip .tab[draggable="true"] {
   cursor: grab;
   -webkit-user-select: none;
   user-select: none;
 }
 .tab-strip .tab.dragging { cursor: grabbing; opacity: 0.45; }
-.tab-strip .tab.drop-before { box-shadow: inset 2px 0 var(--accent); }
-.tab-strip .tab.drop-after { box-shadow: inset -2px 0 var(--accent); }
+.tab-strip .tab.drop-before::before,
+.tab-strip .tab.drop-after::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inline-size: 2px;
+  background: var(--line-strong);
+}
+.tab-strip .tab.drop-before::before { inset-inline-start: 0; }
+.tab-strip .tab.drop-after::before { inset-inline-end: 0; }
 
 /* Strip overflow opens the close-group menu. Fixed so the strip's scroll box cannot clip it. */
 .tab-overflow {
@@ -116,6 +124,7 @@
 .tab-overflow:hover,
 .tab-overflow[aria-expanded="true"] { color: var(--text-base); }
 
+/* Overflow menu: a bordered panel on the raised neutral, shadowless. */
 .tab-menu {
   position: absolute;
   inset-block-start: 100%;
@@ -124,7 +133,8 @@
   min-inline-size: calc(180px * var(--scale));
   padding: calc(4px * var(--scale));
   border: 1px solid var(--line);
-  background: var(--bg-active);
+  border-radius: var(--radius, 4px);
+  background: var(--bg-layer);
 }
 .tab-menu-item {
   display: block;

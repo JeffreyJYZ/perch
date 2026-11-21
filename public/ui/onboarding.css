@@ -14,12 +14,15 @@
 	margin: 0 auto;
 	color: var(--text-muted);
 }
+
 .onboarding-title {
 	margin: 0 0 12px;
-	font-size: calc(14px * var(--scale));
+	font-size: calc(13px * var(--scale));
+	font-weight: 500;
 	line-height: 1.5;
 	color: var(--text-base);
 }
+
 .onboarding-steps {
 	list-style: none;
 	margin: 0 0 16px;
@@ -27,18 +30,34 @@
 	display: grid;
 	gap: 8px;
 }
+
 .onboarding-step {
 	display: flex;
 	align-items: baseline;
 	gap: 10px;
-	font-size: calc(12.5px * var(--scale));
-	line-height: 1.6;
+	padding: 10px 12px;
+	background: var(--bg-layer);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	font-size: calc(13px * var(--scale));
+	line-height: 1.5;
 }
+
 .onboarding-index {
 	flex: 0 0 auto;
-	font: calc(10px * var(--scale)) / 1.5 var(--mono);
-	letter-spacing: 0.08em;
+	font: calc(10px * var(--scale))/1.5 var(--mono);
+	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	color: var(--text-faint);
 }
-.onboarding-action { margin-top: 4px; }
+
+.onboarding-action {
+	margin-top: 4px;
+	padding: 4px 10px;
+	background: transparent;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	color: var(--text-muted);
+	font-size: calc(12px * var(--scale));
+}
+.onboarding-action:hover { border-color: var(--line-strong); color: var(--text-base); }

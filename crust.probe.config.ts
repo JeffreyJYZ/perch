@@ -1,9 +1,9 @@
-// Probe-only config: the same app, but a window that never brings the process forward. Used by
-// verification runs (`crust dev --config crust.probe.config.ts`) so a capture cannot steal focus
-// from whatever the person is doing. Daily development keeps crust.config.ts.
+// Probe-only config: the same app, but the process is never activated. `testing.activation: "none"`
+// is crust 0.2.9's own policy, so a capture run leaves the frontmost app unchanged; page-level testing
+// and `window.capture` need no activation. Daily development keeps crust.config.ts.
 import base from "./crust.config.ts";
 
 export default {
 	...base,
-	app: { ...base.app, activate: "never" },
+	testing: { activation: "none" as const },
 };

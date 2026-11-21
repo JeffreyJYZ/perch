@@ -1,9 +1,6 @@
 /* Meter popover. JS builds and appends the nodes; this file only skins them. */
-
 .meter-host { position: relative; display: inline-flex; margin-left: 0.6em; }
-
 .cost-meter { padding: 0; font: inherit; color: var(--text-muted); white-space: nowrap; }
-
 .cost-popover {
 	position: absolute;
 	top: calc(100% + 6px);
@@ -13,34 +10,29 @@
 	padding: 8px 10px;
 	background: var(--bg-layer);
 	border: 1px solid var(--line);
-	border-radius: 8px;
-	box-shadow: none;
-	font: 12px/1.5 var(--ui);
+	border-radius: 4px;
+	font: calc(12px * var(--scale))/1.5 var(--mono);
 }
-
 .meter-group {
 	margin-bottom: 4px;
-	font-size: 11px;
-	color: var(--text-faint);
+	font-size: calc(10px * var(--scale));
+	letter-spacing: 0.1em;
 	text-transform: uppercase;
-	letter-spacing: 0.06em;
+	color: var(--text-faint);
 }
-
 .meter-row {
 	display: flex;
 	align-items: baseline;
 	justify-content: space-between;
 	gap: 8px;
-	font-size: 12px;
+	font-size: calc(12px * var(--scale));
 }
-
-.meter-label { font-size: 11px; color: var(--text-faint); }
-
+.meter-label { font-size: calc(11px * var(--scale)); color: var(--text-faint); }
 .meter-value {
 	font-family: var(--mono);
+	font-variant-numeric: tabular-nums;
 	color: var(--text-base);
 	text-align: right;
 	overflow-wrap: anywhere;
 }
-
 .meter-error { display: block; color: var(--danger); font-family: var(--mono); }

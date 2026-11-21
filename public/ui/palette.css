@@ -1,5 +1,5 @@
-/* The command palette and the model picker share these overlay classes. Both read
-   the same token table as the rest of the page; no colours are introduced here. */
+/* Command palette and model picker share these overlay classes: a bordered panel
+   on the base canvas, never a second background or a shadow. */
 .pick-host {
 	position: fixed;
 	inset: 0;
@@ -8,14 +8,14 @@
 	align-items: flex-start;
 	justify-content: center;
 	padding-top: 12vh;
-	background: rgba(0, 0, 0, 0.45);
+	background: rgba(0, 0, 0, 0.6);
 }
 
 .pick-dialog {
 	width: min(560px, calc(100% - 32px));
-	background: var(--bg-layer);
-	border: 1px solid var(--line-strong);
-	border-radius: 8px;
+	background: var(--bg-base);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
 	overflow: hidden;
 }
 
@@ -23,16 +23,15 @@
 	display: block;
 	width: 100%;
 	padding: 10px 12px;
-	background: transparent;
+	background: var(--bg-deep);
 	border: 0;
 	border-bottom: 1px solid var(--line);
 	border-radius: 0;
 	font-size: calc(13px * var(--scale));
 }
 
-.pick-input::placeholder {
-	color: var(--text-faint);
-}
+.pick-input::placeholder { color: var(--text-faint); }
+.pick-input:focus { outline: none; border-bottom-color: var(--line-strong); }
 
 .pick-list {
 	max-height: min(420px, 60vh);
@@ -41,27 +40,29 @@
 }
 
 .pick-section {
-	padding: 6px 12px 4px;
+	margin: 0;
+	padding: 8px 12px 4px;
+	border-bottom: 1px solid var(--line);
+	font-size: calc(10px * var(--scale));
+	line-height: 1.4;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
 }
 
 .pick-row {
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	min-height: 30px;
+	min-height: 28px;
 	padding: 3px 12px;
-	border-radius: 6px;
+	border-radius: var(--radius, 4px);
 	cursor: pointer;
 	font-size: calc(13px * var(--scale));
 }
 
-.pick-row:hover {
-	background: var(--bg-hover);
-}
-
-.pick-row[aria-selected="true"] {
-	background: var(--bg-active);
-}
+.pick-row:hover { background: var(--bg-hover); }
+.pick-row[aria-selected="true"] { background: var(--bg-active); }
 
 .pick-meta {
 	margin-left: auto;
@@ -73,9 +74,10 @@
 }
 
 .pick-running {
-	color: var(--accent-text);
-	font: calc(10px * var(--scale)) var(--ui);
-	letter-spacing: 0.08em;
+	color: var(--text-faint);
+	font: calc(10px * var(--scale))/1.5 var(--mono);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
 }
 
 .pick-note {
@@ -86,10 +88,5 @@
 	color: var(--text-muted);
 }
 
-.pick-note:empty {
-	display: none;
-}
-
-.pick-error {
-	color: var(--danger);
-}
+.pick-note:empty { display: none; }
+.pick-error { color: var(--danger); }

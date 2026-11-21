@@ -3,8 +3,12 @@
 	margin-top: 8px;
 }
 
+/* Status is a word, not a dot. */
 .connect-status {
-	color: var(--text-muted);
+	font-size: calc(10px * var(--scale));
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
 }
 
 .connect-row {
@@ -12,14 +16,25 @@
 	align-items: center;
 	gap: 8px;
 	margin: 6px 0;
-	font-size: calc(11px * var(--scale));
+	padding: 8px 12px;
+	background: var(--bg-layer);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	font-size: calc(12px * var(--scale));
 }
 
 .connect-token-path,
 .connect-token {
 	min-width: 0;
 	overflow-wrap: anywhere;
-	font-family: var(--mono);
+	font: calc(12px * var(--scale))/1.5 var(--mono);
+	color: var(--text-base);
+}
+
+.connect-token {
+	padding: 2px 6px;
+	background: var(--bg-deep);
+	border-radius: var(--radius, 4px);
 }
 
 .connect-controls {
@@ -30,9 +45,18 @@
 
 .connect-reveal,
 .connect-hide {
-	padding: 3px 9px;
-	font-size: calc(11px * var(--scale));
-	color: var(--accent-text);
+	padding: 4px 10px;
+	background: transparent;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	color: var(--text-muted);
+	font-size: calc(12px * var(--scale));
+}
+
+.connect-reveal:hover,
+.connect-hide:hover {
+	border-color: var(--line-strong);
+	color: var(--text-base);
 }
 
 .connect-line {

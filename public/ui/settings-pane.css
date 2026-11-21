@@ -1,5 +1,7 @@
-/* Settings overlay and its keybind pane, split from panels.css to respect the cap. */
+/* Settings shell and shared fields. Grouped row surfaces live in settings-rows.css,
+   imported from index.html beside this file; connect-pane stays its own surface. */
 @import "./connect-pane.css";
+
 .settings-root {
 	position: absolute;
 	top: 0;
@@ -8,8 +10,8 @@
 	width: min(340px, 88vw);
 	z-index: 2;
 	overflow-y: auto;
-	background: var(--bg-deep);
-	border-left: 1px solid var(--line-strong);
+	background: var(--bg-base);
+	border-left: 1px solid var(--line);
 }
 
 .settings-head {
@@ -22,178 +24,88 @@
 }
 
 .settings-head button {
-	font-size: calc(11.5px * var(--scale));
-	padding: 3px 8px;
+	padding: 4px 10px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	font-size: calc(11px * var(--scale));
 }
 
 .settings {
-	padding: 4px 14px 16px;
+	padding: 4px 14px 20px;
 }
 
+/* A section head is an uppercase 10px label over a hairline. */
+.settings > .field,
+.settings > .provider-pane {
+	margin: 16px 0 0;
+	padding-top: 10px;
+	border-top: 1px solid var(--line);
+}
+
+/* Every label inside settings is an uppercase 10px head at 0.08em. Scoped to
+   .settings at any depth so a label added later cannot drift to sentence case. */
+.settings .field-label,
 .settings .label {
-	margin: 12px 0 6px;
+	display: block;
+	margin: 0 0 8px;
 	font-size: calc(10px * var(--scale));
-	line-height: 1.5;
+	line-height: 1.4;
 	letter-spacing: 0.08em;
+	text-transform: uppercase;
 	color: var(--text-faint);
 }
 
 .field {
-	margin: 12px 0;
+	margin: 10px 0;
 }
 
 .field-label {
 	display: block;
+	margin-bottom: 4px;
 	font-size: calc(11px * var(--scale));
 	color: var(--text-muted);
-	margin-bottom: 4px;
 }
 
 .field-input {
 	width: 100%;
-	background: var(--bg-hover);
+	padding: 4px 8px;
+	background: var(--bg-deep);
 	border: 1px solid var(--line);
-	border-radius: 6px;
-	padding: 5px 7px;
+	border-radius: var(--radius, 4px);
+	color: var(--text-base);
+	font-size: calc(12px * var(--scale));
 }
 
 .field-input:focus {
 	border-color: var(--line-strong);
+	outline: none;
 }
 
-.field-pick {
-	padding: 2px 6px;
-	font-size: calc(11px * var(--scale));
-	color: var(--accent-text);
-}
-
-.settings button[type="submit"] { margin-top: 4px; }
-
-.field-hint {
-	margin: 4px 0;
-	font-size: calc(11px * var(--scale));
-	line-height: 1.5;
-	color: var(--text-faint);
-}
-
-.provider-pane {
-	margin: 12px 0;
-}
-
-.field-presets {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 4px;
-	margin: 4px 0;
-}
-
-.preset-chip {
-	padding: 2px 7px;
-	font-size: calc(11px * var(--scale));
-	color: var(--accent-text);
-}
-
-.field-check-row {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	margin: 6px 0;
-}
-
-.field-check {
-	padding: 3px 9px;
-	font-size: calc(11px * var(--scale));
-}
-
-.field-check:disabled {
-	opacity: 0.6;
-}
-
-.check-line {
-	margin: 0;
-	min-height: calc(16px * var(--scale));
-	font-size: calc(11px * var(--scale));
-	line-height: 1.5;
-	color: var(--text-muted);
-}
-
-.field-clear-key {
-	margin-top: 4px;
-	padding: 2px 7px;
-	font-size: calc(11px * var(--scale));
-	color: var(--accent-text);
-}
-
-/* Auto-approve: the mode sits above the always-allowed list, both full-width. */
-.perm-field select.field-input {
+select.field-input {
 	cursor: pointer;
 }
 
-.perm-field input.field-input {
-	margin-top: 6px;
-}
-
-.perm-help {
+.field-pick {
+	padding: 4px 10px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: transparent;
 	color: var(--text-muted);
+	font-size: calc(12px * var(--scale));
 }
 
-/* About: label/value pairs, with the two path values copyable. */
-.about {
-	margin: 18px 0 4px;
-	padding-top: 12px;
-	border-top: 1px solid var(--line);
+.field-pick:hover {
+	border-color: var(--line-strong);
+	color: var(--text-base);
 }
 
-.about-title {
-	margin: 0 0 8px;
-	text-transform: uppercase;
-	letter-spacing: 0.1em;
+.settings button[type="submit"] {
+	margin-top: 16px;
 }
 
-.about-row {
-	display: flex;
-	align-items: baseline;
-	gap: 8px;
-	margin: 5px 0;
+.field-hint {
+	margin: 6px 0 0;
 	font-size: calc(11px * var(--scale));
-}
-
-.about-label {
-	flex: 0 0 92px;
+	line-height: 1.5;
 	color: var(--text-faint);
 }
-
-.about-value {
-	flex: 1 1 auto;
-	min-width: 0;
-	overflow-wrap: anywhere;
-	font-family: ui-monospace, monospace;
-	color: var(--text);
-}
-
-.about-copy {
-	align-items: center;
-}
-
-.about-copy-button {
-	flex: none;
-	min-inline-size: 24px;
-	min-block-size: 24px;
-	padding: 2px 6px;
-	color: var(--accent-text);
-}
-
-.copy-tip {
-	flex: none;
-	min-inline-size: 54px;
-	font-size: calc(10px * var(--scale));
-	color: var(--text-muted);
-	opacity: 0;
-	transition: opacity 0.15s;
-}
-
-.about-copy-button[data-copied] + .copy-tip,
-.about-copy-button[data-failed] + .copy-tip {
-	opacity: 1;
-}
-@media (prefers-reduced-motion: reduce) { .copy-tip { transition: none; } }

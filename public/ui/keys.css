@@ -2,3 +2,62 @@
    so the transcript keeps its scroll position; nothing here is persisted. */
 .app[data-sidebar="hidden"] { grid-template-columns: minmax(0, 1fr); }
 .app[data-sidebar="hidden"] > .sidebar { display: none; }
+
+/* One bordered card per chord. The field is mono on --bg-deep; the actions
+   sit at the end of the row the way every other settings action does. */
+.keybinds .keybind-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	grid-template-areas: "label label label" "input record unbind";
+	align-items: center;
+	gap: 6px 8px;
+	margin: 8px 0;
+	padding: 10px 12px;
+	background: var(--bg-layer);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+}
+
+.keybind-row > .field-label {
+	grid-area: label;
+	margin: 0;
+	font-size: calc(12px * var(--scale));
+	color: var(--text-muted);
+}
+
+.keybind-row > .field-input {
+	grid-area: input;
+	background: var(--bg-deep);
+	font-family: var(--mono);
+}
+
+.keybind-record { grid-area: record; }
+.keybind-unbind { grid-area: unbind; }
+
+.keybind-record,
+.keybind-unbind,
+.keybind-reset {
+	padding: 4px 10px;
+	background: transparent;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	color: var(--text-muted);
+	font-size: calc(12px * var(--scale));
+}
+
+.keybind-record:hover,
+.keybind-unbind:hover,
+.keybind-reset:hover {
+	border-color: var(--line-strong);
+	color: var(--text-base);
+}
+
+.keybind-reset { margin-top: 10px; }
+
+.keybind-capture {
+	margin: 6px 0 0;
+	font: calc(11px * var(--scale))/1.5 var(--mono);
+	color: var(--text-muted);
+}
+
+.keybind-capture:empty { display: none; }

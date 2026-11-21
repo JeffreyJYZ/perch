@@ -31,13 +31,15 @@
 	border-top: 1px solid var(--line);
 }
 
-.sidebar-foot button {
+/* Rail actions are bordered words, the reference's `+ New` shape. */
+.sidebar-foot button,
+.sidebar-head button {
 	font-size: calc(11px * var(--scale));
-	padding: 2px 6px;
+	padding: 3px 8px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
 	color: var(--text-muted);
 }
-
-.sidebar-head button { font-size: calc(11px * var(--scale)); padding: 2px 6px; color: var(--text-muted); }
 
 .sidebar-tools {
 	display: flex;
@@ -48,7 +50,9 @@
 
 .sidebar-tools button {
 	font-size: calc(12px * var(--scale));
-	padding: 4px 8px;
+	padding: 4px 10px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
 	align-self: flex-start;
 }
 
@@ -86,23 +90,28 @@
 	flex: 1 1 auto;
 }
 
+/* 28px rows on a transparent hairline so selection never shifts layout. */
 .session-list li.session-row {
 	position: relative; display: flex;
 	flex-wrap: nowrap;
 	align-items: center;
 	gap: 6px;
-	min-height: 22px;
+	min-height: calc(28px * var(--scale));
+	height: calc(28px * var(--scale));
 	margin: 1px 0;
-	padding: 6px 6px 6px 8px;
-	border-radius: 6px;
+	padding: 0 8px;
+	border: 1px solid transparent;
+	border-radius: var(--radius, 4px);
 }
 
 .session-list li.session-row:not(.is-active):hover {
 	background: var(--bg-hover);
 }
 
+/* Selected: lighter neutral on a strong hairline, never an accent bar. */
 .session-list li.session-row.is-active {
-	background: var(--bg-active);
+	background: var(--bg-layer);
+	border-color: var(--line-strong);
 	color: var(--text-base);
 }
 
@@ -114,7 +123,8 @@
 	border: 0;
 	border-radius: 0;
 	padding: 0;
-	font-size: calc(12.5px * var(--scale));
+	font-size: calc(13px * var(--scale));
+	font-weight: 500;
 	color: var(--text-muted);
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -139,8 +149,9 @@
 
 @media (hover: none) { .session-actions { opacity: 1; } }
 
+/* Row metadata — worktree, branch, actions — stays mono 11px faint. */
 .session-action {
-	font-size: calc(10.5px * var(--scale));
+	font-size: calc(11px * var(--scale));
 	padding: 1px 5px;
 	color: var(--text-faint);
 }
@@ -170,8 +181,8 @@
 .session-rename {
 	flex: 1 1 100%;
 	width: 100%;
-	background: var(--bg-hover);
-	border: 0;
-	border-radius: 6px;
-	padding: 4px 6px;
+	background: var(--bg-deep);
+	border: 1px solid var(--line-strong);
+	border-radius: var(--radius, 4px);
+	padding: 3px 6px;
 }

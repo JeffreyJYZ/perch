@@ -10,6 +10,8 @@ function make(tag) {
 		textContent: "",
 		hidden: false,
 		value: "",
+		style: {},
+		scrollHeight: 0,
 		classList: { add() {}, remove() {} },
 		append(...kids) {
 			this.children.push(...kids);

@@ -14,54 +14,69 @@
 	margin: 0 auto;
 	color: var(--text-muted);
 }
+
 .home-label {
 	margin: 0 0 10px;
 	font-size: calc(13px * var(--scale));
-	line-height: 1.4;
+	font-weight: 500;
+	line-height: 1.5;
 	color: var(--text-base);
 }
+
 .home-search {
 	display: block;
 	box-sizing: border-box;
 	width: 100%;
 	margin: 0 0 12px;
 	padding: 6px 8px;
-	border: 0;
-	border-bottom: 1px solid transparent;
-	background: transparent;
+	background: var(--bg-deep);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
 	color: var(--text-base);
 	font-size: calc(12px * var(--scale));
 }
 .home-search::placeholder { color: var(--text-faint); }
-.home-search:focus { border-bottom-color: var(--line-strong); outline: none; }
-.home-empty { padding: 6px 0; font-size: calc(11px * var(--scale)); color: var(--text-faint); }
+.home-search:focus { border-color: var(--line-strong); outline: none; }
+
+.home-empty {
+	padding: 6px 0;
+	font-size: calc(11px * var(--scale));
+	color: var(--text-faint);
+}
+
 .home-list {
 	list-style: none;
 	margin: 0 0 18px;
 	padding: 0;
 	display: grid;
-	gap: 4px;
+	gap: 8px;
 }
+
 .home-session {
 	width: 100%;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto auto;
-	align-items: baseline;
+	align-items: center;
 	gap: 12px;
-	padding: 8px 10px;
+	padding: 10px 12px;
 	text-align: left;
+	background: var(--bg-layer);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
 }
-.home-session:hover:not(:disabled) { background: var(--bg-hover); }
+.home-session:hover:not(:disabled) { border-color: var(--line-strong); }
+
 .home-title {
 	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+	font-size: calc(13px * var(--scale));
 	color: var(--text-base);
 }
 .home-where,
 .home-when {
-	font: calc(11px * var(--scale)) / 1.5 var(--mono);
+	font: calc(11px * var(--scale))/1.5 var(--mono);
 	white-space: nowrap;
 }
 .home-where {
@@ -71,6 +86,7 @@
 	text-overflow: ellipsis;
 }
 .home-when { color: var(--text-faint); }
+
 .home-actions {
 	display: flex;
 	gap: 8px;
@@ -78,10 +94,14 @@
 	border-top: 1px solid var(--line);
 }
 .home-ghost {
-	border: 1px solid var(--line-strong);
+	padding: 4px 10px;
+	background: transparent;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
 	color: var(--text-muted);
+	font-size: calc(12px * var(--scale));
 }
 .home-ghost:hover:not(:disabled) {
-	background: var(--bg-hover);
+	border-color: var(--line-strong);
 	color: var(--text-base);
 }

@@ -1,55 +1,86 @@
 @import url("./transcript-diff.css");
 @import url("./transcript-tools.css");
 @import url("./transcript-nav.css");
-/* Transcript: one centred 760px column. Hairlines, no boxes, 1.6 line height. */
+/* Transcript: a centred 48rem column of hairline cards. Mono, 13px/1.5, no shadows. */
 .transcript {
 	flex: 1;
 	min-height: 0;
 	overflow-y: auto;
-	padding: 20px 24px 28px;
-	font-size: calc(13.5px * var(--scale));
-	line-height: 1.6;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: calc(48rem + 32px);
+	margin: 0 auto;
+	padding: 16px;
+	font-size: calc(13px * var(--scale));
+	line-height: 1.5;
 	scrollbar-width: thin;
 	overscroll-behavior: contain;
+	position: relative;
 }
-/* Turns are separated by space, never by borders or cards. */
 .tr-item,
 .tr-empty {
-	max-width: 760px;
-	margin: 0 auto 18px;
+	margin: 0 0 16px;
 }
+/* Message cards: user right on the tinted fill, assistant left on the neutral layer. */
+.tr-user,
+.tr-assistant,
+.tr-reasoning,
+.tr-note {
+	box-sizing: border-box;
+	max-width: 80%;
+	padding: 8px 12px;
+	border-radius: 6px;
+}
+.tr-user {
+	margin-left: auto;
+	margin-right: 0;
+	background: var(--user-fill, rgba(37, 99, 235, 0.2));
+}
+.tr-assistant {
+	margin-left: 0;
+	margin-right: auto;
+	background: var(--bg-layer);
+}
+.tr-note {
+	margin-left: 0;
+	margin-right: auto;
+	background: var(--bg-deep);
+	border: 1px solid var(--line);
+}
+.tr-reasoning {
+	margin-left: 0;
+	margin-right: auto;
+	background: var(--bg-deep);
+	border: 1px solid var(--line);
+}
+/* Role labels: the only uppercase text in the transcript. */
 .tr-label {
 	display: block;
-	margin-bottom: 2px;
+	margin-bottom: 4px;
 	font-size: calc(10px * var(--scale));
 	line-height: 1.5;
-	letter-spacing: 0.08em;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
 	color: var(--text-faint);
 }
 .tr-body {
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
 	color: var(--text-base);
-	line-height: 1.6;
+	line-height: 1.5;
 }
 .tr-user-text {
 	color: var(--text-base);
 }
 .tr-assistant .tr-body {
-	line-height: 1.6;
-}
-/* A note is a quiet line: no label, one strong hairline at its left edge. */
-.tr-note {
-	border-left: 2px solid var(--line-strong);
-	padding-left: 12px;
-	margin-bottom: 12px;
+	line-height: 1.5;
 }
 .tr-note .tr-label {
 	display: none;
 }
 .tr-note-text {
 	color: var(--text-muted);
-	font-size: calc(12.5px * var(--scale));
+	font-size: calc(12px * var(--scale));
 }
 .tr-body > :first-child { margin-top: 0; }
 .tr-body > :last-child { margin-bottom: 0; }
@@ -60,37 +91,35 @@
 	padding-left: 22px;
 }
 .tr-markdown pre {
-	font: calc(12.5px * var(--scale))/1.6 var(--mono);
-	background: var(--bg-layer);
-	border-left: 2px solid var(--line-strong);
-	padding: 10px 52px 10px 12px;
+	font: calc(12px * var(--scale))/1.5 var(--mono);
+	background: var(--code-fill, var(--bg-deep));
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	padding: 8px 52px 8px 10px;
 	overflow-x: auto;
 	margin: 8px 0;
 	position: relative;
 }
 .tr-markdown :not(pre) > code {
-	font: calc(12.5px * var(--scale))/1.6 var(--mono);
-	background: var(--bg-layer);
+	font: calc(12px * var(--scale))/1.5 var(--mono);
+	background: var(--code-fill, var(--bg-deep));
 	padding: 1px 4px;
 	border-radius: 4px;
 }
 .tr-reasoning > .tr-body {
 	color: var(--text-muted);
-	font-size: calc(12.5px * var(--scale));
+	font-size: calc(12px * var(--scale));
+	font-style: italic;
 }
 .tr-reasoning > summary {
 	cursor: pointer;
 	list-style: none;
 }
-.tr-reasoning > summary::before {
-	content: "▸ ";
-}
-.tr-reasoning[open] > summary::before {
-	content: "▾ ";
-}
+.tr-reasoning > summary::before { content: "▸ "; }
+.tr-reasoning[open] > summary::before { content: "▾ "; }
 .tr-empty {
 	color: var(--text-faint);
-	font-size: calc(12.5px * var(--scale));
+	font-size: calc(12px * var(--scale));
 }
 /* Jump to latest: a zero-height sticky anchor pins the control to the scrollport's
    bottom without adding flow height, so showing it never moves the transcript. */
@@ -105,36 +134,21 @@
 .tr-follow {
 	background: var(--bg-layer);
 	border: 1px solid var(--line);
-	border-radius: 6px;
+	border-radius: 4px;
 	padding: 3px 8px;
 	color: var(--text-muted);
-	font: calc(11px * var(--scale)) / 1.5 var(--ui);
+	font: calc(11px * var(--scale)) / 1.5 var(--mono);
 	cursor: pointer;
 }
 .tr-follow:hover { background: var(--bg-hover); color: var(--text-base); }
 .tr-follow:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
 /* Copy/quote actions: opacity-only reveal on hover AND focus-within so Tab reaches them. */
-/* A short top fade once the transcript is scrolled: it signals "more above" without a border,
-   and it costs no layout because it is a sticky pseudo element with negative margin. */
-.transcript { position: relative; }
-.transcript.is-scrolled::before {
-	content: "";
-	position: sticky;
-	top: 0;
-	display: block;
-	height: 14px;
-	margin-bottom: -14px;
-	background: linear-gradient(var(--bg-base), transparent);
-	pointer-events: none;
-	z-index: 2;
-}
-
 .tr-item { position: relative; }
 /* Out of flow: the action row must not push the body away from its label by its own height. */
 .tr-actions { position: absolute; top: 0; right: 0; display: inline-flex; gap: 4px; margin: 0; opacity: 0; z-index: 1; }
 .tr-item:hover > .tr-actions, .tr-item:focus-within > .tr-actions,
 .tr-actions:focus-within, .tr-actions .tr-action:focus-visible { opacity: 1; }
-.tr-action { min-width: 24px; min-height: 24px; padding: 1px 6px; font: calc(10.5px * var(--scale))/1.5 var(--ui); color: var(--text-faint); background: var(--bg-layer); border: 1px solid var(--line); border-radius: 5px; cursor: pointer; }
+.tr-action { min-width: 24px; min-height: 24px; padding: 1px 6px; font: calc(11px * var(--scale))/1.5 var(--mono); color: var(--text-faint); background: var(--bg-layer); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
 .tr-action:hover { color: var(--text-base); background: var(--bg-hover); }
 .tr-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tr-action[data-copied] { color: var(--accent); }

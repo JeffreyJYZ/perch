@@ -1,0 +1,62 @@
+/* Command list, attachment chips and the live note. Split from composer.css for the line cap. */
+.control-note {
+	margin: 4px 0 0;
+	font-size: calc(11px * var(--scale));
+	color: var(--text-muted);
+}
+/* `/` command list and image chips sit under the textarea, unboxed by default. */
+.cmd-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	padding: 6px 0 2px;
+}
+.cmd-row {
+	font: calc(12px * var(--scale))/1.5 var(--mono);
+	background: var(--bg-layer);
+	color: var(--text-muted);
+	padding: 2px 8px;
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	cursor: pointer;
+}
+.cmd-row.cmd-selected,
+.cmd-row:hover {
+	background: var(--bg-hover);
+	color: var(--text-base);
+}
+.composer-attachments {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding-top: 6px;
+}
+.attach-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.attach-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	border: 1px solid var(--line);
+	padding: 2px 4px;
+	font: calc(11px * var(--scale))/1.5 var(--mono);
+	color: var(--text-faint);
+	border-radius: 4px;
+}
+.attach-chip img {
+	width: 28px;
+	height: 28px;
+	object-fit: cover;
+}
+.attach-chip button {
+	border: 0;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+	font-size: 14px;
+	line-height: 1;
+}

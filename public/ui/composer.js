@@ -7,6 +7,7 @@ import { acceptFiles, visionRefusal, drawChips as drawChipsInto } from "./attach
 import { mount as mountActivityChips } from "./activity-chips.js";
 import { mountCommandList } from "./command-list.js";
 import { buildComposer } from "./composer-dom.js";
+import { grow } from "./composer-height.js";
 import { mount as mountGoalLine } from "./goal-line.js";
 import { mount as mountTodoPill } from "./todo-pill.js";
 
@@ -76,6 +77,7 @@ export function mount(root, ctx) {
 	}
 	function update() {
 		drawChips();
+		grow(ta);
 		if (waiting()) commands.close();
 		// Running is not a refusal: the button stays Send and queues the next prompt.
 		send.disabled =

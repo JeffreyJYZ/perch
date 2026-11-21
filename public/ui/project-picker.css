@@ -1,15 +1,14 @@
-/* New session picker: a 320px native modal over the shared dark-first palette.
+/* New session picker: a bordered panel on the canvas, never a shadowed card.
    Native <dialog> already provides top layer, focus containment and Esc close. */
 dialog.project-dialog {
 	width: min(320px, calc(100vw - 32px));
 	max-inline-size: calc(320px * var(--scale));
 	padding: 0;
 	border: 1px solid var(--line);
-	border-radius: 10px;
-	background: var(--bg-layer);
+	border-radius: var(--radius, 4px);
+	background: var(--bg-base);
 	color: var(--text-base);
 	font: inherit;
-	box-shadow: 0 12px 40px rgb(0 0 0 / 45%);
 }
 dialog.project-dialog:modal {
 	overscroll-behavior: contain;
@@ -17,7 +16,7 @@ dialog.project-dialog:modal {
 dialog.project-dialog::backdrop {
 	overflow: hidden;
 	overscroll-behavior: contain;
-	background: rgb(0 0 0 / 45%);
+	background: rgba(0, 0, 0, 0.6);
 }
 dialog.project-dialog[open] {
 	display: block;
@@ -42,7 +41,7 @@ dialog.project-dialog[open] {
 	inline-size: 100%;
 	padding: calc(7px * var(--scale)) calc(8px * var(--scale));
 	border: 0;
-	border-radius: 6px;
+	border-radius: var(--radius, 4px);
 	background: transparent;
 	color: inherit;
 	font: inherit;
@@ -80,13 +79,14 @@ dialog.project-dialog[open] {
 	margin: calc(4px * var(--scale)) calc(14px * var(--scale)) calc(12px * var(--scale));
 	padding: calc(7px * var(--scale));
 	border: 1px solid var(--line);
-	border-radius: 6px;
-	background: var(--bg-hover);
+	border-radius: var(--radius, 4px);
+	background: var(--bg-deep);
 	color: var(--text-base);
 	font: inherit;
 	font-size: calc(12px * var(--scale));
 	cursor: pointer;
 }
+/* Hover strengthens the hairline; the accent is reserved for links and focus. */
 .project-folder:hover {
-	border-color: var(--accent);
+	border-color: var(--line-strong);
 }

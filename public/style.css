@@ -4,20 +4,26 @@
 	color-scheme: dark;
 	accent-color: var(--accent);
 
-	/* opencode dark values */
-	--bg-base: #242424;
-	--bg-deep: #161616;
-	--bg-layer: #2e2e2e;
-	--bg-hover: rgba(255, 255, 255, 0.06);
-	--bg-active: rgba(255, 255, 255, 0.10);
-	--text-base: #f2f2f2;
-	--text-muted: #aeaeae;
-	--text-faint: #808080;
-	--line: rgba(255, 255, 255, 0.10);
-	--line-strong: rgba(255, 255, 255, 0.20);
-	--accent: #3b5cf6;
-	--accent-text: #a2bcff;
-	--danger: #f17471;
+	/* ai-client-oss neutral ramp — one family, one canvas, hairline borders */
+	--mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+	--ui: var(--mono);
+
+	--bg-base: #0a0a0a;
+	--bg-deep: #171717;
+	--bg-layer: #262626;
+	--bg-hover: #303030;
+	--bg-active: #3a3a3a;
+	--text-base: #f5f5f5;
+	--text-muted: #a3a3a3;
+	--text-faint: #737373;
+	--line: #404040;
+	--line-strong: #525252;
+	--accent: #60a5fa;
+	--accent-text: #93c5fd;
+	--danger: #fca5a5;
+	--user-fill: rgba(37, 99, 235, 0.20);
+	--code-fill: rgba(255, 255, 255, 0.08);
+	--radius: 4px;
 
 	/* old names kept as aliases so every other stylesheet keeps working */
 	--canvas: var(--bg-base);
@@ -29,25 +35,25 @@
 	--error: var(--danger);
 
 	--scale: 1;
-	--ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-	--mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 [data-theme="light"] {
 	color-scheme: light;
-	--bg-base: #ffffff;
-	--bg-deep: #fafafa;
-	--bg-layer: #f2f2f2;
-	--bg-hover: rgba(0, 0, 0, 0.06);
-	--bg-active: rgba(0, 0, 0, 0.10);
-	--text-base: #161616;
-	--text-muted: #5c5c5c;
-	--text-faint: #808080;
-	--line: rgba(0, 0, 0, 0.10);
-	--line-strong: rgba(0, 0, 0, 0.20);
-	--accent: #3b5cf6;
-	--accent-text: #0b34f4;
-	--danger: #f17471;
+	--bg-base: #fafafa;
+	--bg-deep: #f0f0f0;
+	--bg-layer: #f5f5f5;
+	--bg-hover: #e8e8e8;
+	--bg-active: #dedede;
+	--text-base: #0a0a0a;
+	--text-muted: #525252;
+	--text-faint: #737373;
+	--line: #e5e5e5;
+	--line-strong: #d4d4d4;
+	--accent: #2563eb;
+	--accent-text: #2563eb;
+	--danger: #b91c1c;
+	--user-fill: rgba(37, 99, 235, 0.10);
+	--code-fill: rgba(10, 10, 10, 0.06);
 }
 
 * { box-sizing: border-box; }
@@ -72,9 +78,9 @@ textarea {
 
 button {
 	background: transparent;
-	border: 0;
-	border-radius: 6px;
-	padding: 4px 8px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	padding: 4px 10px;
 	font-size: calc(12px * var(--scale));
 	cursor: pointer;
 	white-space: nowrap;
@@ -82,16 +88,21 @@ button {
 
 button:hover:not(:disabled) { background: var(--bg-hover); }
 button:active:not(:disabled) { background: var(--bg-active); }
-button.primary { background: var(--accent); color: #0d0d0d; }
+button.primary { background: var(--text-base); color: var(--bg-base); }
+button.primary:hover:not(:disabled),
+button.primary:active:not(:disabled) { background: var(--text-base); }
 button:disabled { color: var(--text-faint); cursor: default; }
 
 input,
 textarea {
-	background: var(--bg-hover);
-	border: 0;
-	border-radius: 6px;
+	background: var(--bg-deep);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
 	padding: 4px 6px;
 }
+
+input:focus,
+textarea:focus { border-color: var(--line-strong); }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 a { color: var(--accent-text); }
@@ -111,14 +122,14 @@ a { color: var(--accent-text); }
 	display: block;
 	font-size: calc(10px * var(--scale));
 	line-height: 1.4;
-	letter-spacing: 0.08em;
+	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	color: var(--text-faint);
 }
 
 .app {
 	display: grid;
-	grid-template-columns: 248px minmax(0, 1fr);
+	grid-template-columns: 240px minmax(0, 1fr);
 	height: 100vh;
 	min-height: 0;
 }
@@ -150,7 +161,7 @@ a { color: var(--accent-text); }
 
 .main-head h1 {
 	margin: 2px 0 1px;
-	font-size: calc(14px * var(--scale));
+	font-size: calc(13px * var(--scale));
 	font-weight: 500;
 	overflow: hidden;
 	text-overflow: ellipsis;
