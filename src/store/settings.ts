@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { resolveTable } from "../../public/ui/keymap.js";
 import { type ApprovalPermissions, normalizePermissions } from "../agent/loop/approvals.ts";
 import { checkHttpUrl } from "../agent/tools/web/http.ts";
-import type { Settings } from "../protocol.ts";
+import type { SessionView, Settings } from "../protocol.ts";
 import { KEYCHAIN_ACCOUNT, KEYCHAIN_SERVICE, keychain, keyStored } from "./keychain.ts";
 import { fileExists, settingsPath, writeJsonAtomic } from "./paths.ts";
 
@@ -24,6 +24,8 @@ type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & {
 	permissions?: ApprovalPermissions;
 	/** Written only when non-empty; empty means the search tool uses its built-in endpoint. */
 	searchEndpoint?: string;
+	/** Written only when non-default; absent means the all view. */
+	sessionView?: SessionView;
 };
 /** The page sees fontSize only when set; `server` and `permissions` are always present, off by default. */
 export type SettingsWithFont = Settings & {
@@ -37,6 +39,12 @@ export type SettingsWithFont = Settings & {
 
 export const FONT_MIN = 10;
 export const FONT_MAX = 20;
+export const SESSION_VIEWS: readonly SessionView[] = ["all", "recent", "unread"];
+
+/** Never persist an unknown view: a hand-edited file returns to all. */
+function sessionViewOf(value: unknown): SessionView {
+	return SESSION_VIEWS.includes(value as SessionView) ? (value as SessionView) : "all";
+}
 
 export const DEFAULT_SETTINGS: Stored = {
 	baseUrl: "https://openrouter.ai/api/v1",
@@ -59,6 +67,8 @@ export interface SavePatch {
 	permissions?: unknown;
 	/** Present means apply; "" clears. A non-empty value must be an http(s) URL. */
 	searchEndpoint?: unknown;
+	/** Present means apply; an unknown value falls back to the all view. */
+	sessionView?: unknown;
 }
 
 let noteFn: (text: string) => void = (text) => console.warn(`  settings  ${text}`);
@@ -126,6 +136,7 @@ export function read(): SettingsWithFont {
 		keyStored: keyStored(),
 		searchEndpoint: typeof stored.searchEndpoint === "string" ? stored.searchEndpoint : "",
 		server: stored.server === true,
+		sessionView: sessionViewOf(stored.sessionView),
 		...(fontSize === undefined ? {} : { fontSize }),
 		keybinds: { chords: table.chords, refusals: table.refusals },
 		permissions: permissions.permissions,
@@ -139,6 +150,7 @@ export function save(patch: SavePatch): SettingsWithFont {
 	const server = "server" in patch ? patch.server === true : current.server;
 	const searchEndpoint =
 		"searchEndpoint" in patch ? searchEndpointOf(patch.searchEndpoint) : current.searchEndpoint || undefined;
+	const sessionView = "sessionView" in patch ? sessionViewOf(patch.sessionView) : current.sessionView;
 	const normalized = normalizePermissions(
 		"permissions" in patch ? patch.permissions : stored.permissions,
 	);
@@ -165,6 +177,7 @@ export function save(patch: SavePatch): SettingsWithFont {
 		theme: patch.theme === "light" || patch.theme === "dark" ? patch.theme : current.theme,
 		...(server ? { server } : {}),
 		...(searchEndpoint ? { searchEndpoint } : {}),
+		...(sessionView === "all" ? {} : { sessionView }),
 		...(fontSize === undefined ? {} : { fontSize }),
 		...(keybinds && Object.keys(keybinds).length > 0 ? { keybinds } : {}),
 		...(plainPermissions ? {} : { permissions }),

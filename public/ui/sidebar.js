@@ -2,6 +2,7 @@
 // Unread dots come from unread.list; opening a session clears its dot and marks it seen.
 
 import { createSearch } from "./sidebar-search.js";
+import { emptyLine, emptyMessage, filterByView, mountView, normalizeView } from "./sidebar-view.js";
 import { drawGroups } from "./sidebar-groups.js";
 import { mountPeek } from "./session-peek.js";
 import { beginRename } from "./session-rename.js";
@@ -33,7 +34,13 @@ export function mount(root, ctx) {
 	const list = document.createElement("ul");
 	list.className = "session-list";
 	const filter = createSearch(list, render);
-	root.append(tools, filter, list);
+	let view = normalizeView(ctx.state?.settings?.sessionView ?? ctx.state?.get?.("settings")?.sessionView);
+	const views = mountView(view, (next) => {
+		view = next;
+		render(); // optimistic: the view changes now, the save confirms later
+		act("settings.save", { sessionView: next }, "Session view: could not save");
+	});
+	root.append(tools, filter, views.element, list);
 	const peek = mountPeek(list, ctx);
 
 	let armedId = null; // delete needs a second press
@@ -97,7 +104,13 @@ export function mount(root, ctx) {
 	}
 
 	function render() {
-		drawGroups(list, filter, ctx.state.sessions || [], ctx.state.activeId, row, openState);
+		const sessions = filterByView(ctx.state.sessions || [], view, unread);
+		const empty = emptyMessage(view);
+		if (empty && sessions.length === 0) {
+			list.replaceChildren(emptyLine(empty));
+			return;
+		}
+		drawGroups(list, filter, sessions, ctx.state.activeId, row, openState);
 	}
 
 	function row(s, isActive) {
@@ -156,6 +169,10 @@ export function mount(root, ctx) {
 
 	ctx.subscribe((keys) => {
 		if (Array.isArray(keys) && keys.includes("activeId")) onActive(ctx.state.get("activeId"));
+		if (Array.isArray(keys) && keys.includes("settings")) {
+			view = normalizeView(ctx.state?.settings?.sessionView);
+			views.set(view);
+		}
 		render();
 	});
 	if (typeof ctx.invoke === "function" && typeof setInterval === "function") timer = setInterval(() => void refresh(), REFRESH_MS);

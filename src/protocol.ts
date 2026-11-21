@@ -84,6 +84,9 @@ export interface Poll {
 	events: AgentEvent[];
 }
 
+/** The sessions-pane view. A filter over the one list, not a second list. */
+export type SessionView = "all" | "recent" | "unread";
+
 /** The settings the pane edits. The key is never sent to the page. */
 export interface Settings {
 	/** The provider's base URL, without a trailing slash: `https://openrouter.ai/api/v1`. */
@@ -94,6 +97,8 @@ export interface Settings {
 	theme: "dark" | "light";
 	/** Whether a key is stored, never the key itself. */
 	keyStored: boolean;
+	/** Which view the sessions pane filters by. Defaults to all. */
+	sessionView: SessionView;
 }
 
 /** One model as the provider lists it. */

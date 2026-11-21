@@ -169,6 +169,11 @@ export function mount(root, ctx) {
 			keybinds: keys.read(),
 			permissions: permissions.read(),
 			searchEndpoint: webSearch.read(), // "" clears; the store refuses a non-URL
+			// Ride along so an unrelated pane save cannot reset the rail's view. An
+			// absent value is omitted entirely: presence means apply in the store.
+			...(["all", "recent", "unread"].includes(ctx.state?.settings?.sessionView)
+				? { sessionView: ctx.state.settings.sessionView }
+				: {}),
 			...provider.takeKey(), // empty field means "leave the stored key alone"
 		};
 		act(patch, "Settings: save failed", () => {

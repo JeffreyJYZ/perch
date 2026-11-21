@@ -35,6 +35,10 @@
  * - `worktree.pick` → `{ path: string | null }` — the native folder picker
  * - `worktree.recent` → `{ ok, entries: [{ worktree, title, at }] }` — one entry per unique
  *   worktree from `sessions.list()`, newest session first, capped at 8; `at` is `updatedAt`
+ * - `worktree.branch {id}` → `{ ok, branch, branches }` — short local branch names, current first,
+ *   remainder sorted; refusals are one sentence and name the missing id or worktree
+ * - `worktree.checkout {id,branch}` → `{ ok, branch }` — refuses a running turn, a name that is not
+ *   a branch here, or uncommitted changes before it runs `git checkout`
  * - `file.list {id,path?,showHidden?}` → `{ path, entries: [{ name, kind, size }] }` or `{ ok: false, reason }`
  * - `file.read {id,path}` → `{ path, text, bytes, truncated }` or `{ ok: false, reason }`
  * - `diff {id,path?}` → `{ ok, files: [{ path, diff }], truncated? }` or `{ ok: false, reason }`
@@ -77,6 +81,8 @@ export const COMMANDS = [
 	"model.list",
 	"worktree.pick",
 	"worktree.recent",
+	"worktree.branch",
+	"worktree.checkout",
 	"file.list",
 	"file.read",
 	"diff",

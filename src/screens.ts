@@ -1,0 +1,68 @@
+/**
+ * Verification seam for screen captures. Maps a screen name to ui-state actions so an
+ * agent can open an overlay in `crust dev` without synthesizing OS input. NOT a product
+ * feature: `seamActions` parks nothing in a built bundle.
+ */
+import { push, type Action } from "./ui-state.ts";
+
+/** What `push` wants: an action plus optional args; the mailbox assigns the id. */
+export type ScreenAction = Pick<Action, "action" | "args">;
+
+/** A built crust bundle's executable sits under `<App>.app/Contents/MacOS/`; dev's bun path does not. */
+export const BUNDLE_PATH = ".app/Contents/MacOS/";
+
+/**
+ * Return the marker when this process is a built bundle, `undefined` in dev.
+ * Injectable so the guard is testable without launching anything.
+ */
+export function builtBundleMarker(execPath: string = process.execPath): string | undefined {
+	return execPath.includes(BUNDLE_PATH) ? BUNDLE_PATH : undefined;
+}
+
+/**
+ * Pure mapping: screen name → ui-state actions. One screen, one parked action.
+ * `queue` is deliberately skipped; an unknown name parks nothing.
+ */
+export function screenActions(name: string, worktree: string): ScreenAction[] {
+	switch (name) {
+		case "session":
+			return [{ action: "session.new", args: { worktree } }];
+		case "settings":
+			return [{ action: "settings.open" }];
+		case "palette":
+			return [{ action: "palette.open" }];
+		case "model":
+			return [{ action: "model.pick" }];
+		case "light":
+			return [{ action: "theme.toggle" }];
+		case "queue":
+			// Queue has no parked action yet; leaving it out is intentional, not an oversight.
+			return [];
+		default:
+			return [];
+	}
+}
+
+/**
+ * Dev-only entry. A built bundle carries a marker and refuses outright, so this seam
+ * can never act in a shipped app. `main.ts` passes `builtBundleMarker()` for the third arg.
+ */
+export function seamActions(
+	name: string | undefined,
+	worktree: string,
+	bundleMarker?: string,
+): ScreenAction[] {
+	if (!name || bundleMarker) return [];
+	return screenActions(name, worktree);
+}
+
+/** The dev-only call site: park the screen's actions once on the page mailbox. */
+export function parkScreen(
+	name: string | undefined,
+	worktree: string,
+	enqueue: (action: string, args?: Record<string, unknown>) => unknown = push,
+): void {
+	for (const item of seamActions(name, worktree, builtBundleMarker())) {
+		enqueue(item.action, item.args);
+	}
+}

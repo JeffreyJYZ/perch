@@ -80,7 +80,7 @@ test("export buttons invoke the right format and draw the path", async () => {
 		});
 		find(h.root, "session-export").click();
 		await tick();
-		expect(h.calls[0]).toEqual({ name: "session.export", args: { id: "s1", format: "markdown" } });
+		expect(h.calls).toContainEqual({ name: "session.export", args: { id: "s1", format: "markdown" } });
 		expect(textOf(find(h.root, "session-menu-note"))).toContain("/data/sessions/s1.md");
 	});
 });

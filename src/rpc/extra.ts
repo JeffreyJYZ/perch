@@ -12,6 +12,7 @@ import { jobsCommand } from "../agent/jobs/page.ts";
 import { readMcpServers } from "../agent/mcp/config.ts";
 import type { McpHost } from "../agent/mcp/host.ts";
 import { COMMANDS } from "../protocol.ts";
+import { worktreeBranch, worktreeCheckout } from "../git/branch.ts";
 import { forkSession, openWithSeq } from "../store/fork.ts";
 import { getDataDir } from "../store/paths.ts";
 import { list as listSessions } from "../store/session.ts";
@@ -53,6 +54,8 @@ export type DelegatedCommands = Exclude<
 	| "about.get"
 	| "config.reload"
 	| "worktree.recent"
+	| "worktree.branch"
+	| "worktree.checkout"
 >;
 
 type Args = Record<string, unknown>;
@@ -148,6 +151,9 @@ export function extraCommands(
 			}
 			return { ok: true, entries };
 		},
+		"worktree.branch": (args) => worktreeBranch(text(args, "id")),
+		"worktree.checkout": (args) =>
+			worktreeCheckout(text(args, "id"), text(args, "branch"), loop.running(text(args, "id"))),
 		"file.list": fileList,
 		"file.read": fileRead,
 		jobs: (args) => jobsCommand(args),

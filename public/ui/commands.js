@@ -114,6 +114,7 @@ export function createCommander({ ctx, invoke, note, controls, applyTheme, refre
 			case "search.open":
 				controls.search?.open?.();
 				return;
+			case "palette.open": controls.palette?.open?.(); return;
 			case "model.pick":
 				controls.modelPicker?.open?.();
 				return;

@@ -146,6 +146,7 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 			if ("permissions" in args) patch.permissions = args.permissions;
 			// Present means apply ("" clears through the store); absent leaves the saved endpoint alone.
 			if ("searchEndpoint" in args) patch.searchEndpoint = args.searchEndpoint;
+			if ("sessionView" in args) patch.sessionView = args.sessionView; // presence means apply
 			// Absent leaves the stored key alone; "" clears it. Truthiness dropped Clear key.
 			if (typeof args.apiKey === "string") patch.apiKey = args.apiKey;
 			// Validate first: a bad entry must not disturb the stored server list.

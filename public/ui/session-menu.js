@@ -1,5 +1,8 @@
-// Session-scoped controls: export, stats and move. Mounted into the main header
-// beside the session title, never into the rail. All bridge calls go via ctx.invoke.
+// Session-scoped controls: export, stats, branch, move and copy. Mounted into the
+// main header beside the session title, never into the rail. Calls go via ctx.invoke.
+
+import { copyText } from "./session-copy.js";
+import { mountBranch } from "./session-branch.js";
 
 const NO_SESSION = "No active session";
 const COPY_LABEL = "Copy ID", COPIED_LABEL = "Copied", COPIED_MS = 2000;
@@ -7,30 +10,6 @@ const COPY_LABEL = "Copy ID", COPIED_LABEL = "Copied", COPIED_MS = 2000;
 function msg(e) {
 	if (e == null) return "request failed";
 	return typeof e === "string" ? e : e.message || String(e);
-}
-
-// Same writeText + execCommand fallback the transcript uses, plus a success flag.
-function legacyCopy(text) {
-	const doc = globalThis.document;
-	if (!doc?.createElement || !doc.execCommand) return false;
-	const field = doc.createElement("textarea");
-	field.value = text;
-	field.setAttribute("readonly", "");
-	field.style.cssText = "position:fixed;top:0;opacity:0";
-	doc.body?.appendChild?.(field);
-	field.select?.();
-	try { return doc.execCommand("copy") !== false; } finally { field.remove?.(); }
-}
-
-async function copyText(text) {
-	const nav = globalThis.navigator;
-	if (nav?.clipboard?.writeText) {
-		try {
-			await nav.clipboard.writeText(text);
-			return true;
-		} catch { /* fall through to the execCommand fallback */ }
-	}
-	return legacyCopy(text);
 }
 
 /** One stats line: `1 turns · write×1, grep×1 · 1 failed · 150 in / 20 out`. */
@@ -81,6 +60,7 @@ export function mount(root, ctx) {
 	const worktreeOf = () =>
 		(ctx.state?.get("sessions") ?? []).find((s) => s.id === active())?.worktree ?? "";
 	const buttons = [markdown, json, statsBtn, move, copyId];
+	mountBranch(row, ctx, note, buttons, active, copyId);
 	let lastActive = active();
 	let armed = false;
 	let copyTimer = null;
