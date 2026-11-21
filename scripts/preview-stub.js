@@ -366,6 +366,30 @@
 			if (args?.theme === "dark" || args?.theme === "light") settings.theme = args.theme;
 			if (typeof args?.fontSize === "number") settings.fontSize = args.fontSize;
 			if (typeof args?.server === "boolean") settings.server = args.server;
+			// The store treats an empty save as the tab strip's explicit reset; the stub did not,
+			// which made switching back to Strip look like it did nothing.
+			if (args && Object.keys(args).length === 0) delete settings.tabStrip;
+			// The settings the page writes back to itself; without these the pane re-renders the old
+			// value and a control looks dead even when the real store would keep it.
+			for (const key of [
+				"tabStrip",
+				"fontFamily",
+				"spellcheck",
+				"reduceMotion",
+				"toolShell",
+				"timelineWidth",
+				"density",
+				"background",
+				"locale",
+				"defaultWorktree",
+				"activeProvider",
+			]) {
+				if (args?.[key] !== undefined) settings[key] = args[key];
+			}
+			if (typeof args?.soundOnDone === "boolean") settings.soundOnDone = args.soundOnDone;
+			if (typeof args?.soundOnFail === "boolean") settings.soundOnFail = args.soundOnFail;
+			if (typeof args?.soundOnAsk === "boolean") settings.soundOnAsk = args.soundOnAsk;
+			if (Array.isArray(args?.railTabs)) settings.railTabs = [...args.railTabs];
 			if (args?.keybinds?.chords) settings.keybinds.chords = { ...args.keybinds.chords };
 			if (text(args, "apiKey")) settings.keyStored = true;
 			return { ...settings, keybinds: { ...settings.keybinds } };
