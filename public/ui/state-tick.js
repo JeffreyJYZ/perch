@@ -5,6 +5,7 @@
 // Capture is the other exception: every ending crosses the bridge through `logging.write`, because
 // the host's app.jsonl never sees a page `console.warn`.
 import { scaleOf } from "./theme.js";
+import { createIdleCapture } from "./state-tick-idle-capture.js";
 
 export const UI_STATE_MS = 1000;
 const SEEN_LIMIT = 128;
@@ -27,6 +28,10 @@ export function mountStateTick({
 	let labelPending = null; // resolved once per mount, then reused for every window row
 	const seen = new Set();
 	const order = [];
+	const idleCapture = createIdleCapture({
+		state: ctx.state,
+		capture: (args) => void captureAction(args),
+	});
 
 	/** Boot already drew these; seed stops the first tick from writing the same values again. */
 	function seed(settings) {
@@ -90,6 +95,7 @@ export function mountStateTick({
 		if (order.length > SEEN_LIMIT) seen.delete(order.shift());
 		if (action.action === "window") void windowAction(action.args);
 		else if (action.action === "capture") void captureAction(action.args);
+		else if (action.action === "capture.on.idle") idleCapture.arm(action.args);
 		else void ctx.command(action.action, action.args ?? {});
 	}
 
@@ -160,6 +166,7 @@ export function mountStateTick({
 		if (busy || !hiddenAskDue(Date.now())) return;
 		busy = true;
 		try {
+			idleCapture.observe(ctx.state?.get?.("turn"));
 			// The same quiet path the panels use: a refusal makes no note, state.error or banner.
 			const answer = await invoke("ui.state", {}, { quiet: true });
 			if (!answer) return;

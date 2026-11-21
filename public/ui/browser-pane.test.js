@@ -33,19 +33,22 @@ test("open sends the reserved host rect as bounds, then reads state once", async
 			args: { label: SURFACE_LABEL, url: DEFAULT_URL, bounds: RECT_A },
 		});
 		expect(h.calls.map((call) => call.command)).toEqual(["open", "state"]);
-		expect(textOf(find(h.host(), "browser-status"))).toBe("GitHub");
+		expect(textOf(find(h.host(), "browser-status"))).toBe(""); // the strip clears on success
 	} finally {
 		h.restore();
 	}
 });
 
-test("a loading state draws the word loading, never a badge", async () => {
+test("a loading state draws the host and a quiet placeholder, never a badge", async () => {
 	const h = harness({ answers: { state: { ok: true, loading: true, title: "GitHub" } } });
 	try {
 		await h.pane.open();
-		expect(textOf(find(h.host(), "browser-status"))).toBe("loading");
+		expect(textOf(find(h.host(), "browser-status"))).toBe("Loading github.com\u2026");
 		expect(find(h.host(), "browser-status").className).toBe("browser-status");
+		expect(find(h.host(), "browser-surface").className).toContain("is-loading");
+		expect(find(h.host(), "browser-placeholder").classList.contains("browser-placeholder-anim")).toBe(true);
 	} finally {
+		await h.pane.close();
 		h.restore();
 	}
 });
@@ -58,7 +61,7 @@ test("Go calls navigate with the URL typed in the field", async () => {
 		field.value = "https://developer.mozilla.org/en-US/";
 		find(h.host(), "browser-go").click();
 		await settle();
-		expect(h.calls.at(-1)).toEqual({
+		expect(h.calls.find((call) => call.command === "navigate")).toEqual({
 			namespace: "browser",
 			command: "navigate",
 			args: { label: SURFACE_LABEL, url: "https://developer.mozilla.org/en-US/" },

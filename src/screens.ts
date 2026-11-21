@@ -3,6 +3,7 @@
  * agent can open an overlay in `crust dev` without synthesizing OS input. NOT a product
  * feature: `seamActions` parks nothing in a built bundle.
  */
+import { log } from "./log.ts";
 import { push, type Action } from "./ui-state.ts";
 
 /** What `push` wants: an action plus optional args; the mailbox assigns the id. */
@@ -45,6 +46,16 @@ export function screenActions(name: string, worktree: string): ScreenAction[] {
 			return [{ action: "terminal.toggle" }];
 		case "browser":
 			return [{ action: "browser.toggle" }];
+		// The View menu's pane, so a capture of `review` shows the opened pane.
+		case "review":
+			return [{ action: "review.toggle" }];
+		// Two new sessions in the parked worktree leave a two-tab strip; the second switch
+		// claims the newest stamp, so it is the active tab once both opens resolve.
+		case "tabs":
+			return [
+				{ action: "session.new", args: { worktree } },
+				{ action: "session.new", args: { worktree } },
+			];
 		case "light":
 			return [{ action: "settings.save", args: { theme: "light" } }];
 		case "dark":
@@ -98,6 +109,20 @@ export function parkCapture(
 }
 
 /**
+ * Arm the capture-on-idle seam: one dev-only action carrying the path, same bundle guard as
+ * `parkCapture`. The page remembers the path and fires on the first idle after a real running
+ * turn, so no fixed delay can race a thinking turn or a focus-throttled window.
+ */
+export function parkCaptureOnIdle(
+	path: string | undefined,
+	enqueue: (action: string, args?: Record<string, unknown>) => unknown = push,
+	execPath: string = process.execPath,
+): void {
+	if (!path || builtBundleMarker(execPath)) return;
+	enqueue("capture.on.idle", { path });
+}
+
+/**
  * Park one prompt after the session has opened, so a real turn can stream while the window is
  * behind another app. Dev-only, same bundle guard; the page's own `prompt.send` action is the
  * one the composer uses, so this starts nothing a person could not.
@@ -111,4 +136,18 @@ export function parkPrompt(
 ): void {
 	if (!text || builtBundleMarker(execPath)) return;
 	timers.setTimeout(() => enqueue("prompt.send", { text }), delay);
+}
+
+/**
+ * Every dev verification seam from one boot call site. Each park keeps its own bundle guard,
+ * so none of them can arm in a built app; the env reads live here, not in the bootstrap.
+ */
+export function parkDevSeams(): void {
+	parkScreen(process.env.PERCH_SCREEN, process.cwd());
+	parkCapture(process.env.PERCH_CAPTURE, undefined, Number(process.env.PERCH_CAPTURE_MS ?? 1500));
+	parkCaptureOnIdle(process.env.PERCH_CAPTURE_ON_IDLE);
+	parkPrompt(process.env.PERCH_PROMPT);
+	if (process.env.PERCH_CAPTURE) log.info("capture parked", { path: process.env.PERCH_CAPTURE });
+	if (process.env.PERCH_CAPTURE_ON_IDLE)
+		log.info("capture on idle armed", { path: process.env.PERCH_CAPTURE_ON_IDLE });
 }

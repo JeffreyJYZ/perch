@@ -1,7 +1,7 @@
 // Page-unit harness for the browser pane: a stub bridge and a stub DOM, no network, no app launch.
 // Every created node reports the same mutable rect, so a test can move the reserved rectangle.
 import { find, make } from "./test-dom.js";
-import { createBrowserPane } from "./browser-pane.js";
+import { createBrowserPane, DEFAULT_URL } from "./browser-pane.js";
 
 export const RECT_A = { x: 12, y: 34, width: 480, height: 260 };
 export const RECT_B = { x: 20, y: 48, width: 640, height: 360 };
@@ -12,6 +12,9 @@ export function harness({
 	refusal = null,
 	answers = {},
 	delay = 10,
+	pollMs = 2,
+	url = DEFAULT_URL,
+	reduceMotion = false,
 	rects = null,
 	manualFrames = false,
 } = {}) {
@@ -60,6 +63,9 @@ export function harness({
 	doc.getElementById = (id) => (id === "composer" ? composer : null);
 	const win = {
 		crust,
+		matchMedia: (query) => ({
+			matches: reduceMotion && query.includes("prefers-reduced-motion"),
+		}),
 		requestAnimationFrame(fn) {
 			const id = ++frameId;
 			if (manualFrames) frames.push({ id, fn });
@@ -92,7 +98,9 @@ export function harness({
 	globalThis.window = win;
 	globalThis.ResizeObserver = FakeObserver;
 
-	const pane = createBrowserPane({ crust, doc, win, delay, Observer: FakeObserver });
+	const pane = createBrowserPane({
+		crust, doc, win, delay, pollMs, initialUrl: url, Observer: FakeObserver,
+	});
 	return {
 		calls,
 		pane,

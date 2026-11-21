@@ -1,8 +1,9 @@
 /** The capture seam: exact action mapping, unknown names, and the built-bundle refusal. */
-import { expect, test } from "bun:test";
+import { expect, mock, test } from "bun:test";
 import {
 	BUNDLE_PATH,
 	builtBundleMarker,
+	parkCaptureOnIdle,
 	screenActions,
 	seamActions,
 } from "./screens.ts";
@@ -35,6 +36,19 @@ test("each screen maps to exactly one parked action", () => {
 	]);
 });
 
+test("review stays refused in a built bundle and maps to the View menu's pane", () => {
+	expect(screenActions("review", WORKTREE)).toEqual([{ action: "review.toggle" }]);
+	expect(seamActions("review", WORKTREE, BUNDLE_PATH)).toEqual([]);
+});
+
+test("tabs parks two session.new actions with the worktree, refused in a built bundle", () => {
+	expect(screenActions("tabs", WORKTREE)).toEqual([
+		{ action: "session.new", args: { worktree: WORKTREE } },
+		{ action: "session.new", args: { worktree: WORKTREE } },
+	]);
+	expect(seamActions("tabs", WORKTREE, BUNDLE_PATH)).toEqual([]);
+});
+
 test("queue is skipped and an unknown name parks nothing", () => {
 	expect(screenActions("queue", WORKTREE)).toEqual([]);
 	expect(screenActions("nope", WORKTREE)).toEqual([]);
@@ -53,6 +67,17 @@ test("the dev-only guard refuses when a bundle marker is present", () => {
 	expect(seamActions("palette", WORKTREE, "built")).toEqual([]);
 	// No screen set at all parks nothing either.
 	expect(seamActions(undefined, WORKTREE)).toEqual([]);
+});
+
+test("capture-on-idle parks one path-bearing action only in dev", () => {
+	const enqueue = mock((_action: string, _args?: Record<string, unknown>) => {});
+	parkCaptureOnIdle("/tmp/idle.png", enqueue, "/Users/jyz/.bun/bin/bun");
+	expect(enqueue.mock.calls).toEqual([["capture.on.idle", { path: "/tmp/idle.png" }]]);
+	enqueue.mockClear();
+	parkCaptureOnIdle("/tmp/idle.png", enqueue, `${BUNDLE_PATH}crust-app`);
+	parkCaptureOnIdle(undefined, enqueue, "/Users/jyz/.bun/bin/bun");
+	parkCaptureOnIdle("", enqueue, "/Users/jyz/.bun/bin/bun");
+	expect(enqueue.mock.calls).toEqual([]);
 });
 
 test("in dev the guard parks the same action the pure mapping returns", () => {

@@ -2,39 +2,25 @@
 // solid rectangle, sends its getBoundingClientRect() as bounds, and re-sends it on every resize.
 // No index.html edit — the host and its stylesheet link mount on first open.
 import { boundsOf, nextFrame, OPEN_FRAMES, usable } from "./browser-pane.frame.js";
+import { buildHost } from "./browser-pane.dom.js";
+import { hostOf, paint, reduced } from "./browser-pane.status.js";
+import { createCaller } from "./browser-pane.bridge.js";
 
 export const SURFACE_LABEL = "perch-browser";
 export const DEFAULT_URL = "https://github.com";
 export const ALLOWED_ORIGINS = ["https://github.com", "https://developer.mozilla.org"];
 const RESIZE_MS = 100;
+const POLL_MS = 250;
 
-// One link per document, not one per module: a second window gets its own stylesheet.
-const linked = new WeakSet();
-function linkStyles(doc) {
-	if (!doc?.head || linked.has(doc)) return;
-	linked.add(doc);
-	const link = doc.createElement("link");
-	link.rel = "stylesheet";
-	link.setAttribute("rel", "stylesheet");
-	link.setAttribute("href", "/ui/browser-pane.css");
-	doc.head.appendChild(link);
-}
-
-const sentence = (error) => String(error?.message ?? error);
-
-/** A refusal is a typed {ok:false,message} answer or a throw. Draw crust's own sentence verbatim. */
-function refusal(answer) {
-	if (answer && typeof answer === "object" && answer.ok === false) {
-		return typeof answer.message === "string" ? answer.message : "request failed";
-	}
-	return "";
-}
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function createBrowserPane({
 	crust = globalThis.window?.crust,
 	doc = globalThis.document,
 	win = globalThis.window,
 	delay = RESIZE_MS,
+	pollMs = POLL_MS,
+	initialUrl = DEFAULT_URL,
 	Observer = globalThis.ResizeObserver,
 } = {}) {
 	let view = null;
@@ -43,18 +29,28 @@ export function createBrowserPane({
 	let generation = 0;
 	let observer = null;
 	let timer = null;
+	let loadCommand = "open";
+	let loadUrl = "";
 
-	// One funnel for open/navigate/state/setBounds/close: a refusal lands in the one error line.
-	async function call(command, args = {}) {
-		try {
-			const answer = await crust?.invoke?.("browser", command, { label: SURFACE_LABEL, ...args });
-			const line = refusal(answer);
-			view.error.textContent = line;
-			return line ? null : answer;
-		} catch (error) {
-			view.error.textContent = sentence(error);
-			return null;
-		}
+	const call = createCaller(crust, SURFACE_LABEL);
+	const motionOff = () => reduced(win, doc);
+	const ensure = () =>
+		(view ??= buildHost(doc, {
+			initialUrl,
+			origins: ALLOWED_ORIGINS,
+			onGo: () => void navigate(),
+			onClose: () => void close(),
+			onRetry: () => retry(),
+		}));
+
+	function fail(reason) {
+		paint(view, "failed", { host: hostOf(loadUrl), reason, reduce: motionOff() });
+	}
+
+	function start(command, url) {
+		loadCommand = command;
+		loadUrl = url;
+		paint(view, "loading", { host: hostOf(url), reduce: motionOff() });
 	}
 
 	/** ResizeObserver and window resize both land here; rapid events collapse to the last rect. */
@@ -63,7 +59,10 @@ export function createBrowserPane({
 		if (timer !== null) clearTimeout(timer);
 		timer = setTimeout(() => {
 			timer = null;
-			if (active) void call("setBounds", { bounds: boundsOf(view.surface) });
+			if (!active) return;
+			void call("setBounds", { bounds: boundsOf(view.surface) }).then((res) => {
+				if (!res.ok) paint(view, "note", { reason: res.reason });
+			});
 		}, delay);
 	}
 
@@ -83,66 +82,44 @@ export function createBrowserPane({
 		timer = null;
 	}
 
-	function build() {
-		linkStyles(doc);
-		const host = doc.createElement("section");
-		host.className = "browser-pane";
-		host.id = "browser-pane";
-		host.setAttribute("role", "region");
-		host.setAttribute("aria-label", "Browser");
-
-		const head = doc.createElement("div");
-		head.className = "browser-head";
-		const label = doc.createElement("label");
-		label.className = "browser-label";
-		label.textContent = "URL";
-		label.htmlFor = "browser-url";
-		const input = doc.createElement("input");
-		input.id = "browser-url";
-		input.className = "browser-url";
-		input.type = "url";
-		input.value = DEFAULT_URL;
-		input.setAttribute("aria-describedby", "browser-origins");
-		const go = doc.createElement("button");
-		go.type = "button";
-		go.className = "browser-go";
-		go.textContent = "Go";
-		const closeButton = doc.createElement("button");
-		closeButton.type = "button";
-		closeButton.className = "browser-close";
-		closeButton.textContent = "Close";
-		head.append(label, input, go, closeButton);
-
-		const status = doc.createElement("span");
-		status.className = "browser-status";
-		status.setAttribute("role", "status");
-		const error = doc.createElement("p");
-		error.className = "browser-error";
-		error.setAttribute("aria-live", "polite");
-		// The native surface is drawn over this solid rectangle: no radius above it.
-		const surface = doc.createElement("div");
-		surface.className = "browser-surface";
-		surface.setAttribute("aria-hidden", "true");
-		const origins = doc.createElement("p");
-		origins.id = "browser-origins";
-		origins.className = "browser-origins";
-		origins.textContent = `Allowed origins: ${ALLOWED_ORIGINS.join(", ")}`;
-		host.append(head, status, error, surface, origins);
-
-		const composer = doc.getElementById?.("composer");
-		if (composer?.parentNode) composer.parentNode.insertBefore(host, composer);
-		else doc.body?.append?.(host);
-
-		go.addEventListener("click", () => void navigate());
-		closeButton.addEventListener("click", () => void close());
-		return { host, surface, input, status, error };
+	/** The native surface pushes no load event: poll state until it stops loading. */
+	async function pollState(ticket) {
+		while (ticket === generation && active) {
+			await wait(pollMs);
+			if (ticket !== generation || !active) return;
+			const res = await call("state");
+			if (ticket !== generation || !active) return;
+			if (!res.ok) return fail(res.reason);
+			if (!res.value?.loading) {
+				paint(view, "ready");
+				return;
+			}
+		}
 	}
 
-	const ensure = () => (view ??= build());
-
-	async function navigate() {
-		if (!active) return;
-		await call("navigate", { url: view.input.value || DEFAULT_URL });
+	/** One load: issue the command, read state once, then hand a still-loading page to the poller. */
+	async function load(command, url, bounds, ticket = ++generation) {
+		start(command, url);
+		const args = command === "open" ? { url, bounds } : { url };
+		const res = await call(command, args);
+		if (ticket !== generation) return false;
+		if (!res.ok) {
+			fail(res.reason);
+			return false;
+		}
+		if (command === "open") {
+			active = true;
+			watch();
+		}
+		const state = await call("state");
+		if (ticket !== generation || !active) return false;
+		if (!state.ok) {
+			fail(state.reason);
+			return false;
+		}
+		if (state.value?.loading) void pollState(ticket);
+		else paint(view, "ready");
+		return true;
 	}
 
 	async function open() {
@@ -151,6 +128,12 @@ export function createBrowserPane({
 		const ticket = ++generation;
 		try {
 			ensure(); // mount first; the new host has no rect until layout runs in a later frame
+			const url = (view.input.value ?? "").trim();
+			if (!url) {
+				paint(view, "empty", { hideSurface: true });
+				return;
+			}
+			start("open", url); // the strip appears before the frame wait, not after the first state read
 			let bounds = null;
 			for (let i = 0; i < OPEN_FRAMES && ticket === generation; i += 1) {
 				await nextFrame(win);
@@ -163,25 +146,36 @@ export function createBrowserPane({
 			}
 			if (ticket !== generation) return;
 			if (!bounds) {
-				view.error.textContent = `browser.open: host measured 0 height after ${OPEN_FRAMES} frames`;
+				fail(`host measured 0 height after ${OPEN_FRAMES} frames`);
 				return;
 			}
-			const answer = await call("open", { url: view.input.value || DEFAULT_URL, bounds });
-			if (!answer || ticket !== generation) return;
-			active = true;
-			const state = await call("state");
-			if (state && ticket === generation) {
-				view.status.textContent = state.loading ? "loading" : state.title || state.url || "ready";
-			}
-			if (ticket === generation) watch();
+			await load("open", url, bounds, ticket);
 		} finally {
 			if (ticket === generation) opening = false;
 		}
 	}
 
+	async function navigate() {
+		if (!active) return;
+		const url = (view.input.value ?? "").trim();
+		if (!url) {
+			paint(view, "empty");
+			return;
+		}
+		await load("navigate", url);
+	}
+
+	/** Retry re-issues the failed URL, not whatever the field says now. */
+	function retry() {
+		if (!view || !loadUrl) return;
+		view.input.value = loadUrl;
+		if (active) void navigate();
+		else void open();
+	}
+
 	async function close() {
 		if (!active && !opening) return;
-		generation += 1; // a pending open sees a stale ticket and bails out
+		generation += 1; // a pending open or poll sees a stale ticket and bails out
 		opening = false;
 		const wasActive = active;
 		active = false; // set first: a second Close is a no-op even while this one is in flight.

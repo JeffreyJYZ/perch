@@ -65,17 +65,33 @@
 
 .browser-status {
 	min-block-size: 1em;
-	font-size: calc(11px * var(--scale));
+	font: calc(11px * var(--scale))/1.5 var(--mono);
 	color: var(--text-muted);
 }
 
+.browser-status:empty { display: none; }
+
 .browser-error {
 	margin: 0;
-	font-size: calc(11px * var(--scale));
+	font: calc(11px * var(--scale))/1.5 var(--mono);
 	color: var(--text-base);
 }
 
 .browser-error:empty { display: none; }
+
+/* Text button: re-issues the failed URL. Hidden until a load actually fails. */
+.browser-retry {
+	align-self: flex-start;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--text-muted);
+	font: calc(11px * var(--scale))/1.5 var(--mono);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.browser-retry:hover { color: var(--text-base); }
 
 /* The surface is the only growing child: it takes what the transcript leaves and shrinks with
    the pane, down to a floor that still leaves a usable rectangle for setBounds. */
@@ -87,15 +103,36 @@
 	background: var(--bg-layer);
 }
 
-.browser-origins {
-	margin: 0;
-	font-size: calc(11px * var(--scale));
-	color: var(--text-faint);
+/* Quiet placeholder: a fill inside the reserved rectangle, never a spinner. */
+.browser-placeholder {
+	display: none;
+	place-items: center;
+	inline-size: 100%;
+	block-size: 100%;
+	background: var(--bg-layer);
 }
 
+.browser-surface.is-loading .browser-placeholder { display: grid; }
+
+@keyframes browser-loading-pulse {
+	from { opacity: 1; }
+	to { opacity: .7; }
+}
+
+/* Motion is opt-in: reduced users keep a static placeholder, not a pulsing one. */
 @media (prefers-reduced-motion: no-preference) {
+	.browser-placeholder.browser-placeholder-anim {
+		animation: browser-loading-pulse 1.4s ease-in-out infinite alternate;
+	}
 	.browser-url,
 	.browser-go,
 	.browser-close { transition: background-color .12s, color .12s; }
 }
 [data-motion="reduce"] :is(.browser-url, .browser-go, .browser-close) { transition: none; }
+/* The placeholder's animation class is omitted in JS when the app setting opts out. */
+
+.browser-origins {
+	margin: 0;
+	font-size: calc(11px * var(--scale));
+	color: var(--text-faint);
+}

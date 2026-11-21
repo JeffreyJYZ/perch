@@ -13,7 +13,9 @@ export function rig({
 	captureError = null,
 	writeError = null,
 	logRefusal = null,
+	turn = "idle",
 } = {}) {
+	let currentTurn = turn;
 	const savedDocument = globalThis.document;
 	const calls = [];
 	const warns = [];
@@ -54,9 +56,10 @@ export function rig({
 	const ctx = {
 		command: (action, args) => commands.push([action, args]),
 		state: {
-			get: () => [],
+			get: (key) => (key === "turn" ? currentTurn : []),
 			set: (key, value) => {
 				if (key === "items") notes.push(value);
+				if (key === "turn") currentTurn = value;
 			},
 			patch() {},
 		},
@@ -72,6 +75,7 @@ export function rig({
 	});
 	return {
 		calls, warns, notes, commands, logged,
+		setTurn: (value) => (currentTurn = value),
 		// dispatch fires an action branch without awaiting it; flush before asserting.
 		tick: async () => {
 			await tick.tick();
