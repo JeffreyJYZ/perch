@@ -4,6 +4,7 @@
 // Field normalizers live in settings-fields.ts; this file owns read/save and persistence.
 
 import { readFileSync } from "node:fs";
+import { normalizeTable } from "../../public/ui/keymap-catalog.js";
 import { resolveTable } from "../../public/ui/keymap.js";
 import { type ApprovalPermissions, normalizePermissions } from "../agent/loop/approvals.ts";
 import type { SessionView, Settings } from "../protocol.ts";
@@ -29,7 +30,8 @@ export interface KeybindsView {
 
 type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & {
 	fontSize?: number;
-	keybinds?: Record<string, string>;
+	/** null is an explicit unbind; it keeps the action from falling back to its default. */
+	keybinds?: Record<string, string | null>;
 	server?: boolean;
 	permissions?: ApprovalPermissions;
 	/** Written only when non-empty; empty means the search tool uses its built-in endpoint. */
@@ -111,7 +113,7 @@ export function savedSearchEndpoint(): string {
 export function read(): SettingsWithFont {
 	const stored = readStored();
 	const fontSize = fontSizeOf(stored.fontSize, noteFn);
-	const table = resolveTable(stored.keybinds);
+	const table = resolveTable(normalizeTable(stored.keybinds));
 	const permissions = normalizePermissions(stored.permissions);
 	for (const note of permissions.notes) noteFn(note);
 	return {
@@ -155,13 +157,14 @@ export function save(patch: SavePatch): SettingsWithFont {
 	let keybinds = stored.keybinds;
 	if ("keybinds" in patch) {
 		// Keep what was typed: read() resolves it again so a refusal survives a reopen. A refused
-		// entry is never applied — resolveTable leaves that action on its default.
+		// entry is never applied — resolveTable leaves that action on its default. An explicit null
+		// is an unbind, never a malformed chord, and is written back as null.
 		const raw = patch.keybinds as Record<string, unknown>;
-		const kept: Record<string, string> = {};
+		const kept: Record<string, string | null> = {};
 		for (const [action, chord] of Object.entries(raw ?? {})) {
-			if (typeof chord === "string") kept[action] = chord;
+			if (chord === null || typeof chord === "string") kept[action] = chord;
 		}
-		const table = resolveTable(kept);
+		const table = resolveTable(normalizeTable(kept));
 		for (const refusal of table.refusals) noteFn(refusal);
 		keybinds = kept;
 	}

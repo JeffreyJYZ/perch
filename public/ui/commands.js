@@ -107,6 +107,7 @@ export function createCommander({
 				controls.search?.open?.();
 				return;
 			case "palette.open": controls.palette?.open?.(); return;
+			case "mcp.open": ctx.mcpDialog?.open?.(); return;
 			case "model.pick":
 				controls.modelPicker?.open?.();
 				return;

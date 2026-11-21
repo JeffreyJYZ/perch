@@ -10,6 +10,50 @@ export function plainKey(lower) {
   return lower.length === 1 && (/^[a-z]$/.test(lower) || PLAIN_KEYS.includes(lower));
 }
 
+/**
+ * An unbound action is an explicit null on disk and in a save patch. The grammar
+ * speaks the empty string, so every entry crossing that seam is normalised here.
+ */
+export const UNBOUND = null;
+
+export function isUnbound(value) {
+  return value === null || value === undefined || String(value).trim() === "";
+}
+
+export function chordText(value) {
+  return isUnbound(value) ? "" : String(value).trim();
+}
+
+export function storedChord(value) {
+  const text = chordText(value);
+  return text === "" ? UNBOUND : text;
+}
+
+export function normalizeTable(table) {
+  const out = {};
+  for (const [action, value] of Object.entries(table ?? {})) out[action] = chordText(value);
+  return out;
+}
+
+/**
+ * A press becomes a chord with the same key folding the matcher uses: Arrow
+ * prefixes drop, Shift+bracket folds back, and only one primary modifier leads.
+ * A bare key or a modifier on its own is not a chord and returns "".
+ */
+export function chordFromEvent(event) {
+  if (!event || typeof event !== "object") return "";
+  let key = String(event.key ?? "").toLowerCase();
+  if (key.startsWith("arrow") && key.length > 5) key = key.slice(5);
+  if (event.shiftKey && key === "}") key = "]";
+  else if (event.shiftKey && key === "{") key = "[";
+  const primary = event.metaKey ? "mod" : event.ctrlKey ? "ctrl" : "";
+  if (!primary || ["meta", "control", "alt", "shift"].includes(key)) return "";
+  const modifiers = [primary];
+  if (event.altKey) modifiers.push("alt");
+  if (event.shiftKey) modifiers.push("shift");
+  return [...modifiers, key].join("+");
+}
+
 /** @typedef {{ mod: boolean, ctrl: boolean, alt: boolean, shift: boolean, key: string }} Chord */
 
 export function keyOf(text) {

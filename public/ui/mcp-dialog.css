@@ -1,0 +1,100 @@
+/* MCP servers dialog. Native <dialog> gives top layer, focus containment, Esc
+   and focus return; this only carries the page's own tokens and the pane rows. */
+
+dialog.mcp-dialog {
+	width: min(560px, calc(100vw - 32px));
+	max-block-size: calc(80vh * var(--scale, 1));
+	overflow: auto;
+	padding: 0;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background: var(--bg-layer);
+	color: var(--text-base);
+	font: inherit;
+	box-shadow: 0 12px 40px rgb(0 0 0 / 45%);
+}
+dialog.mcp-dialog:modal {
+	overscroll-behavior: contain;
+}
+dialog.mcp-dialog::backdrop {
+	overflow: hidden;
+	overscroll-behavior: contain;
+	background: rgb(0 0 0 / 45%);
+}
+dialog.mcp-dialog[open] {
+	display: grid;
+}
+.mcp-dialog > .eyebrow {
+	margin: 0;
+	padding: calc(12px * var(--scale, 1)) calc(14px * var(--scale, 1));
+	border-block-end: 1px solid var(--line);
+}
+.mcp-dialog-body {
+	padding: calc(8px * var(--scale, 1)) calc(14px * var(--scale, 1));
+}
+/* The dialog lists existing servers only; adding lives in the settings pane. */
+.mcp-dialog-body > .mcp-pane > .label,
+.mcp-dialog-body > .mcp-pane > .mcp-add {
+	display: none;
+}
+.mcp-dialog-body .mcp-list {
+	display: grid;
+	gap: calc(4px * var(--scale, 1));
+}
+.mcp-dialog-body .mcp-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto auto;
+	gap: calc(8px * var(--scale, 1));
+	align-items: center;
+	min-block-size: calc(28px * var(--scale, 1));
+}
+.mcp-dialog-body .mcp-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font: calc(12px * var(--scale, 1)) var(--mono);
+}
+.mcp-dialog-body .mcp-kind {
+	color: var(--text-muted);
+	font-size: calc(11px * var(--scale, 1));
+}
+.mcp-dialog-body .mcp-row button {
+	min-block-size: calc(24px * var(--scale, 1));
+	padding: calc(3px * var(--scale, 1)) calc(8px * var(--scale, 1));
+	border: 1px solid var(--line);
+	border-radius: 5px;
+	background: transparent;
+	color: var(--text-muted);
+	font: inherit;
+	font-size: calc(11px * var(--scale, 1));
+	cursor: pointer;
+}
+.mcp-dialog-body .mcp-row button:hover {
+	border-color: var(--accent);
+	color: var(--text-base);
+}
+.mcp-dialog-error {
+	margin: 0;
+	padding: 0 calc(14px * var(--scale, 1));
+	color: var(--error);
+	font-size: calc(12px * var(--scale, 1));
+}
+.mcp-dialog-error:empty {
+	display: none;
+}
+.mcp-dialog-close {
+	justify-self: end;
+	margin: calc(10px * var(--scale, 1)) calc(14px * var(--scale, 1)) calc(12px * var(--scale, 1));
+	padding: calc(4px * var(--scale, 1)) calc(12px * var(--scale, 1));
+	border: 1px solid var(--line);
+	border-radius: 5px;
+	background: transparent;
+	color: var(--text-muted);
+	font: inherit;
+	font-size: calc(11px * var(--scale, 1));
+	cursor: pointer;
+}
+.mcp-dialog-close:hover {
+	border-color: var(--accent);
+	color: var(--text-base);
+}

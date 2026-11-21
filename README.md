@@ -44,6 +44,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 - Cancel a running turn, or press Escape to clear a draft and then cancel.
 - Set a session goal in the line above the composer, with Edit and Clear controls. The goal lives in the session's metadata and the line is hidden when no goal is set.
 - Read the model's todo list from the small `N/M todos` pill above the composer. Click it to expand a read-only list; it re-reads on idle and on session open.
+- See background work at a glance: `1 job` and `2 scheduled` chips sit above the composer when there is any, and a click opens the dock those counts come from.
 
 ### Tools
 
@@ -65,8 +66,9 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 ### Settings
 
 - Set the provider base URL and API key; the key is write-only and stored in the macOS keychain when available.
-- Pick a model from the provider's list or type a model id, and switch theme, font size, keybindings and tool approvals.
-- Edit MCP servers and turn the optional HTTP server on or off. The palette's Reload configuration row re-reads the settings file, reconciles the configured servers once and reports the count; it does not restart the app.
+- Pick a model from the provider's list or type a model id, and switch theme, font size, keybindings and tool approvals. The picker keeps a starred list and the last three chosen models above the full list.
+- Rebind a chord by recording it — Esc cancels, and a conflict names both actions — unbind one so it answers nothing, or reset every row to its default.
+- Edit MCP servers and turn the optional HTTP server on or off. The palette's MCP servers row opens the same pane in a dialog, and Reload configuration re-reads the settings file, reconciles the configured servers once and reports the count; it does not restart the app.
 - Read the About section at the foot of the pane for app name, version, app id, crust version and model, with copy buttons for the data directory and log path.
 
 ### Desktop

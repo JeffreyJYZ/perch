@@ -155,7 +155,7 @@ or missing row.
 | Toggle review | mod+shift+r opens the newest finished turn review row; one diff call | present | `public/ui/transcript-diff.js` |
 | Add selection to context | A transcript text selection shows a Quote selection button that appends `> ` lines to the composer draft | present | — |
 | Previous/next message | `alt+up`/`alt+down` jump between message boundaries and flash the landed item | present | — |
-| Toggle MCPs | `mcp-pane.js` adds, removes and toggles servers in settings; no dialog or chord | partial | `public/ui/mcp-pane.js` |
+| Toggle MCPs | Palette MCP servers opens a dialog over the same settings.save path: transport, Enable/Disable, two-press Remove | present | `public/ui/mcp-dialog.js` |
 | Auto-accept permissions | `permissions-pane.js` sets off/readOnly/all and an always-allowed list; approval card offers For session | present | — |
 | Export logs | Debug bar on `mod+shift+d`; Save… calls `dialog.savePanel` then `fs.writeTextFile` | present | — |
 | Reload configuration | Palette row invokes `config.reload`, which reconciles MCP servers and draws `Configuration reloaded: N servers.`; agents, commands, skills and plugins are not reloaded | partial | `src/rpc/extra.ts` |
@@ -177,7 +177,7 @@ or missing row.
 | Quote and comment | Quote button in `transcript-actions.js` inserts `> ` lines; no comment field | partial | `public/ui/transcript-actions.js` |
 | Jump to latest | `transcript.js` Jump to latest button | present | — |
 | Turn diffs | Review rows and `/diff` show changed files and diffs; no comments or side pane | partial | `public/ui/transcript-diff.js` |
-| Background activity chips | `jobs.js` and `schedule.js` panels, no chips above the composer | partial | `public/ui/jobs.js` |
+| Background activity chips | Chips above the composer read the panels' drawn heads (`1 job`, `2 scheduled`); a chip toggles the dock | present | `public/ui/activity-chips.js` |
 | Usage limit tray | `meter.js` shows tokens and cost, no limit warning or free-model offer | partial | `public/ui/meter.js` |
 | Quota dialogs | No allowance or quota dialog | missing | `public/ui/settings.js` |
 | Prompt composer | `composer.js`, Enter sends, Shift+Enter newline, Escape clears or cancels | present | — |
@@ -201,7 +201,7 @@ or missing row.
 | Preferences and general | Base URL, key, model, theme, server toggle, font size, permissions, keybinds; no language, shell, fonts or spellcheck | partial | `public/ui/settings.js` |
 | Appearance | Dark and light theme plus font size; no tabs layout or reduce motion | partial | `public/ui/settings.js` |
 | Notifications and sounds | Banner and control notes; turn-done OS notification only while the window is hidden; no sounds or per-event alerts | partial | `public/ui/notify-ui.js` |
-| Keyboard shortcuts | 19 bindable actions in text fields with conflict refusals and fixed Enter; no record, unbind button, reset or six groups | partial | `public/ui/keybinds-pane.js` |
+| Keyboard shortcuts | Every row has Record (Esc cancels, conflict refused with both names), Unbind (explicit null) and Reset all; a recorded chord fires and the old one stops answering | present | `public/ui/keybinds-pane.js` |
 | Projects | projects.json holds a name and one of three colour dots per worktree; clearing restores the basename | present | `public/ui/project-rename.js` |
 | Worktrees | `session.move` and `worktree.pick`, no list | partial | `public/ui/settings.js` |
 | Providers and accounts | One base URL, one write-only key, no account switch | partial | `public/ui/settings.js` |
@@ -244,8 +244,8 @@ or missing row.
 
 ## Counts
 
-- present: 47
-- partial: 42
+- present: 50
+- partial: 39
 - missing: 9
 - blocked: 8
 - total: 106
@@ -260,7 +260,7 @@ counted by a reference row is left out, even where this app's version is richer.
 - Server token file — `server.json` in the app data dir holds the bearer token and bound port at mode 0600 so a local client can find the server, and is removed when the server stops; `src/server/token.ts`.
 - Transcript content copy — Copy buttons on each message, fenced code block and tool card copy that item's text to the clipboard; `public/ui/transcript-actions.js`.
 
-reference rows 106 · present + partial 95 · extras 4
+reference rows 106 · present + partial 89 · extras 4
 
 
 ## Not planned, with the evidence

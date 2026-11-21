@@ -4,6 +4,8 @@
 
 import { insertReference } from "./composer-reference.js";
 import { nextProject } from "./cycle.js";
+import { mount as mountMcpDialog } from "./mcp-dialog.js";
+import { runEffect } from "./palette-effect.js";
 
 export const ACTIONS = Object.freeze([
 	{ label: "New session", command: "session.new" },
@@ -17,28 +19,10 @@ export const ACTIONS = Object.freeze([
 	{ label: "Toggle theme", command: "theme.toggle" },
 	{ label: "Reference session", insert: "reference" },
 	{ label: "Model", command: "model.pick" },
+	{ label: "MCP servers", command: "mcp.open" },
 	{ label: "About", command: "settings.open", payload: { section: "about" } },
 	{ label: "Reload configuration", effect: "config.reload" },
 ]);
-
-/** Draw a one-line note through view state, the same surface the buttons use. */
-function note(ctx, text) {
-	const items = [...(ctx.state?.get?.("items") ?? []), { kind: "note", text }];
-	ctx.state?.set?.("items", items);
-}
-
-/** A backend command whose answer is a note; the failure stays the backend's own sentence. */
-async function runEffect(ctx, entry) {
-	let answer;
-	try {
-		answer = await globalThis.window?.crust?.invoke?.(entry.effect);
-	} catch (error) {
-		note(ctx, error?.message ? String(error.message) : String(error));
-		return;
-	}
-	if (!answer) return;
-	note(ctx, `Configuration reloaded: ${answer.servers} servers.`);
-}
 
 function entriesOf(ctx) {
 	const actions = ACTIONS.map((action) => ({ section: "Actions", ...action }));
@@ -55,6 +39,12 @@ function entriesOf(ctx) {
 }
 
 export function mount(host, ctx) {
+	// Native top-layer dialog: publish it on ctx so the commander's mcp.open case
+	// needs no app.js wiring. The palette stays open and is its focus return.
+	const mcpHost = globalThis.document?.body ?? host.parentNode ?? host;
+	const mcpDialog = mountMcpDialog(mcpHost, ctx);
+	ctx.mcpDialog = mcpDialog;
+
 	const dialog = document.createElement("div");
 	dialog.className = "pick-dialog";
 	dialog.setAttribute("role", "dialog");
@@ -147,7 +137,8 @@ export function mount(host, ctx) {
 	async function run() {
 		const entry = shown[selected];
 		if (!entry) return;
-		close();
+		const modal = entry.command === "mcp.open";
+		if (!modal) close();
 		if (typeof entry.action === "function") {
 			await entry.action(ctx);
 			return;
@@ -160,6 +151,7 @@ export function mount(host, ctx) {
 			await runEffect(ctx, entry);
 			return;
 		}
+		if (modal) input.focus?.();
 		await ctx.command(entry.command, entry.payload ?? {});
 		// The commander opens the pane; the section key makes settings.js scroll to it.
 		if (entry.payload?.section) ctx.state?.set?.("settingsSection", entry.payload.section);
@@ -196,5 +188,5 @@ export function mount(host, ctx) {
 		input.focus?.();
 	}
 
-	return { open, close, isOpen: () => !host.hidden, rows: () => rowEls.slice(), input };
+	return { open, close, isOpen: () => !host.hidden, rows: () => rowEls.slice(), input, mcpDialog };
 }

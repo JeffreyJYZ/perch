@@ -4,6 +4,7 @@
 // Markup lives in index.html; composer-dom.js adopts it (or builds the same shape for a test root).
 
 import { acceptFiles, visionRefusal, drawChips as drawChipsInto } from "./attach.js";
+import { mount as mountActivityChips } from "./activity-chips.js";
 import { mountCommandList } from "./command-list.js";
 import { buildComposer } from "./composer-dom.js";
 import { mount as mountGoalLine } from "./goal-line.js";
@@ -17,6 +18,7 @@ function msg(e) {
 export function mount(root, ctx) {
 	const { form, ta, chips, file, pick, send, stop, note, hint } = buildComposer(root);
 	if (!form.parentNode && !form.parent) root.append(form);
+	mountActivityChips(root, ctx, form);
 
 	const pending = { attachments: [], loading: 0 };
 	const setNote = (text) => {

@@ -11,7 +11,7 @@ import {
 	setKeychain,
 	setSettingsNote,
 } from "./index.ts";
-import { DEFAULT_CHORDS } from "../../public/ui/keymap.js";
+import { DEFAULT_CHORDS, resolve } from "../../public/ui/keymap.js";
 import { read, save } from "./settings.ts";
 import { settingsPath } from "./paths.ts";
 
@@ -50,7 +50,9 @@ test("a saved chord is persisted and read back over the defaults", () => {
 	const { keybinds } = read();
 	expect(keybinds.chords.search).toBe("mod+y");
 	expect(keybinds.chords.palette).toBe(DEFAULT_CHORDS.palette);
-	expect(JSON.parse(readFileSync(settingsPath(), "utf8")).keybinds).toEqual({ search: "mod+y" });
+	expect(JSON.parse(readFileSync(settingsPath(), "utf8")).keybinds).toEqual({
+		search: "mod+y",
+	});
 	expect(notes).toEqual([]);
 });
 
@@ -63,7 +65,9 @@ test("a conflicting pair is refused with both action names and leaves the file c
 	expect(keybinds.refusals[0]).toContain("palette");
 	expect(notes[0]).toContain("one key answers one action");
 	// The chord is kept for the pane to show the refusal, but neither action holds it.
-	expect(JSON.parse(readFileSync(settingsPath(), "utf8")).keybinds).toEqual({ search: "mod+k" });
+	expect(JSON.parse(readFileSync(settingsPath(), "utf8")).keybinds).toEqual({
+		search: "mod+k",
+	});
 });
 
 test("a chord that cannot be parsed is refused and never applied", () => {
@@ -85,4 +89,40 @@ test("clearing the table returns every chord to its default", () => {
 	const cleared = save({ keybinds: {} });
 	expect(cleared.keybinds.chords).toEqual(DEFAULT_CHORDS);
 	expect(JSON.parse(readFileSync(settingsPath(), "utf8"))).not.toHaveProperty("keybinds");
+});
+
+const press = (key: string, mods: Record<string, boolean> = {}) => ({
+	key,
+	metaKey: false,
+	ctrlKey: false,
+	altKey: false,
+	shiftKey: false,
+	...mods,
+});
+const cmd = (key: string) => press(key, { metaKey: true }) as unknown as KeyboardEvent;
+
+test("an explicit null unbinding is stored as null and answers nothing", () => {
+	save({ keybinds: { search: "mod+y" } });
+	const unbound = save({ keybinds: { search: null } });
+	expect(JSON.parse(readFileSync(settingsPath(), "utf8")).keybinds).toEqual({
+		search: null,
+	});
+	expect(unbound.keybinds.chords.search).toBe("");
+	expect(unbound.keybinds.refusals).toEqual([]);
+	expect(resolve(cmd("y"), unbound.keybinds.chords)).toBe(null);
+	expect(resolve(cmd("f"), unbound.keybinds.chords)).toBe(null); // its default stays dead
+	expect(resolve(cmd("k"), unbound.keybinds.chords)).toBe("palette");
+});
+
+test("a recorded chord survives a reopen and frees the chord it replaced", () => {
+	save({ keybinds: { search: "mod+y" } });
+	const reopened = read();
+	expect(reopened.keybinds.chords.search).toBe("mod+y");
+	expect(resolve(cmd("y"), reopened.keybinds.chords)).toBe("search");
+	expect(resolve(cmd("f"), reopened.keybinds.chords)).toBe(null);
+	notes.length = 0;
+	save({ keybinds: {} }); // Reset all writes the empty table
+	expect(read().keybinds.chords).toEqual(DEFAULT_CHORDS);
+	expect(resolve(cmd("f"), read().keybinds.chords)).toBe("search");
+	expect(notes).toEqual([]);
 });
