@@ -3,6 +3,7 @@
 // the chord it replaced answers nothing. A plain DOM event is the whole seam.
 
 import { resolve } from "./keymap.js";
+import { nextProject } from "./cycle.js";
 
 function savedOf(ctx) {
 	const saved = ctx?.state?.get?.("settings")?.keybinds?.chords;
@@ -115,6 +116,14 @@ export function mount(target, ctx, controls) {
 			case "nextUnread":
 				event.preventDefault?.();
 				void nextUnread(ctx);
+				break;
+			case "home":
+				event.preventDefault?.();
+				controls?.home?.toggle?.();
+				break;
+			case "nextProject":
+				event.preventDefault?.();
+				nextProject(ctx);
 				break;
 			case "toggleSidebar":
 				event.preventDefault?.();

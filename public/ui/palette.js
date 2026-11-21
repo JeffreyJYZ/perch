@@ -3,9 +3,11 @@
 // listener for the chord lives in keys.js; this file owns the dialog's own keys.
 
 import { insertReference } from "./composer-reference.js";
+import { nextProject } from "./cycle.js";
 
 export const ACTIONS = Object.freeze([
 	{ label: "New session", command: "session.new" },
+	{ label: "Next project", action: nextProject },
 	{ label: "Move to background", command: "tab.background" },
 	{ label: "Settings", command: "settings.open" },
 	{ label: "Search", command: "search.open" },
@@ -146,6 +148,10 @@ export function mount(host, ctx) {
 		const entry = shown[selected];
 		if (!entry) return;
 		close();
+		if (typeof entry.action === "function") {
+			await entry.action(ctx);
+			return;
+		}
 		if (entry.insert === "reference") {
 			insertReference(ctx);
 			return;

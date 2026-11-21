@@ -30,6 +30,7 @@ import { mount as mountTabs, wrapTabsRouter } from "./tabs.js";
 import { mount as mountNotify } from "./notify-ui.js";
 import { invoke as bridgeInvoke, note as bridgeNote, applyTheme, setLocale } from "./app-bridge.js";
 import { createHistory } from "./history.js";
+import { makeHomeToggle } from "./home-toggle.js";
 
 // One session-history recorder for the whole window. Rail, tab, home and palette
 // all funnel through openSession; travel reopens without feeding the recorder.
@@ -37,7 +38,7 @@ export const sessionHistory = createHistory();
 
 const byId = (id) => document.getElementById(id);
 const listeners = new Set();
-const controls = {};
+export const controls = {};
 let router = async () => {};
 
 const ctx = {
@@ -138,6 +139,10 @@ export async function boot() {
 	if (debugHost) controls.debug = mountDebugBar(debugHost, ctx);
 	controls.app = byId("app");
 	controls.history = { back: () => travel("back"), forward: () => travel("forward") };
+	controls.home = {
+		toggle: makeHomeToggle({ ctx, controls, history: sessionHistory }),
+		isHome: () => ctx.state.get("activeId") == null,
+	};
 	mountKeys(document, ctx, controls);
 	router = createCommander({
 		ctx,

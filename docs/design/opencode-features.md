@@ -148,7 +148,7 @@ or missing row.
 | Sidebar view | Three rail tabs (Sessions, Files, SOURCES); no Recent, projects or customize | partial | `public/ui/sidebar.js` |
 | Sidebar peek | Hover shows a read-only tooltip with the last assistant line | present | `public/ui/session-peek.js` |
 | Back and forward | `mod+alt+left`/`mod+alt+right` walk a 20-entry in-memory session history recorded by `openSession`; no Go menu | present | — |
-| Home toggle | No home surface to toggle | missing | `public/ui/app.js` |
+| Home toggle | mod+shift+h deselects to home and reopens the remembered session | present | `public/ui/home-toggle.js` |
 | Bottom panel | `jobs.js` and `schedule.js` show and hide themselves; no `mod+j` toggle | partial | `public/ui/jobs.js` |
 | Focus input | `mod+l` focuses the composer with the caret at the end and does nothing while a dialog is open | present | — |
 | Move to background | Tab leaves the strip; the session keeps running and reopens from the rail | present | `public/ui/tabs.js` |
@@ -195,8 +195,8 @@ or missing row.
 | New session draft | Native folder picker then immediate session; no branch, MCP or workspace choice | partial | `public/ui/sidebar.js` |
 | Project selector | New session opens recent worktrees from the sessions log, plus Choose folder… | present | `public/ui/project-picker.js` |
 | Location dialog | Native folder picker | partial | `public/ui/sidebar.js` |
-| Worktree branch selector | No branch list | missing | `public/ui/sidebar.js` |
-| Cycle location | No worktree cycling | missing | `src/protocol/commands.ts` |
+| Worktree branch selector | Current branch beside Move, switchable from a native dialog; a dirty tree refuses before checkout | present | `public/ui/session-menu.js` |
+| Cycle location | Next project in the palette: worktrees in rail order, newest session each, wrapping | present | `public/ui/cycle.js` |
 | Settings dialog | `settings.js` opens over the page, `mod+,` and Close control | present | — |
 | Preferences and general | Base URL, key, model, theme, server toggle, font size, permissions, keybinds; no language, shell, fonts or spellcheck | partial | `public/ui/settings.js` |
 | Appearance | Dark and light theme plus font size; no tabs layout or reduce motion | partial | `public/ui/settings.js` |
@@ -244,9 +244,9 @@ or missing row.
 
 ## Counts
 
-- present: 38
+- present: 41
 - partial: 49
-- missing: 11
+- missing: 8
 - blocked: 8
 - total: 106
 
@@ -260,5 +260,5 @@ counted by a reference row is left out, even where this app's version is richer.
 - Server token file — `server.json` in the app data dir holds the bearer token and bound port at mode 0600 so a local client can find the server, and is removed when the server stops; `src/server/token.ts`.
 - Transcript content copy — Copy buttons on each message, fenced code block and tool card copy that item's text to the clipboard; `public/ui/transcript-actions.js`.
 
-reference rows 106 · present + partial 87 · extras 4
+reference rows 106 · present + partial 90 · extras 4
 

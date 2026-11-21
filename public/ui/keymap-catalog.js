@@ -31,6 +31,8 @@ export const BINDABLE = [
   "nextSession",
   "previousSession",
   "nextUnread",
+  "home",
+  "nextProject",
   "toggleSidebar",
   "debug",
   // tab strip
@@ -54,7 +56,7 @@ export const BINDABLE = [
 ];
 
 /** The chords the window answers to when the saved table is empty. */
-export const DEFAULT_CHORDS = Object.freeze({
+const BASE_CHORDS = Object.freeze({
   settings: "mod+,",
   search: "mod+f",
   palette: "mod+k",
@@ -80,6 +82,14 @@ export const DEFAULT_CHORDS = Object.freeze({
   historyForward: "mod+alt+right",
   previousMessage: "alt+up",
   nextMessage: "alt+down",
+  home: "mod+shift+h",
+});
+
+// Next project wants mod+shift+], but nextUnread already owns that chord. A taken
+// chord leaves the action palette-only until someone rebinds it; a free one claims it.
+export const DEFAULT_CHORDS = Object.freeze({
+  ...BASE_CHORDS,
+  nextProject: Object.values(BASE_CHORDS).includes("mod+shift+]") ? "" : "mod+shift+]",
 });
 
 /** Enter with no modifier is send. Fixed, never stored or rebound. */

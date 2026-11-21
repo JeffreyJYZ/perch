@@ -65,6 +65,13 @@ export function resolveTable(saved = {}) {
   const chords = { ...DEFAULT_CHORDS };
   const accepted = {};
   const refusals = [];
+  // An action explicitly unbound here frees its default chord for the rest of
+  // this pass, regardless of key order in the saved table.
+  const unbound = new Set(
+    Object.entries(saved ?? {})
+      .filter(([, text]) => text === "")
+      .map(([action]) => action),
+  );
   for (const [action, text] of Object.entries(saved ?? {})) {
     if (action === "send") {
       refusals.push("send is fixed to Enter and cannot be rebound.");
@@ -87,7 +94,8 @@ export function resolveTable(saved = {}) {
       continue;
     }
     const held = Object.entries(chords).find(
-      ([other, otherText]) => other !== action && otherText && overlaps(chord, parse(otherText)),
+      ([other, otherText]) =>
+        other !== action && otherText && !unbound.has(other) && overlaps(chord, parse(otherText)),
     );
     if (held) {
       refusals.push(
@@ -156,15 +164,14 @@ export function resolve(event, saved = {}) {
   const { chords } = resolveTable(saved);
   const pressed = chordOfEvent(event);
   if (pressed) {
-    for (const [action, defaultText] of Object.entries(DEFAULT_CHORDS)) {
-      if (defaultText && defaultText !== chords[action] && overlaps(pressed, parse(defaultText))) {
-        return null;
-      }
+    // Only a live binding answers. A default that was rebound away has no entry
+    // here, so it dies on its own; a chord another action now holds still fires
+    // for that action (unbind nextUnread, bind nextProject to mod+shift+]).
+    for (const [action, text] of Object.entries(chords)) {
+      if (text && matches(parse(text), event)) return action;
     }
+    return null;
   }
-  for (const [action, text] of Object.entries(chords)) {
-    if (text && matches(parse(text), event)) return action;
-  }
-  if (!pressed && keyOfEvent(event) === FIXED_SEND && !event.shiftKey) return "send";
+  if (keyOfEvent(event) === FIXED_SEND && !event.shiftKey) return "send";
   return null;
 }
