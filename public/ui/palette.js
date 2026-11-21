@@ -6,6 +6,7 @@ import { insertReference } from "./composer-reference.js";
 import { nextProject } from "./cycle.js";
 import { mount as mountMcpDialog } from "./mcp-dialog.js";
 import { runEffect } from "./palette-effect.js";
+import { createFileSearch, drawRows, fileEntries } from "./palette-files.js";
 
 export const ACTIONS = Object.freeze([
 	{ label: "New session", command: "session.new" },
@@ -75,6 +76,7 @@ export function mount(host, ctx) {
 	let shown = [];
 	let rowEls = [];
 	let selected = 0;
+	const search = createFileSearch(ctx, { delay: ctx.searchDelay, isOpen: () => !host.hidden });
 
 	function mark() {
 		rowEls.forEach((row, index) => {
@@ -86,48 +88,21 @@ export function mount(host, ctx) {
 	}
 
 	function draw() {
-		const query = input.value.toLowerCase();
-		shown = entries.filter((entry) => entry.label.toLowerCase().includes(query));
+		const query = input.value;
+		const all = entries.concat(fileEntries(search.paths()));
+		shown = all.filter((entry) => entry.label.toLowerCase().includes(query.toLowerCase()));
 		selected = 0;
-		rowEls = [];
-		const nodes = [];
-		let section = "";
-		shown.forEach((entry, index) => {
-			if (entry.section !== section) {
-				section = entry.section;
-				const head = document.createElement("div");
-				head.className = "pick-section eyebrow";
-				head.textContent = section;
-				nodes.push(head);
-			}
-			const row = document.createElement("div");
-			row.className = "pick-row";
-			row.id = `palette-row-${index}`;
-			row.setAttribute("role", "option");
-			row.setAttribute("aria-selected", "false");
-			const label = document.createElement("span");
-			label.textContent = entry.label;
-			row.append(label);
-			if (entry.running) {
-				const running = document.createElement("span");
-				running.className = "pick-running";
-				running.textContent = "RUNNING";
-				row.append(running);
-			}
-			row.addEventListener("click", () => {
-				selected = index;
-				mark();
-				run();
-			});
-			rowEls.push(row);
-			nodes.push(row);
+		rowEls = drawRows(list, shown, query, (index) => {
+			selected = index;
+			mark();
+			void run();
 		});
-		list.replaceChildren(...nodes);
 		mark();
 	}
 
 	function close() {
 		if (host.hidden) return;
+		search.cancel();
 		host.hidden = true;
 		input.setAttribute("aria-expanded", "false");
 		input.value = "";
@@ -157,7 +132,10 @@ export function mount(host, ctx) {
 		if (entry.payload?.section) ctx.state?.set?.("settingsSection", entry.payload.section);
 	}
 
-	input.addEventListener("input", draw);
+	input.addEventListener("input", () => {
+		draw();
+		search.query(input.value, () => draw());
+	});
 	input.addEventListener("keydown", (event) => {
 		if (event.key === "ArrowDown" || event.key === "ArrowUp") {
 			event.preventDefault?.();
@@ -181,6 +159,7 @@ export function mount(host, ctx) {
 
 	function open() {
 		input.value = "";
+		search.reset();
 		entries = entriesOf(ctx);
 		draw();
 		host.hidden = false;

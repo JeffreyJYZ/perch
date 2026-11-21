@@ -110,6 +110,9 @@ export function createCommander({
 				return;
 			case "palette.open": controls.palette?.open?.(); return;
 			case "mcp.open": ctx.mcpDialog?.open?.(); return;
+			case "file.open":
+				controls.files?.tabs.select("files");
+				return controls.files?.tree.open(payload.path);
 			case "model.pick":
 				controls.modelPicker?.open?.();
 				return;
@@ -162,10 +165,7 @@ export function createCommander({
 					} else if (name === "undo") {
 						answer(ctx, { text: textOf(result.note), paths: result.restored ?? [] });
 					} else {
-						answer(ctx, {
-							text: result.truncated ? "diff truncated" : "",
-							blocks: result.files ?? [],
-						});
+						answer(ctx, { text: result.truncated ? "diff truncated" : "", blocks: result.files ?? [] });
 					}
 					return;
 				}

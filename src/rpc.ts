@@ -149,6 +149,10 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 			// The picker sends both lists explicitly; presence, not truthiness, means apply.
 			if ("recentModels" in args) patch.recentModels = args.recentModels;
 			if ("favoriteModels" in args) patch.favoriteModels = args.favoriteModels;
+			// null means all models are enabled; an old file has no key and needs no write.
+			if ("enabledModels" in args) patch.enabledModels = args.enabledModels;
+			// Presence means apply; an unknown language returns to auto in the store.
+			if ("locale" in args) patch.locale = args.locale;
 			// Absent leaves the stored key alone; "" clears it. Truthiness dropped Clear key.
 			if (typeof args.apiKey === "string") patch.apiKey = args.apiKey;
 			// Validate first: a bad entry must not disturb the stored server list.

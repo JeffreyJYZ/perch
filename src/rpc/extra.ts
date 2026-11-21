@@ -47,6 +47,7 @@ export type DelegatedCommands = Exclude<
 	| "session.peek"
 	| "file.list"
 	| "file.read"
+	| "files.search"
 	| "jobs"
 	| "unread.list"
 	| "unread.seen"

@@ -1,6 +1,8 @@
 // Copy, quote and code-block buttons for transcript items, split from
 // transcript.js to respect its 200-line cap. All DOM globals are read at call
 // time so page tests can stub navigator/document without reloading the module.
+import { openQuoteComment } from "./quote-comment.js";
+
 const COPIED_MS = 1100;
 const SHOWN_LINES = 3; // lines a collapsed tool card shows
 const flashTimers = new WeakMap();
@@ -117,7 +119,7 @@ function messageActions(rec, ctx) {
 		flash(copy, "Copied");
 	});
 	const quote = actionButton("Quote", "Quote " + kind + " message into prompt", () => {
-		if (quoteIntoComposer(source())) flash(quote, "Quoted");
+		if (quoteIntoComposer(source())) { flash(quote, "Quoted"); openQuoteComment(quote); }
 	});
 	const fork = actionButton("Fork", "Fork from here", () => {
 		void forkAt(rec, ctx);

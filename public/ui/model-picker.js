@@ -38,7 +38,7 @@ export function mount(host, ctx) {
 	host.append(dialog);
 	host.hidden = true;
 
-	let entries = [], shown = [], favorites = [], recents = [];
+	let entries = [], shown = [], favorites = [], recents = [], enabled = null;
 	let rowEls = [], entryOf = [], selected = 0, loaded = false;
 
 	function say(sentence) {
@@ -94,7 +94,11 @@ export function mount(host, ctx) {
 	}
 	function draw() {
 		const query = input.value.toLowerCase();
-		shown = entries.filter((entry) => entry.id.toLowerCase().includes(query));
+		// With an empty query the picker lists only enabled models. Typing an id
+		// deliberately widens the search, so a disabled id is never unreachable.
+		shown = entries.filter(
+			(entry) => entry.id.toLowerCase().includes(query) && (query !== "" || enabled === null || enabled.includes(entry.id)),
+		);
 		selected = 0;
 		rowEls = [];
 		entryOf = [];
@@ -114,6 +118,9 @@ export function mount(host, ctx) {
 			recents = ids(settings.recentModels).slice(0, RECENT_CAP);
 			loaded = true;
 		}
+		// Re-read on every open: a settings save can narrow the list during this session.
+		const current = ctx.state.get("settings") ?? {};
+		enabled = Array.isArray(current.enabledModels) ? current.enabledModels : null;
 		const models = await ctx.invoke("model.list", {}, { quiet: true, onFailure: (s) => say(s) });
 		if (models === undefined) return; // the refusal is already drawn above
 		entries = Array.isArray(models)

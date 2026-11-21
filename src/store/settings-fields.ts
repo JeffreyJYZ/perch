@@ -2,7 +2,33 @@
 // store's read/save so neither has to carry every field's parse-and-refuse rule.
 
 import { checkHttpUrl } from "../agent/tools/web/http.ts";
-import type { SessionView } from "../protocol.ts";
+import type { Settings, SessionView } from "../protocol.ts";
+
+/** The chord each action answers to and the reasons refused bindings keep their default. */
+export interface KeybindsView {
+	chords: Record<string, string>;
+	refusals: string[];
+}
+
+/** Language choice. `auto` follows navigator.language on every load. */
+export type Locale = "auto" | "en" | "zh" | "ar";
+export const LOCALES: readonly Locale[] = ["auto", "en", "zh", "ar"];
+
+/** A hand-edited language falls back to auto rather than breaking the page. */
+export function localeOf(value: unknown): Locale {
+	return LOCALES.includes(value as Locale) ? (value as Locale) : "auto";
+}
+
+/** null is "all enabled": an older settings file has no key and shows every model. */
+export function enabledModelsOf(value: unknown): string[] | null {
+	if (value === null || value === undefined || !Array.isArray(value)) return null;
+	const out: string[] = [];
+	for (const item of value) {
+		if (typeof item !== "string" || item === "" || out.includes(item)) continue;
+		out.push(item);
+	}
+	return out;
+}
 
 export const FONT_MIN = 10;
 export const FONT_MAX = 20;
@@ -52,4 +78,32 @@ export function modelIds(value: unknown, limit?: number): string[] {
 		if (limit !== undefined && out.length >= limit) break;
 	}
 	return out;
+}
+
+/** A save patch. Present means apply; absent leaves the stored value untouched. */
+export interface SavePatch {
+	baseUrl?: string;
+	model?: string;
+	theme?: Settings["theme"];
+	apiKey?: string;
+	/** 10–20. Empty, null or absent clears it back to the default. */
+	fontSize?: unknown;
+	/** Chord table. Present means apply; refused entries keep their defaults. */
+	keybinds?: unknown;
+	/** Present means set the flag; absent leaves the stored value alone. */
+	server?: unknown;
+	/** Present means apply; a bad mode falls back to off with a note. */
+	permissions?: unknown;
+	/** Present means apply; "" clears. A non-empty value must be an http(s) URL. */
+	searchEndpoint?: unknown;
+	/** Present means apply; an unknown value falls back to the all view. */
+	sessionView?: unknown;
+	/** Present means apply; non-string entries and repeats are dropped, capped at three. */
+	recentModels?: unknown;
+	/** Present means apply; non-string entries and repeats are dropped. */
+	favoriteModels?: unknown;
+	/** Present means apply; null means all enabled and removes the key. */
+	enabledModels?: unknown;
+	/** Present means apply; an unknown language falls back to auto and removes the key. */
+	locale?: unknown;
 }

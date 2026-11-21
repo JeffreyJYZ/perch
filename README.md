@@ -55,18 +55,18 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 
 ### Views
 
-- Read a transcript with prose, reasoning, tool cards, unified diffs and notes; copy, quote, review, follow or fork from a message. Selecting transcript text adds a floating Quote selection button that prefixes each line into the composer draft.
+- Read a transcript with prose, reasoning, tool cards, unified diffs and notes; copy, quote, review, follow or fork from a message. Quote inserts the quoted block and then takes an optional comment after a blank line; Escape keeps the quote alone. Selecting transcript text adds a floating Quote selection button that prefixes each line into the composer draft.
 - Move between message boundaries with alt+up and alt+down. The landing item flashes and the caret stays in the composer.
 - Browse the project in the Files rail and see the files a session touched in the Sources pane; selecting a source opens it in the Files rail. Edited paths sort first, and each row shows the verb and a call count. A file row's menu reveals it in Finder, copies its path, or saves a copy through the native save panel.
 - Run an in-transcript search and view a session diff.
 - Watch background jobs and scheduled prompts in their own panels.
 - Tail the run's own log in the debug bar, filtered by level and source, and use Save… to write the visible lines to a path through the native save panel.
-- Toggle dark/light theme and change font size from settings or the View menu.
+- Toggle dark/light theme and change font size from settings or the View menu; a Language select switches between Auto, English, 中文 and العربية, with right-to-left layout for Arabic.
 
 ### Settings
 
 - Set the provider base URL and API key; the key is write-only and stored in the macOS keychain when available.
-- Pick a model from the provider's list or type a model id, and switch theme, font size, keybindings and tool approvals. The picker keeps a starred list and the last three chosen models above the full list.
+- Pick a model from the provider's list or type a model id, and switch theme, language, font size, keybindings and tool approvals. The picker keeps a starred list and the last three chosen models above the full list, and Settings can disable individual models.
 - Rebind a chord by recording it — Esc cancels, and a conflict names both actions — unbind one so it answers nothing, or reset every row to its default.
 - Edit MCP servers and turn the optional HTTP server on or off. The palette's MCP servers row opens the same pane in a dialog, and Reload configuration re-reads the settings file, reconciles the configured servers once and reports the count; it does not restart the app.
 - Read the About section at the foot of the pane for app name, version, app id, crust version and model, with copy buttons for the data directory and log path.

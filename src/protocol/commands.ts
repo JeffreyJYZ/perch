@@ -46,6 +46,9 @@
  *   a branch here, or uncommitted changes before it runs `git checkout`
  * - `file.list {id,path?,showHidden?}` → `{ path, entries: [{ name, kind, size }] }` or `{ ok: false, reason }`
  * - `file.read {id,path}` → `{ path, text, bytes, truncated }` or `{ ok: false, reason }`
+ * - `files.search {id,query,limit?}` → `{ ok, paths }` — ignore-aware walk of the session's
+ *   worktree, case-insensitive substring on the relative path, capped at 20; refuses a missing
+ *   session with `{ ok: false, reason }`
  * - `diff {id,path?}` → `{ ok, files: [{ path, diff }], truncated? }` or `{ ok: false, reason }`
  * - `compact {id}` → `{ ok: true, text }` — folds the oldest exchanges once
  * - `undo {id}` → `{ ok: true, restored, removed, note }` or `{ ok: false, reason }`
@@ -101,6 +104,7 @@ export const COMMANDS = [
 	"worktree.checkout",
 	"file.list",
 	"file.read",
+	"files.search",
 	"diff",
 	"compact",
 	"undo",

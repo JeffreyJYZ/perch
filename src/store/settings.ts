@@ -11,22 +11,21 @@ import type { SessionView, Settings } from "../protocol.ts";
 import { KEYCHAIN_ACCOUNT, KEYCHAIN_SERVICE, keychain, keyStored } from "./keychain.ts";
 import { fileExists, settingsPath, writeJsonAtomic } from "./paths.ts";
 import {
+	enabledModelsOf,
 	fontSizeOf,
+	localeOf,
 	modelIds,
 	RECENT_MODELS_MAX,
 	searchEndpointOf,
 	sessionViewOf,
+	type KeybindsView,
+	type Locale,
+	type SavePatch,
 } from "./settings-fields.ts";
 
 // index.ts re-exports this module; keep the old import paths working after the split.
 export { FONT_MAX, FONT_MIN, RECENT_MODELS_MAX, SESSION_VIEWS, modelIds } from "./settings-fields.ts";
-
-export interface KeybindsView {
-	/** The chord each action answers to after saved bindings are applied. */
-	chords: Record<string, string>;
-	/** Why a saved chord could not be used, in words naming both actions on a conflict. */
-	refusals: string[];
-}
+export type { KeybindsView, Locale, SavePatch } from "./settings-fields.ts";
 
 type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & {
 	fontSize?: number;
@@ -42,6 +41,10 @@ type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & {
 	recentModels?: string[];
 	/** Starred model ids. Written only when non-empty. */
 	favoriteModels?: string[];
+	/** Which models the picker lists; absent means all, null means all explicitly. */
+	enabledModels?: string[] | null;
+	/** Language choice; absent means auto. */
+	locale?: Locale;
 };
 /** The page sees fontSize only when set; `server` and `permissions` are always present, off by default. */
 export type SettingsWithFont = Settings & {
@@ -55,6 +58,10 @@ export type SettingsWithFont = Settings & {
 	recentModels: string[];
 	/** Starred model ids, in the order they were starred. */
 	favoriteModels: string[];
+	/** null means every model is enabled; an array narrows the picker to those ids. */
+	enabledModels: string[] | null;
+	/** The chosen language, auto when the file has none. */
+	locale: Locale;
 };
 
 export const DEFAULT_SETTINGS: Stored = {
@@ -62,29 +69,6 @@ export const DEFAULT_SETTINGS: Stored = {
 	model: "",
 	theme: "dark",
 };
-
-export interface SavePatch {
-	baseUrl?: string;
-	model?: string;
-	theme?: Settings["theme"];
-	apiKey?: string;
-	/** 10–20. Empty, null or absent clears it back to the default. */
-	fontSize?: unknown;
-	/** Chord table. Present means apply; refused entries keep their defaults. */
-	keybinds?: unknown;
-	/** Present means set the flag; absent leaves the stored value alone. */
-	server?: unknown;
-	/** Present means apply; a bad mode falls back to off with a note. */
-	permissions?: unknown;
-	/** Present means apply; "" clears. A non-empty value must be an http(s) URL. */
-	searchEndpoint?: unknown;
-	/** Present means apply; an unknown value falls back to the all view. */
-	sessionView?: unknown;
-	/** Present means apply; non-string entries and repeats are dropped, capped at three. */
-	recentModels?: unknown;
-	/** Present means apply; non-string entries and repeats are dropped. */
-	favoriteModels?: unknown;
-}
 
 let noteFn: (text: string) => void = (text) => console.warn(`  settings  ${text}`);
 export function setSettingsNote(fn: (text: string) => void): void {
@@ -126,6 +110,8 @@ export function read(): SettingsWithFont {
 		sessionView: sessionViewOf(stored.sessionView),
 		recentModels: modelIds(stored.recentModels, RECENT_MODELS_MAX),
 		favoriteModels: modelIds(stored.favoriteModels),
+		enabledModels: enabledModelsOf(stored.enabledModels),
+		locale: localeOf(stored.locale),
 		...(fontSize === undefined ? {} : { fontSize }),
 		keybinds: { chords: table.chords, refusals: table.refusals },
 		permissions: permissions.permissions,
@@ -147,6 +133,10 @@ export function save(patch: SavePatch): SettingsWithFont {
 			: modelIds(stored.recentModels, RECENT_MODELS_MAX);
 	const favoriteModels =
 		"favoriteModels" in patch ? modelIds(patch.favoriteModels) : modelIds(stored.favoriteModels);
+	// null means all enabled: absent from the file today, so an old file stays byte-identical.
+	const enabledModels =
+		"enabledModels" in patch ? enabledModelsOf(patch.enabledModels) : enabledModelsOf(stored.enabledModels);
+	const locale = "locale" in patch ? localeOf(patch.locale) : localeOf(stored.locale);
 	const normalized = normalizePermissions(
 		"permissions" in patch ? patch.permissions : stored.permissions,
 	);
@@ -177,6 +167,8 @@ export function save(patch: SavePatch): SettingsWithFont {
 		...(sessionView === "all" ? {} : { sessionView }),
 		...(recentModels.length ? { recentModels } : {}),
 		...(favoriteModels.length ? { favoriteModels } : {}),
+		...(enabledModels === null ? {} : { enabledModels }),
+		...(locale === "auto" ? {} : { locale }),
 		...(fontSize === undefined ? {} : { fontSize }),
 		...(keybinds && Object.keys(keybinds).length > 0 ? { keybinds } : {}),
 		...(plainPermissions ? {} : { permissions }),

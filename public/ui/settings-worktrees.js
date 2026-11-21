@@ -1,0 +1,80 @@
+// Worktrees section. Distinct directories come from session.list on the state bus;
+// each row counts its sessions. Switch moves the active session through the same
+// session.move command the header's Move control uses. Reveal is the crust opener
+// plugin, called only on click — no second viewer, no removal (that is git's job).
+function sessionsOf(ctx) {
+	const raw = ctx.state?.get?.("sessions") ?? ctx.state?.sessions;
+	return Array.isArray(raw) ? raw : [];
+}
+
+function button(label, aria) {
+	const node = document.createElement("button");
+	node.type = "button";
+	node.className = "field-pick";
+	node.textContent = label;
+	node.setAttribute("aria-label", aria);
+	return node;
+}
+
+export function mountWorktrees(ctx) {
+	const element = document.createElement("section");
+	element.className = "field settings-worktrees";
+	element.id = "section-worktrees";
+	const heading = document.createElement("h3");
+	heading.className = "field-label";
+	heading.textContent = "Worktrees";
+	const list = document.createElement("div");
+	list.className = "worktree-list";
+	element.append(heading, list);
+
+	const note = document.createElement("p");
+	note.className = "field-hint control-note";
+	note.setAttribute("aria-live", "polite");
+	element.append(note);
+
+	async function reveal(path) {
+		try {
+			await globalThis.window?.crust?.invoke("opener", "openPath", { path });
+		} catch (error) {
+			note.textContent = `Reveal failed: ${String(error?.message ?? error)}`;
+		}
+	}
+
+	function render() {
+		const sessions = sessionsOf(ctx);
+		const active = sessions.find((item) => item?.id === (ctx.state?.get?.("activeId") ?? ctx.state?.activeId));
+		const counts = new Map();
+		for (const session of sessions) {
+			if (!session?.worktree) continue;
+			counts.set(session.worktree, (counts.get(session.worktree) ?? 0) + 1);
+		}
+		const rows = [];
+		for (const [path, count] of counts) {
+			const row = document.createElement("div");
+			row.className = "worktree-row";
+			const name = document.createElement("span");
+			name.className = "worktree-name";
+			name.textContent = `${path} (${count})`;
+			const switchBtn = button("Switch", `Switch to ${path}`);
+			switchBtn.addEventListener("click", () => {
+				const id = active?.id ?? ctx.state?.activeId ?? "";
+				if (!id) return void (note.textContent = "Switch needs an active session.");
+				note.textContent = "";
+				void Promise.resolve(ctx.invoke("session.move", { id, worktree: path }))
+					.then((answer) => {
+						if (answer) note.textContent = `Moved to ${path}`;
+					})
+					.catch((error) => {
+						note.textContent = `Switch failed: ${String(error?.message ?? error)}`;
+					});
+			});
+			const revealBtn = button("Reveal", `Reveal ${path}`);
+			revealBtn.addEventListener("click", () => void reveal(path));
+			row.append(name, switchBtn, revealBtn);
+			rows.push(row);
+		}
+		list.replaceChildren(...rows);
+	}
+
+	return { element, render };
+}

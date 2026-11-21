@@ -135,7 +135,7 @@ or missing row.
 
 | Feature | Perch surface | Verdict | File to close |
 | --- | --- | --- | --- |
-| Command palette | `mod+k` opens `palette.js`; filters actions and sessions, no files/settings search or highlight preview | partial | `public/ui/palette.js` |
+| Command palette | `mod+k` filters actions, sessions and project files (debounced `files.search`); the matched slice is a `<mark>` | present | `public/ui/palette.js` |
 | Search commands | Palette actions and the leading-slash list; no `commands.search` command | partial | `public/ui/palette.js` |
 | Home | `home-host` draws Recent sessions (up to 8 with relative times) and New session/Open folder controls when no session is active; no projects, recently closed or time groups | partial | `public/ui/home.js` |
 | Session search on home | Field on the home panel filters titles, worktrees and ids through the rail's own match rule; `/` focuses it while home shows | present | `public/ui/home.js` |
@@ -174,7 +174,7 @@ or missing row.
 | Elicitation dock | No elicitation renderer | missing | `public/ui/question-dock.js` |
 | Web search dialog | Web search endpoint setting, resolved per call | present | `public/ui/web-search-field.js` |
 | Timeline search | `search.js`, literal find, `mod+f`, previous/next match | present | — |
-| Quote and comment | Quote button in `transcript-actions.js` inserts `> ` lines; no comment field | partial | `public/ui/transcript-actions.js` |
+| Quote and comment | Quote inserts the `> ` block, then an optional comment lands after a blank line; Enter submits, Escape keeps the quote alone | present | `public/ui/quote-comment.js` |
 | Jump to latest | `transcript.js` Jump to latest button | present | — |
 | Turn diffs | Review rows and `/diff` show changed files and diffs; no comments or side pane | partial | `public/ui/transcript-diff.js` |
 | Background activity chips | Chips above the composer read the panels' drawn heads (`1 job`, `2 scheduled`); a chip toggles the dock | present | `public/ui/activity-chips.js` |
@@ -203,9 +203,9 @@ or missing row.
 | Notifications and sounds | Banner and control notes; turn-done OS notification only while the window is hidden; no sounds or per-event alerts | partial | `public/ui/notify-ui.js` |
 | Keyboard shortcuts | Every row has Record (Esc cancels, conflict refused with both names), Unbind (explicit null) and Reset all; a recorded chord fires and the old one stops answering | present | `public/ui/keybinds-pane.js` |
 | Projects | projects.json holds a name and one of three colour dots per worktree; clearing restores the basename | present | `public/ui/project-rename.js` |
-| Worktrees | `session.move` and `worktree.pick`, no list | partial | `public/ui/settings.js` |
+| Worktrees | Settings lists worktrees with session counts, Switch through `session.move` and Reveal; no filter, delete or default environment | partial | `public/ui/settings-worktrees.js` |
 | Providers and accounts | One base URL, one write-only key, no account switch | partial | `public/ui/settings.js` |
-| Models settings | Dropdown of `model.list`, no enable or disable | partial | `public/ui/settings.js` |
+| Models settings | Per-model enable list (`enabledModels: string[] | null`, null = all); a disabled id stays reachable by typing it | present | `public/ui/settings-models.js` |
 | Extensions | MCP pane only, no plugins or skills | partial | `public/ui/mcp-pane.js` |
 | Servers | One loopback-server boolean, no switcher or web-search preference | partial | `public/ui/server-field.js` |
 | Experimental | No experiment flags | missing | `public/ui/settings.js` |
@@ -240,12 +240,12 @@ or missing row.
 | Notifications and toasts | `#banner`, inline control notes and one turn-done OS notification per hidden turn; no sounds | partial | `public/ui/notify-ui.js` |
 | Server connect and auth | One loopback-server boolean, no password, pairing link, QR or sign-in | partial | `public/ui/server-field.js` |
 | Multi-window routing | Session menu opens a named window with `?session=`, and `applyBoot` opens that target; each window keeps its own session in `sessionStorage` | present | — |
-| Locale and RTL | `setLocale()` sets `lang` and `dir` from `navigator.language`; no picker | partial | `public/ui/settings.js` |
+| Locale and RTL | Language select Auto/English/中文/العربية sets `lang` and `dir` (ar is rtl); Auto follows the navigator | present | `public/ui/settings-locale.js` |
 
 ## Counts
 
-- present: 56
-- partial: 33
+- present: 60
+- partial: 29
 - missing: 9
 - blocked: 8
 - total: 106
