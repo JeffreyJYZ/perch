@@ -58,6 +58,9 @@
 	letter-spacing: 0.08em;
 	text-align: start;
 	text-transform: uppercase;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 	cursor: pointer;
 }
 

@@ -7,6 +7,7 @@ import { changedPaths, buildReviewRow, drawReview } from "./transcript-diff.js";
 import { move } from "./transcript-nav.js";
 import { mountSelection } from "./transcript-selection.js";
 import { followOnShow } from "./transcript-pin.js";
+import { syncActivity } from "./transcript-activity.js";
 
 const JUMP_LABEL = "Jump to latest";
 const TAIL_EPSILON = 2; // px; inside this the view counts as following the tail
@@ -52,9 +53,7 @@ export function mount(root, ctx) {
 	globalThis.document?.addEventListener?.("selectionchange", () => selection.show(globalThis.document?.getSelection?.()));
 	// Message keys scroll only. No focus() call, so the composer keeps the caret.
 	function stepMessage(direction) { if (move(root, direction)) following = false; }
-	function streaming() {
-		return readState(ctx).turn === "running";
-	}
+	function streaming() { return readState(ctx).turn === "running"; }
 	// All three numbers come from the scroll container itself; no window listener.
 	function tailGap() {
 		const height = typeof root.scrollHeight === "number" ? root.scrollHeight : 0;
@@ -188,6 +187,7 @@ export function mount(root, ctx) {
 			if (open) rec.body.setAttribute("aria-live", "polite");
 			else rec.body.removeAttribute("aria-live");
 		}
+		syncActivity(root, anchor, state, items);
 		sync();
 	}
 

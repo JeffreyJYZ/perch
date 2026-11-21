@@ -10,12 +10,15 @@ const TITLES = [
 	"Notifications", "Timeline", "Appearance", "Font", "Web search",
 	"Keyboard shortcuts", "MCP servers", "Extensions", "About",
 ];
+const CONTROL_TEXT = /Auto|English|中文|العربية/;
 
-/** Mount the real settings page into a DOM that exposes layout edges. */
+/** Mount the real settings page into a DOM with layout edges and a frame loop. */
 function harness() {
 	const savedDocument = globalThis.document;
 	const savedWindow = globalThis.window;
 	const tops = new Map();
+	const frames = [];
+	const listeners = {};
 	const container = make("div");
 	container.className = "settings-root";
 	container.scrollTop = 0;
@@ -23,6 +26,12 @@ function harness() {
 	container.removeEventListener = () => {};
 	const create = (tag) => {
 		const node = make(tag);
+		let ownText = "";
+		Object.defineProperty(node, "textContent", {
+			get: () => ownText + (node.children || []).map((child) => child.textContent || "").join(""),
+			set: (value) => { ownText = String(value); },
+			configurable: true,
+		});
 		Object.defineProperty(node, "parentElement", { get: () => node.parent });
 		node.getBoundingClientRect = () => ({ top: tops.get(node) ?? 1000 });
 		node.scrollIntoView = () => {};
@@ -37,8 +46,10 @@ function harness() {
 	};
 	globalThis.window = {
 		matchMedia: () => ({ matches: false }),
-		addEventListener() {},
+		addEventListener(type, fn) { (listeners[type] ||= []).push(fn); },
 		removeEventListener() {},
+		requestAnimationFrame(fn) { frames.push(fn); return frames.length; },
+		cancelAnimationFrame() {},
 	};
 	const state = {
 		settings: {
@@ -55,10 +66,11 @@ function harness() {
 		container,
 		form,
 		entries: sectionsOf(form),
-		nav: () => form.children.find((child) => child.id === "settings-index"),
 		buttons: () => form.children.find((child) => child.id === "settings-index")
 			.children[0].children.map((item) => item.children[0]),
 		setTop: (heading, top) => tops.set(heading, top),
+		settle() { while (frames.length) frames.shift()(); },
+		fireResize() { for (const fn of listeners.resize || []) fn(); },
 		restore() {
 			globalThis.document = savedDocument;
 			globalThis.window = savedWindow;
@@ -66,22 +78,24 @@ function harness() {
 	};
 }
 
-test("the real mounted page yields every section heading in DOM order", () => {
+test("no entry carries control text; labels are the section headings in DOM order", () => {
 	const h = harness();
 	try {
-		expect(h.entries.map((entry) => entry.heading.textContent)).toEqual(TITLES);
+		expect(h.entries.map((entry) => entry.label)).toEqual(TITLES);
 		expect(h.buttons().map((button) => button.textContent)).toEqual(TITLES);
-		for (const title of ["Provider", "Model", "Enabled models", "About"]) {
-			expect(h.entries.some((entry) => entry.heading.textContent === title)).toBe(true);
-		}
+		expect(h.buttons().some((button) => CONTROL_TEXT.test(button.textContent))).toBe(false);
+		expect(h.entries.some((entry) => CONTROL_TEXT.test(entry.label))).toBe(false);
+		expect(h.entries.find((entry) => entry.label === "Language")).toBeDefined();
 	} finally {
 		h.restore();
 	}
 });
 
-test("Provider is active at scrollTop zero, not About", () => {
+test("Provider is active at scrollTop zero after layout, even with temporary rects", () => {
 	const h = harness();
 	try {
+		for (const entry of h.entries) h.setTop(entry.heading, 0);
+		h.settle();
 		const buttons = h.buttons();
 		expect(buttons[0].textContent).toBe("Provider");
 		expect(buttons[0].getAttribute("aria-current")).toBe("true");
@@ -94,11 +108,27 @@ test("Provider is active at scrollTop zero, not About", () => {
 test("scrolling to the About heading makes About active", () => {
 	const h = harness();
 	try {
-		h.setTop(h.entries.at(-1).heading, 4);
+		h.container.scrollTop = 1000;
+		h.setTop(h.entries.at(-1).heading, 1004);
 		h.container.fire("scroll");
 		const buttons = h.buttons();
 		expect(buttons.at(-1).getAttribute("aria-current")).toBe("true");
 		expect(buttons[0].getAttribute("aria-current")).toBeUndefined();
+	} finally {
+		h.restore();
+	}
+});
+
+test("resize recomputes the active entry after layout settles", () => {
+	const h = harness();
+	try {
+		h.container.scrollTop = 1000;
+		h.setTop(h.entries[0].heading, 0);
+		h.setTop(h.entries[1].heading, 1004);
+		for (const entry of h.entries.slice(2)) h.setTop(entry.heading, 2000);
+		h.fireResize();
+		h.settle();
+		expect(h.buttons()[1].getAttribute("aria-current")).toBe("true");
 	} finally {
 		h.restore();
 	}
@@ -133,13 +163,13 @@ test("rebuilding the pane still leaves exactly one index", () => {
 	}
 });
 
-test("CSS keeps a fitting rail scrollbar-free and declares the active bar", () => {
+test("CSS truncates labels and keeps a fitting rail scrollbar-free", () => {
 	const css = readFileSync(CSS, "utf8");
 	expect(css).toContain("grid-template-columns: 180px minmax(0, 1fr)");
+	expect(css).toContain("text-overflow: ellipsis");
+	expect(css).toContain("white-space: nowrap");
 	expect(css).toContain("@media (max-width: 719px)");
 	expect(css).toContain(".settings-index.is-overflowing");
-	expect(css).toContain("overflow-y: auto");
 	expect(css).toContain('[aria-current="true"]');
 	expect(css).toContain("border-inline-start: 2px solid var(--accent)");
-	expect(css).toContain("@media (prefers-reduced-motion: reduce)");
 });

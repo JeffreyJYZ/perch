@@ -1,6 +1,7 @@
 @import url("./transcript-diff.css");
 @import url("./transcript-tools.css");
 @import url("./transcript-nav.css");
+@import url("./transcript-activity.css");
 /* Transcript: a centred 760px column of hairline cards on one 24px gutter. Mono, 14px/1.5.
    The composer shares the column tokens. index.html loads composer.css after this file,
    so the parent selector keeps the override ahead of `.composer` in the cascade. */

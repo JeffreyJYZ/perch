@@ -5,18 +5,11 @@
 const INDEX_ID = "settings-index";
 const PREFIX = "section-";
 const EDGE = 8; // container top + a few pixels counts as "at the top"
+const CONTROL = new Set(["select", "input", "button", "option"]);
 
-function kids(node) {
-	return Array.from(node?.children || []);
-}
-
-function classes(node) {
-	return String(node?.className || "").split(/\s+/).filter(Boolean);
-}
-
-function idOf(node) {
-	return node?.id || node?.getAttribute?.("id") || "";
-}
+const kids = (node) => Array.from(node?.children || []);
+const classes = (node) => String(node?.className || "").split(/\s+/).filter(Boolean);
+const idOf = (node) => node?.id || node?.getAttribute?.("id") || "";
 
 function isHeading(node) {
 	const tag = String(node?.tagName || "").toLowerCase();
@@ -49,19 +42,36 @@ function headingsOf(root) {
 	return out;
 }
 
-/** One entry per real section heading, in DOM order. */
+/** Heading text without the control labels a wrapping <label> also contains. */
+function labelOf(heading) {
+	let text = String(heading.textContent || "");
+	const walk = (node) => {
+		for (const kid of kids(node)) {
+			if (CONTROL.has(String(kid.tagName || "").toLowerCase())) {
+				const controlText = String(kid.textContent || "");
+				if (controlText) text = text.replace(controlText, "");
+			} else walk(kid);
+		}
+	};
+	walk(heading);
+	return text.trim();
+}
+
+/** One entry per real section heading, in DOM order, with control-free labels. */
 export function sectionsOf(form) {
 	const out = [];
 	for (const child of kids(form)) {
 		if (!isSectionRoot(child)) continue;
-		for (const heading of headingsOf(child)) out.push({ section: child, heading });
+		for (const heading of headingsOf(child)) {
+			const label = labelOf(heading);
+			if (label) out.push({ section: child, heading, label });
+		}
 	}
 	return out;
 }
 
-function topOf(node) {
-	return typeof node?.getBoundingClientRect === "function" ? node.getBoundingClientRect().top : null;
-}
+const topOf = (node) =>
+	(typeof node?.getBoundingClientRect === "function" ? node.getBoundingClientRect().top : null);
 
 /** The last heading at or above the scroll container's top, first one at the top. */
 function nearest(entries, container) {
@@ -89,13 +99,13 @@ export function mountIndex(form) {
 	list.className = "settings-index-list";
 	nav.append(list);
 
-	const buttons = entries.map(({ section, heading }) => {
+	const buttons = entries.map(({ section, heading, label }) => {
 		const item = document.createElement("li");
 		item.className = "settings-index-item";
 		const button = document.createElement("button");
 		button.type = "button";
 		button.className = "settings-index-link";
-		button.textContent = heading.textContent || "";
+		button.textContent = label;
 		button.setAttribute("aria-controls", section.id || "");
 		item.append(button);
 		list.append(item);
@@ -123,15 +133,29 @@ export function mountIndex(form) {
 		mark(index);
 	}
 
-	const container = form.parentElement || form.parentNode || form;
+	const win = typeof window === "undefined" ? null : window;
+	const containerOf = () => form.parentElement || form.parentNode || form;
 	function update() {
-		if (entries.length) mark(nearest(entries, container));
+		if (!entries.length) return;
+		const container = containerOf();
+		// At the very top the pane shows the first section; temporary pre-layout
+		// rects must never make a lower section win.
+		if (container?.scrollTop === 0) mark(0);
+		else mark(nearest(entries, container));
 	}
 	function syncOverflow() {
 		if (typeof nav.scrollHeight !== "number") return;
 		nav.classList?.toggle("is-overflowing", nav.scrollHeight > nav.clientHeight + 1);
 	}
-	const win = typeof window === "undefined" ? null : window;
+	function afterLayout() {
+		if (typeof win?.requestAnimationFrame === "function") return win.requestAnimationFrame(update);
+		update();
+		return null;
+	}
+	function onResize() {
+		syncOverflow();
+		afterLayout();
+	}
 	const listen = (node, fn) => {
 		if (node && node !== form && typeof node.addEventListener === "function") {
 			node.addEventListener("scroll", fn, { passive: true });
@@ -139,12 +163,13 @@ export function mountIndex(form) {
 		}
 		return false;
 	};
+	const container = containerOf();
 	const onContainer = listen(container, update);
 	const onForm = typeof form.addEventListener === "function" && container !== form;
 	if (onForm) form.addEventListener("scroll", update, { passive: true });
-	if (win?.addEventListener) win.addEventListener("resize", syncOverflow);
+	if (win?.addEventListener) win.addEventListener("resize", onResize);
 	buttons.forEach((button, i) => button.addEventListener?.("click", () => activate(i)));
-	update();
+	const frame = afterLayout();
 	queueMicrotask?.(syncOverflow);
 
 	const controller = {
@@ -153,7 +178,8 @@ export function mountIndex(form) {
 		destroy() {
 			if (onContainer) container.removeEventListener?.("scroll", update);
 			if (onForm) form.removeEventListener?.("scroll", update);
-			win?.removeEventListener?.("resize", syncOverflow);
+			win?.removeEventListener?.("resize", onResize);
+			if (frame !== null) win?.cancelAnimationFrame?.(frame);
 			findNav(form)?.remove?.();
 			if (form.__settingsIndex === controller) form.__settingsIndex = null;
 		},
