@@ -168,12 +168,12 @@ test("settings.save keeps the pane's server flag across unrelated saves", async 
 });
 
 test("settings.save carries a chord table through to settings.get", async () => {
-	await save({ keybinds: { search: "mod+j" } });
+	await save({ keybinds: { search: "mod+y" } });
 	const chords = async () =>
 		((await current()).keybinds as { chords: Record<string, string> }).chords;
-	expect((await chords()).search).toBe("mod+j");
+	expect((await chords()).search).toBe("mod+y");
 	await save({ theme: "light" });
-	expect((await chords()).search).toBe("mod+j"); // an unrelated save does not drop the binding
+	expect((await chords()).search).toBe("mod+y"); // an unrelated save does not drop the binding
 });
 
 test("deleting a session removes its key from unread.json", async () => {

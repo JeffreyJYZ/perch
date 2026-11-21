@@ -102,10 +102,10 @@ test("toggleSidebar flips the attribute twice and the one-column rule follows", 
 });
 
 test("a rebound navigation chord replaces its default only", () => {
-	const h = harness({ chords: { nextSession: "mod+j" } });
+	const h = harness({ chords: { nextSession: "mod+y" } });
 	h.fire("]", meta);
 	expect(h.calls.commands).toEqual([]);
-	h.fire("j", meta);
+	h.fire("y", meta);
 	expect(h.calls.commands).toEqual([["session.select", { id: "s2" }]]);
 });
 

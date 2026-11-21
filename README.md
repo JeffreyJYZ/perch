@@ -71,7 +71,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 
 ### Desktop
 
-- Use the native menu for app, edit, view, session and help actions, including Zoom In, Zoom Out and Actual Size.
+- Use the native menu for app, edit, view, session and help actions, including Zoom In, Zoom Out, Actual Size and Toggle Fullscreen.
 - Open Keyboard Shortcuts or About perch from the Help menu; each scrolls settings to its section.
 - Open the app from a `perch://` deep link; registration happens at build time in the macOS bundle.
 - Get one OS notification when a turn finishes while the window is hidden.
@@ -93,6 +93,7 @@ Default chords below are the values in `public/ui/keymap.js`, which re-exports i
 | Next session | mod+] | Keymap default |
 | Previous session | mod+[ | Keymap default |
 | Next unread session | mod+shift+] | Keymap default |
+| Previous unread session | mod+shift+[ | Keymap default |
 | Activate tab 1–9 | mod+1 … mod+9 | Keymap defaults |
 | Close tab | mod+w | Keymap default |
 | Reopen tab | mod+shift+t | Keymap default |
@@ -103,6 +104,8 @@ Default chords below are the values in `public/ui/keymap.js`, which re-exports i
 | Next message | alt+down | Keymap default; scrolls to the next transcript item, no wrap |
 | Toggle rail | mod+b | Keymap default |
 | Debug bar | mod+shift+d | Keymap default |
+| Toggle bottom dock | mod+j | Jobs and schedule panels as one unit |
+| Toggle review | mod+shift+r | Opens the newest finished turn review row |
 | Zoom | Cmd+= / Cmd+- / Cmd+0 | Not a keymap chord; native View menu accelerators in `src/menu-tree.ts` |
 
 ## Architecture

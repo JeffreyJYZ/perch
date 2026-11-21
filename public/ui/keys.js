@@ -4,6 +4,8 @@
 
 import { resolve } from "./keymap.js";
 import { nextProject } from "./cycle.js";
+import { toggleDock } from "./jobs.js";
+import { openReviewRow } from "./transcript-diff.js";
 
 function savedOf(ctx) {
 	const saved = ctx?.state?.get?.("settings")?.keybinds?.chords;
@@ -38,22 +40,29 @@ function unreadOf(marker) {
 	return count > 0 || (Boolean(marker) && !Number.isFinite(Number(marker)));
 }
 
-async function nextUnread(ctx) {
+// One walk either way: forward starts at the first when none is active, backward at the last; read sessions are skipped and the list wraps.
+async function cycleUnread(ctx, direction) {
 	const list = sessionsOf(ctx);
 	if (!list.length || typeof ctx?.invoke !== "function") return;
 	const counts = await ctx.invoke("unread.list");
 	if (!counts || typeof counts !== "object" || Array.isArray(counts)) return;
 	const active = ctx?.state?.get?.("activeId");
 	const at = indexOf(list, active);
-	const base = at < 0 ? -1 : at;
-	for (let step = 1; step <= list.length; step++) {
-		const session = wrapped(list, base, step);
+	const base = at < 0 ? (direction > 0 ? -1 : 0) : at;
+	for (let n = 1; n <= list.length; n++) {
+		const session = wrapped(list, base, direction * n);
 		if (session.id !== active && unreadOf(counts[session.id])) {
 			ctx.command?.("session.select", { id: session.id });
 			return;
 		}
 	}
 	// Nothing unread: no command, no note, no banner.
+}
+
+// Opens the row through its own toggle listener, so diff is asked once.
+function toggleReview(controls) {
+	const root = controls?.transcriptRoot ?? globalThis.document?.getElementById?.("transcript");
+	openReviewRow(root);
 }
 
 function toggleRail(controls) {
@@ -115,7 +124,19 @@ export function mount(target, ctx, controls) {
 				break;
 			case "nextUnread":
 				event.preventDefault?.();
-				void nextUnread(ctx);
+				void cycleUnread(ctx, 1);
+				break;
+			case "previousUnread":
+				event.preventDefault?.();
+				void cycleUnread(ctx, -1);
+				break;
+			case "toggleBottomPanel":
+				event.preventDefault?.();
+				toggleDock(controls);
+				break;
+			case "toggleReview":
+				event.preventDefault?.();
+				toggleReview(controls);
 				break;
 			case "home":
 				event.preventDefault?.();

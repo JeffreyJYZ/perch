@@ -27,6 +27,22 @@ function row(job, kill) {
 	return line;
 }
 
+/**
+ * Hide or show the jobs and schedule hosts as one unit. Only the hosts' `hidden`
+ * flag changes, so each panel keeps its child nodes, order and refresh state;
+ * nothing is persisted. Used by the mod+j chord.
+ */
+export function toggleDock(controls) {
+  const doc = globalThis.document;
+  const jobs = controls?.jobsHost ?? doc?.getElementById?.("jobs-host");
+  const schedule = controls?.scheduleHost ?? doc?.getElementById?.("schedule-host");
+  if (!jobs && !schedule) return false;
+  const hide = !(jobs?.hidden || schedule?.hidden);
+  if (jobs) jobs.hidden = hide;
+  if (schedule) schedule.hidden = hide;
+  return hide;
+}
+
 export function mount(root, ctx) {
 	const el = document.createElement("section");
 	el.className = "jobs-panel";

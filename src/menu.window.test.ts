@@ -37,3 +37,12 @@ test("Window rows carry no backend action, only the page mailbox", () => {
 		expect(row.onClick).toBeTypeOf("function");
 	}
 });
+
+test("the View menu's Toggle Fullscreen row parks a window fullscreen op", async () => {
+	clear();
+	const row = leaves(buildMenu(actions())).find((item) => item.label === "Toggle Fullscreen");
+	expect(row).toBeDefined();
+	await row?.onClick?.();
+	expect(peek().map((item) => [item.action, item.args?.op])).toEqual([["window", "fullscreen"]]);
+	clear();
+});

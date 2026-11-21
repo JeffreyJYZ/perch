@@ -34,10 +34,10 @@ function harness(chords) {
 }
 
 test("a rebound search chord opens the bar; the chord it replaced does nothing", () => {
-	const h = harness({ search: "mod+j" });
+	const h = harness({ search: "mod+y" });
 	h.fire("f", { metaKey: true }); // the old chord
 	expect(h.calls.opened).toBe(0);
-	h.fire("j", { metaKey: true }); // the saved chord
+	h.fire("y", { metaKey: true }); // the saved chord
 	expect(h.calls.opened).toBe(1);
 });
 

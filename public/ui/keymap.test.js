@@ -24,8 +24,8 @@ test("an empty table leaves every chord as it is today", () => {
 });
 
 test("a rebound chord is the only one that fires; the old chord is dead", () => {
-	const saved = { search: "mod+j" };
-	expect(resolve(cmd("j"), saved)).toBe("search");
+	const saved = { search: "mod+y" };
+	expect(resolve(cmd("y"), saved)).toBe("search");
 	expect(resolve(cmd("f"), saved)).toBe(null);
 	expect(resolve(ev("f", { ctrlKey: true }), saved)).toBe(null);
 	expect(resolve(cmd(","), saved)).toBe("settings"); // other defaults untouched
@@ -63,13 +63,13 @@ test("session navigation joins the same bindable table as search and palette", (
 	expect(resolve(cmd("["))).toBe("previousSession");
 	expect(resolve(cmd("]", { shiftKey: true }))).toBe("nextUnread");
 	expect(resolve(cmd("b"))).toBe("toggleSidebar");
-	const saved = { nextSession: "mod+j", nextUnread: "mod+shift+n" };
+	const saved = { nextSession: "mod+y", nextUnread: "mod+shift+n" };
 	expect(resolve(cmd("]"), saved)).toBe(null); // the replaced default is dead
 	expect(resolve(cmd("]", { shiftKey: true }), saved)).toBe(null);
-	expect(resolve(cmd("j"), saved)).toBe("nextSession");
+	expect(resolve(cmd("y"), saved)).toBe("nextSession");
 	expect(resolve(cmd("n", { shiftKey: true }), saved)).toBe("nextUnread");
 	expect(resolve(cmd("["), saved)).toBe("previousSession"); // untouched defaults stay
-	expect(resolveTable(saved).accepted.nextSession).toBe("mod+j");
+	expect(resolveTable(saved).accepted.nextSession).toBe("mod+y");
 });
 
 test("brackets parse and format like any other single key", () => {
@@ -79,7 +79,7 @@ test("brackets parse and format like any other single key", () => {
 	expect(resolve(ev("]", { ctrlKey: true }))).toBe("nextSession");
 	// a real US keyboard reports } for Shift+] — the stored bracket chord still fires
 	expect(resolve(ev("}", { metaKey: true, shiftKey: true }))).toBe("nextUnread");
-	expect(resolve(ev("{", { metaKey: true, shiftKey: true }))).toBe(null); // mod+shift+[ is unbound
+	expect(resolve(ev("{", { metaKey: true, shiftKey: true }))).toBe("previousUnread"); // Shift+[ folds to the bracket
 });
 
 test("send is fixed: a saved chord for it is refused", () => {

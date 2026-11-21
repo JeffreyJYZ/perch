@@ -3,7 +3,13 @@
 import { expect, test } from "bun:test";
 import { mountStateTick } from "./state-tick.js";
 
-function rig({ pending = [], refuseMethod = null, refuseLabel = false, label = "main" } = {}) {
+function rig({
+	pending = [],
+	refuseMethod = null,
+	refuseLabel = false,
+	label = "main",
+	fullscreen = false,
+} = {}) {
 	const savedDocument = globalThis.document;
 	const calls = [];
 	const warns = [];
@@ -21,6 +27,7 @@ function rig({ pending = [], refuseMethod = null, refuseLabel = false, label = "
 				if (refuseLabel) throw new Error("forbidden");
 				return { ok: true, label };
 			}
+			if (cmd === "isFullscreen") return { ok: true, fullscreen };
 			if (cmd === refuseMethod) throw new Error("forbidden");
 			return undefined;
 		},
@@ -120,6 +127,41 @@ test("non-window actions still route through ctx.command", async () => {
 		await r.tick();
 		expect(r.commands).toEqual([["settings.open", { section: "about" }]]);
 		expect(r.calls).toEqual([]);
+	} finally {
+		r.restore();
+	}
+});
+
+test("fullscreen asks isFullscreen then sets the inverse with its own label", async () => {
+	const r = rig({ pending: [op("a1", "fullscreen")], fullscreen: false });
+	try {
+		await r.tick();
+		expect(r.calls).toEqual([
+			["window", "label", undefined],
+			["window", "isFullscreen", { label: "main" }],
+			["window", "setFullscreen", { label: "main", value: true }],
+		]);
+	} finally {
+		r.restore();
+	}
+});
+
+test("fullscreen sets false when the window is already fullscreen", async () => {
+	const r = rig({ pending: [op("a1", "fullscreen")], fullscreen: true });
+	try {
+		await r.tick();
+		expect(r.calls.at(-1)).toEqual(["window", "setFullscreen", { label: "main", value: false }]);
+	} finally {
+		r.restore();
+	}
+});
+
+test("a refused fullscreen method draws one console line and no transcript note", async () => {
+	const r = rig({ pending: [op("a1", "fullscreen")], refuseMethod: "setFullscreen" });
+	try {
+		await r.tick();
+		expect(r.warns).toEqual(["window fullscreen refused: forbidden"]);
+		expect(r.notes).toEqual([]);
 	} finally {
 		r.restore();
 	}

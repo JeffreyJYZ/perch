@@ -83,6 +83,32 @@ export function buildReviewRow(count, onOpen) {
 	return { node, head, body, drawn: null };
 }
 
+/**
+ * Open the newest review disclosure in a root. The row's own `toggle` listener asks
+ * `diff` once (and never again); this helper only changes `open` and scrolls. A
+ * browser fires `toggle` from the assignment, the small test DOM needs it by hand.
+ * No row means no action: an un-reviewed session answers nothing.
+ */
+export function openReviewRow(root) {
+  let row = null;
+  const walk = (node) => {
+    if (row || !node) return;
+    if (String(node.className).split(/\s+/).includes("tr-review")) {
+      row = node;
+      return;
+    }
+    for (const kid of node.children ?? []) walk(kid);
+  };
+  walk(root);
+  if (!row) return false;
+  if (!row.open) {
+    row.open = true;
+    row.fire?.("toggle");
+  }
+  row.scrollIntoView?.({ block: "nearest" });
+  return true;
+}
+
 /** Draw one phase into the row; a refusal is the backend's sentence, verbatim. */
 export function drawReview(rec, state) {
 	if (!rec) return;

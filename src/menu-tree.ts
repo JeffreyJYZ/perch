@@ -74,7 +74,11 @@ export function buildMenu(
   });
   // Window rows park a plugin op for the page: the label/grant travel with the document, so the
   // backend cannot call window.minimize itself. `op` is the crust method the tick resolves.
-  const windowRow = (label: string, op: "minimize" | "maximize" | "close"): MenuItem => ({
+  // `fullscreen` is the one op needing a read first: the page asks isFullscreen and sets its inverse.
+  const windowRow = (
+    label: string,
+    op: "minimize" | "maximize" | "close" | "fullscreen",
+  ): MenuItem => ({
     label,
     id: `window.${op}`,
     onClick: () => push("window", { op }),
@@ -99,6 +103,7 @@ export function buildMenu(
         leaf("Zoom In", "view.zoomIn", "Cmd+="),
         leaf("Zoom Out", "view.zoomOut", "Cmd+-"),
         leaf("Actual Size", "view.zoomReset", "Cmd+0"),
+        windowRow("Toggle Fullscreen", "fullscreen"),
       ],
     },
     {

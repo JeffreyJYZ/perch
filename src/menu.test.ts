@@ -40,6 +40,7 @@ test("menu tree has the four top-level bars and the expected leaf labels", () =>
     "Zoom In",
     "Zoom Out",
     "Actual Size",
+    "Toggle Fullscreen",
     "New Session",
     "Compact Session",
     "Undo Turn",

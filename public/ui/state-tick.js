@@ -7,7 +7,7 @@ import { scaleOf } from "./theme.js";
 export const UI_STATE_MS = 1000;
 const SEEN_LIMIT = 128;
 
-/** The Window bar's op → crust window method. Only these three are reachable from the menu. */
+/** The Window bar's op → crust window method. Fullscreen is handled separately: it reads state first. */
 const WINDOW_METHODS = { minimize: "minimize", maximize: "maximize", close: "close" };
 
 export function mountStateTick({
@@ -50,6 +50,7 @@ export function mountStateTick({
 	}
 
 	async function windowAction(args) {
+		if (args?.op === "fullscreen") return fullscreenAction();
 		const method = WINDOW_METHODS[args?.op];
 		if (!method) return;
 		const label = await ownLabel();
@@ -58,6 +59,22 @@ export function mountStateTick({
 			await crust.invoke("window", method, { label });
 		} catch (error) {
 			warn(`window ${method} refused: ${String(error?.message ?? error)}`);
+		}
+	}
+
+	/** Toggle Fullscreen reads the current state first, then sets its inverse. Both calls use the
+	 *  page's own label; one refusal draws exactly one console line, never a transcript note. */
+	async function fullscreenAction() {
+		const label = await ownLabel();
+		if (!label) return;
+		try {
+			const current = await crust.invoke("window", "isFullscreen", { label });
+			await crust.invoke("window", "setFullscreen", {
+				label,
+				value: current?.fullscreen !== true,
+			});
+		} catch (error) {
+			warn(`window fullscreen refused: ${String(error?.message ?? error)}`);
 		}
 	}
 

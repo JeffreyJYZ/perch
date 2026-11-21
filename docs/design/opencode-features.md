@@ -142,17 +142,17 @@ or missing row.
 | Add project | `worktree.pick` on New session; no project records | partial | `public/ui/sidebar.js` |
 | Session tabs | `tabs.js` strip above the transcript: add, close, activate by index; no drag reorder or close others/right/left/below | partial | `public/ui/tabs.js` |
 | Previous/next session | `keys.js` cycles via `mod+]` and `mod+[` | present | — |
-| Previous/next unread session | `nextUnread` on `mod+shift+]` only; no previous-unread chord | partial | `public/ui/keys.js` |
+| Previous/next unread session | nextUnread mod+shift+] and previousUnread mod+shift+[ , wrapping, skip read | present | `public/ui/keys.js` |
 | Recently closed tabs | `tab.reopen` on `mod+shift+t`, stack in `sessionStorage`; no hold-key menu | present | — |
 | Sidebar toggle | `toggleRail` on `mod+b` sets `data-sidebar`, and `keys.css` hides the rail | present | — |
 | Sidebar view | Three rail tabs (Sessions, Files, SOURCES); no Recent, projects or customize | partial | `public/ui/sidebar.js` |
 | Sidebar peek | Hover shows a read-only tooltip with the last assistant line | present | `public/ui/session-peek.js` |
 | Back and forward | `mod+alt+left`/`mod+alt+right` walk a 20-entry in-memory session history recorded by `openSession`; no Go menu | present | — |
 | Home toggle | mod+shift+h deselects to home and reopens the remembered session | present | `public/ui/home-toggle.js` |
-| Bottom panel | `jobs.js` and `schedule.js` show and hide themselves; no `mod+j` toggle | partial | `public/ui/jobs.js` |
+| Bottom panel | mod+j hides and shows the jobs and schedule dock with contents intact | present | `public/ui/jobs.js` |
 | Focus input | `mod+l` focuses the composer with the caret at the end and does nothing while a dialog is open | present | — |
 | Move to background | Tab leaves the strip; the session keeps running and reopens from the rail | present | `public/ui/tabs.js` |
-| Toggle review | Per-turn review rows in `transcript-diff.js` open the `diff` answer; no `mod+shift+r` pane | partial | `public/ui/transcript-diff.js` |
+| Toggle review | mod+shift+r opens the newest finished turn review row; one diff call | present | `public/ui/transcript-diff.js` |
 | Add selection to context | A transcript text selection shows a Quote selection button that appends `> ` lines to the composer draft | present | — |
 | Previous/next message | `alt+up`/`alt+down` jump between message boundaries and flash the landed item | present | — |
 | Toggle MCPs | `mcp-pane.js` adds, removes and toggles servers in settings; no dialog or chord | partial | `public/ui/mcp-pane.js` |
@@ -244,8 +244,8 @@ or missing row.
 
 ## Counts
 
-- present: 41
-- partial: 48
+- present: 44
+- partial: 45
 - missing: 9
 - blocked: 8
 - total: 106
@@ -260,7 +260,7 @@ counted by a reference row is left out, even where this app's version is richer.
 - Server token file — `server.json` in the app data dir holds the bearer token and bound port at mode 0600 so a local client can find the server, and is removed when the server stops; `src/server/token.ts`.
 - Transcript content copy — Copy buttons on each message, fenced code block and tool card copy that item's text to the clipboard; `public/ui/transcript-actions.js`.
 
-reference rows 106 · present + partial 89 · extras 4
+reference rows 106 · present + partial 92 · extras 4
 
 
 ## Not planned, with the evidence

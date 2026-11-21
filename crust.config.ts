@@ -40,6 +40,10 @@ export default {
 					"window:close",
 					"window:capture",
 					"window:label",
+					// The View menu's Toggle Fullscreen reads the state then sets its inverse, both
+					// from the page. Two narrow actions — never the broad `window:*`.
+					"window:isFullscreen",
+					"window:setFullscreen",
 				],
 			},
 			// The page posts turn-done notifications itself. `notify` asks for authorization

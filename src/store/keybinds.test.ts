@@ -46,11 +46,11 @@ test("an empty table reads back as today's chords with no refusals", () => {
 });
 
 test("a saved chord is persisted and read back over the defaults", () => {
-	save({ keybinds: { search: "mod+j" } });
+	save({ keybinds: { search: "mod+y" } });
 	const { keybinds } = read();
-	expect(keybinds.chords.search).toBe("mod+j");
+	expect(keybinds.chords.search).toBe("mod+y");
 	expect(keybinds.chords.palette).toBe(DEFAULT_CHORDS.palette);
-	expect(JSON.parse(readFileSync(settingsPath(), "utf8")).keybinds).toEqual({ search: "mod+j" });
+	expect(JSON.parse(readFileSync(settingsPath(), "utf8")).keybinds).toEqual({ search: "mod+y" });
 	expect(notes).toEqual([]);
 });
 
@@ -75,13 +75,13 @@ test("a chord that cannot be parsed is refused and never applied", () => {
 });
 
 test("a save without keybinds keeps the ones already stored", () => {
-	save({ keybinds: { search: "mod+j" } });
+	save({ keybinds: { search: "mod+y" } });
 	save({ model: "m2" });
-	expect(read().keybinds.chords.search).toBe("mod+j");
+	expect(read().keybinds.chords.search).toBe("mod+y");
 });
 
 test("clearing the table returns every chord to its default", () => {
-	save({ keybinds: { search: "mod+j" } });
+	save({ keybinds: { search: "mod+y" } });
 	const cleared = save({ keybinds: {} });
 	expect(cleared.keybinds.chords).toEqual(DEFAULT_CHORDS);
 	expect(JSON.parse(readFileSync(settingsPath(), "utf8"))).not.toHaveProperty("keybinds");
