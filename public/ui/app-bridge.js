@@ -1,6 +1,8 @@
 // Bridge calls, transcript notes and the two document-wide appearance helpers. Split from
 // app.js so the boot list stays under the line cap; the only state here is what ctx carries.
 
+import { trackOpenedSession } from "./open-set.js";
+
 export function note(ctx, text) {
   const items = [...(ctx.state?.get("items") ?? []), { kind: "note", text }];
   ctx.state?.set("items", items);
@@ -34,7 +36,11 @@ export async function invoke(ctx, name, args = {}, options = {}) {
     // runs `app.command(name)`. Passing "app" as the first argument takes the *plugin* form
     // instead and asks for `app.<name>`, a command no app registers — every call came back
     // `unknown-command` while the bridge, the grants and the handlers were all fine.
-    return await window.crust.invoke(name, args);
+    const answer = await window.crust.invoke(name, args);
+    // Every resolved create/open registers here, before any strip exists: both boot
+    // creates can resolve while the page is still mounting.
+    trackOpenedSession(name, answer);
+    return answer;
   } catch (error) {
     const raw = error?.message ? String(error.message) : String(error);
     const sentence = `${name} refused: ${appSentence(raw)}`;

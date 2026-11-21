@@ -2,14 +2,15 @@
 // sessionStorage for this window; the session log is never touched by a close. No app launch,
 // no network: the store is plain data and the strip is plain DOM.
 
-import { createSessionRegistry, createTabStore } from "./tabs-store.js";
+import { createTabStore } from "./tabs-store.js";
+import { openSet as appOpenSet } from "./open-set.js";
 import { createStrip } from "./tabs-render.js";
 import { bindTabStrip, renderCompact, tabStripOf } from "./tabs-modes.js";
 export { OPEN_KEY, RECENT_KEY, createTabStore, CLOSE_GROUPS } from "./tabs-store.js";
 export { tabStripOf, mountTabStripAppearance } from "./tabs-modes.js";
 
 /** Mount the strip into `host`; absent host keeps boot green in the small test DOM. */
-export function mount(host, ctx, { openSession, stopPoll, storage } = {}) {
+export function mount(host, ctx, { openSession, stopPoll, storage, openSet = appOpenSet } = {}) {
   if (!host) return null;
   const store = createTabStore(storage);
   const sessionsOf = () => {
@@ -18,9 +19,9 @@ export function mount(host, ctx, { openSession, stopPoll, storage } = {}) {
   };
   const titleOf = (id) => sessionsOf().find((session) => session.id === id)?.title ?? id;
   const activeId = () => ctx.state?.get("activeId");
-  // Registration follows the sessions list, not one navigation path: a session.new is
-  // remembered before its open, and that open can lose the switch race.
-  const registry = createSessionRegistry(store);
+  // Stored ids are pruned before first render; the app-level set supplies pre-mount ids.
+  let knownIds = new Set(sessionsOf().map((session) => session.id));
+  store.pruneTo(new Set([...knownIds, ...(openSet?.pending ?? [])]));
   const status = document.createElement?.("span");
   if (status) {
     status.className = "sr-only";
@@ -43,7 +44,6 @@ export function mount(host, ctx, { openSession, stopPoll, storage } = {}) {
 
   const commands = {
     activeId,
-    expectNew: () => registry.expectNew(),
     add(id) {
       if (store.add(id)) redraw();
     },
@@ -146,11 +146,21 @@ export function mount(host, ctx, { openSession, stopPoll, storage } = {}) {
     if (!event.__tabsHandled) onKey(event);
   });
 
+  // Flush queued boot creates as one batch: one render after the last one resolves.
+  openSet?.attach((ids) => {
+    let changed = false;
+    for (const id of ids) changed = store.add(id) || changed;
+    if (changed) redraw();
+  });
   store.subscribe(redraw);
   ctx.subscribe((keys) => {
     if (Array.isArray(keys) && !keys.includes("activeId") && !keys.includes("sessions") &&
       !keys.includes("turn") && !keys.includes("settings")) return;
-    if (!Array.isArray(keys) || keys.includes("sessions")) registry.reconcile(sessionsOf());
+    if (!Array.isArray(keys) || keys.includes("sessions")) {
+      const current = new Set(sessionsOf().map((session) => session.id));
+      for (const id of knownIds) if (!current.has(id)) store.discard(id);
+      knownIds = current;
+    }
     const next = tabStripOf(settingsOf()?.tabStrip);
     if (next !== mode) { mode = next; state.menuOpen = false; }
     redraw();
@@ -170,9 +180,6 @@ const CLOSE_ALIASES = {
 export function wrapTabsRouter(router, tabs) {
   if (!tabs) return router;
   return (name, payload = {}) => {
-    // A new session is remembered before its open; announce it so the strip registers
-    // the id even when that open loses the switch race.
-    if (name === "session.new") tabs.expectNew?.();
     if (name === "tab.close") return tabs.close(payload.id ?? tabs.activeId());
     if (name === "tab.background") return tabs.background(payload.id ?? tabs.activeId());
     if (name === "tab.reopen") return tabs.reopen();

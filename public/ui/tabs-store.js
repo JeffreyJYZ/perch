@@ -1,32 +1,6 @@
 // Tab order + the recently-closed stack, as plain sessionStorage data. No app launch,
 // no network: the strip re-renders from this store and never touches the session log.
 
-/** Reconcile tabs with the sessions list. A boot seed or a list refresh must not turn
- * every stored session into a tab: only an announced session.new adds ids, in list
- * order. An id that disappears was a deleted session and leaves the strip. */
-export function createSessionRegistry(store) {
-  let known = null;
-  let pendingNew = false;
-  return {
-    expectNew() { pendingNew = true; },
-    reconcile(sessions) {
-      const ids = Array.isArray(sessions)
-        ? sessions.map((session) => session?.id).filter((id) => typeof id === "string" && id)
-        : [];
-      const seen = new Set(ids);
-      if (known !== null) {
-        const added = ids.filter((id) => !known.has(id));
-        if (pendingNew && added.length) {
-          for (const id of added) store.add(id);
-          pendingNew = false;
-        }
-        for (const id of known) if (!seen.has(id)) store.discard(id);
-      }
-      known = seen;
-    },
-  };
-}
-
 export const OPEN_KEY = "perch-crust:tabs:open";
 export const RECENT_KEY = "perch-crust:tabs:recent";
 const RECENT_LIMIT = 5;
@@ -105,6 +79,16 @@ export function createTabStore(storage = globalThis.sessionStorage) {
       if (!open.includes(id)) return false;
       open = open.filter((entry) => entry !== id);
       recent = recent.filter((entry) => entry !== id);
+      persist();
+      return true;
+    },
+    // Stored ids from earlier runs are not evidence of an open session. Prune before
+    // the first render so a stale localStorage cannot fake a strip.
+    pruneTo(valid) {
+      const keep = open.filter((id) => valid.has(id));
+      if (keep.length === open.length) return false;
+      open = keep;
+      recent = recent.filter((id) => valid.has(id));
       persist();
       return true;
     },

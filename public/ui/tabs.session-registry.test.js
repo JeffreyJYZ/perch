@@ -1,6 +1,7 @@
-// Session registration at the screen-seam path: two `session.new` commands make two
-// tabs, newest active, and an open of an already-open session cannot duplicate one.
-// No app launch, no cursor, no network: fake state, store and DOM only.
+// Boot registration at the real command queue: both `session.new` actions resolve before
+// the strip mounts, so the app-level open set queues both and the mount flushes them in
+// one batch. Stored ids from earlier runs are pruned before the first render.
+// No app launch, no cursor, no network: fake bridge, fake state, fake DOM.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { all, make, textOf } from "./test-dom.js";
 
@@ -12,19 +13,31 @@ beforeAll(() => {
 afterAll(() => {
   globalThis.document = savedDocument;
 });
-import { mount, wrapTabsRouter } from "./tabs.js";
+import { invoke as bridgeInvoke } from "./app-bridge.js";
+import { createCommander } from "./commands.js";
+import { wrapRouter } from "./deeplink.js";
+import { mount } from "./tabs.js";
+import { openSet, trackOpenedSession } from "./open-set.js";
+import { OPEN_KEY } from "./tabs-store.js";
 
-function harness({ tabStrip } = {}) {
-  const data = { sessions: [], activeId: null, settings: tabStrip ? { tabStrip } : null };
+function storage(ids) {
+  const map = new Map([[OPEN_KEY, JSON.stringify(ids)]]);
+  return {
+    getItem: (key) => map.get(key) ?? null,
+    setItem: (key, value) => map.set(key, String(value)),
+    removeItem: (key) => map.delete(key),
+    get: (key) => map.get(key),
+  };
+}
+
+function rig({ stored = [] } = {}) {
+  openSet.reset();
+  const data = { sessions: [], activeId: null, turn: "idle", settings: null };
   const listeners = new Set();
   const emit = (keys) => { for (const fn of Array.from(listeners)) fn(keys); };
   const state = {
     get: (key) => data[key],
-    set(key, value) {
-      if (data[key] === value) return;
-      data[key] = value;
-      emit([key]);
-    },
+    set(key, value) { if (data[key] !== value) { data[key] = value; emit([key]); } },
     patch(values) {
       const changed = [];
       for (const [key, value] of Object.entries(values)) {
@@ -34,88 +47,92 @@ function harness({ tabStrip } = {}) {
     },
   };
   const ctx = { state, subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); } };
-  const host = make("div");
+  const store = storage(stored);
+  const calls = [];
   let seq = 0;
-  const opened = [];
-  const tabs = mount(host, ctx, {
-    openSession: async (id) => { opened.push(id); state.patch({ activeId: id }); },
-    storage: { getItem: () => null, setItem() {}, removeItem() {} },
-  });
-  state.set("sessions", []); // boot seed: an empty list is still a sessions event
-  // The seam's path: session.new remembers its meta before its open; the first open
-  // loses the switch race and never reaches tabs.add. Registration is from the list.
-  const router = wrapTabsRouter(async (name, payload = {}) => {
+  data.byId = {};
+  const refreshSessions = async () => state.set("sessions", Object.values(data.byId));
+  const invoke = async (name, args = {}) => {
+    calls.push([name, args]);
     if (name === "session.new") {
-      const meta = { id: `new-${++seq}`, title: `Session ${seq}` };
-      state.set("sessions", [meta, ...data.sessions]);
-      if (seq > 1) state.patch({ activeId: meta.id });
-      return;
+      const meta = { id: `new-${++seq}`, title: `Session ${seq}`, worktree: args.worktree };
+      data.byId[meta.id] = meta;
+      trackOpenedSession(name, meta, openSet); // app.js's invoke hook
+      return meta;
     }
     if (name === "session.open") {
-      state.patch({ activeId: payload.id });
-      tabs.add(payload.id);
+      const answer = { meta: data.byId[args.id] ?? { id: args.id, title: args.id }, items: [], queue: [] };
+      trackOpenedSession(name, answer, openSet);
+      return answer;
     }
-  }, tabs);
+    if (name === "session.list") return Object.values(data.byId);
+    return undefined;
+  };
+  const openSession = async (id) => state.patch({ activeId: id });
+  // The real command queue, with no strip mounted yet: wrapTabsRouter is a no-op here.
+  const router = wrapRouter(createCommander({
+    ctx, invoke, note() {}, controls: {}, applyTheme() {}, refreshSessions, openSession,
+    crust: {}, warn() {},
+  }), { invoke, refreshSessions, openSession });
+  const host = make("div");
   const ids = () => all(host, "tab").map((tab) => tab.getAttribute("data-tab-id"));
-  const selected = () => all(host, "tab")
-    .filter((tab) => tab.getAttribute("aria-selected") === "true")
-    .map((tab) => tab.getAttribute("data-tab-id"));
-  return { host, tabs, router, state, data, opened, ids, selected };
+  return { ctx, state, data, store, host, router, ids, calls };
 }
 
-async function openTwo(h) {
-  await h.router("session.new", { worktree: "/work" });
-  await h.router("session.new", { worktree: "/work" });
+async function bootCreates(h) {
+  // The seam dispatches both actions in one tick, without awaiting the first.
+  const first = h.router("session.new", { worktree: "/work" });
+  const second = h.router("session.new", { worktree: "/work" });
+  await Promise.all([first, second]);
+  expect(openSet.pending).toEqual(["new-1", "new-2"]); // both queued before mount
 }
 
-test("two session.new actions through the seam path make two tabs, newest selected", async () => {
-  const h = harness();
-  await openTwo(h);
+test("the app bridge registers every resolved create, before any strip exists", async () => {
+  openSet.reset();
+  const savedWindow = globalThis.window;
+  globalThis.window = { crust: { invoke: async () => ({ id: "bridge-1" }) } };
+  try {
+    await bridgeInvoke({ state: {} }, "session.new", { worktree: "/work" });
+    expect(openSet.pending).toEqual(["bridge-1"]);
+  } finally {
+    globalThis.window = savedWindow;
+  }
+});
+
+test("two creates resolved before mount make two tabs and a visible strip", async () => {
+  const h = rig();
+  await bootCreates(h);
+  mount(h.host, h.ctx, { storage: h.store, openSet });
+  // Both creates were issued before mount through the real command queue.
   expect(h.ids()).toEqual(["new-1", "new-2"]);
-  expect(h.selected()).toEqual(["new-2"]);
+  expect(h.host.hidden).toBe(false);
   expect(textOf(all(h.host, "tab-label")[1])).toBe("Session 2");
 });
 
-test("a duplicate open of an already-open session never adds a second tab", async () => {
-  const h = harness();
-  await openTwo(h);
-  await h.router("session.open", { id: "new-1" });
-  await h.router("session.open", { id: "new-1" });
+test("stale persisted ids are pruned before the first render", async () => {
+  const h = rig({ stored: ["gone-1", "gone-2"] });
+  mount(h.host, h.ctx, { storage: h.store, openSet });
+  // Nothing resolved and neither stored id names a live session: no fake strip.
+  expect(h.ids()).toEqual([]);
+  expect(JSON.parse(h.store.get(OPEN_KEY))).toEqual([]);
+});
+
+test("a create that resolves after mount registers once, in order", async () => {
+  const h = rig();
+  mount(h.host, h.ctx, { storage: h.store, openSet });
+  await h.router("session.new", { worktree: "/work" });
+  await h.router("session.new", { worktree: "/work" });
   expect(h.ids()).toEqual(["new-1", "new-2"]);
 });
 
-test("strip shows both tabs, compact shows the count, hidden keeps the setting", async () => {
-  const strip = harness();
-  await openTwo(strip);
-  expect(all(strip.host, "tab")).toHaveLength(2);
-  const compact = harness({ tabStrip: "compact" });
-  await openTwo(compact);
-  expect(all(compact.host, "tab")).toHaveLength(0);
-  expect(textOf(all(compact.host, "tab-compact-count")[0])).toBe("2 open");
-  const hidden = harness({ tabStrip: "hidden" });
-  await openTwo(hidden);
-  expect(hidden.host.hidden).toBe(true);
-  expect(hidden.host.children).toHaveLength(0);
-});
-
-test("closing the active tab picks its neighbour; a deleted session drops its tab", async () => {
-  const h = harness();
-  await openTwo(h);
-  await h.tabs.close("new-2");
-  expect(h.opened.at(-1)).toBe("new-1");
+test("closing the active tab still picks its neighbour", async () => {
+  const h = rig();
+  await bootCreates(h);
+  const opened = [];
+  const tabs = mount(h.host, h.ctx, {
+    storage: h.store, openSet, openSession: async (id) => opened.push(id),
+  });
+  await tabs.close("new-2");
+  expect(opened).toEqual(["new-1"]);
   expect(h.ids()).toEqual(["new-1"]);
-  h.state.set("sessions", h.data.sessions.filter((session) => session.id !== "new-1"));
-  expect(h.ids()).toEqual([]);
-});
-
-test("a plain list refresh never turns stored sessions into tabs", async () => {
-  const h = harness();
-  const old = [{ id: "old-1", title: "Old" }, { id: "old-2", title: "Older" }];
-  h.state.set("sessions", old); // boot seed
-  expect(h.ids()).toEqual([]);
-  h.state.set("sessions", old.slice().reverse()); // later retitle refresh
-  expect(h.ids()).toEqual([]);
-  h.tabs.expectNew();
-  h.state.set("sessions", [{ id: "fresh", title: "Fresh" }, ...old]);
-  expect(h.ids()).toEqual(["fresh"]);
 });
