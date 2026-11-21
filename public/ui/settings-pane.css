@@ -2,6 +2,7 @@
    Grouped row surfaces live in settings-rows.css, imported from index.html beside
    this file; connect-pane stays its own surface. */
 @import "./connect-pane.css";
+@import "./settings-index.css";
 
 .settings-root {
 	position: absolute;

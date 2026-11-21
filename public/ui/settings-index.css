@@ -1,0 +1,115 @@
+/* Settings section index. Desktop: a sticky 180px rail beside the unchanged
+   720px content column. Under 720px it becomes a horizontal chip strip.
+   The rail spans every content row so `position: sticky` has room to travel. */
+/* Outweigh the pane's own `.settings` max-width so the content column keeps
+   its 720px box (656px inside padding) once the rail is added. */
+.settings-root .settings {
+	display: grid;
+	grid-template-columns: 180px minmax(0, 1fr);
+	column-gap: 24px;
+	align-items: start;
+	max-width: 924px; /* 720 content + 180 rail + 24 gap */
+}
+
+.settings > :not(.settings-index) {
+	grid-column: 2;
+	min-width: 0;
+}
+
+.settings-index {
+	grid-column: 1;
+	grid-row: 1 / -1;
+	position: sticky;
+	top: 56px;
+	align-self: start;
+	max-height: calc(100vh - 72px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding-right: 8px;
+	scrollbar-width: thin;
+}
+
+.settings-index-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.settings-index-item {
+	margin: 0;
+}
+
+.settings-index-link {
+	display: block;
+	width: 100%;
+	min-height: 30px;
+	padding: 6px 8px;
+	border: 0;
+	border-inline-start: 2px solid transparent;
+	background: transparent;
+	color: var(--text-faint);
+	font-size: calc(11px * var(--scale));
+	line-height: 1.4;
+	letter-spacing: 0.08em;
+	text-align: start;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+
+.settings-index-link:hover {
+	color: var(--text-base);
+}
+
+/* Filled 2px inline-start bar marks the active section, not colour alone. */
+.settings-index-link[aria-current="true"] {
+	border-inline-start: 2px solid var(--accent);
+	color: var(--text-base);
+	font-weight: 600;
+}
+
+.settings-index-link:focus-visible {
+	outline: 2px solid var(--line-strong);
+	outline-offset: 2px;
+}
+
+@media (max-width: 719px) {
+	.settings-root .settings {
+		display: block;
+		max-width: 720px;
+	}
+
+	.settings-index {
+		position: static;
+		max-height: none;
+		overflow-x: auto;
+		overflow-y: hidden;
+		white-space: nowrap;
+		margin: 0 0 12px;
+		padding: 0 0 8px;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.settings-index-list {
+		display: flex;
+		gap: 6px;
+	}
+
+	.settings-index-link {
+		width: auto;
+		min-height: 26px;
+		padding: 4px 10px;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		font-size: 11px;
+	}
+
+	.settings-index-link[aria-current="true"] {
+		border-color: var(--accent);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.settings-root {
+		scroll-behavior: auto;
+	}
+}

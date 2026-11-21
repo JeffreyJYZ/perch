@@ -19,6 +19,7 @@ import { mountAppearanceMotion } from "./settings-appearance-motion.js";
 import { mountRailAppearance } from "./settings-appearance.js";
 import { applyType, mountSettingsType } from "./settings-type.js";
 import { createKeyGuard } from "./settings-key-guard.js";
+import { mountIndex } from "./settings-index.js";
 
 function msg(e) {
 	if (e == null) return "request failed";
@@ -94,6 +95,7 @@ export function mount(root, ctx) {
 	mountMcp(form, ctx);
 	mountSkills(form, ctx);
 	form.append(about.element); // About stays the last section in the pane.
+	mountIndex(form); // derived from the sections now present; safe on rebuild
 	root.append(form);
 	guard.attach(form, note);
 

@@ -6,6 +6,7 @@ import { decorate } from "./transcript-actions.js";
 import { changedPaths, buildReviewRow, drawReview } from "./transcript-diff.js";
 import { move } from "./transcript-nav.js";
 import { mountSelection } from "./transcript-selection.js";
+import { followOnShow } from "./transcript-pin.js";
 
 const JUMP_LABEL = "Jump to latest";
 const TAIL_EPSILON = 2; // px; inside this the view counts as following the tail
@@ -82,7 +83,8 @@ export function mount(root, ctx) {
 		sync();
 		root.focus?.(); // the button hides; move focus back to the scroll region
 	});
-
+	// A hidden pane resizing back into view is not a render; re-pin the tail.
+	followOnShow(root, () => following, () => { toTail(); sync(); });
 	let recs = []; // records parallel to the rendered items, keyed by identity
 
 	// Review: one row per finished turn that wrote files. The row asks `diff`

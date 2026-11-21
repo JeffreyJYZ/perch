@@ -108,3 +108,64 @@ test("a failed user action keeps its transcript note", async () => {
 		h.restore();
 	}
 });
+
+const FRESH = { id: "20261121-192315-1", title: "perch-crust", worktree: "/w/fresh", model: "m" };
+
+test("session.new names the session in the header and the rail before any list refresh", async () => {
+	const h = harness({ sessions: [] });
+	const base = globalThis.window.crust.invoke;
+	// The list read never sees the new session; only the metas the backend returned do.
+	globalThis.window.crust.invoke = async (command, args) => {
+		if (command === "worktree.recent") return { ok: true, entries: [{ worktree: FRESH.worktree }] };
+		if (command === "session.new") return FRESH;
+		if (command === "session.open") return { meta: FRESH, items: [], queue: [] };
+		if (command === "poll") return { cursor: 0 };
+		if (command === "session.list") return [];
+		return base(command, args);
+	};
+	try {
+		await boot();
+		await Bun.sleep(0);
+		find(h.nodes["onboarding-host"], "onboarding-draft").click(); // ctx.command("session.new", {worktree})
+		await Bun.sleep(0);
+		await Bun.sleep(0);
+		expect(h.nodes["session-title"].textContent).toBe(FRESH.title);
+		expect(h.nodes["session-meta"].textContent).toContain(FRESH.worktree);
+		const rows = all(h.nodes.sidebar, "session-row").filter(
+			(row) => row.attributes["data-session-id"] === FRESH.id,
+		);
+		expect(rows).toHaveLength(1);
+	} finally {
+		h.restore();
+	}
+});
+
+test("the first prompt's title reaches the header without a restart", async () => {
+	const h = harness({ sessions: [FRESH] });
+	const renamed = { ...FRESH, title: "Reply with one short sentence" };
+	const base = globalThis.window.crust.invoke;
+	let list = [FRESH];
+	globalThis.window.crust.invoke = async (command, args) => {
+		if (command === "session.open") return { meta: FRESH, items: [], queue: [] };
+		if (command === "poll") return { cursor: 0 };
+		if (command === "session.list") return list;
+		if (command === "prompt") {
+			list = [renamed]; // the first prompt retitles the session on the backend
+			return { ok: true };
+		}
+		return base(command, args);
+	};
+	try {
+		await boot();
+		await Bun.sleep(0);
+		expect(h.nodes["session-title"].textContent).toBe(FRESH.title);
+		const input = find(h.nodes.composer, "composer-input");
+		input.value = "Reply with one short sentence";
+		find(h.nodes.composer, "composer").fire("submit");
+		await Bun.sleep(0);
+		await Bun.sleep(0);
+		expect(h.nodes["session-title"].textContent).toBe(renamed.title);
+	} finally {
+		h.restore();
+	}
+});

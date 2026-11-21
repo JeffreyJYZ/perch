@@ -102,11 +102,22 @@ export function mount(root, ctx, { launchFolder } = {}) {
 		render();
 	}
 
+	// Home (`activeId == null`) keeps its old rule; an open session shows the
+	// welcome only while its journal is empty, so the first item gets the pane.
+	function wantsWelcome() {
+		const activeId = ctx.state?.get?.("activeId") ?? null;
+		if (activeId != null) return (ctx.state?.get?.("items") ?? []).length === 0;
+		return (ctx.state?.get?.("sessions") ?? []).length === 0;
+	}
+
 	function render() {
 		if (!root?.replaceChildren) return;
+		if (!wantsWelcome()) {
+			// Empty already is the common case once items stream in.
+			if (root.children?.length) root.replaceChildren();
+			return;
+		}
 		root.replaceChildren();
-		const sessions = ctx.state?.get?.("sessions") ?? [];
-		if (sessions.length > 0) return;
 		const settings = ctx.state?.get?.("settings") ?? null;
 		const keyed = Boolean(settings?.keyStored);
 		const view = Object.assign(
@@ -136,7 +147,9 @@ export function mount(root, ctx, { launchFolder } = {}) {
 		if (
 			isFullRedraw(keys) ||
 			keysInclude(keys, "settings") ||
-			keysInclude(keys, "sessions")
+			keysInclude(keys, "sessions") ||
+			keysInclude(keys, "activeId") ||
+			keysInclude(keys, "items")
 		)
 			render();
 	});

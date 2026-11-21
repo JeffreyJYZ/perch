@@ -85,6 +85,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 - Filter the worktree list, star one as the default for the New session picker, and remove an unused clean worktree behind a second press.
 - Browse discovered skills under Extensions: name, description and the folder each came from, with the three searched roots named when none exist.
 - Reload configuration from the palette: settings are re-read from disk and applied, MCP servers reconciled and skills re-discovered, with both counts in the note.
+- Jump between settings sections from a sticky index built from the sections that actually exist — 180px on desktop, a chip strip below 720px; the active section follows the scroll and is marked for screen readers, and reduced motion turns off smooth scrolling.
 - Read the About section for app name, version, app id, crust version and model, contributors, third-party notices and the repository licence state, with copy buttons for the data directory and log path.
 
 ### Desktop

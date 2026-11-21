@@ -7,6 +7,7 @@ export const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 export function harness({
 	sessions = [],
+	activeId = null,
 	keyStored = false,
 	baseUrl = "",
 	model = "",
@@ -25,6 +26,7 @@ export function harness({
 	const state = {
 		get(key) {
 			if (key === "sessions") return sessions;
+			if (key === "activeId") return activeId;
 			if (key === "settings") return settings;
 			if (key === "items") return notes;
 			return undefined;
@@ -66,6 +68,14 @@ export function harness({
 			keyStored = value;
 			settings.keyStored = value;
 			for (const fn of [...listeners]) fn(["settings"]);
+		},
+		setActive(id) {
+			activeId = id;
+			for (const fn of [...listeners]) fn(["activeId"]);
+		},
+		setItems(value) {
+			notes.splice(0, notes.length, ...(Array.isArray(value) ? value : []));
+			for (const fn of [...listeners]) fn(["items"]);
 		},
 	};
 }

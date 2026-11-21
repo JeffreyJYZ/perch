@@ -68,15 +68,14 @@ const ctx = {
 const note = (text) => bridgeNote(ctx, text);
 
 export async function invoke(name, args = {}, options = {}) {
-	return bridgeInvoke(ctx, name, args, { background: ambient > 0, ...options });
+	const answer = await bridgeInvoke(ctx, name, args, { background: ambient > 0, ...options });
+	// A created session must exist in the list before its open renders, or the header
+	// says "No session" while the transcript is right there.
+	if (name === "session.new" && answer?.id) bootSessions.remember(answer);
+	return answer;
 }
 
-const bootSessions = createSessionBoot({
-	ctx,
-	controls,
-	history: sessionHistory,
-	invoke,
-});
+const bootSessions = createSessionBoot({ ctx, controls, history: sessionHistory, invoke });
 const { openSession, refreshSessions } = bootSessions;
 
 function travel(direction) {
@@ -179,7 +178,7 @@ export async function boot() {
 		controls.stateTick.seed(settings);
 	}
 	if (models) ctx.state.set("models", models);
-	if (sessions) ctx.state.set("sessions", sessions);
+	bootSessions.seed(sessions);
 
 	// The restore owns the boot window; a switch made while it runs claims the sequence.
 	await bootSessions.restore((restoreOpen) =>

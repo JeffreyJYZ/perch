@@ -32,6 +32,9 @@ export function createSessionBoot({
 	let restoring = 0;
 	let pending = null;
 	let releasePending = null;
+	// Meta learned from session.new/session.open since this boot, so a list read that flew
+	// before the click cannot erase the session the person is looking at.
+	const known = new Map();
 
 	/** Hold commands until the returned release runs, or the named deadline expires. */
 	function hold() {
@@ -63,6 +66,7 @@ export function createSessionBoot({
 		stamp = 0;
 		claimed = 0;
 		restoring = 0;
+		known.clear();
 		releasePending?.();
 	}
 
@@ -72,9 +76,29 @@ export function createSessionBoot({
 		return claimed;
 	}
 
-	async function refreshSessions() {
-		const sessions = await invoke("session.list");
-		if (sessions) ctx.state.set("sessions", sessions);
+	/** Insert or replace one real meta, so the header and rail can name it at once. */
+	function remember(meta) {
+		if (!meta?.id) return;
+		known.set(meta.id, meta);
+		const list = ctx.state.get("sessions") ?? [];
+		const at = list.findIndex((session) => session.id === meta.id);
+		if (at < 0) return void ctx.state.set("sessions", [meta, ...list]);
+		const next = list.slice();
+		next[at] = { ...next[at], ...meta };
+		ctx.state.set("sessions", next);
+	}
+
+	/** The boot list was read before any click; keep what was learned while it flew. */
+	function seed(sessions) {
+		if (!Array.isArray(sessions)) return;
+		const ids = new Set(sessions.map((session) => session.id));
+		const fresh = [...known.values()].filter((meta) => !ids.has(meta.id));
+		ctx.state.set("sessions", [...fresh, ...sessions]);
+	}
+
+	async function refreshSessions(options = {}) {
+		const sessions = await invoke("session.list", {}, options);
+		if (Array.isArray(sessions)) ctx.state.set("sessions", sessions);
 	}
 
 	async function openSession(id, options = {}) {
@@ -89,6 +113,9 @@ export function createSessionBoot({
 			if (!opened || token !== stamp) return;
 			const tail = await invoke("poll", { id, cursor: Number.MAX_SAFE_INTEGER }, wire);
 			if (token !== stamp) return;
+			// The open answer carries the stored meta; insert it before activeId so the
+			// header and the rail can name the session on the same render.
+			remember(opened.meta);
 			if (options.record !== false) history.record(id);
 			controls.notify?.disarm?.();
 			controls.tabs?.add(id);
@@ -139,9 +166,14 @@ export function createSessionBoot({
 				}
 			}
 			await waitForHolds();
-			return router(name, payload);
+			const answer = await router(name, payload);
+			// The first prompt retitles the session on the backend; one list read keeps the
+			// header and rail in step without a restart.
+			const retitled = name === "prompt.send" && answer !== undefined;
+			if (retitled) void refreshSessions({ background: true });
+			return answer;
 		};
 	}
 
-	return { reset, claim, openSession, refreshSessions, restore, gate };
+	return { reset, claim, remember, seed, openSession, refreshSessions, restore, gate };
 }
