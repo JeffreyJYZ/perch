@@ -2,51 +2,8 @@
 // then hands over to a tool card or assistant draft. Reduced motion keeps the label static.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
-import { all, find, make, textOf } from "./test-dom.js";
-import { mount as mountState } from "./state.js";
-import { mount as mountTranscript } from "./transcript.js";
-
-function harness({ reduce = false } = {}) {
-	const previousDoc = globalThis.document;
-	const previousMatch = globalThis.matchMedia;
-	globalThis.document = {
-		createElement: make,
-		createTextNode(value) {
-			const node = make("text");
-			node.textContent = value;
-			return node;
-		},
-		documentElement: make("html"),
-	};
-	globalThis.matchMedia = (query) => ({ matches: reduce && query.includes("prefers-reduced-motion") });
-	const ctx = {
-		subs: new Set(),
-		subscribe(fn) {
-			this.subs.add(fn);
-			return () => this.subs.delete(fn);
-		},
-		emit(keys) {
-			for (const fn of Array.from(this.subs)) fn(keys);
-		},
-	};
-	const state = mountState({}, ctx);
-	const root = make("div");
-	root.clientHeight = 500;
-	root.scrollHeight = 600;
-	root.scrollTop = 100;
-	const view = mountTranscript(root, ctx);
-	return {
-		root,
-		state,
-		view,
-		row: () => find(root, "tr-activity"),
-		anchor: () => find(root, "tr-follow-anchor"),
-		restore() {
-			globalThis.document = previousDoc;
-			globalThis.matchMedia = previousMatch;
-		},
-	};
-}
+import { all, find, textOf } from "./test-dom.js";
+import { harness } from "./transcript-activity.harness.js";
 
 function start(h) {
 	h.state.apply({ seq: 1, type: "status", turn: "running" });

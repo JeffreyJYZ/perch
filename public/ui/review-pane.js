@@ -10,6 +10,7 @@ import {
 	drawLine,
 	EMPTY_LINE,
 	LOADING_LINE,
+	NO_SESSION_LINE,
 } from "./review-pane-core.js";
 
 const linked = new WeakSet();
@@ -109,6 +110,12 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 		const id = ctx?.state?.get?.("activeId") ?? null;
 		lastId = id;
 		const mine = ++ticket;
+		// No session is an empty state, not a failed diff: say so without asking
+		// the backend, so Home never shows a red diagnostic it cannot act on.
+		if (id == null) {
+			drawLine(doc, pane.list, "rp-nosession", NO_SESSION_LINE);
+			return;
+		}
 		drawLine(doc, pane.list, "rp-loading", LOADING_LINE);
 		let answer;
 		try {

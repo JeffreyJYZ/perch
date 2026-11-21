@@ -7,6 +7,21 @@ import { MOTION_ATTRIBUTE, REDUCE_VALUE } from "./motion.js";
 const CLASS = "tr-activity";
 const ROOTS = new WeakMap(); // root -> row node
 const META = new WeakMap(); // row node -> phase/user state
+const FAILURE = /^turn failed:/;
+
+/** A real DOM node has parentNode; the unit DOM has parent. Both must detach the row. */
+function parentOf(node) {
+	return node?.parentNode ?? node?.parent ?? null;
+}
+
+/** Notes before this turn's baseline belong to an earlier turn and must not latch a retry. */
+function failedIn(items, baseline) {
+	for (let i = baseline; i < items.length; i++) {
+		const item = items[i];
+		if (item?.kind === "note" && FAILURE.test(String(item.text ?? ""))) return true;
+	}
+	return false;
+}
 
 function reduced() {
 	const os = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -26,8 +41,8 @@ function reasoningOf(state, items) {
 }
 
 /** The phase the row should show, or null when an item has taken over the activity. */
-export function activityPhase(state, items) {
-	if (state?.turn !== "running") return null;
+export function activityPhase(state, items, meta = null) {
+	if (state?.turn !== "running" || meta?.failed) return null;
 	for (const item of items) {
 		if (item?.kind === "assistant" || item?.kind === "tool") return null;
 	}
@@ -68,7 +83,7 @@ function walk(node, cls, out = []) {
 }
 
 function place(node, root, anchor) {
-	const parent = node.parentNode ?? node.parent;
+	const parent = parentOf(node);
 	if (parent === root && indexOf(root, node) === indexOf(root, anchor) - 1) return;
 	if (parent && typeof node.remove === "function") node.remove();
 	root.insertBefore(node, anchor);
@@ -105,27 +120,45 @@ function reasoning(node, meta) {
 }
 
 /** Insert, update or remove the single row. Returns the row or null when no phase is active. */
-export function syncActivity(root, anchor, state, items, phase = activityPhase(state, items)) {
+export function syncActivity(root, anchor, state, items, phase) {
 	let node = ROOTS.get(root);
-	if (!phase) {
-		if (node?.parent) node.remove();
+	let meta = META.get(node);
+	if (!meta) {
+		meta = {
+			phase: "", userOpen: null, details: null, body: null, text: "",
+			wasRunning: false, baseline: 0, failed: false,
+		};
+	}
+	const running = state?.turn === "running";
+	if (running && !meta.wasRunning) {
+		// A new running state is a new turn: older notes cannot fail it.
+		meta.baseline = items.length;
+		meta.failed = false;
+	}
+	meta.wasRunning = running;
+	if (running && failedIn(items, meta.baseline)) meta.failed = true;
+	const active = phase === undefined ? activityPhase(state, items, meta) : phase;
+	if (!active) {
+		// Detach in both DOMs. Drop the cached node too, so a stale sync cannot re-add it.
+		if (parentOf(node)) node.remove();
 		for (const item of walk(root, "tr-reasoning")) item.hidden = false;
+		ROOTS.delete(root);
+		META.delete(node);
 		return null;
 	}
 	if (!node) {
 		node = el(CLASS);
 		node.setAttribute("role", "status");
 		ROOTS.set(root, node);
-		META.set(node, { phase: "", userOpen: null, details: null, body: null, text: "" });
+		META.set(node, meta);
 	}
-	const meta = META.get(node);
-	if (meta.phase !== phase) {
-		meta.phase = phase;
-		if (phase === "thinking") thinking(node, meta);
+	if (meta.phase !== active) {
+		meta.phase = active;
+		if (active === "thinking") thinking(node, meta);
 		else reasoning(node, meta);
 	}
-	node.setAttribute("data-phase", phase);
-	if (phase === "reasoning") {
+	node.setAttribute("data-phase", active);
+	if (active === "reasoning") {
 		const info = reasoningOf(state, items);
 		// Streaming opens by default; a settled item collapses unless the person opened it.
 		setOpen(meta.details, info.streaming ? meta.userOpen !== false : meta.userOpen === true);
@@ -136,7 +169,7 @@ export function syncActivity(root, anchor, state, items, phase = activityPhase(s
 		}
 	}
 	// The row is the visible disclosure while it exists; the settled item stays behind it.
-	for (const item of walk(root, "tr-reasoning")) item.hidden = phase === "reasoning";
+	for (const item of walk(root, "tr-reasoning")) item.hidden = active === "reasoning";
 	place(node, root, anchor);
 	return node;
 }

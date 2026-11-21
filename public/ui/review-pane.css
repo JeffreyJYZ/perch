@@ -101,6 +101,16 @@
 
 .rp-refusal { color: var(--danger); }
 
+/* No session is a quiet hint, not an error: larger than the diff rows, muted,
+   and never red. No diff or status request was made, so there is nothing to fix. */
+.rp-nosession {
+	margin: 2px 0;
+	font: calc(13px * var(--scale))/1.5 var(--mono);
+	color: var(--text-muted);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
 .rp-comment {
 	flex: 0 0 auto;
 	padding: 1px 5px;

@@ -3,7 +3,8 @@
 // the transcript's review row uses. The controller owns "invoke once per open".
 import { tint } from "./transcript-diff.js";
 
-export const EMPTY_LINE = "No changes in this session";
+export const EMPTY_LINE = "No changes in this session yet.";
+export const NO_SESSION_LINE = "Open a session to review its changes.";
 export const LOADING_LINE = "Loading diff…";
 
 /** `+n −n` for a single file's unified diff. The +++/--- headers are not lines of change. */
