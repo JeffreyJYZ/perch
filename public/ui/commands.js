@@ -1,20 +1,12 @@
 // ctx.command router. Every cross-module action passes through here; no lane
 // reaches into another lane's DOM or calls the bridge for a write directly.
+import { SLASH, unknown, answer, textOf, createHelpActions } from "./command-support.js";
 
-const SLASH = ["compact", "undo", "diff", "rename", "delete", "import", "ask"];
-const unknown = (name) => `no command named "${name}"; try compact, undo, diff, rename or delete`;
-
-/** Draw a command answer as a structured note in the transcript. */
-function answer(ctx, item) {
-	const items = ctx.state?.get("items") ?? [];
-	ctx.state?.set("items", [...items, { kind: "command", ...item }]);
-}
-
-function textOf(value) {
-	return typeof value === "string" ? value : "";
-}
-
-export function createCommander({ ctx, invoke, note, controls, applyTheme, refreshSessions, openSession }) {
+export function createCommander({
+	ctx, invoke, note, controls, applyTheme, refreshSessions, openSession,
+	crust = globalThis.window?.crust, warn = (line) => console.warn(line),
+}) {
+	const help = createHelpActions({ invoke, crust, warn });
 	const commander = async function command(name, payload = {}) {
 		const active = () => payload.id ?? ctx.state.get("activeId");
 		switch (name) {
@@ -193,6 +185,10 @@ export function createCommander({ ctx, invoke, note, controls, applyTheme, refre
 				return;
 			}
 			default:
+				if (help[name]) {
+					await help[name]();
+					return;
+				}
 				note(`Unknown command: ${name}`);
 		}
 	};

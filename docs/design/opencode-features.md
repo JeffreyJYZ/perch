@@ -168,7 +168,7 @@ or missing row.
 | Rename and delete session | `sidebar.js` inline rename, two-press delete, plus `/rename` and `/delete` | present | — |
 | Copy IDs | `session-menu.js` Copy ID button copies the active id and shows Copied for two seconds | present | — |
 | Session location | `session-menu.js` Move with a worktree path input | present | — |
-| Session reference | No linked-session menu | missing | `public/ui/transcript.js` |
+| Session reference | @session:<id> in a prompt reaches the model as one system line; the transcript keeps the typed text | present | `public/ui/palette.js` |
 | Permission dock | `approval.js`, keys 1, 2, 3 and Escape | present | — |
 | Question dock | No question renderer | missing | `public/ui/question-dock.js` |
 | Elicitation dock | No elicitation renderer | missing | `public/ui/question-dock.js` |
@@ -232,7 +232,7 @@ or missing row.
 | View menu | Native View menu has Settings, Search and zoom in/out/reset; no sidebar, terminal, reload, dev tools or fullscreen | partial | `src/menu-tree.ts` |
 | Go menu | No Go menu; previous/next session still reachable on `mod+[` and `mod+]` | partial | `src/menu-tree.ts` |
 | Window menu | Minimize, Zoom and Close Window rows through the ui-state channel | present | `src/menu-tree.ts` |
-| Help menu | Native Help menu has Keyboard Shortcuts and About perch rows that open those settings sections; no docs, forum, logs, feedback or bug report | partial | `src/menu-tree.ts` |
+| Help menu | Keyboard Shortcuts, About perch, Documentation and Open logs folder | present | `src/menu-tree.ts` |
 | Zoom and fullscreen | Font-size zoom through the View menu and settings; no webview zoom or fullscreen | partial | `main.ts` |
 | First-launch onboarding | `onboarding.js` shows steps and a settings or new-session CTA when no sessions exist; no project seed or draft session | partial | `public/ui/onboarding.js` |
 | Migration status | No migration reporting | missing | `main.ts` |
@@ -244,9 +244,9 @@ or missing row.
 
 ## Counts
 
-- present: 36
+- present: 38
 - partial: 49
-- missing: 13
+- missing: 11
 - blocked: 8
 - total: 106
 
@@ -260,5 +260,5 @@ counted by a reference row is left out, even where this app's version is richer.
 - Server token file — `server.json` in the app data dir holds the bearer token and bound port at mode 0600 so a local client can find the server, and is removed when the server stops; `src/server/token.ts`.
 - Transcript content copy — Copy buttons on each message, fenced code block and tool card copy that item's text to the clipboard; `public/ui/transcript-actions.js`.
 
-reference rows 106 · present + partial 85 · extras 4
+reference rows 106 · present + partial 87 · extras 4
 

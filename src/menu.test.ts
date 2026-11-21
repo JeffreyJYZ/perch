@@ -48,6 +48,8 @@ test("menu tree has the four top-level bars and the expected leaf labels", () =>
     "Close Window",
     "Keyboard Shortcuts",
     "About perch",
+    "Documentation",
+    "Open logs folder",
   ]);
 });
 

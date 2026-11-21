@@ -4,6 +4,7 @@
  */
 import type { Attachment, Item } from "../../protocol.ts";
 import type { SessionBus } from "./events.ts";
+import type { SessionReference } from "./turn.ts";
 
 export type Delivery = "steer" | "queue";
 
@@ -15,6 +16,8 @@ export interface QueuedPrompt {
 	/** Captured when queued; a boundary that cannot reopen the session still runs the prompt. */
 	worktree?: string;
 	items?: Item[];
+	/** References resolved when queued, so a deferred prompt still names its sessions. */
+	references?: SessionReference[];
 }
 
 export interface QueueItem {

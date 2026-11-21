@@ -15,6 +15,18 @@ import { meterTurn } from "./usage.ts";
 
 export const MAX_ROUNDS = 12;
 
+/** A session the prompt referenced by `@session:<id>`, resolved before the turn starts. */
+export interface SessionReference {
+	id: string;
+	title: string;
+	worktree: string;
+}
+
+/** One system line naming every referenced session, added after compaction like the goal. */
+export function referenceLine(refs: readonly SessionReference[]): string {
+	return `Referenced sessions: ${refs.map((r) => `${r.title} (${r.id}) · ${r.worktree}`).join("; ")}`;
+}
+
 export interface TurnDeps {
 	session: string;
 	worktree: string;
@@ -34,6 +46,8 @@ export interface TurnDeps {
 	listModels?: (wire: Wire) => Promise<ModelInfo[]>;
 	/** Injected by tests; the app reads the saved permissions when a tool call needs a decision. */
 	permissions?: ApprovalPermissions;
+	/** Sessions named with `@session:<id>` in the typed prompt; the text itself is untouched. */
+	references?: SessionReference[];
 }
 
 export async function runTurn(deps: TurnDeps): Promise<void> {
@@ -95,7 +109,10 @@ export async function runTurn(deps: TurnDeps): Promise<void> {
 
 	// The goal is a system line on every request. Added after compaction so a fold
 	// rewrites history but never this line, and unshifted so it is the first system
-	// message even when the fold inserted its own summary.
+	// message even when the fold inserted its own summary. Referenced sessions ride
+	// on the same boundary: the fold can rewrite history, never this line either.
+	const refs = deps.references ?? [];
+	if (refs.length) messages.unshift({ role: "system", content: referenceLine(refs) });
 	const goal = readGoal(deps.session);
 	if (goal) messages.unshift({ role: "system", content: `Session goal: ${goal}` });
 

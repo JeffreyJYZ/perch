@@ -48,7 +48,10 @@ export default {
 			// text; it never reads, lists or deletes. fs.scope above bounds where that write lands.
 			{ name: "dialog", actions: ["dialog:savePanel"] },
 			{ name: "fs", actions: ["fs:writeTextFile"] },
+			// The Help menu's Documentation / Open logs rows call crust's opener plugin from the
+			// page. Two narrow actions only — never the broad `opener:*`.
+			{ name: "opener", actions: ["opener:openUrl", "opener:openPath"] },
 		],
-		grants: { main: ["app", "logging", "window", "notification", "dialog", "fs"] },
+		grants: { main: ["app", "logging", "window", "notification", "dialog", "fs", "opener"] },
 	},
 } satisfies Config;

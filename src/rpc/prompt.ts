@@ -6,6 +6,7 @@
 import { capture } from "../agent/git/snapshot.ts";
 import type { SessionBus } from "../agent/loop/events.ts";
 import type { AgentLoop, PromptArgs, PromptResult } from "../agent/loop.ts";
+import type { SessionReference } from "../agent/loop/turn.ts";
 import type { QueueItem } from "../agent/loop/queue.ts";
 import { attachmentsFrom } from "./attachments.ts";
 import * as sessions from "../store/session.ts";
@@ -26,6 +27,20 @@ function firstLine(value: string): string {
 	return value.split(/\r?\n/, 1)[0]?.trim().slice(0, 120) || "(untitled)";
 }
 
+/** `@session:<id>` tokens resolve against the live list; unknowns and repeats are dropped. */
+export function referencesFrom(text: string): SessionReference[] {
+	const ids = new Set<string>();
+	for (const match of text.matchAll(/@session:([\w-]+)/g)) ids.add(match[1]!);
+	if (ids.size === 0) return [];
+	const byId = new Map(sessions.list().map((meta) => [meta.id, meta]));
+	const out: SessionReference[] = [];
+	for (const id of ids) {
+		const meta = byId.get(id);
+		if (meta) out.push({ id: meta.id, title: meta.title, worktree: meta.worktree });
+	}
+	return out;
+}
+
 export async function promptCommand(args: Args, deps: PromptDeps): Promise<true | PromptResult> {
 	const id = text(args, "id");
 	const prompt = text(args, "text");
@@ -36,6 +51,8 @@ export async function promptCommand(args: Args, deps: PromptDeps): Promise<true 
 	const snap = await capture(meta.worktree, id);
 	if (!snap.ok) deps.bus.emit(id, { type: "note", text: snap.reason });
 	const call: PromptArgs = { session: id, text: prompt, worktree: meta.worktree, items, attachments };
+	const refs = referencesFrom(prompt);
+	if (refs.length) call.references = refs;
 	if (args.delivery === "queue") call.delivery = "queue";
 	const result: PromptResult = deps.loop.prompt(call);
 	// An immediate turn keeps the old `true` answer; only a queued prompt carries a position.

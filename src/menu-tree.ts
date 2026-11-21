@@ -65,6 +65,13 @@ export function buildMenu(
     id,
     onClick: () => push("settings.open", { section }),
   });
+  // Documentation and logs open something outside the page, so they park their own action name
+  // on the same mailbox. The page's tick routes it to the Help actions in the command router.
+  const helpPage = (label: string, id: string): MenuItem => ({
+    label,
+    id,
+    onClick: () => push(id),
+  });
   // Window rows park a plugin op for the page: the label/grant travel with the document, so the
   // backend cannot call window.minimize itself. `op` is the crust method the tick resolves.
   const windowRow = (label: string, op: "minimize" | "maximize" | "close"): MenuItem => ({
@@ -118,6 +125,8 @@ export function buildMenu(
       submenu: [
         help("Keyboard Shortcuts", "keybinds", "help.shortcuts"),
         help("About perch", "about", "help.about"),
+        helpPage("Documentation", "help.docs"),
+        helpPage("Open logs folder", "help.logs"),
       ],
     },
   ];

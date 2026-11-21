@@ -8,7 +8,7 @@ import type { Attachment, Decision, Item, PermissionRequest } from "../protocol.
 import { PermissionGate } from "./permission.ts";
 import { SessionBus } from "./loop/events.ts";
 import { PromptQueue, type Delivery, type QueueItem, type QueuedPrompt } from "./loop/queue.ts";
-import { runTurn, type TurnDeps } from "./loop/turn.ts";
+import { runTurn, type SessionReference, type TurnDeps } from "./loop/turn.ts";
 import type { Stream, Wire } from "./loop/round.ts";
 import type { ToolExecutor } from "./tools/types.ts";
 import * as sessions from "../store/session.ts";
@@ -31,6 +31,7 @@ export interface PromptArgs {
 	items: Item[];
 	attachments?: Attachment[];
 	delivery?: Delivery;
+	references?: SessionReference[];
 }
 
 export interface PromptResult {
@@ -73,6 +74,7 @@ export class AgentLoop {
 				delivery: args.delivery ?? "steer",
 				worktree: args.worktree,
 				items: args.items,
+				references: args.references,
 			});
 			return { ok: true, queued: true, position };
 		}
@@ -101,6 +103,7 @@ export class AgentLoop {
 			text: args.text,
 			items: args.items,
 			attachments: args.attachments,
+			references: args.references,
 			wire: this.deps.wire,
 			stream: this.deps.stream,
 			tools: this.deps.tools,
@@ -146,6 +149,7 @@ export class AgentLoop {
 			items,
 			attachments: next.attachments,
 			delivery: next.delivery,
+			references: next.references,
 		});
 	}
 

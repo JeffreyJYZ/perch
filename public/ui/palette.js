@@ -2,6 +2,8 @@
 // and payload that button already sends through ctx.command. The only keyboard
 // listener for the chord lives in keys.js; this file owns the dialog's own keys.
 
+import { insertReference } from "./composer-reference.js";
+
 export const ACTIONS = Object.freeze([
 	{ label: "New session", command: "session.new" },
 	{ label: "Move to background", command: "tab.background" },
@@ -11,6 +13,7 @@ export const ACTIONS = Object.freeze([
 	{ label: "Undo", command: "command.run", payload: { text: "/undo" } },
 	{ label: "Diff", command: "command.run", payload: { text: "/diff" } },
 	{ label: "Toggle theme", command: "theme.toggle" },
+	{ label: "Reference session", insert: "reference" },
 	{ label: "Model", command: "model.pick" },
 	{ label: "About", command: "settings.open", payload: { section: "about" } },
 	{ label: "Reload configuration", effect: "config.reload" },
@@ -143,6 +146,10 @@ export function mount(host, ctx) {
 		const entry = shown[selected];
 		if (!entry) return;
 		close();
+		if (entry.insert === "reference") {
+			insertReference(ctx);
+			return;
+		}
 		if (entry.effect) {
 			await runEffect(ctx, entry);
 			return;
