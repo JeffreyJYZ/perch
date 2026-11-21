@@ -21,18 +21,24 @@ function spies() {
   return { calls, table };
 }
 
-test("menu tree has the four top-level bars and the expected leaf labels", () => {
+test("menu tree has the eight top-level bars and the expected leaf labels", () => {
   const tree = buildMenu(spies().table);
   expect(tree.map((item) => item.label)).toEqual([
     "App",
+    "File",
     "Edit",
     "View",
+    "Go",
     "Session",
     "Window",
     "Help",
   ]);
   expect(leaves(tree).map((item) => item.label)).toEqual([
     "Quit perch",
+    "New Session",
+    "Open Session…",
+    "Close Tab",
+    "Close Window",
     "Undo",
     "Redo",
     "Settings…",
@@ -41,7 +47,12 @@ test("menu tree has the four top-level bars and the expected leaf labels", () =>
     "Zoom Out",
     "Actual Size",
     "Toggle Fullscreen",
-    "New Session",
+    "Back",
+    "Forward",
+    "Next Session",
+    "Previous Session",
+    "Next Unread",
+    "Previous Unread",
     "Compact Session",
     "Undo Turn",
     "Minimize",
@@ -52,6 +63,41 @@ test("menu tree has the four top-level bars and the expected leaf labels", () =>
     "Documentation",
     "Open logs folder",
   ]);
+});
+
+test("the File bar holds its four rows in order, with the two accelerators", () => {
+  const file = buildMenu(spies().table).find((item) => item.id === "file");
+  expect(file?.submenu?.map((item) => [item.label, item.accelerator])).toEqual([
+    ["New Session", "Cmd+N"],
+    ["Open Session…", undefined],
+    ["Close Tab", "Cmd+W"],
+    ["Close Window", undefined],
+  ]);
+  // New Session is a native action; the other three park a payload the page already answers.
+  expect(file?.submenu?.map((item) => item.id)).toEqual([
+    "session.new",
+    "session.open",
+    "tab.close",
+    "file.closeWindow",
+  ]);
+});
+
+test("the Go bar holds six rows in order, none with an accelerator of its own", () => {
+  const go = buildMenu(spies().table).find((item) => item.id === "go");
+  expect(go?.submenu?.map((item) => [item.label, item.id, item.accelerator])).toEqual([
+    ["Back", "session.back", undefined],
+    ["Forward", "session.forward", undefined],
+    ["Next Session", "session.next", undefined],
+    ["Previous Session", "session.previous", undefined],
+    ["Next Unread", "session.nextUnread", undefined],
+    ["Previous Unread", "session.previousUnread", undefined],
+  ]);
+});
+
+test("the Session menu no longer carries New Session — it has one home, in File", () => {
+  const session = buildMenu(spies().table).find((item) => item.id === "session");
+  expect(session?.submenu?.map((item) => item.label)).toEqual(["Compact Session", "Undo Turn"]);
+  expect(leaves(buildMenu(spies().table)).filter((item) => item.label === "New Session")).toHaveLength(1);
 });
 
 test("the Redo row exists only once redo is a page command", () => {
@@ -87,7 +133,8 @@ test("every named leaf's onClick fires the action it names", async () => {
     if (!item.action) continue; // Help rows park a page action instead
     await item.onClick?.();
   }
-  expect(calls).toEqual([...ACTION_NAMES]);
+  // Tree order changed when New Session moved to File; every named action still fires once.
+  expect([...calls].sort()).toEqual([...ACTION_NAMES].sort());
 });
 
 test("no leaf is left with neither an onClick nor a platform role", () => {

@@ -20,6 +20,21 @@
 	line-height: 1.4;
 	color: var(--text-base);
 }
+.home-search {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0 0 12px;
+	padding: 6px 8px;
+	border: 0;
+	border-bottom: 1px solid transparent;
+	background: transparent;
+	color: var(--text-base);
+	font-size: calc(12px * var(--scale));
+}
+.home-search::placeholder { color: var(--text-faint); }
+.home-search:focus { border-bottom-color: var(--line-strong); outline: none; }
+.home-empty { padding: 6px 0; font-size: calc(11px * var(--scale)); color: var(--text-faint); }
 .home-list {
 	list-style: none;
 	margin: 0 0 18px;

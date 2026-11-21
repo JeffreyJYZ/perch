@@ -78,16 +78,35 @@ export function buildMenu(
   const windowRow = (
     label: string,
     op: "minimize" | "maximize" | "close" | "fullscreen",
+    id: string = `window.${op}`,
   ): MenuItem => ({
     label,
-    id: `window.${op}`,
+    id,
     onClick: () => push("window", { op }),
+  });
+  // File and Go rows park a page action on the same ui-state mailbox the Window bar uses.
+  // The page's tick hands it to its commander; no backend command is invented for a page surface.
+  const pageRow = (label: string, action: string, accelerator?: string): MenuItem => ({
+    label,
+    id: action,
+    accelerator,
+    onClick: () => push(action),
   });
   return [
     {
       label: "App",
       id: "app",
       submenu: [leaf("Quit perch", "app.quit", "Cmd+Q")],
+    },
+    {
+      label: "File",
+      id: "file",
+      submenu: [
+        leaf("New Session", "session.new", "Cmd+N"),
+        pageRow("Open Session…", "session.open"),
+        pageRow("Close Tab", "tab.close", "Cmd+W"),
+        windowRow("Close Window", "close", "file.closeWindow"),
+      ],
     },
     {
       label: "Edit",
@@ -107,10 +126,23 @@ export function buildMenu(
       ],
     },
     {
+      label: "Go",
+      id: "go",
+      submenu: [
+        // No accelerators here: the chords in keymap-catalog.js are the one keyboard route.
+        // A native accelerator would shadow or duplicate a rebindable page chord.
+        pageRow("Back", "session.back"),
+        pageRow("Forward", "session.forward"),
+        pageRow("Next Session", "session.next"),
+        pageRow("Previous Session", "session.previous"),
+        pageRow("Next Unread", "session.nextUnread"),
+        pageRow("Previous Unread", "session.previousUnread"),
+      ],
+    },
+    {
       label: "Session",
       id: "session",
       submenu: [
-        leaf("New Session", "session.new", "Cmd+N"),
         leaf("Compact Session", "session.compact"),
         leaf("Undo Turn", "session.undo"),
       ],

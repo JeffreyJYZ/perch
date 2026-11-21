@@ -26,7 +26,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 
 ### Sessions
 
-- Land on a home panel when sessions exist but none is open: a short recent-sessions list with New session and Open folder actions. Onboarding takes its place when there are no sessions yet.
+- Land on a home panel when sessions exist but none is open: a short recent-sessions list with New session and Open folder actions, and a search field that filters titles, worktrees and ids. Onboarding takes its place when there are no sessions yet.
 - Start a session in a folder you pick, then rename, delete, move to another worktree, or fork it at a chosen message.
 - Keep several sessions open in a tab strip; activate a tab by number, close one, reopen the last closed tab, close the others or one side from the `⋯` menu, and reorder by drag or Alt+Shift+Left/Right.
 - See sessions grouped by worktree in the rail when more than one project is present. Each group is a collapsible folder with a session count, and rail search crosses group boundaries.
@@ -57,7 +57,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 
 - Read a transcript with prose, reasoning, tool cards, unified diffs and notes; copy, quote, review, follow or fork from a message. Selecting transcript text adds a floating Quote selection button that prefixes each line into the composer draft.
 - Move between message boundaries with alt+up and alt+down. The landing item flashes and the caret stays in the composer.
-- Browse the project in the Files rail and see the files a session touched in the Sources pane; selecting a source opens it in the Files rail. Edited paths sort first, and each row shows the verb and a call count.
+- Browse the project in the Files rail and see the files a session touched in the Sources pane; selecting a source opens it in the Files rail. Edited paths sort first, and each row shows the verb and a call count. A file row's menu reveals it in Finder, copies its path, or saves a copy through the native save panel.
 - Run an in-transcript search and view a session diff.
 - Watch background jobs and scheduled prompts in their own panels.
 - Tail the run's own log in the debug bar, filtered by level and source, and use Save… to write the visible lines to a path through the native save panel.
@@ -73,7 +73,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 
 ### Desktop
 
-- Use the native menu for app, edit, view, session and help actions, including Zoom In, Zoom Out, Actual Size and Toggle Fullscreen.
+- Use the native menu for app, file, edit, view, go, session, window and help actions, including New Session, Close Tab, Back/Forward, session cycling, Zoom In, Zoom Out, Actual Size and Toggle Fullscreen. Menu accelerators never duplicate a keymap chord, so every routing key stays rebindable.
 - Open Keyboard Shortcuts or About perch from the Help menu; each scrolls settings to its section.
 - Open the app from a `perch://` deep link; registration happens at build time in the macOS bundle.
 - Get one OS notification when a turn finishes while the window is hidden.

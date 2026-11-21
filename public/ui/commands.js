@@ -1,12 +1,15 @@
 // ctx.command router. Every cross-module action passes through here; no lane
 // reaches into another lane's DOM or calls the bridge for a write directly.
 import { SLASH, unknown, answer, textOf, createHelpActions } from "./command-support.js";
+import { createMenuNav } from "./menu-nav.js";
 
 export function createCommander({
 	ctx, invoke, note, controls, applyTheme, refreshSessions, openSession,
 	crust = globalThis.window?.crust, warn = (line) => console.warn(line),
 }) {
 	const help = createHelpActions({ invoke, crust, warn });
+	// File/Go rows park actions the switch has no case for; one delegation, one implementation.
+	const menuNav = createMenuNav({ ctx, controls, openSession });
 	const commander = async function command(name, payload = {}) {
 		const active = () => payload.id ?? ctx.state.get("activeId");
 		switch (name) {
@@ -22,7 +25,6 @@ export function createCommander({
 				await openSession(meta.id);
 				return;
 			}
-			case "session.open":
 			case "session.select":
 				await openSession(payload.id);
 				return;
@@ -186,6 +188,7 @@ export function createCommander({
 				return;
 			}
 			default:
+				if (menuNav(name, payload)) return;
 				if (help[name]) {
 					await help[name]();
 					return;

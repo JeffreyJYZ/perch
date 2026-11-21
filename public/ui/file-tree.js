@@ -1,6 +1,7 @@
 // Files rail and viewer. The browser never invents a path: every row carries the
 // worktree-relative path the backend returned, and every read goes back through the
 // same confined command. Refusals are drawn here, never dropped into the transcript.
+import { mountRowActions } from "./file-actions.js";
 
 const TRUNCATED_NOTE = "Showing the first 512 KiB.";
 const EMPTY_NOTE = "Empty directory.";
@@ -107,6 +108,7 @@ export function mount(root, ctx) {
 		open.type = "button";
 		open.addEventListener("click", () => void show(path, open));
 		li.append(el("span", "file-caret", "·"), open);
+		mountRowActions(li, path, ctx, note);
 		return li;
 	}
 

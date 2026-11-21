@@ -1,6 +1,9 @@
-// Home lane: the quiet landing in the transcript area when sessions exist and
-// none is active. Onboarding owns the empty case; the transcript owns the open
-// one. No new command: a row reuses the rail's session.select → openSession path.
+// Home lane: the quiet landing when sessions exist and none is active. Onboarding
+// owns the empty case; the transcript owns the open one. Rows reuse the rail's
+// session.select path; the filter reuses sidebar-search.js's visible()/noMatch()
+// rule — one rule, not a second copy — as a pure draw, no backend call.
+
+import { noMatch, visible } from "./sidebar-search.js";
 
 const LABEL = "Recent sessions";
 const MAX_ROWS = 8;
@@ -11,7 +14,6 @@ export function basename(path) {
 	const clean = String(path ?? "").replace(/[\\/]+$/, "");
 	return clean ? (clean.split(/[\\/]/).pop() ?? "") : "";
 }
-
 export function relativeTime(when, now = Date.now()) {
 	const time = Number(when);
 	if (!Number.isFinite(time) || time <= 0) return "";
@@ -27,20 +29,17 @@ export function relativeTime(when, now = Date.now()) {
 	const weeks = Math.floor(days / 7);
 	return weeks < 5 ? `${weeks}w ago` : `${Math.floor(days / 30)}mo ago`;
 }
-
 function within(root, node) {
 	if (!node) return false;
 	if (typeof root.contains === "function") return root.contains(node);
 	for (let n = node; n; n = n.parentNode || n.parent) if (n === root) return true;
 	return false;
 }
-
 function focusedId(root) {
 	const active = globalThis.document?.activeElement;
 	if (!within(root, active)) return null;
 	return active?.getAttribute?.("data-session-id") ?? null;
 }
-
 function findSessionButton(root, id) {
 	const walk = (node) => {
 		for (const kid of node.children || []) {
@@ -52,7 +51,6 @@ function findSessionButton(root, id) {
 	};
 	return walk(root);
 }
-
 function sessionRow(ctx, session) {
 	const li = document.createElement("li");
 	li.className = "home-row";
@@ -79,7 +77,6 @@ function sessionRow(ctx, session) {
 	li.append(button);
 	return li;
 }
-
 function ghost(label) {
 	const button = document.createElement("button");
 	button.type = "button";
@@ -88,16 +85,37 @@ function ghost(label) {
 	return button;
 }
 
-function panel(ctx, sessions) {
+// Typing redraws live; Escape clears and keeps focus. Matching is the rail's rule.
+function searchField(onInput) {
+	const input = document.createElement("input");
+	input.type = "search";
+	input.className = "home-search";
+	input.placeholder = "Search recent sessions";
+	input.setAttribute("aria-label", "Search recent sessions");
+	input.setAttribute("autocomplete", "off");
+	input.setAttribute("autocorrect", "off");
+	input.setAttribute("autocapitalize", "none");
+	input.setAttribute("spellcheck", "false");
+	input.addEventListener("input", onInput);
+	input.addEventListener("keydown", (ev) => {
+		if (ev.key !== "Escape") return;
+		ev.preventDefault();
+		input.value = "";
+		onInput();
+		input.focus();
+	});
+	return input;
+}
+function panel(ctx, onInput) {
 	const nav = document.createElement("nav");
 	nav.className = "home";
 	nav.setAttribute("aria-label", LABEL);
 	const label = document.createElement("p");
 	label.className = "home-label";
 	label.textContent = LABEL;
+	const field = searchField(onInput);
 	const list = document.createElement("ul");
 	list.className = "home-list";
-	for (const session of sessions.slice(0, MAX_ROWS)) list.append(sessionRow(ctx, session));
 	const actions = document.createElement("div");
 	actions.className = "home-actions";
 	const start = ghost("New session");
@@ -105,29 +123,72 @@ function panel(ctx, sessions) {
 	start.addEventListener("click", () => ctx.command?.(NEW));
 	folder.addEventListener("click", () => ctx.command?.(NEW));
 	actions.append(start, folder);
-	nav.append(label, list, actions);
-	return nav;
+	nav.append(label, field, list, actions);
+	return { nav, field, list };
 }
 
 export function mount(root, ctx) {
 	if (!root?.replaceChildren) return { render() {} };
+	let showing = false;
+	let field = null;
+	let listEl = null;
+	let sessions = [];
 
-	function render() {
-		const sessions = ctx.state?.get?.("sessions") ?? [];
-		const activeId = ctx.state?.get?.("activeId") ?? null;
-		if (!sessions.length || activeId != null) {
-			root.replaceChildren();
-			root.hidden = true;
+	// Pure DOM redraw over the in-memory list: no invoke, no command. Clearing the
+	// query simply draws the full list again through the rail's visible() rule.
+	function drawList() {
+		if (!listEl || !field) return;
+		const { typed, query, rows } = visible(field, sessions);
+		listEl.replaceChildren();
+		if (!rows.length) {
+			if (query) {
+				const line = noMatch(typed);
+				line.classList.add("home-empty");
+				listEl.append(line);
+			}
 			return;
 		}
-		// Only the row that actually held focus before this redraw gets it back.
-		// A background state change never pulls focus into the panel.
-		const restoreId = focusedId(root);
-		root.replaceChildren(panel(ctx, sessions));
-		root.hidden = false;
-		if (restoreId) findSessionButton(root, restoreId)?.focus?.();
+		for (const s of rows.slice(0, MAX_ROWS)) listEl.append(sessionRow(ctx, s));
 	}
-
+	function render() {
+		const next = ctx.state?.get?.("sessions") ?? [];
+		const activeId = ctx.state?.get?.("activeId") ?? null;
+		if (!next.length || activeId != null) {
+			root.replaceChildren();
+			root.hidden = true;
+			showing = false;
+			field = null;
+			listEl = null;
+			sessions = next;
+			return;
+		}
+		// Restore a focused row after a redraw, unless the field held focus: then
+		// keep the query and refocus the field instead.
+		const restoreId = focusedId(root);
+		const keepQuery = field?.value ?? "";
+		const fieldHadFocus = Boolean(field) && globalThis.document?.activeElement === field;
+		sessions = next;
+		const built = panel(ctx, drawList);
+		field = built.field;
+		listEl = built.list;
+		field.value = keepQuery;
+		root.replaceChildren(built.nav);
+		root.hidden = false;
+		showing = true;
+		drawList();
+		if (fieldHadFocus) field.focus?.();
+		else if (restoreId) findSessionButton(root, restoreId)?.focus?.();
+	}
+	// `/` focuses the field only while home shows, so it cannot steal the
+	// composer's slash. Never take a key already inside a text field.
+	function keydown(ev) {
+		if (ev.key !== "/" || !showing || !field) return;
+		const tag = String(ev.target?.tagName ?? "").toUpperCase();
+		if (tag === "INPUT" || tag === "TEXTAREA") return;
+		ev.preventDefault?.();
+		field.focus?.();
+	}
+	globalThis.document?.addEventListener?.("keydown", keydown);
 	ctx.subscribe?.((keys) => {
 		if (!Array.isArray(keys) || keys.includes("sessions") || keys.includes("activeId")) render();
 	});

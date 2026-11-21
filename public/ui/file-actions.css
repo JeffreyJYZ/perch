@@ -1,0 +1,85 @@
+/* File-row action menu. One popover for all rows; the anchor is zero-size. */
+.file-more {
+	flex: 0 0 auto;
+	padding: 0 4px;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	font-size: calc(13px * var(--scale));
+	line-height: 1;
+	color: var(--text-faint);
+	opacity: 0;
+}
+
+.file-row:hover .file-more,
+.file-more:focus-visible { opacity: 1; }
+.file-more:hover { background: var(--bg-hover); color: var(--text-base); }
+
+@media (hover: none) { .file-more { opacity: 1; } }
+
+.file-action-anchor {
+	position: fixed;
+	inset: auto;
+	width: 0;
+	height: 0;
+}
+
+.file-actions-menu {
+	min-inline-size: 190px;
+	padding: 4px;
+	border: 1px solid var(--line-strong);
+	border-radius: 4px;
+	background: var(--bg-deep);
+	color: var(--text-base);
+	box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+}
+
+[focusgroup~="menu"] > button {
+	display: block;
+	width: 100%;
+	padding: 6px 8px;
+	border: 0;
+	border-radius: 2px;
+	background: transparent;
+	font: inherit;
+	font-size: calc(12px * var(--scale));
+	text-align: start;
+	color: var(--text-muted);
+}
+
+[focusgroup~="menu"] > button:hover,
+[focusgroup~="menu"] > button:focus-visible {
+	background: var(--bg-hover);
+	color: var(--text-base);
+	outline: none;
+}
+
+@supports (position-area: block-end) {
+	.file-actions-menu {
+		position-area: block-end span-inline-end;
+		position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+		inset: auto;
+		margin: 0;
+	}
+}
+
+@supports not (position-area: block-end) {
+	.file-actions-menu { position: fixed; inset: auto; margin: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.file-actions-menu {
+		opacity: 0;
+		translate: 0 -.25rem;
+		transition: opacity, translate, display, overlay;
+		transition-duration: .15s;
+		transition-behavior: allow-discrete;
+	}
+
+	.file-actions-menu:popover-open {
+		opacity: 1;
+		translate: 0 0;
+		transition-duration: .1s;
+		@starting-style { opacity: 0; translate: 0 -.25rem; }
+	}
+}

@@ -138,7 +138,7 @@ or missing row.
 | Command palette | `mod+k` opens `palette.js`; filters actions and sessions, no files/settings search or highlight preview | partial | `public/ui/palette.js` |
 | Search commands | Palette actions and the leading-slash list; no `commands.search` command | partial | `public/ui/palette.js` |
 | Home | `home-host` draws Recent sessions (up to 8 with relative times) and New session/Open folder controls when no session is active; no projects, recently closed or time groups | partial | `public/ui/home.js` |
-| Session search on home | `sidebar-search.js` filters session titles, worktrees and ids; no home field | partial | `public/ui/home.js` |
+| Session search on home | Field on the home panel filters titles, worktrees and ids through the rail's own match rule; `/` focuses it while home shows | present | `public/ui/home.js` |
 | Add project | `worktree.pick` on New session; no project records | partial | `public/ui/sidebar.js` |
 | Session tabs | Strip above the transcript: add, close, close others/right/left/below, drag reorder and Alt+Shift+arrows, recently closed | present | `public/ui/tabs.js` |
 | Previous/next session | `keys.js` cycles via `mod+]` and `mod+[` | present | — |
@@ -212,7 +212,7 @@ or missing row.
 | Timeline detail | Font size only | partial | `public/ui/settings.js` |
 | About | `about-pane.js` section in Settings shows name, version, app id, crust version, model, data dir and log path from `about.get`, with copy buttons; no contributors, license or notices | partial | `public/ui/about-pane.js` |
 | Review pane | `transcript-diff.js` review rows inside the transcript; no side pane or comments | partial | `public/ui/transcript-diff.js` |
-| File tree pane | Files rail tab browses and opens files in the viewer; no reveal, copy path or download | partial | `public/ui/file-tree.js` |
+| File tree pane | Files rail tab browses and opens files; row actions Reveal in Finder, Copy path and Download copy through the save panel | present | `public/ui/file-tree.js` |
 | Browser pane | blocked — no nested webview in crust | blocked | `public/ui/browser.js` |
 | Terminal pane | blocked — no persistent pty without an FFI or dependency; `jobs.js` only lists, outputs and kills backend jobs | blocked | `public/ui/terminal.js` |
 | Context pane | `meter.js` popover shows last-turn tokens and cost plus `session.stats`; no system prompt or raw messages | partial | `public/ui/meter.js` |
@@ -227,13 +227,13 @@ or missing row.
 | SSH servers | blocked — no SSH transport in crust/platform scope | blocked | `public/ui/server-field.js` |
 | WSL servers | blocked — no WSL surface in crust/platform scope | blocked | `public/ui/server-field.js` |
 | App menu | Native App menu has Quit only; Settings sits in the View menu, no About, CLI install, reload, restart, logs or hide | partial | `src/menu-tree.ts` |
-| File menu | No File menu; New Session, Cmd+N and Open Session in New Window sit in the Session menu | partial | `src/menu-tree.ts` |
+| File menu | File menu carries New Session Cmd+N, Open Session…, Close Tab Cmd+W and Close Window | present | `src/menu-tree.ts` |
 | Edit menu | Native Edit menu has Undo and Redo; crust's menu spec has no cut/copy/paste/delete/select-all roles | partial | `src/menu-tree.ts` |
-| View menu | Native View menu has Settings, Search and zoom in/out/reset; no sidebar, terminal, reload, dev tools or fullscreen | partial | `src/menu-tree.ts` |
-| Go menu | No Go menu; previous/next session still reachable on `mod+[` and `mod+]` | partial | `src/menu-tree.ts` |
+| View menu | Settings, Search, zoom in/out/reset and Toggle Fullscreen; no sidebar toggle, reload, dev tools or terminal | partial | `src/menu-tree.ts` |
+| Go menu | Back, Forward, Next/Previous Session, Next/Previous Unread; no accelerator, the rebindable chord is the one keyboard route | present | `src/menu-tree.ts` |
 | Window menu | Minimize, Zoom and Close Window rows through the ui-state channel | present | `src/menu-tree.ts` |
 | Help menu | Keyboard Shortcuts, About perch, Documentation and Open logs folder | present | `src/menu-tree.ts` |
-| Zoom and fullscreen | Font-size zoom through the View menu and settings; no webview zoom or fullscreen | partial | `main.ts` |
+| Zoom and fullscreen | Font-size zoom through the View menu and settings, plus window fullscreen from the View menu; no webview pinch or Ctrl-scroll zoom | partial | `main.ts` |
 | First-launch onboarding | `onboarding.js` shows steps and a settings or new-session CTA when no sessions exist; no project seed or draft session | partial | `public/ui/onboarding.js` |
 | Migration status | No migration reporting | missing | `main.ts` |
 | Deep links | `perch` scheme in `crust.config.ts`, `parsePerchLink` in `src/deeplink.ts` and query targets in `public/ui/deeplink.js`; OS delivery needs a built bundle | present | — |
@@ -244,8 +244,8 @@ or missing row.
 
 ## Counts
 
-- present: 52
-- partial: 37
+- present: 56
+- partial: 33
 - missing: 9
 - blocked: 8
 - total: 106

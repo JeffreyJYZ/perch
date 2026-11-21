@@ -6,57 +6,11 @@ import { resolve } from "./keymap.js";
 import { nextProject } from "./cycle.js";
 import { toggleDock } from "./jobs.js";
 import { openReviewRow } from "./transcript-diff.js";
+import { cycle, cycleUnread } from "./menu-nav.js";
 
 function savedOf(ctx) {
 	const saved = ctx?.state?.get?.("settings")?.keybinds?.chords;
 	return saved && typeof saved === "object" ? saved : undefined;
-}
-
-function sessionsOf(ctx) {
-	const list = ctx?.state?.get?.("sessions");
-	return Array.isArray(list) ? list : [];
-}
-
-function indexOf(list, id) {
-	return list.findIndex((session) => session.id === id);
-}
-
-function wrapped(list, base, step) {
-	return list[(((base + step) % list.length) + list.length) % list.length];
-}
-
-function cycle(ctx, step) {
-	const list = sessionsOf(ctx);
-	if (!list.length) return;
-	const at = indexOf(list, ctx?.state?.get?.("activeId"));
-	// From no active session, forward starts at the first and back at the last.
-	const base = at < 0 ? (step > 0 ? -1 : 0) : at;
-	const next = wrapped(list, base, step);
-	ctx.command?.("session.select", { id: next.id });
-}
-
-function unreadOf(marker) {
-	const count = Number(marker) || 0;
-	return count > 0 || (Boolean(marker) && !Number.isFinite(Number(marker)));
-}
-
-// One walk either way: forward starts at the first when none is active, backward at the last; read sessions are skipped and the list wraps.
-async function cycleUnread(ctx, direction) {
-	const list = sessionsOf(ctx);
-	if (!list.length || typeof ctx?.invoke !== "function") return;
-	const counts = await ctx.invoke("unread.list");
-	if (!counts || typeof counts !== "object" || Array.isArray(counts)) return;
-	const active = ctx?.state?.get?.("activeId");
-	const at = indexOf(list, active);
-	const base = at < 0 ? (direction > 0 ? -1 : 0) : at;
-	for (let n = 1; n <= list.length; n++) {
-		const session = wrapped(list, base, direction * n);
-		if (session.id !== active && unreadOf(counts[session.id])) {
-			ctx.command?.("session.select", { id: session.id });
-			return;
-		}
-	}
-	// Nothing unread: no command, no note, no banner.
 }
 
 // Opens the row through its own toggle listener, so diff is asked once.
