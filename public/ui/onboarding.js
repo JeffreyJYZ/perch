@@ -1,14 +1,17 @@
 // First launch. Shown from real state only: a stored provider key and the session
 // list. No dismiss flag, no storage — once a session exists this never renders.
 // The draft button and the project rows share one opener: ctx.command("session.new", { worktree }).
+import {
+	emptyProjects,
+	projectsBlock,
+	welcome,
+} from "./home-empty.js";
 import { isFullRedraw, keysInclude } from "./state-keys.js";
 import {
 	ABOUT_REFUSAL,
 	RECENT_LIMIT,
 	REFUSAL,
-	STEPS,
 	draftWorktree,
-	panel,
 	projectRow,
 } from "./onboarding-parts.js";
 
@@ -26,7 +29,6 @@ export function mount(root, ctx, { launchFolder } = {}) {
 	let lineMessage = "";
 	let asked = false;
 	let askedAbout = false;
-	let generation = 0;
 	let pending = null;
 
 	function showLine(view, message) {
@@ -35,6 +37,11 @@ export function mount(root, ctx, { launchFolder } = {}) {
 	}
 
 	function drawProjects(view) {
+		if (entries.length === 0) {
+			// A refusal is not "no projects": the status line tells that truth instead.
+			view.rowsHost.replaceChildren(...(lineMessage ? [] : [emptyProjects()]));
+			return;
+		}
 		view.rowsHost.replaceChildren(
 			...entries
 				.slice(0, RECENT_LIMIT)
@@ -75,7 +82,7 @@ export function mount(root, ctx, { launchFolder } = {}) {
 		folder = answer.cwd;
 	}
 
-	async function loadRecent(view, token) {
+	async function loadRecent() {
 		let answer;
 		try {
 			// quiet: a refusal draws one panel line, never a transcript note.
@@ -91,20 +98,22 @@ export function mount(root, ctx, { launchFolder } = {}) {
 			);
 			if (entries.length === 0) await loadLaunchFolder();
 		}
-		if (token !== generation) return;
-		if (lineMessage) showLine(view, lineMessage);
-		else drawProjects(view);
+		// Redraw the live panel: settings can land while this read is in flight.
+		render();
 	}
 
 	function render() {
 		if (!root?.replaceChildren) return;
-		generation += 1;
 		root.replaceChildren();
 		const sessions = ctx.state?.get?.("sessions") ?? [];
 		if (sessions.length > 0) return;
-		const keyed = Boolean(ctx.state?.get?.("settings")?.keyStored);
-		const rows = keyed ? [["01", "Choose New session and pick a folder to begin."]] : STEPS;
-		const view = panel(rows, keyed ? "New session" : "Open settings");
+		const settings = ctx.state?.get?.("settings") ?? null;
+		const keyed = Boolean(settings?.keyStored);
+		const view = Object.assign(
+			welcome(settings, keyed ? "New session" : "Open settings"),
+			projectsBlock(),
+		);
+		view.section.append(view.projects, view.line);
 		view.action.addEventListener("click", () =>
 			ctx.command?.(keyed ? "session.new" : "settings.open"),
 		);
@@ -119,7 +128,7 @@ export function mount(root, ctx, { launchFolder } = {}) {
 		root.append(view.section);
 		if (!asked && typeof ctx.invoke === "function") {
 			asked = true;
-			pending = loadRecent(view, generation);
+			pending = loadRecent();
 		}
 	}
 

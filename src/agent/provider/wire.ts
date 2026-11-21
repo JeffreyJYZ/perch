@@ -1,10 +1,14 @@
 // Wire shapes and the decoder for one OpenAI-compatible streaming reply.
 // Everything here treats the provider payload as unknown and narrows immediately.
 
+import type { ModelVariant } from "../../protocol.ts";
+
 export interface Wire {
 	baseUrl: string;
 	apiKey: string;
 	model: string;
+	/** Reasoning effort; absent means the request body carries no `reasoning` field. */
+	variant?: ModelVariant;
 }
 
 export interface Call {

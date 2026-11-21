@@ -7,20 +7,14 @@ import { readFileSync } from "node:fs";
 import { normalizeTable } from "../../public/ui/keymap-catalog.js";
 import { resolveTable } from "../../public/ui/keymap.js";
 import { type ApprovalPermissions, normalizePermissions } from "../agent/loop/approvals.ts";
-import type { SessionView, Settings } from "../protocol.ts";
+import { modePatch, toolModeOf } from "../agent/tools/mode.ts";
+import type { SessionView, Settings, ToolMode } from "../protocol.ts";
 import { applyKey, copyLegacyKey, KEYCHAIN_ACCOUNT, keyStored } from "./keychain.ts";
 import { fileExists, settingsPath, writeJsonAtomic } from "./paths.ts";
 import { type Provider, type ProviderPatch, keyAccount, providerPlan, providersView } from "./settings-providers.ts";
 import {
-	enabledModelsOf,
-	localeOf,
-	modelIds,
-	RECENT_MODELS_MAX,
-	searchEndpointOf,
-	sessionViewOf,
-	type KeybindsView,
-	type Locale,
-	type SavePatch,
+	enabledModelsOf, localeOf, modelIds, patchVariant, readVariant, RECENT_MODELS_MAX, searchEndpointOf,
+	sessionViewOf, type KeybindsView, type Locale, type SavePatch, type VariantSettings,
 } from "./settings-fields.ts";
 import { patchShell, readShell, type ShellPatch, type ShellSettings } from "./settings-shell.ts";
 import { patchSounds, readSounds, type SoundPatch, type SoundSettings } from "./settings-sound.ts";
@@ -33,7 +27,7 @@ import { patchTabStrip, readTabStrip, type TabStripPatch, type TabStripSettings 
 export { FONT_MAX, FONT_MIN, RECENT_MODELS_MAX, SESSION_VIEWS, modelIds, type KeybindsView, type Locale, type SavePatch } from "./settings-fields.ts";
 export { DEFAULT_PROVIDER_NAME, keyAccount, providersView, type Provider, type ProviderPatch, type ProvidersView } from "./settings-providers.ts";
 
-type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & Partial<LayoutSettings> & Partial<RailsSettings> & Partial<MotionSettings> & Partial<TypeSettings> & Partial<TabStripSettings> & {
+type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & Partial<LayoutSettings> & Partial<RailsSettings> & Partial<MotionSettings> & Partial<TypeSettings> & Partial<TabStripSettings> & Partial<VariantSettings> & {
 	/** Present only once more than one provider exists; absent means the legacy single-provider file. */
 	providers?: Provider[];
 	activeProvider?: string;
@@ -45,6 +39,7 @@ type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & Partial<LayoutSett
 	searchEndpoint?: string;
 	/** Written only when non-default; absent means the all view. */
 	sessionView?: SessionView;
+	/** Written only when plan; build is the default and has no stored key. */ mode?: ToolMode;
 	/** Last three chosen model ids, newest first. Written only when non-empty. */
 	recentModels?: string[];
 	/** Starred model ids. Written only when non-empty. */
@@ -85,11 +80,7 @@ export type SettingsWithFont = Settings & SoundSettings & ShellSettings & Defaul
 	locale: Locale;
 };
 
-export const DEFAULT_SETTINGS: Stored = {
-	baseUrl: "https://openrouter.ai/api/v1",
-	model: "",
-	theme: "dark",
-};
+export const DEFAULT_SETTINGS: Stored = { baseUrl: "https://openrouter.ai/api/v1", model: "", theme: "dark" };
 
 let noteFn: (text: string) => void = (text) => console.warn(`  settings  ${text}`);
 export function setSettingsNote(fn: (text: string) => void): void { noteFn = fn; }
@@ -131,11 +122,12 @@ export function read(): SettingsWithFont {
 		searchEndpoint: typeof stored.searchEndpoint === "string" ? stored.searchEndpoint : "",
 		server: stored.server === true,
 		sessionView: sessionViewOf(stored.sessionView),
+		mode: toolModeOf(stored.mode),
 		recentModels: modelIds(stored.recentModels, RECENT_MODELS_MAX),
 		favoriteModels: modelIds(stored.favoriteModels),
 		enabledModels: enabledModelsOf(stored.enabledModels),
 		locale: localeOf(stored.locale),
-		...readSounds(stored), ...readShell(stored), ...readDefaultWorktree(stored), ...readLayout(stored, noteFn), ...readRails(stored), ...readMotion(stored), ...readType(stored), ...readTabStrip(stored),
+		...readSounds(stored), ...readShell(stored), ...readDefaultWorktree(stored), ...readLayout(stored, noteFn), ...readRails(stored), ...readMotion(stored), ...readType(stored), ...readTabStrip(stored), ...readVariant(stored),
 		keybinds: { chords: table.chords, refusals: table.refusals },
 		permissions: permissions.permissions,
 	};
@@ -185,11 +177,12 @@ export function save(patch: SavePatch & ProviderPatch & SoundPatch & ShellPatch 
 		...(server ? { server } : {}),
 		...(searchEndpoint ? { searchEndpoint } : {}),
 		...(sessionView === "all" ? {} : { sessionView }),
+		...modePatch(patch, current.mode),
 		...(recentModels.length ? { recentModels } : {}),
 		...(favoriteModels.length ? { favoriteModels } : {}),
 		...(enabledModels === null ? {} : { enabledModels }),
 		...(locale === "auto" ? {} : { locale }),
-		...sounds.stored, ...patchShell(patch, current), ...patchDefaultWorktree(patch, current), ...layout, ...rails, ...motion, ...patchType(patch, current), ...tabs,
+		...sounds.stored, ...patchShell(patch, current), ...patchDefaultWorktree(patch, current), ...layout, ...rails, ...motion, ...patchType(patch, current), ...tabs, ...patchVariant(patch, current.variant),
 		...(keybinds && Object.keys(keybinds).length > 0 ? { keybinds } : {}),
 		...(plainPermissions ? {} : { permissions }),
 	};

@@ -2,7 +2,7 @@
 // store's read/save so neither has to carry every field's parse-and-refuse rule.
 
 import { checkHttpUrl } from "../agent/tools/web/http.ts";
-import type { Settings, SessionView } from "../protocol.ts";
+import type { ModelVariant, Settings, SessionView } from "../protocol.ts";
 
 /** The chord each action answers to and the reasons refused bindings keep their default. */
 export interface KeybindsView {
@@ -34,6 +34,32 @@ export const FONT_MIN = 10;
 export const FONT_MAX = 20;
 export const SESSION_VIEWS: readonly SessionView[] = ["all", "recent", "unread"];
 export const RECENT_MODELS_MAX = 3;
+
+/** The three efforts the variant row offers. */
+export const MODEL_VARIANTS: readonly ModelVariant[] = ["low", "medium", "high"];
+
+/** A hand-edited effort falls back to none: absent is today's request body. */
+export function variantOf(value: unknown): ModelVariant | undefined {
+	return MODEL_VARIANTS.includes(value as ModelVariant) ? (value as ModelVariant) : undefined;
+}
+
+export interface VariantSettings {
+	/** Written only when chosen; absent means the provider's own default. */
+	variant?: ModelVariant;
+}
+
+/** The file keeps only a chosen variant; anything else removes the key. */
+export function readVariant(stored: object): VariantSettings {
+	const value = "variant" in stored ? (stored as { variant?: unknown }).variant : undefined;
+	const variant = variantOf(value);
+	return variant ? { variant } : {};
+}
+
+/** Presence applies; a value that is not a variant clears the key. Other saves carry it forward. */
+export function patchVariant(patch: object, current: ModelVariant | undefined): VariantSettings {
+	const variant = "variant" in patch ? variantOf((patch as { variant?: unknown }).variant) : current;
+	return variant ? { variant } : {};
+}
 
 /** Never persist an unknown view: a hand-edited file returns to all. */
 export function sessionViewOf(value: unknown): SessionView {
@@ -106,4 +132,8 @@ export interface SavePatch {
 	enabledModels?: unknown;
 	/** Present means apply; an unknown language falls back to auto and removes the key. */
 	locale?: unknown;
+	/** Present means apply; build is the default, plan is the only stored mode. */
+	mode?: unknown;
+	/** Present means apply; a value that is not low/medium/high clears the key. */
+	variant?: unknown;
 }

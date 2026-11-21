@@ -2,6 +2,8 @@
 // on open; nothing is hardcoded here. Favorites and recents are short lists saved
 // through settings.save; they render above the full list, which is never hidden.
 
+import { currentLabels, mountVariant } from "./model-variant.js";
+
 export const EMPTY_LINE = "The provider lists no models for this key.";
 export const FAVORITE_LABEL = "Favorites";
 export const RECENT_LABEL = "Recent";
@@ -34,7 +36,8 @@ export function mount(host, ctx) {
 	const note = el("p", "pick-note");
 	note.setAttribute("role", "status");
 	note.hidden = true;
-	dialog.append(input, list, note);
+	const variant = mountVariant(ctx, () => draw(), () => input.focus?.());
+	dialog.append(input, variant.row, list, note);
 	host.append(dialog);
 	host.hidden = true;
 
@@ -73,7 +76,7 @@ export function mount(host, ctx) {
 		node.setAttribute("role", "option");
 		node.setAttribute("aria-selected", "false");
 		node.append(star, el("span", "", entry.id));
-		if (entry.current) node.append(el("span", "pick-current-label", "current"));
+		if (entry.current) node.append(...currentLabels(variant.variant()));
 		node.addEventListener("click", () => {
 			selected = rowEls.indexOf(node);
 			mark();
@@ -177,15 +180,16 @@ export function mount(host, ctx) {
 			save();
 		} else if (event.key === "Tab") {
 			event.preventDefault?.();
-			input.focus?.();
+			variant.focus();
 		}
 	});
 	function open() {
 		input.value = "";
 		host.hidden = false;
 		input.setAttribute("aria-expanded", "true");
+		variant.refresh();
 		input.focus?.();
 		void load();
 	}
-	return { open, close, isOpen: () => !host.hidden, rows: () => rowEls.slice(), input };
+	return { open, close, isOpen: () => !host.hidden, rows: () => rowEls.slice(), input, variant };
 }

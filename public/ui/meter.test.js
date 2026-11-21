@@ -1,6 +1,10 @@
+// The meter is one control now: the summary line opens the usage dialog. These
+// tests cover the line, the wiring (one stats read per open, none per render),
+// and the tray bridge; the dialog's own contents have their own suite.
+
 import { expect, test } from "bun:test";
 import { format, mount } from "./meter.js";
-import { all, find, make, textOf } from "./test-dom.js";
+import { find, make, textOf } from "./test-dom.js";
 import { mount as mountState } from "./state.js";
 
 const turn = {
@@ -12,19 +16,23 @@ const stats = {
 	tokensIn: 12_300, tokensOut: 900,
 	firstAt: 1_700_000_000_000, lastAt: 1_700_000_060_000,
 };
-const flush = async () => { await Promise.resolve(); await Promise.resolve(); };
-function rig(usage = turn, answer = stats, failWith = null, context = { ok: true, system: [], messages: [] }) {
+const flush = () => Bun.sleep(0);
+
+function rig(usage = turn, answer = stats, failWith = null) {
 	const previous = globalThis.document;
-	const doc = {
-		head: make("head"), listeners: {}, createElement: make,
-		addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); },
-		removeEventListener(type, fn) {
-			this.listeners[type] = (this.listeners[type] || []).filter((f) => f !== fn);
-		},
-		fire(type, event = {}) {
-			for (const fn of this.listeners[type] || []) fn({ preventDefault() {}, ...event });
-		},
+	let doc;
+	const create = (tag) => {
+		const node = make(tag);
+		node.focus = () => { doc.activeElement = node; };
+		if (tag === "dialog") {
+			node.open = false;
+			node.methods = [];
+			node.showModal = () => { node.methods.push("showModal"); node.open = true; };
+			node.close = () => { node.methods.push("close"); node.open = false; node.fire("close"); };
+		}
+		return node;
 	};
+	doc = { head: make("head"), body: make("body"), activeElement: null, createElement: create };
 	globalThis.document = doc;
 	const root = make("div");
 	const calls = [];
@@ -39,20 +47,20 @@ function rig(usage = turn, answer = stats, failWith = null, context = { ok: true
 		subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 		invoke: async (name, args, options) => {
 			calls.push([name, args, options]);
-			if (name === "session.context") return structuredClone(context);
+			if (name === "session.context") return { ok: true, system: [], messages: [] };
 			if (failWith) options?.onFailure?.(failWith);
 			return failWith ? undefined : structuredClone(answer);
 		},
 	};
 	const meter = mount(root, ctx);
 	return {
-		doc, root, ctx, calls, meter,
-		button: find(root, "cost-meter"), popover: find(root, "cost-popover"), state,
+		doc, root, ctx, calls, meter, state,
+		button: find(root, "cost-meter"),
+		dialog: find(doc.body, "usage-dialog"),
 		emit(keys) { for (const fn of Array.from(listeners)) fn(keys); },
 		restore() { globalThis.document = previous; },
 	};
 }
-const labels = (r) => all(r.popover, "meter-row").map((line) => textOf(line));
 
 test("the summary string stays exact, including the no-price case", () => {
 	expect(format(turn)).toBe("12.3K (6%) · $0.0042");
@@ -60,117 +68,94 @@ test("the summary string stays exact, including the no-price case", () => {
 	expect(format({ ...turn, contextWindow: undefined, percent: undefined })).toBe("");
 	expect(format(undefined)).toBe("");
 });
-test("the summary is unchanged in place as a dialog disclosure button", () => {
+
+test("the summary is the View usage control over one native dialog", () => {
 	const r = rig();
 	try {
 		expect(r.root.children.length).toBe(1);
 		expect(r.root.children[0].className).toBe("meter-host");
 		expect(r.button.textContent).toBe("12.3K (6%) · $0.0042");
 		expect(r.button.type).toBe("button");
+		expect(r.button.attributes["aria-label"]).toBe("View usage");
 		expect(r.button.attributes["aria-haspopup"]).toBe("dialog");
 		expect(r.button.attributes["aria-expanded"]).toBe("false");
-		expect(r.button.attributes["aria-controls"]).toBe("cost-meter-details");
-		expect(r.popover.hidden).toBe(true);
-		expect(r.popover.attributes.role).toBe("dialog");
+		expect(r.button.attributes["aria-controls"]).toBe("usage-dialog");
+		expect(r.dialog.tagName).toBe("dialog");
+		expect(r.dialog.open).toBe(false);
+		expect(r.dialog.attributes["aria-labelledby"]).toBe("usage-dialog-title");
 	} finally { r.restore(); }
 });
-test("opening calls session.stats exactly once; closing and reopening calls again", async () => {
+
+test("one click opens the dialog and reads stats exactly once per open", async () => {
 	const r = rig();
 	try {
 		r.button.click();
-		expect(r.calls).toEqual([
-			["session.stats", { id: "s1" }, expect.any(Object)],
-			["session.context", { id: "s1" }, expect.any(Object)],
-		]);
-		expect(r.calls[0][2].quiet).toBe(true);
+		expect(r.dialog.open).toBe(true);
+		expect(r.dialog.methods).toContain("showModal");
 		expect(r.button.attributes["aria-expanded"]).toBe("true");
-		expect(r.popover.hidden).toBe(false);
+		expect(r.calls.map(([name]) => name)).toEqual(["session.stats", "session.context"]);
+		expect(r.calls[0][2].quiet).toBe(true);
 		await flush();
-		expect(textOf(r.popover)).toContain("bash1");
+		expect(textOf(r.dialog)).toContain("turns3");
 		r.emit(["usage"]);
 		r.emit(["activeId"]);
 		r.emit(["usage", "activeId"]);
 		expect(r.calls.length).toBe(2); // renders never fetch
-		r.button.click();
-		expect(r.popover.hidden).toBe(true);
+		r.button.click(); // a second press on the control closes it
+		expect(r.dialog.open).toBe(false);
 		expect(r.button.attributes["aria-expanded"]).toBe("false");
 		r.button.click();
-		expect(r.calls.length).toBe(4);
+		expect(r.calls.length).toBe(4); // one fresh read per open
 		await flush();
-		expect(textOf(r.popover)).toContain("started");
+		expect(textOf(r.dialog)).toContain("last activity");
 	} finally { r.restore(); }
 });
-test("last turn then session rows, with missing values omitted", async () => {
-	const r = rig({ ...turn, cost: undefined, cacheRead: undefined, output: undefined });
+
+test("a native close keeps the control's state; focus return is showModal's", async () => {
+	const r = rig();
 	try {
 		r.button.click();
 		await flush();
-		expect(labels(r)).toEqual([
-			"prompt12300", "context6%",
-			"turns3", "bash1", "read2", "failed calls1",
-			"tokens in12300", "tokens out900",
-			"started2023-11-14T22:13:20.000Z", "last activity2023-11-14T22:14:20.000Z",
-		]);
-		for (const absent of ["cost", "NaN", "undefined", "free"]) {
-			expect(textOf(r.popover)).not.toContain(absent);
-		}
+		r.dialog.close(); // what Esc and a form method do
+		expect(r.button.attributes["aria-expanded"]).toBe("false");
 	} finally { r.restore(); }
 });
-test("a refusal is the popover's own line, verbatim, and a second open retries", async () => {
+
+test("a refused stats read is the dialog's line, and the next open retries", async () => {
 	const r = rig(turn, stats, "session.stats refused: boom");
 	try {
 		r.button.click();
 		await flush();
-		expect(textOf(r.popover)).toContain("session.stats refused: boom");
+		expect(textOf(r.dialog)).toContain("session.stats refused: boom");
 		r.button.click();
 		r.button.click();
 		expect(r.calls.length).toBe(4);
 	} finally { r.restore(); }
 });
-test("Escape closes and returns focus; outside pointerdown closes", async () => {
-	const r = rig();
-	try {
-		r.button.click();
-		await flush();
-		r.popover.fire("keydown", { key: "Escape" });
-		expect(r.popover.hidden).toBe(true);
-		expect(r.button.focused).toBe(true);
-		expect(r.button.attributes["aria-expanded"]).toBe("false");
-		expect((r.doc.listeners.pointerdown || []).length).toBe(0);
-		r.button.click();
-		await flush();
-		r.doc.fire("pointerdown", { target: make("div") });
-		expect(r.popover.hidden).toBe(true);
-		r.button.click();
-		await flush();
-		r.doc.fire("pointerdown", { target: r.popover });
-		expect(r.popover.hidden).toBe(false);
-	} finally { r.restore(); }
-});
-test("focus moves to the popover's Copy JSON control on open", async () => {
-	const r = rig();
-	try {
-		r.button.focused = false;
-		r.button.click();
-		await flush();
-		expect(r.button.focused).toBeFalsy();
-		expect(find(r.popover, "context-copy").focused).toBe(true);
-	} finally { r.restore(); }
-});
-test("no stated window drops the meter and its open popover", () => {
+
+test("no stated window drops the meter and closes its dialog", () => {
 	const r = rig();
 	try {
 		r.button.click();
 		r.state.data.usage = { ...turn, contextWindow: undefined, percent: undefined };
 		r.emit(["usage"]);
 		expect(r.root.children.length).toBe(0);
-		expect(r.popover.hidden).toBe(true);
-		expect((r.doc.listeners.pointerdown || []).length).toBe(0);
+		expect(r.dialog.open).toBe(false);
 	} finally { r.restore(); }
 });
+
 test("a usage event folds into state and draws through the same meter", () => {
 	const previous = globalThis.document;
-	globalThis.document = { createElement: make, head: make("head") };
+	const create = (tag) => {
+		const node = make(tag);
+		if (tag === "dialog") {
+			node.open = false;
+			node.showModal = () => { node.open = true; };
+			node.close = () => { node.open = false; node.fire("close"); };
+		}
+		return node;
+	};
+	globalThis.document = { createElement: create, head: make("head"), body: make("body") };
 	try {
 		const listeners = new Set();
 		const ctx = {

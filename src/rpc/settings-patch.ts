@@ -54,5 +54,9 @@ export function settingsPatchOf(args: Args): SettingsPatch {
 	// Presence, not truthiness: an empty provider list must reach the store to be refused.
 	if ("providers" in args) patch.providers = args.providers;
 	if ("activeProvider" in args) patch.activeProvider = args.activeProvider;
+	// Presence means apply; an unknown mode falls back to build, which drops the key.
+	if ("mode" in args) patch.mode = args.mode;
+	// Presence means apply; a value that is not low/medium/high clears the key.
+	if ("variant" in args) patch.variant = args.variant;
 	return patch;
 }

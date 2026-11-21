@@ -1,11 +1,15 @@
 @import url("./transcript-diff.css");
 @import url("./transcript-tools.css");
 @import url("./transcript-nav.css");
-/* Transcript: a centred 48rem column of hairline cards. Mono, 13px/1.5, no shadows.
-   The composer shares the width token. index.html loads composer.css after this file,
+/* Transcript: a centred 760px column of hairline cards on one 24px gutter. Mono, 14px/1.5.
+   The composer shares the column tokens. index.html loads composer.css after this file,
    so the parent selector keeps the override ahead of `.composer` in the cascade. */
+.main {
+	--tr-gutter: 24px;
+	--tr-column: min(var(--transcript-width, 48rem), 760px);
+}
 .main .composer {
-	max-width: calc(var(--transcript-width, 48rem) + 32px);
+	max-width: calc(var(--tr-column) + 2 * var(--tr-gutter));
 }
 .transcript {
 	flex: 1;
@@ -13,10 +17,10 @@
 	overflow-y: auto;
 	box-sizing: border-box;
 	width: 100%;
-	max-width: calc(var(--transcript-width, 48rem) + 32px);
+	max-width: calc(var(--tr-column) + 2 * var(--tr-gutter));
 	margin: 0 auto;
-	padding: 16px;
-	font-size: calc(13px * var(--scale));
+	padding: var(--tr-gutter);
+	font-size: calc(14px * var(--scale));
 	line-height: var(--density-line-height, 1.5);
 	scrollbar-width: thin;
 	overscroll-behavior: contain;
@@ -27,25 +31,27 @@
 .transcript.transcript-panel {
 	background: var(--bg-deep);
 	border: 1px solid var(--line);
-	padding: 16px;
+	padding: var(--tr-gutter);
 }
 .tr-item,
 .tr-empty {
 	margin: 0 0 calc(var(--density-gap, 8px) * 2);
 }
-/* Message cards: user right on the tinted fill, assistant left on the neutral layer. */
+/* Message cards: the assistant fills the column, the user sits right at 620px max,
+   both on the same 24px column gutter and the same 10px radius. */
 .tr-user,
 .tr-assistant,
 .tr-reasoning,
 .tr-note {
 	box-sizing: border-box;
-	max-width: 80%;
+	max-width: 100%;
 	padding: var(--density-gap, 8px) 12px;
-	border-radius: 6px;
+	border-radius: 10px;
 }
 .tr-user {
 	margin-left: auto;
 	margin-right: 0;
+	max-width: min(620px, 100%);
 	background: var(--user-fill, rgba(37, 99, 235, 0.2));
 }
 .tr-assistant {
@@ -69,7 +75,7 @@
 .tr-label {
 	display: block;
 	margin-bottom: calc(var(--density-gap, 8px) / 2);
-	font-size: calc(10px * var(--scale));
+	font-size: calc(11px * var(--scale));
 	line-height: var(--density-line-height, 1.5);
 	letter-spacing: 0.1em;
 	text-transform: uppercase;

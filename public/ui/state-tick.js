@@ -2,10 +2,13 @@
 // applies only values that changed, and dispatches each action id once. No DOM lookup twice.
 // Window rows are the exception: they call crust's plugin directly, since the label and grant
 // belong to this document. A refusal is one console line, never a transcript note.
+// Capture is the other exception: every ending crosses the bridge through `logging.write`, because
+// the host's app.jsonl never sees a page `console.warn`.
 import { scaleOf } from "./theme.js";
 
 export const UI_STATE_MS = 1000;
 const SEEN_LIMIT = 128;
+const sentence = (error) => (error instanceof Error ? error.message : String(error));
 
 /** The Window bar's op → crust window method. Fullscreen is handled separately: it reads state first. */
 const WINDOW_METHODS = { minimize: "minimize", maximize: "maximize", close: "close" };
@@ -91,29 +94,55 @@ export function mountStateTick({
 	}
 
 	// Dev seam: the app renders its own webview to a PNG and writes it. No OS input, no focus.
+	// `logging.write` is crust's page-facing sink, so the record lands in app.jsonl where a probe
+	// can read it; the console echo alone is invisible to the host log.
+	async function logLine(level, message) {
+		let refusal = "";
+		try {
+			if (typeof crust?.invoke !== "function") throw new Error("no crust bridge");
+			await crust.invoke("logging", "write", { level, message });
+		} catch (error) {
+			refusal = ` (log.write refused: ${sentence(error)})`;
+		}
+		warn(`${message}${refusal}`);
+	}
+
 	async function captureAction(args) {
+		if (typeof crust?.invoke !== "function") {
+			// Nothing can reach the host log without the bridge; the console line is all that is left.
+			warn("capture failed: no crust bridge");
+			return;
+		}
 		const path = typeof args?.path === "string" ? args.path : "";
-		if (!path || typeof crust?.invoke !== "function") {
-			warn(`capture skipped: path=${JSON.stringify(path)} crust=${typeof crust?.invoke}`);
+		if (!path) {
+			await logLine("warn", "capture failed: no path");
+			return;
+		}
+		const label = await ownLabel();
+		if (!label) {
+			await logLine("warn", "capture failed: no window label");
+			return;
+		}
+		let shot;
+		try {
+			shot = await crust.invoke("window", "capture", { label });
+		} catch (error) {
+			await logLine("warn", `capture failed: window.capture refused: ${sentence(error)}`);
+			return;
+		}
+		const png = shot?.png;
+		if (typeof png !== "string" || png.length === 0) {
+			await logLine("warn", "capture failed: window.capture answered no png");
 			return;
 		}
 		try {
-			const label = await ownLabel();
-			if (!label) {
-				warn("capture skipped: no window label");
-				return;
-			}
-			const shot = await crust.invoke("window", "capture", { label });
-			const png = shot?.png;
-			if (typeof png !== "string" || png.length === 0) {
-				warn(`capture skipped: no png (${JSON.stringify(Object.keys(shot ?? {}))})`);
-				return;
-			}
 			await crust.invoke("fs", "writeBinary", { path, bytes: { __crustBytes: png } });
-			console.warn(`capture wrote ${path} (${png.length} b64 chars)`);
 		} catch (error) {
-			warn(`capture failed: ${String(error?.message ?? error)}`);
+			// The refusal is the whole answer a probe needs: scope, code, path.
+			await logLine("warn", `capture failed: fs.writeBinary refused: ${sentence(error)}`);
+			return;
 		}
+		await logLine("info", `capture wrote ${path}`);
 	}
 
 	// A hidden window still asks, just slowly: one quiet call every five seconds keeps the

@@ -1,6 +1,7 @@
-/** Turn-side tool dispatch: one card per call, approval when needed, one reply per call. */
-import type { Item } from "../../protocol.ts";
+/** Turn-side tool dispatch: one card per call, plan-mode refusal, approval, one reply per call. */
+import type { Item, ToolMode } from "../../protocol.ts";
 import { PermissionGate } from "../permission.ts";
+import { isMutatingTool, planRefusal } from "../tools/mode.ts";
 import { parseArgs, type ToolCall, type ToolExecutor } from "../tools/types.ts";
 import type { SessionBus } from "./events.ts";
 import { toolResult } from "./messages.ts";
@@ -14,6 +15,8 @@ export interface ToolTurnDeps {
 	signal: AbortSignal;
 	bus: SessionBus;
 	messages: unknown[];
+	/** The composer mode read at the start of this round; plan refuses every mutating call. */
+	mode: ToolMode;
 }
 
 type Status = "running" | "ok" | "failed" | "refused";
@@ -42,6 +45,14 @@ export async function runToolCalls(deps: ToolTurnDeps): Promise<void> {
 		if (deps.signal.aborted) return;
 		const { target, preview } = describe(deps, call);
 		card(deps, call, "running", "", target, preview);
+		// Enforced here, where tools run: Plan refuses before an approval card is drawn, and
+		// the refusal is the tool result the model reads on its next round.
+		if (deps.mode === "plan" && isMutatingTool(call.name)) {
+			const refusal = planRefusal(call.name);
+			card(deps, call, "refused", refusal, target, preview);
+			deps.messages.push(toolResult(call.id, refusal));
+			continue;
+		}
 		const info = deps.tools.describe(call.name);
 		let decision: "once" | "session" | "reject" = "once";
 		if (info?.needsApproval && !deps.gate.allowed(deps.session, call.name)) {

@@ -1,6 +1,6 @@
 // URL/body construction and the `/models` listing parser.
 
-import { statedVision, type ModelInfo } from "../../protocol";
+import { statedVision, type ModelInfo, type ModelVariant } from "../../protocol";
 import { ProviderError } from "./retry";
 
 type Obj = Record<string, unknown>;
@@ -31,7 +31,27 @@ export function modelsUrl(base: string): string {
 	return `${rootUrl(base)}/models`;
 }
 
-export function requestBody(model: string, messages: unknown[], tools: unknown[]): string {
+/** `openrouter.ai` and its subdomains only; a lookalike like `openrouter.ai.evil.test` is not one. */
+export function isOpenRouter(baseUrl: string): boolean {
+	try {
+		const host = new URL(baseUrl).hostname.toLowerCase();
+		return host === "openrouter.ai" || host.endsWith(".openrouter.ai");
+	} catch {
+		return false;
+	}
+}
+
+export interface BodyOptions {
+	baseUrl?: string;
+	variant?: ModelVariant;
+}
+
+export function requestBody(
+	model: string,
+	messages: unknown[],
+	tools: unknown[],
+	options: BodyOptions = {},
+): string {
 	const body: Obj = {
 		model,
 		messages,
@@ -39,6 +59,11 @@ export function requestBody(model: string, messages: unknown[], tools: unknown[]
 		stream_options: { include_usage: true },
 	};
 	if (tools.length) body.tools = tools;
+	// No variant leaves the body byte-identical to the pre-variant shape. Only OpenRouter
+	// documents the field, and a strict provider can 400 an unknown key.
+	if (options.variant && isOpenRouter(options.baseUrl ?? "")) {
+		body.reasoning = { effort: options.variant };
+	}
 	return JSON.stringify(body);
 }
 

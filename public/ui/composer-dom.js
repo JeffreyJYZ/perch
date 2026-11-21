@@ -4,6 +4,9 @@
 const HINT = "Enter send · Shift+Enter newline · / commands";
 const HINT_TITLE = "Drop images here · Esc clears the draft · Esc again cancels a running turn";
 const ACCEPT = "image/png,image/jpeg,image/gif,image/webp";
+export const PLACEHOLDER = "Send a message…";
+export const DISABLED_PLACEHOLDER = "Start a session to write…";
+export const DISABLED_HINT = "No session open — use New session to start one.";
 
 function byId(node, id) {
 	if (!node) return null;
@@ -21,6 +24,31 @@ function el(tag, id, cls, text) {
 	node.className = cls;
 	if (text != null) node.textContent = text;
 	return node;
+}
+
+/**
+ * The dead-control path: no session means no prompt. The field and its buttons
+ * refuse, the placeholder says why, and the hint stays tabbable so the reason
+ * is reachable and names the action that opens a session.
+ */
+export function setDisabled(parts, disabled) {
+	const { form, ta, pick, hint } = parts;
+	if (!ta) return;
+	ta.disabled = disabled;
+	ta.placeholder = disabled ? DISABLED_PLACEHOLDER : PLACEHOLDER;
+	if (form?.classList) {
+		if (disabled) form.classList.add("composer-off");
+		else form.classList.remove("composer-off");
+	}
+	if (pick) pick.disabled = disabled;
+	if (!hint) return;
+	if (disabled) {
+		hint.setAttribute("tabindex", "0");
+		ta.setAttribute("aria-describedby", hint.id || "hint");
+	} else {
+		hint.removeAttribute?.("tabindex");
+		ta.removeAttribute?.("aria-describedby");
+	}
 }
 
 /** Spellcheck is off unless a saved setting turns it on. */
@@ -56,7 +84,7 @@ function build() {
 	note.setAttribute("aria-live", "polite");
 	foot.append(pick, hint, send, stop);
 	form.append(ta, chips, file, foot, note);
-	return { form, ta, chips, file, pick, hint, send, stop, note };
+	return { form, ta, chips, file, pick, hint, send, stop, note, foot };
 }
 
 /** Adopt the shipped composer, or build an identical one for a bare root. */
@@ -65,15 +93,17 @@ export function buildComposer(root) {
 	if (!form) return build();
 	const get = (id) => byId(form, id);
 	setSpellcheck(get("prompt"), false);
+	const hint = get("hint");
 	return {
 		form,
 		ta: get("prompt"),
 		chips: get("chips"),
 		file: get("attach-file"),
 		pick: get("attach"),
-		hint: get("hint"),
+		hint,
 		send: get("send"),
 		stop: get("stop"),
 		note: get("composer-note"),
+		foot: hint?.parentNode ?? null,
 	};
 }

@@ -33,7 +33,9 @@ export default {
 			// `logging` is a plugin namespace: the page calls crust.invoke("logging", "tail", args),
 			// the three-argument form. A plugin needs its own action and its own grant; without
 			// `logging:tail` here the debug bar draws `forbidden` verbatim and stops retrying.
-			{ name: "logging", actions: ["logging:tail"] },
+			// `write` is the capture seam's report: the host log never sees a page console.warn,
+			// so every capture ending is written through this sink into app.jsonl.
+			{ name: "logging", actions: ["logging:tail", "logging:write"] },
 			// The multi-window menu row parks window.create on the page; the page owns the plugin
 			// call because the window grant travels with its document, not with the backend.
 			// The Window bar adds three more, named one by one — never the broad `window:*`.

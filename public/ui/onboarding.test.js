@@ -18,23 +18,22 @@ test("no key: three steps and a button that opens settings", () => {
 	const panel = find(h.root, "onboarding");
 	expect(panel).not.toBeNull();
 	expect(textOf(find(panel, "onboarding-title"))).toBe("Welcome to perch.");
-	expect(all(panel, "onboarding-step").map(textOf)).toEqual([
-		"01Add a provider key in settings.",
-		"02Choose a folder for a new session.",
-		"03Send a prompt to begin.",
+	expect(all(panel, "home-empty-heading").map(textOf)).toEqual([
+		"Choose a folder",
+		"Pick a model",
+		"Send a prompt",
 	]);
+	expect(all(panel, "home-empty-index").map(textOf)).toEqual(["01", "02", "03"]);
 	const button = find(panel, "onboarding-action");
 	expect(button.textContent).toBe("Open settings");
 	button.click();
 	expect(h.commands).toEqual(["settings.open"]);
 });
 
-test("a key but no sessions: one row and the button starts a session", () => {
+test("a key but no sessions: the same steps and the button starts a session", () => {
 	const h = harness({ keyStored: true });
 	const panel = find(h.root, "onboarding");
-	expect(all(panel, "onboarding-step").map(textOf)).toEqual([
-		"01Choose New session and pick a folder to begin.",
-	]);
+	expect(all(panel, "home-empty-heading")).toHaveLength(3);
 	const button = find(panel, "onboarding-action");
 	expect(button.textContent).toBe("New session");
 	button.click();
@@ -52,14 +51,14 @@ test("sessions present: no panel, and it does not come back later", () => {
 	expect(find(h.root, "onboarding")).toBeNull();
 });
 
-test("saving a key replaces the three steps without a dismiss flag", () => {
+test("saving a key keeps the three steps and repoints the primary action", () => {
 	const h = harness();
-	expect(all(h.root, "onboarding-step")).toHaveLength(3);
+	expect(all(h.root, "home-empty-heading")).toHaveLength(3);
 	h.setKey(true);
-	expect(all(h.root, "onboarding-step")).toHaveLength(1);
+	expect(all(h.root, "home-empty-heading")).toHaveLength(3);
 	expect(find(h.root, "onboarding-action").textContent).toBe("New session");
 	h.setKey(false);
-	expect(all(h.root, "onboarding-step")).toHaveLength(3);
+	expect(all(h.root, "home-empty-heading")).toHaveLength(3);
 });
 
 test("draft button asks recent once and posts session.new with the first recent path", async () => {
@@ -67,7 +66,7 @@ test("draft button asks recent once and posts session.new with the first recent 
 		keyStored: true,
 		entries: [{ worktree: "/repo/first" }, { worktree: "/repo/second" }],
 	});
-	expect(textOf(find(h.root, "onboarding-draft"))).toBe("Start a draft session");
+	expect(textOf(find(h.root, "onboarding-draft"))).toBe("Draft a session");
 	await flush();
 	expect(h.invokes.map(([name]) => name)).toEqual(["worktree.recent"]);
 	find(h.root, "onboarding-draft").click();

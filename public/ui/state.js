@@ -19,32 +19,59 @@ const EMPTY = {
 	error: "",
 };
 
+// A reasoning delta carries `${round}-r`; the plain id carries the answer. Routing by id is
+// exact, while guessing from content would put whichever text arrived last in the wrong card.
+function reasoningDelta(id) {
+	return typeof id === "string" && id.endsWith("-r");
+}
+
+// A persisted item is the truth for its round: rewrite the draft of the same kind in place,
+// so the answer never appears twice and the draft never sits beside its own record.
+function settle(data, item) {
+	const at = data.drafts.findIndex((draft) => draft.kind === item.kind);
+	if (at < 0) return false;
+	const draft = data.drafts[at];
+	data.drafts.splice(at, 1);
+	for (const [id, owner] of data.owners) if (owner === draft) data.owners.delete(id);
+	Object.assign(draft, item);
+	data.openItem = draft;
+	return true;
+}
+
+// A draft that never persisted is never rewritten by a later round: drop it and its id
+// together, or a reused round id would append new text to the previous turn's partial answer.
+function retireDrafts(data) {
+	if (!data.drafts.length) return;
+	for (const [id, owner] of data.owners) if (data.drafts.includes(owner)) data.owners.delete(id);
+	data.drafts.length = 0;
+}
+
 function fold(data, event) {
 	if (!event || !Number.isFinite(event.seq)) return [];
 	data.cursor = Math.max(data.cursor, event.seq);
 	switch (event.type) {
-		case "item":
-			data.items.push(event.item);
-			data.openItem = event.item;
+		case "item": {
+			const item = event.item;
+			if (item?.kind === "user") retireDrafts(data);
+			if (!settle(data, item)) {
+				data.items.push(item);
+				data.openItem = item;
+			}
 			data.streamLine = "";
 			return ["items", "cursor", "streamLine"];
+		}
 		case "delta": {
+			const text = typeof event.text === "string" ? event.text : "";
 			let owner = data.owners.get(event.id);
 			if (!owner) {
-				const tail = data.items[data.items.length - 1];
-				owner =
-					tail === data.openItem && (tail?.kind === "assistant" || tail?.kind === "reasoning")
-						? tail
-						: null;
-				if (!owner) {
-					owner = { kind: "assistant", text: "" };
-					data.items.push(owner);
-					data.openItem = owner;
-				}
+				owner = { kind: reasoningDelta(event.id) ? "reasoning" : "assistant", text: "" };
+				data.drafts.push(owner);
+				data.items.push(owner);
+				data.openItem = owner;
 				data.owners.set(event.id, owner);
 			}
-			owner.text += typeof event.text === "string" ? event.text : "";
-			data.streamLine = typeof event.text === "string" ? event.text : "";
+			owner.text += text;
+			data.streamLine = text;
 			return ["items", "cursor", "streamLine"];
 		}
 		case "status":
@@ -82,7 +109,7 @@ function fold(data, event) {
 }
 
 export function mount(root, ctx) {
-	const data = { ...EMPTY, items: [], owners: new Map(), openItem: null };
+	const data = { ...EMPTY, items: [], owners: new Map(), openItem: null, drafts: [] };
 	const listeners = new Set();
 	const notify = (keys) => {
 		ctx.emit?.(keys);
@@ -123,6 +150,7 @@ export function mount(root, ctx) {
 			data.approval = null;
 			data.openItem = null;
 			data.owners.clear();
+			data.drafts = [];
 			data.streamLine = "";
 			data.usage = null;
 			data.queue = [];

@@ -1,0 +1,135 @@
+// The empty home: a context line that comes from real settings, a compact
+// three-step block, one primary action, and an honest projects state.
+
+import { afterAll, beforeAll, expect, test } from "bun:test";
+import {
+	NO_KEY,
+	NO_PROJECTS,
+	contextLine,
+	contextText,
+	emptyProjects,
+	hostOf,
+} from "./home-empty.js";
+import { flush, harness } from "./onboarding-harness.js";
+import { all, find, make, textOf } from "./test-dom.js";
+
+let savedDocument;
+beforeAll(() => {
+	savedDocument = globalThis.document;
+	globalThis.document = { createElement: make };
+});
+afterAll(() => {
+	globalThis.document = savedDocument;
+});
+
+const SETTINGS = {
+	baseUrl: "https://openrouter.ai/api/v1",
+	model: "baidu/ernie-5.5-flash-preview:free",
+	keyStored: true,
+};
+
+test("hostOf reads the host and never invents one", () => {
+	expect(hostOf(SETTINGS.baseUrl)).toBe("openrouter.ai");
+	expect(hostOf("https://openrouter.ai/api/v1/")).toBe("openrouter.ai");
+	expect(hostOf("")).toBe("");
+	expect(hostOf(null)).toBe("");
+});
+
+test("the context line states the real provider host and model", () => {
+	expect(contextText(SETTINGS)).toBe(
+		`openrouter.ai · ${SETTINGS.model}`,
+	);
+	expect(textOf(contextLine(SETTINGS))).toBe(
+		`openrouter.ai · ${SETTINGS.model}`,
+	);
+});
+
+test("no key stored is stated only when the real key state says so", () => {
+	expect(contextText({ ...SETTINGS, keyStored: false })).toBe(
+		`openrouter.ai · ${SETTINGS.model} · ${NO_KEY}`,
+	);
+	expect(contextText(SETTINGS)).not.toContain(NO_KEY);
+});
+
+test("empty settings omit the context line instead of naming a provider", () => {
+	expect(contextText({})).toBe("");
+	expect(contextText({ baseUrl: "", model: "" })).toBe("");
+	expect(contextLine({})).toBeNull();
+});
+
+test("the welcome block omits the line when settings are empty", () => {
+	const h = harness();
+	expect(find(h.root, "home-empty-context")).toBeNull();
+});
+
+test("the welcome block renders the settings context under the heading", () => {
+	const h = harness(SETTINGS);
+	const contexts = all(h.root, "home-empty-context");
+	expect(contexts).toHaveLength(1);
+	expect(textOf(contexts[0])).toBe(`openrouter.ai · ${SETTINGS.model}`);
+	// It sits right after the heading, not below the actions.
+	const section = find(h.root, "home-empty");
+	const order = section.children.map((node) => node.className);
+	expect(order.indexOf("home-empty-context")).toBe(
+		order.indexOf("onboarding-title") + 1,
+	);
+});
+
+test("three steps are present in order", () => {
+	const h = harness();
+	expect(all(h.root, "home-empty-heading").map(textOf)).toEqual([
+		"Choose a folder",
+		"Pick a model",
+		"Send a prompt",
+	]);
+	expect(all(h.root, "home-empty-index").map(textOf)).toEqual(["01", "02", "03"]);
+});
+
+test("one primary action and one quieter text action", () => {
+	const h = harness({ keyStored: true });
+	expect(find(h.root, "home-empty-primary").textContent).toBe("New session");
+	expect(find(h.root, "home-empty-draft").textContent).toBe("Draft a session");
+	expect(find(h.root, "home-empty-primary")).not.toBe(
+		find(h.root, "home-empty-draft"),
+	);
+});
+
+test("projects with none states No projects yet, not an empty heading", () => {
+	const h = harness();
+	const none = all(h.root, "home-empty-none");
+	expect(none).toHaveLength(1);
+	expect(textOf(none[0])).toBe(NO_PROJECTS);
+	expect(find(h.root, "onboarding-projects-title").textContent).toBe("Projects");
+});
+
+test("a refusal keeps the status line and never claims there are no projects", async () => {
+	const h = harness({ keyStored: true, recentRefusal: true });
+	await flush();
+	expect(all(h.root, "home-empty-none")).toHaveLength(0);
+	expect(textOf(find(h.root, "onboarding-line"))).toBe(
+		"Recent projects could not be loaded.",
+	);
+});
+
+test("emptyProjects builds the muted 12px line", () => {
+	const line = emptyProjects();
+	expect(textOf(line)).toBe(NO_PROJECTS);
+	expect(line.className).toContain("home-empty-none");
+});
+
+test("the primary action outweighs the draft and no step is a boxed card", async () => {
+	const css = await Bun.file(new URL("./home-empty.css", import.meta.url)).text();
+	expect(css).toContain("font-size: calc(15px * var(--scale))");
+	expect(css).toContain("font-weight: 600");
+	expect(css).toContain("font-size: calc(13px * var(--scale))");
+	expect(css).toContain("font: calc(12px * var(--scale))/1.5 var(--mono)");
+	expect(css).toContain("text-transform: uppercase");
+	expect(css).not.toContain(".home-empty-step {\n\tpadding");
+});
+
+test("the welcome sits on the transcript's 24px gutter and 760px column", async () => {
+	const css = await Bun.file(new URL("./onboarding.css", import.meta.url)).text();
+	expect(css).toContain("padding: var(--tr-gutter, 24px)");
+	expect(css).toContain("max-width: calc(var(--tr-column, min(48rem, 760px)) + 2 * var(--tr-gutter, 24px))");
+	expect(css).toContain("@import url(\"./home-empty.css\")");
+});

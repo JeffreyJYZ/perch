@@ -4,7 +4,7 @@
 
 .app {
 	display: grid;
-	grid-template-columns: 240px minmax(0, 1fr);
+	grid-template-columns: 220px minmax(0, 1fr);
 	height: 100vh;
 	min-height: 0;
 }
@@ -28,7 +28,7 @@
 	align-items: flex-start;
 	justify-content: space-between;
 	gap: 16px;
-	padding: 12px 24px 10px;
+	padding: 10px 24px 8px;
 	border-bottom: 1px solid var(--line);
 }
 
@@ -36,7 +36,7 @@
 
 .main-head h1 {
 	margin: 2px 0 1px;
-	font-size: calc(13px * var(--scale));
+	font-size: calc(15px * var(--scale));
 	font-weight: 500;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -46,7 +46,7 @@
 .main-head p {
 	margin: 0;
 	font: calc(11px * var(--scale))/1.5 var(--mono);
-	color: var(--text-faint);
+	color: var(--text-muted);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;

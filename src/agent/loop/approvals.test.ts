@@ -102,6 +102,7 @@ async function cards(mode: ApprovalPermissions["autoApprove"], alwaysAllowed: st
 		signal: new AbortController().signal,
 		bus: { emit() {} } as never,
 		messages: [],
+		mode: "build",
 	});
 	return drawn;
 }

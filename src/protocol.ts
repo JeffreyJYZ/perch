@@ -106,6 +106,12 @@ export interface Poll {
 /** The sessions-pane view. A filter over the one list, not a second list. */
 export type SessionView = "all" | "recent" | "unread";
 
+/** Composer mode. Plan is read-only: the tool loop refuses every mutating call. */
+export type ToolMode = "build" | "plan";
+
+/** Reasoning effort a variant row selects. Absent means the provider's own default. */
+export type ModelVariant = "low" | "medium" | "high";
+
 /** The settings the pane edits. The key is never sent to the page. */
 export interface Settings {
 	/** The provider's base URL, without a trailing slash: `https://openrouter.ai/api/v1`. */
@@ -118,6 +124,10 @@ export interface Settings {
 	keyStored: boolean;
 	/** Which view the sessions pane filters by. Defaults to all. */
 	sessionView: SessionView;
+	/** Build runs every tool; Plan refuses the mutating ones in the backend loop. */
+	mode: ToolMode;
+	/** Reasoning effort for the next turn; absent sends no `reasoning` field at all. */
+	variant?: ModelVariant;
 }
 
 /** One model as the provider lists it. */

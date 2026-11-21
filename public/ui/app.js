@@ -33,6 +33,7 @@ import { mount as mountTerminal } from "./terminal.js";
 import { invoke as bridgeInvoke, note as bridgeNote, applyTheme, setLocale } from "./app-bridge.js";
 import { createHistory } from "./history.js";
 import { makeHomeToggle } from "./home-toggle.js";
+import { createSessionBoot } from "./session-boot.js";
 
 // One session-history recorder for the whole window. Rail, tab, home and palette
 // all funnel through openSession; travel reopens without feeding the recorder.
@@ -42,11 +43,19 @@ const byId = (id) => document.getElementById(id);
 const listeners = new Set();
 export const controls = {};
 let router = async () => {};
+// Calls made from a state listener are refreshes of what is already drawn, not person
+// actions: their failures belong in the status line and never in the journal.
+let ambient = 0;
 
 const ctx = {
 	invoke,
 	emit(keys) {
-		for (const fn of Array.from(listeners)) fn(keys);
+		ambient += 1;
+		try {
+			for (const fn of Array.from(listeners)) fn(keys);
+		} finally {
+			ambient -= 1;
+		}
 	},
 	subscribe(fn) {
 		listeners.add(fn);
@@ -59,30 +68,16 @@ const ctx = {
 const note = (text) => bridgeNote(ctx, text);
 
 export async function invoke(name, args = {}, options = {}) {
-	return bridgeInvoke(ctx, name, args, options);
+	return bridgeInvoke(ctx, name, args, { background: ambient > 0, ...options });
 }
 
-async function refreshSessions() {
-	const sessions = await invoke("session.list");
-	if (sessions) ctx.state.set("sessions", sessions);
-}
-
-async function openSession(id, options = {}) {
-	const opened = await invoke("session.open", { id });
-	if (!opened) return;
-	if (options.record !== false) sessionHistory.record(id);
-	controls.notify?.disarm?.();
-	controls.tabs?.add(id);
-	// session.open already drew the replayed items. Ask for the log's tail so the
-	// poll loop does not draw that history a second time; the stored cursor is a floor.
-	const tail = await invoke("poll", { id, cursor: Number.MAX_SAFE_INTEGER });
-	const stored = controls.poll.cursorFor(id);
-	const at = Math.max(stored, tail?.cursor ?? 0);
-	ctx.state.reset(opened.items ?? [], at);
-	ctx.state.set("queue", opened.queue ?? []);
-	ctx.state.set("activeId", id);
-	controls.poll.start(id, at);
-}
+const bootSessions = createSessionBoot({
+	ctx,
+	controls,
+	history: sessionHistory,
+	invoke,
+});
+const { openSession, refreshSessions } = bootSessions;
 
 function travel(direction) {
 	const id = direction === "back" ? sessionHistory.back() : sessionHistory.forward();
@@ -90,6 +85,7 @@ function travel(direction) {
 }
 
 export async function boot() {
+	bootSessions.reset();
 	setLocale();
 	mountState(document.body, ctx);
 	controls.poll = mountPoll(byId("app"), ctx);
@@ -161,6 +157,7 @@ export async function boot() {
 	// Outermost: a plain New session opens the recent-project picker, never the
 	// folder dialog. A payload with a worktree still takes the native create path.
 	router = wrapPickerRouter(router, controls.projectPicker);
+	router = bootSessions.gate(router);
 	controls.stateTick = mountStateTick({ ctx, invoke, applyTheme, crust: globalThis.window?.crust });
 	mountStatus(ctx);
 	controls.notify = mountNotify(ctx);
@@ -184,14 +181,17 @@ export async function boot() {
 	if (models) ctx.state.set("models", models);
 	if (sessions) ctx.state.set("sessions", sessions);
 
-	await applyBoot({
-		search: globalThis.window?.location?.search,
-		sessions,
-		activeKey: ACTIVE_KEY,
-		invoke,
-		refreshSessions,
-		openSession,
-	});
+	// The restore owns the boot window; a switch made while it runs claims the sequence.
+	await bootSessions.restore((restoreOpen) =>
+		applyBoot({
+			search: globalThis.window?.location?.search,
+			sessions,
+			activeKey: ACTIVE_KEY,
+			invoke,
+			refreshSessions,
+			openSession: restoreOpen,
+		}),
+	);
 }
 
 // A page load starts the app; a test imports the same module and calls boot() with its own DOM.

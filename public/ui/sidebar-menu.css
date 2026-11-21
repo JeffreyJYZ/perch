@@ -8,9 +8,13 @@
 	gap: 2px 4px;
 }
 
+/* Header actions: one 28px row of 11px mono words, the reference's bordered ghost buttons. */
 .session-menu-row button {
+	display: inline-flex;
+	align-items: center;
+	min-height: calc(28px * var(--scale));
 	font-size: calc(11px * var(--scale));
-	padding: 2px 6px;
+	padding: 0 8px;
 	color: var(--text-muted);
 }
 

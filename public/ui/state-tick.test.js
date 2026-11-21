@@ -1,66 +1,7 @@
 // The window branch of the ui-state tick. No app launch, no DOM events, no network: a stubbed
 // crust bridge and a captured warn line prove the page owns the plugin call and its refusal.
 import { expect, test } from "bun:test";
-import { mountStateTick } from "./state-tick.js";
-
-function rig({
-	pending = [],
-	refuseMethod = null,
-	refuseLabel = false,
-	label = "main",
-	fullscreen = false,
-} = {}) {
-	const savedDocument = globalThis.document;
-	const calls = [];
-	const warns = [];
-	const notes = [];
-	const commands = [];
-	globalThis.document = {
-		visibilityState: "visible",
-		documentElement: { style: { setProperty() {} } },
-	};
-	const crust = {
-		invoke: async (ns, cmd, args) => {
-			calls.push([ns, cmd, args]);
-			if (ns !== "window") return undefined;
-			if (cmd === "label") {
-				if (refuseLabel) throw new Error("forbidden");
-				return { ok: true, label };
-			}
-			if (cmd === "isFullscreen") return { ok: true, fullscreen };
-			if (cmd === refuseMethod) throw new Error("forbidden");
-			return undefined;
-		},
-	};
-	const ctx = {
-		command: (action, args) => commands.push([action, args]),
-		state: {
-			get: () => [],
-			set: (key, value) => {
-				if (key === "items") notes.push(value);
-			},
-			patch() {},
-		},
-	};
-	let answer = { theme: "dark", fontSize: 12, pending };
-	const tick = mountStateTick({
-		ctx,
-		invoke: async () => answer,
-		applyTheme: () => {},
-		interval: () => null,
-		crust,
-		warn: (line) => warns.push(line),
-	});
-	return {
-		calls, warns, notes, commands,
-		// dispatch fires the window branch without awaiting it; flush before asserting.
-		tick: async () => {
-			await tick.tick();
-			await Bun.sleep(0);
-		},
-		restore: () => (globalThis.document = savedDocument),
-	};
-}
+import { rig } from "./state-tick.harness.js";
 
 const op = (id, name) => ({ id, action: "window", args: { op: name } });
 

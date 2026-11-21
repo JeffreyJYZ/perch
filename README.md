@@ -47,6 +47,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 - Set a session goal in the line above the composer, with Edit, Pause/Resume and Clear controls. The goal lives in the session's metadata and the line is hidden when no goal is set; a paused goal sends no system line.
 - Read the model's todo list from the small `N/M todos` pill above the composer. Click it to expand a read-only list; it re-reads on idle and on session open.
 - See background work at a glance: `1 job` and `2 scheduled` chips sit above the composer when there is any, and a click opens the dock those counts come from.
+- Switch Build/Plan at the head of the composer. Plan is enforced where tools run: write, edit, patch, shell and execute are refused with a result the model reads, while read-only tools keep working. The choice persists in settings.
 
 ### Tools
 
@@ -65,7 +66,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 - Watch background jobs and scheduled prompts in their own panels, and open a real terminal dock: mod+shift+` starts one login shell, typed keys reach the pty, output streams back, and closing the dock closes the shell.
 - Preview a file in the system panel from its row menu — a .docx, .pdf or image renders without Office — and press Preview again or Escape to hide it.
 - Open the embedded browser from View → Browser; it loads only the origins named in crust.config.ts and lists them, so the boundary is visible rather than implied.
-- Open the context meter for token and cost rows, the system lines the last turn carried, the roles and text of its request, and a Copy JSON control.
+- Open the context meter for token and cost rows, the system lines the last turn carried, the roles and text of its request, and a Copy JSON control. Clicking it opens View usage: turns, tool calls, failed calls, tokens in and out, session total and first/last activity, all from the session's real stats — with no invented quota or allowance row, because the app has no such source.
 - Tail the run's own log in the debug bar, filtered by level and source, and use Save… to write the visible lines to a path through the native save panel.
 - Zoom the whole page from 50% to 200% with Cmd+=/-, Cmd+0 or Ctrl+wheel; font size stays a separate setting.
 - Watch provider rate-limit headers in a LIMITS tray beside the cost meter, with a low-remaining warning at 10%.
@@ -74,7 +75,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 ### Settings
 
 - Keep several providers, switch the active one, and store one write-only key in the macOS keychain per provider; a single-provider settings file still reads as Default. A catalog row fills the URL for OpenRouter, OpenAI, Ollama or LM Studio, and Custom leaves the field to you.
-- Pick a model from the provider's list or type a model id, and switch theme, language, font size, keybindings and tool approvals. The picker keeps a starred list and the last three chosen models above the full list, and Settings can disable individual models.
+- Pick a model from the provider's list or type a model id, and switch theme, language, font size, keybindings and tool approvals. The picker keeps a starred list and the last three chosen models above the full list, and Settings can disable individual models. A `LOW / MEDIUM / HIGH` reasoning row beside the current model saves one effort; it is sent as `reasoning.effort` only to an OpenRouter host, and with no effort chosen the request body is unchanged.
 - Hear a turn finish with a two-note chime, a failure and a permission card each with a lower tone, all behind their own Notifications toggles; the system notification still fires only while the window is hidden, and a card head reads NEEDS YOU.
 - Set the transcript width (Narrow/Standard/Wide, or a custom 32-72rem), a Canvas or Raised background, and Comfortable/Compact density in Settings; all apply before Save.
 - Toggle the session tab strip between Strip, Compact (active title plus a menu) and Hidden, where mod+w and mod+1..9 still work.

@@ -45,7 +45,7 @@
  * - `mcp.retry {name}` → `{ ok, servers }` — reconciles the configured servers once and answers the
  *   count; an unknown name refuses `mcp.retry needs a configured server` before any reconcile
  * - `ui.state` → `{ fontSize, theme, pending }` — the settings tick and the menu mailbox in one answer
- * - `settings.save {baseUrl,model,theme,apiKey?,keybinds?}` → `Settings`
+ * - `settings.save {baseUrl,model,theme,apiKey?,keybinds?,variant?}` → `Settings`
  * - `model.list` → `ModelInfo[]`
  * - `worktree.pick` → `{ path: string | null }` — the native folder picker
  * - `worktree.recent` → `{ ok, entries: [{ worktree, title, at }] }` — one entry per unique

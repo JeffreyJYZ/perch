@@ -17,6 +17,11 @@ export function defaultWire(fallback: () => string): () => Wire {
 		}
 		if (!key) key = fallback();
 		if (!key) throw new Error("provider key is not set");
-		return { baseUrl: current.baseUrl, apiKey: key, model: current.model };
+		return {
+			baseUrl: current.baseUrl,
+			apiKey: key,
+			model: current.model,
+			...(current.variant ? { variant: current.variant } : {}),
+		};
 	};
 }

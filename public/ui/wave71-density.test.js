@@ -1,0 +1,128 @@
+// Wave 71 density: the rail, the session header and the transcript column, measured from
+// docs/design/preview/real-conversation.png against the ai-client-oss rhythm.
+
+import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+
+const css = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
+
+function blocks(text) {
+	const clean = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@import[^;]*;/g, "");
+	return [...clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+		selector: m[1].trim().replace(/\s+/g, " "),
+		body: m[2].trim(),
+	}));
+}
+
+function rule(text, selector) {
+	const hit = blocks(text).find((b) => b.selector === selector);
+	expect(hit).toBeDefined();
+	return hit.body;
+}
+
+// First `Npx` after the property, so `calc(12px * var(--scale))` still measures as 12.
+const size = (body, prop) => {
+	const hit = body.match(new RegExp(`(?:^|;)\\s*${prop}:\\s*[^;]*?([\\d.]+)px`));
+	expect(hit).not.toBeNull();
+	return Number(hit[1]);
+};
+
+test("the default rail is 220px and the two narrow breakpoints survive", () => {
+	const layout = css("../style-layout.css");
+	expect(rule(layout, ".app")).toContain("grid-template-columns: 220px minmax(0, 1fr)");
+	expect(layout).toContain("@media (max-width: 980px)");
+	expect(layout).toContain("@media (max-width: 780px)");
+});
+
+test("session titles are 12px mono on 34px rows, project rows 34px, counts 10px", () => {
+	const sidebar = css("./sidebar.css");
+	const title = rule(sidebar, ".session-title");
+	expect(title).toContain("font-size: calc(12px * var(--scale))");
+	expect(title).not.toContain("font-family"); // inherits --ui, which resolves to --mono
+	const row = rule(sidebar, ".session-list li.session-row");
+	expect(row).toContain("min-height: calc(34px * var(--scale))");
+	expect(row).toContain("height: calc(34px * var(--scale))");
+	expect(rule(sidebar, ".unread-count")).toContain("font-size: calc(10px * var(--scale))");
+	const groups = css("./sidebar-groups.css");
+	expect(rule(groups, ".worktree-summary")).toContain("min-height: calc(34px * var(--scale))");
+	expect(rule(groups, ".worktree-count")).toContain("font-size: calc(10px * var(--scale))");
+	expect(rule(css("./sidebar-view.css"), ".session-view-segment")).toContain(
+		"font-size: calc(11px * var(--scale))",
+	);
+	expect(rule(css("../style.css"), "body")).toContain("var(--ui)");
+	expect(css("../style.css")).toMatch(/--ui:\s*var\(--mono\)/);
+});
+
+test("the session header is a 15px title, an 11px muted path and 28px actions", () => {
+	const layout = css("../style-layout.css");
+	expect(rule(layout, ".main-head h1")).toContain("font-size: calc(15px * var(--scale))");
+	const path = rule(layout, ".main-head p");
+	expect(path).toContain("font: calc(11px * var(--scale))/1.5 var(--mono)");
+	expect(path).toContain("color: var(--text-muted)");
+	expect(path).toContain("white-space: nowrap");
+	const action = rule(css("./sidebar-menu.css"), ".session-menu-row button");
+	expect(action).toContain("min-height: calc(28px * var(--scale))");
+	expect(action).toContain("font-size: calc(11px * var(--scale))");
+	expect(action).toContain("display: inline-flex");
+});
+
+test("the four header rows stay under 120px including the SESSION label", () => {
+	const layout = css("../style-layout.css");
+	const base = css("../style.css");
+	const menu = css("./sidebar-menu.css");
+	const head = rule(layout, ".main-head");
+	const pad = head.match(/padding:\s*([\d.]+)px 24px ([\d.]+)px/);
+	expect(pad).not.toBeNull();
+	const label = rule(base, ".eyebrow");
+	const labelLine = Number(label.match(/line-height:\s*([\d.]+)/)[1]);
+	const h1 = rule(layout, ".main-head h1");
+	const margin = h1.match(/margin:\s*([\d.]+)px 0 ([\d.]+)px/);
+	expect(margin).not.toBeNull();
+	const path = rule(layout, ".main-head p");
+	const pathLine = Number(path.match(/\/\s*([\d.]+)\s+var\(--mono\)/)[1]);
+	expect(pathLine).toBe(1.5);
+	const menuRule = rule(menu, ".session-menu");
+	const menuPad = menuRule.match(/margin-top:\s*([\d.]+)px;\s*padding-top:\s*([\d.]+)px/);
+	expect(menuPad).not.toBeNull();
+	expect(rule(base, "body")).toContain("/1.5 var(--ui)");
+	const total =
+		Number(pad[1]) +
+		Number(pad[2]) +
+		size(label, "font-size") * labelLine +
+		Number(margin[1]) +
+		size(h1, "font-size") * 1.5 +
+		Number(margin[2]) +
+		size(path, "font") * pathLine +
+		Number(menuPad[1]) +
+		Number(menuPad[2]) +
+		size(rule(menu, ".session-menu-row button"), "min-height");
+	expect(total).toBe(110);
+	expect(total).toBeLessThanOrEqual(120);
+});
+
+test("the transcript column is 760px wide on a 24px gutter", () => {
+	const tr = css("./transcript.css");
+	const main = rule(tr, ".main");
+	expect(main).toContain("--tr-gutter: 24px");
+	expect(main).toContain("--tr-column: min(var(--transcript-width, 48rem), 760px)");
+	const column = rule(tr, ".transcript");
+	expect(column).toContain("max-width: calc(var(--tr-column) + 2 * var(--tr-gutter))");
+	expect(column).toContain("padding: var(--tr-gutter)");
+	expect(column).toContain("font-size: calc(14px * var(--scale))");
+	expect(column).toContain("margin: 0 auto");
+	expect(rule(tr, ".main .composer")).toContain(
+		"max-width: calc(var(--tr-column) + 2 * var(--tr-gutter))",
+	);
+});
+
+test("cards: assistant fills, user caps at 620, 10px radius, 11px labels", () => {
+	const tr = css("./transcript.css");
+	const card = rule(tr, ".tr-user, .tr-assistant, .tr-reasoning, .tr-note");
+	expect(card).toContain("max-width: 100%");
+	expect(card).toContain("border-radius: 10px");
+	expect(card).not.toContain("80%");
+	const user = rule(tr, ".tr-user");
+	expect(user).toContain("max-width: min(620px, 100%)");
+	expect(user).toContain("margin-left: auto");
+	expect(rule(tr, ".tr-label")).toContain("font-size: calc(11px * var(--scale))");
+});

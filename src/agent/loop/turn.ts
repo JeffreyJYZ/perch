@@ -1,5 +1,5 @@
 /** One prompt, one turn: capped rounds, a closing report, and exactly one finish. */
-import { visionRefusal, type Attachment, type Item, type ModelInfo } from "../../protocol.ts";
+import { visionRefusal, type Attachment, type Item, type ModelInfo, type ToolMode } from "../../protocol.ts";
 import { read as readSettings } from "../../store/settings.ts";
 import { get as readGoal } from "../../store/goal.ts";
 import { makeApprovalRule, withApprovalRule, type ApprovalPermissions } from "./approvals.ts";
@@ -46,6 +46,8 @@ export interface TurnDeps {
 	listModels?: (wire: Wire) => Promise<ModelInfo[]>;
 	/** Injected by tests; the app reads the saved permissions when a tool call needs a decision. */
 	permissions?: ApprovalPermissions;
+	/** Injected by tests; the app reads the saved composer mode when a call exists. */
+	mode?: ToolMode;
 	/** Sessions named with `@session:<id>` in the typed prompt; the text itself is untouched. */
 	references?: SessionReference[];
 }
@@ -143,7 +145,8 @@ export async function runTurn(deps: TurnDeps): Promise<void> {
 			messages.push(assistantWithTools(result.text, result.calls));
 			// The rule is read only when a call exists: no tool call, no settings read. It removes
 			// the question for approved tools; the real gate still answers every remaining card.
-			const permissions = deps.permissions ?? readSettings().permissions;
+			const saved = readSettings();
+			const permissions = deps.permissions ?? saved.permissions;
 			await runToolCalls({
 				calls: result.calls,
 				tools: deps.tools,
@@ -153,6 +156,8 @@ export async function runTurn(deps: TurnDeps): Promise<void> {
 				signal: deps.signal,
 				bus: deps.bus,
 				messages,
+				// Plan is enforced in runToolCalls, on the same round's saved choice.
+				mode: deps.mode ?? saved.mode,
 			});
 		}
 		if (!deps.signal.aborted) {

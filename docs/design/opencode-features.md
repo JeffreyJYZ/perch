@@ -183,14 +183,14 @@ or missing row.
 | Prompt composer | `composer.js`, Enter sends, Shift+Enter newline, Escape clears or cancels | present | — |
 | Attachments | `attach.js`, picker and drag-drop with chips | present | — |
 | Slash commands | `command-list.js`, eight names, literal filter | present | — |
-| Mode toggle | No shell mode | missing | `public/ui/composer.js` |
+| Mode toggle | `composer-mode.js` Build/Plan control; Plan refuses mutating tools at the loop seam with a model-visible refusal, persisted through `settings.save` | present | — |
 | Queue and steer | List, remove, move up/down, steer to the front, and one backend undo that restores the removed prompt at its index | present | `public/ui/queue-strip.js` |
 | Todos pill | `todo-pill.js` shows `2/5 todos` above the input with a read-only popover of status glyphs, read from `todo.list` on idle and session open | present | — |
 | Model selection | Favorites and last three chosen above the full model.list; star toggles without selecting | present | `public/ui/model-picker.js` |
-| Model variant cycle | No variant handling | missing | `public/ui/composer.js` |
+| Model variant cycle | `LOW / MEDIUM / HIGH` beside the current model in the picker; saved through `settings.save` and sent as `reasoning.effort` to OpenRouter only, absent by default | present | `public/ui/model-variant.js` |
 | Agent cycle | No agent list or cycle command | missing | `src/protocol/commands.ts` |
 | Connect provider | Base URL with an OpenRouter/OpenAI/Ollama/LM Studio/Custom catalogue, write-only key, Check | present | `public/ui/provider-pane.js` |
-| View usage | `meter.js` shows last-turn and session totals, not allowance or Console budgets | missing | `public/ui/meter.js` |
+| View usage | Clicking the meter opens a native dialog: last turn, session stats and the context pane; no allowance, quota, budget or reset row exists | present | `public/ui/usage-dialog.js` |
 | Voice call | blocked — crust 0.2.5 microphone is bundle-only and this app has no capture UI yet | blocked | `public/ui/voice.js` |
 | New session draft | Workspace choice through the recent-worktree picker and a draft session from onboarding; no per-session branch or MCP selection | out-of-scope | `public/ui/project-picker.js` |
 | Project selector | New session opens recent worktrees from the sessions log, plus Choose folder… | present | `public/ui/project-picker.js` |
@@ -244,9 +244,9 @@ or missing row.
 
 ## Counts
 
-- present: 88
+- present: 91
 - out-of-scope: 5
-- missing: 8
+- missing: 5
 - blocked: 5
 - total: 106
 
@@ -260,13 +260,13 @@ counted by a reference row is left out, even where this app's version is richer.
 - Server token file — `server.json` in the app data dir holds the bearer token and bound port at mode 0600 so a local client can find the server, and is removed when the server stops; `src/server/token.ts`.
 - Transcript content copy — Copy buttons on each message, fenced code block and tool card copy that item's text to the clipboard; `public/ui/transcript-actions.js`.
 
-reference rows 106 · present 88 · out-of-scope 5 · extras 4
+reference rows 106 · present 91 · out-of-scope 5 · extras 4
 
 
 ## Out of scope, with the evidence
 
-Thirteen rows are not going to be built, and each one names the system it would need. Five were partials
-before this list existed; eight were never started. Nothing here is waiting on polish.
+Ten rows are not going to be built, and each one names the system it would need. Five were partials
+before this list existed; five were never started. Nothing here is waiting on polish.
 
 **Partial surfaces, now closed as out of scope**
 
@@ -287,12 +287,11 @@ before this list existed; eight were never started. Nothing here is waiting on p
 - **Elicitation dock** — the MCP client sends `initialize`, `tools/list` and `tools/call`
   (`src/agent/mcp/connect.ts`) and runs no loop that accepts server-initiated requests, so there is no
   elicitation to render. Agent questions have their own dock (`public/ui/question-dock.js`).
-- **Quota dialogs / View usage** — no provider response carries an allowance or quota; the limit tray draws
-  only rate-limit headers that actually arrived (`public/ui/limit-tray.js`), and the meter shows the last
-  turn. A quota UI would display numbers nothing supplies.
+- **Quota dialogs** — no provider response carries an allowance or quota, so a quota dialog would display
+  numbers nothing supplies. View usage is the token view instead (`public/ui/usage-dialog.js`): the last
+  turn, `session.stats` and the context pane, with a row omitted whenever its field is absent. The limit
+  tray still draws only rate-limit headers that actually arrived (`public/ui/limit-tray.js`).
 - **Mode toggle / Agent cycle** — this app has no agent registry or mode state; `COMMANDS` has no agent
   entry and the prompt carries no mode.
-- **Model variant cycle** — the model is a single string (`session.model`) and the wire sends no variant
-  field; a cycle control would change nothing.
 - **Experimental** — no experiment-flag system exists to expose.
 - **Migration status** — this is the first shipped release; there is no prior store to migrate.

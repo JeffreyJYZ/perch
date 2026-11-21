@@ -1,5 +1,6 @@
 /** Minimal git plumbing runner. A failed command is data, never a thrown exception. */
 import { message } from "../tools/exec-support.ts";
+import { GIT_MISSING, gitBinary } from "./git-binary.ts";
 
 export interface GitRun {
 	stdout: string;
@@ -27,9 +28,11 @@ export async function git(
 	args: string[],
 	extra?: Record<string, string>,
 ): Promise<GitRun> {
+	const program = gitBinary();
+	if (!program) return { stdout: "", stderr: "", code: null, reason: GIT_MISSING };
 	let proc: ReturnType<typeof Bun.spawn>;
 	try {
-		proc = Bun.spawn(["git", ...args], {
+		proc = Bun.spawn([program, ...args], {
 			cwd: root,
 			stdout: "pipe",
 			stderr: "pipe",

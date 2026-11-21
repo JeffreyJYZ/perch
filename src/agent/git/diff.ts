@@ -4,8 +4,9 @@
  */
 import { existsSync } from "node:fs";
 import { relative, sep } from "node:path";
-import { bound, message } from "../tools/exec-support.ts";
+import { bound } from "../tools/exec-support.ts";
 import { inside, type Refused } from "../tools/fs-shared.ts";
+import { detail, git, type GitRun } from "./git-run.ts";
 
 export const MAX_DIFF_CHARS = 20_000;
 
@@ -50,45 +51,8 @@ export function diffPath(
 	return found.ok ? { ok: true, path: found.path } : found;
 }
 
-async function read(stream: unknown): Promise<string> {
-	if (!(stream instanceof ReadableStream)) return "";
-	const reader = (stream as ReadableStream<Uint8Array>).getReader();
-	const decoder = new TextDecoder();
-	let text = "";
-	for (;;) {
-		const { done, value } = await reader.read();
-		if (done) break;
-		if (value) text += decoder.decode(value, { stream: true });
-	}
-	return text + decoder.decode();
-}
-
-interface GitRun {
-	stdout: string;
-	stderr: string;
-	code: number | null;
-	reason?: string;
-}
-
-async function git(root: string, args: string[]): Promise<GitRun> {
-	let proc: ReturnType<typeof Bun.spawn>;
-	try {
-		proc = Bun.spawn(["git", ...args], { cwd: root, stdout: "pipe", stderr: "pipe" });
-	} catch (error) {
-		return { stdout: "", stderr: "", code: null, reason: `git could not start: ${message(error)}` };
-	}
-	try {
-		const [stdout, stderr] = await Promise.all([read(proc.stdout), read(proc.stderr)]);
-		await proc.exited;
-		return { stdout, stderr, code: proc.exitCode };
-	} catch (error) {
-		return { stdout: "", stderr: "", code: null, reason: `git output failed: ${message(error)}` };
-	}
-}
-
 function failed(path: string, run: GitRun): DiffAnswer {
-	const detail = run.stderr.split(/\r?\n/, 1)[0]?.trim();
-	return { ok: false, reason: `git diff refused "${path}": ${detail || "no reason given"}` };
+	return { ok: false, reason: `git diff refused "${path}": ${detail(run)}` };
 }
 
 function answer(path: string, diff: string): DiffAnswer {

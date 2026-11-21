@@ -35,6 +35,20 @@
 	color: var(--text-faint);
 	opacity: 1;
 }
+/* No session: the field keeps its shape but refuses, and the hint is the reason. */
+.composer.composer-off .composer-input {
+	background: var(--bg-deep);
+	border-style: dashed;
+	color: var(--text-faint);
+	cursor: not-allowed;
+}
+.composer.composer-off .composer-input::placeholder { color: var(--text-muted); }
+.composer-off .composer-attach { opacity: 0.5; }
+.composer-hint[tabindex]:focus-visible {
+	outline: 1px solid var(--line-strong);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
 /* One row: ghost Attach, the hint, the filled Send, ghost Stop. */
 .composer-foot {
 	display: flex;

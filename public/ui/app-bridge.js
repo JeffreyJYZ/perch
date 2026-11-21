@@ -23,6 +23,11 @@ export function appSentence(message) {
   return wrapped ? wrapped[1] : text;
 }
 
+/** One line for the status bar: a bridge error can carry newlines, and the bar is one row. */
+export function statusLine(text) {
+  return String(text ?? "").replace(/\s+/g, " ").trim();
+}
+
 export async function invoke(ctx, name, args = {}, options = {}) {
   try {
     // The two-argument form is the app form: `invoke(name, args)` reaches `app.invoke`, which
@@ -42,8 +47,10 @@ export async function invoke(ctx, name, args = {}, options = {}) {
       options.onFailure?.(sentence);
       return undefined;
     }
-    ctx.state?.patch({ error: sentence });
-    refusedNote(ctx, sentence);
+    // A background refresh is not a person action: one status line, no transcript note, so
+    // the same failure cannot land in the journal twice.
+    ctx.state?.patch({ error: statusLine(sentence) });
+    if (!options.background) refusedNote(ctx, sentence);
     return undefined;
   }
 }

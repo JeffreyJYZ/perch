@@ -36,7 +36,7 @@ test("layout file owns every moved shell selector", () => {
 	for (const rule of [".app", ".main", ".main-head", ".head-text", ".main-head h1", ".main-head p", ".turn", '.turn[data-running="true"]', ".banner", ".banner:empty"]) {
 		expect(selectors(layout())).toContain(rule);
 	}
-	expect(layout()).toMatch(/grid-template-columns:\s*240px minmax\(0, 1fr\)/);
+	expect(layout()).toMatch(/grid-template-columns:\s*220px minmax\(0, 1fr\)/);
 	expect(layout()).toMatch(/max-width:\s*980px/);
 	expect(layout()).toMatch(/max-width:\s*780px/);
 });

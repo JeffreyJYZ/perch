@@ -6,7 +6,8 @@
 import { acceptFiles, visionRefusal, drawChips as drawChipsInto } from "./attach.js";
 import { mount as mountActivityChips } from "./activity-chips.js";
 import { mountCommandList } from "./command-list.js";
-import { buildComposer } from "./composer-dom.js";
+import { DISABLED_HINT, buildComposer, setDisabled } from "./composer-dom.js";
+import { mount as mountMode } from "./composer-mode.js";
 import { grow } from "./composer-height.js";
 import { mount as mountGoalLine } from "./goal-line.js";
 import { mount as mountTodoPill } from "./todo-pill.js";
@@ -17,14 +18,17 @@ function msg(e) {
 }
 
 export function mount(root, ctx) {
-	const { form, ta, chips, file, pick, send, stop, note, hint } = buildComposer(root);
+	const { form, ta, chips, file, pick, send, stop, note, hint, foot } = buildComposer(root);
 	if (!form.parentNode && !form.parent) root.append(form);
 	mountActivityChips(root, ctx, form);
+	// Build/Plan is the composer's own control; the backend refuses mutating calls in Plan.
+	if (foot) mountMode(foot, ctx);
 
 	const pending = { attachments: [], loading: 0 };
 	const setNote = (text) => {
 		note.textContent = text;
 	};
+	const sessionId = () => ctx.state.get?.("activeId") ?? ctx.state.activeId ?? null;
 	function running() {
 		return ctx.state.turn === "running";
 	}
@@ -78,31 +82,37 @@ export function mount(root, ctx) {
 	function update() {
 		drawChips();
 		grow(ta);
-		if (waiting()) commands.close();
+		const off = sessionId() == null;
+		setDisabled({ form, ta, pick, hint }, off);
+		if (off || waiting()) commands.close();
 		// Running is not a refusal: the button stays Send and queues the next prompt.
 		send.disabled =
+			off ||
 			(ta.value.trim().length === 0 && pending.attachments.length === 0) ||
 			waiting() ||
 			pending.loading > 0;
 		send.textContent = waiting() ? "Waiting for approval" : "Send";
-		hint.textContent = running()
-			? "Enter queues · Shift+Enter newline · / commands"
-			: "Enter send · Shift+Enter newline · / commands";
-		stop.hidden = !running() || waiting();
+		hint.textContent = off
+			? DISABLED_HINT
+			: running()
+				? "Enter queues · Shift+Enter newline · / commands"
+				: "Enter send · Shift+Enter newline · / commands";
+		stop.hidden = off || !running() || waiting();
 	}
-	const takeFiles = (files) => acceptFiles(files, pending, setNote, update);
+	const takeFiles = (files) => {
+		if (sessionId() == null) return;
+		acceptFiles(files, pending, setNote, update);
+	};
 
 	function submit() {
 		commands.close();
+		const id = sessionId();
+		// No session: no note, no send. The disabled field already said why.
+		if (id == null) return;
 		if (waiting()) return;
 		const text = ta.value.trim();
 		if (!text && pending.attachments.length === 0) {
 			setNote("Prompt: write something or attach an image before sending.");
-			return;
-		}
-		const id = ctx.state.activeId;
-		if (!id) {
-			setNote("Prompt: open a session first.");
 			return;
 		}
 		if (pending.attachments.length) {
@@ -124,15 +134,14 @@ export function mount(root, ctx) {
 	function cancel() {
 		commands.close();
 		if (waiting()) return;
-		const id = ctx.state.activeId;
-		if (!id) {
-			setNote("Stop: no active session.");
-			return;
-		}
+		const id = sessionId();
+		if (id == null) return;
 		act("prompt.cancel", { id }, "Stop: could not cancel the turn");
 	}
 
 	function onKey(ev) {
+		// Disabled: Escape and `/` do nothing at all, not even clear a draft.
+		if (sessionId() == null) return;
 		if (commands.onKey(ev)) return;
 		if (waiting()) return;
 		if (ev.key === "Enter" && !ev.shiftKey) {
@@ -159,7 +168,10 @@ export function mount(root, ctx) {
 		commands.onInput();
 	});
 	ta.addEventListener("keydown", onKey);
-	pick.addEventListener("click", () => file.click());
+	pick.addEventListener("click", () => {
+		if (sessionId() == null) return;
+		file.click();
+	});
 	file.addEventListener("change", () => {
 		takeFiles(file.files);
 		file.value = "";

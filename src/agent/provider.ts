@@ -40,7 +40,7 @@ export async function* streamChat(
 	signal: AbortSignal,
 ): AsyncGenerator<ProviderChunk> {
 	const url = chatUrl(wire.baseUrl);
-	const body = requestBody(wire.model, messages, tools);
+	const body = requestBody(wire.model, messages, tools, { baseUrl: wire.baseUrl, variant: wire.variant });
 	let attempt = 0;
 
 	for (;;) {
