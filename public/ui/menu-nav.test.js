@@ -2,6 +2,7 @@
 // No app launch, no cursor, no network.
 import { expect, test } from "bun:test";
 import { cycle, cycleUnread, createMenuNav } from "./menu-nav.js";
+import { find, make } from "./test-dom.js";
 
 const sessions = [
 	{ id: "s1", title: "One" },
@@ -108,4 +109,75 @@ test("an action that is not a parked menu action is left to the commander", () =
 	const h = harness();
 	expect(h.nav("command.run")).toBe(false);
 	expect(h.calls.commands).toEqual([]);
+});
+
+test("the View Browser row toggles one self-mounted pane, then closes it", async () => {
+	const prev = {
+		doc: globalThis.document,
+		win: globalThis.window,
+		observer: globalThis.ResizeObserver,
+	};
+	const calls = [];
+	const rect = { x: 2, y: 3, width: 420, height: 240 };
+	const create = (tag) => {
+		const node = make(tag);
+		node.getBoundingClientRect = () => ({ ...rect });
+		return node;
+	};
+	const doc = { createElement: create, head: make("head"), body: make("body") };
+	const composer = make("div");
+	composer.id = "composer";
+	const main = make("main");
+	main.append(composer);
+	doc.body.append(main);
+	composer.parentNode = main; // test-dom uses `.parent`; production inserts before `parentNode`
+	doc.getElementById = (id) => (id === "composer" ? composer : null);
+	const win = {
+		crust: {
+			async invoke(namespace, command, args) {
+				calls.push({ namespace, command, args });
+				return command === "state"
+					? { ok: true, loading: false, title: "GitHub" }
+					: { ok: true };
+			},
+		},
+		addEventListener() {},
+		removeEventListener() {},
+	};
+	globalThis.document = doc;
+	globalThis.window = win;
+	globalThis.ResizeObserver = class { observe() {} disconnect() {} };
+	try {
+		const h = harness();
+		expect(h.nav("browser.toggle")).toBe(true);
+		await Bun.sleep(0);
+		expect(calls.map((call) => call.command)).toEqual(["open", "state"]);
+		expect(calls[0].args.bounds).toEqual({ x: 2, y: 3, width: 420, height: 240 });
+		expect(h.nav("browser.toggle")).toBe(true);
+		await Bun.sleep(0);
+		expect(calls.at(-1).command).toBe("close");
+		expect(find(doc.body, "browser-pane")).toBe(null);
+	} finally {
+		globalThis.document = prev.doc;
+		globalThis.window = prev.win;
+		globalThis.ResizeObserver = prev.observer;
+	}
+});
+
+test("the Terminal row toggles the one terminal control mounted in app.js", () => {
+	let toggles = 0;
+	const h = harness({
+		controls: {
+			terminal: {
+				toggle: () => {
+					toggles += 1;
+				},
+			},
+		},
+	});
+	expect(h.nav("terminal.toggle")).toBe(true);
+	expect(toggles).toBe(1);
+	// The optional chain keeps the seam harmless before the dock has mounted.
+	const bare = harness();
+	expect(bare.nav("terminal.toggle")).toBe(true);
 });

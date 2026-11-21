@@ -14,6 +14,8 @@ export const ACTIONS = Object.freeze([
 	{ label: "Move to background", command: "tab.background" },
 	{ label: "Settings", command: "settings.open" },
 	{ label: "Search", command: "search.open" },
+	// The same toggle the chord calls; app.js publishes it on ctx at mount time.
+	{ label: "Terminal", action: (ctx) => ctx.terminal?.toggle?.() },
 	{ label: "Compact", command: "command.run", payload: { text: "/compact" } },
 	{ label: "Undo", command: "command.run", payload: { text: "/undo" } },
 	{ label: "Diff", command: "command.run", payload: { text: "/diff" } },

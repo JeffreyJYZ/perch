@@ -28,6 +28,7 @@ import { mount as mountSources } from "./sources.js";
 import { applyBoot, wrapRouter } from "./deeplink.js";
 import { mount as mountTabs, wrapTabsRouter } from "./tabs.js";
 import { mount as mountNotify } from "./notify-ui.js";
+import { mount as mountTerminal } from "./terminal.js";
 import { invoke as bridgeInvoke, note as bridgeNote, applyTheme, setLocale } from "./app-bridge.js";
 import { createHistory } from "./history.js";
 import { makeHomeToggle } from "./home-toggle.js";
@@ -138,6 +139,8 @@ export async function boot() {
 	const debugHost = byId("debug-host");
 	if (debugHost) controls.debug = mountDebugBar(debugHost, ctx);
 	controls.app = byId("app");
+	// Self-mounting: publishes the one toggle the chord and palette row share.
+	controls.terminal = mountTerminal(ctx);
 	controls.history = { back: () => travel("back"), forward: () => travel("forward") };
 	controls.home = {
 		toggle: makeHomeToggle({ ctx, controls, history: sessionHistory }),

@@ -1,0 +1,100 @@
+/* Embedded browser pane. It shrinks beside the transcript so the composer keeps its place.
+   The native surface is a sibling view, so no radius or overlay sits between page and surface. */
+.browser-pane {
+	display: flex;
+	flex-direction: column;
+	flex: 0 1 auto;
+	min-block-size: 0;
+	gap: 6px;
+	margin-block: 4px 10px;
+	padding: 10px 12px;
+	border-top: 1px solid var(--line);
+	background: var(--bg-deep);
+	color: var(--text-base);
+}
+
+.browser-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.browser-label {
+	flex: 0 0 auto;
+	font-size: calc(11px * var(--scale));
+	font-weight: 600;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+
+.browser-url {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	padding: 5px 7px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: var(--bg-layer);
+	color: var(--text-base);
+	font: inherit;
+	font-size: calc(12px * var(--scale));
+}
+
+.browser-url:focus-visible {
+	outline: 1px solid var(--text-muted);
+	outline-offset: 1px;
+}
+
+.browser-go,
+.browser-close {
+	flex: 0 0 auto;
+	padding: 5px 9px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: transparent;
+	color: var(--text-muted);
+	font: inherit;
+	font-size: calc(12px * var(--scale));
+}
+
+.browser-go:hover,
+.browser-close:hover {
+	background: var(--bg-hover);
+	color: var(--text-base);
+}
+
+.browser-status {
+	min-block-size: 1em;
+	font-size: calc(11px * var(--scale));
+	color: var(--text-muted);
+}
+
+.browser-error {
+	margin: 0;
+	font-size: calc(11px * var(--scale));
+	color: var(--text-base);
+}
+
+.browser-error:empty { display: none; }
+
+/* The surface is the only growing child: it takes what the transcript leaves and shrinks with
+   the pane, down to a floor that still leaves a usable rectangle for setBounds. */
+.browser-surface {
+	flex: 1 1 auto;
+	min-block-size: 120px;
+	border: 0;
+	border-radius: 0;
+	background: var(--bg-layer);
+}
+
+.browser-origins {
+	margin: 0;
+	font-size: calc(11px * var(--scale));
+	color: var(--text-faint);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.browser-url,
+	.browser-go,
+	.browser-close { transition: background-color .12s, color .12s; }
+}

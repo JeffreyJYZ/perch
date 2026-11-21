@@ -66,6 +66,28 @@
 	.file-actions-menu { position: fixed; inset: auto; margin: 0; }
 }
 
+/* One preview refusal, verbatim, under its row. The announcement lives in one
+   polite region per document; a region that is *shown* is not announced reliably. */
+.file-action-refusal {
+	color: var(--danger);
+	font-family: var(--mono);
+	font-size: calc(11px * var(--scale));
+}
+
+.file-preview-announcer:where(:not(:focus-within, :active)) {
+	position: absolute !important;
+	clip-path: inset(50%) !important;
+	overflow: hidden !important;
+	width: 1px !important;
+	height: 1px !important;
+	margin: -1px !important;
+	padding: 0 !important;
+	border: 0 !important;
+	white-space: nowrap !important;
+}
+
+.file-preview-close { margin-inline-start: auto; }
+
 @media (prefers-reduced-motion: no-preference) {
 	.file-actions-menu {
 		opacity: 0;

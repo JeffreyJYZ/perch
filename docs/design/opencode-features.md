@@ -213,15 +213,15 @@ or missing row.
 | About | `about-pane.js` section in Settings shows name, version, app id, crust version, model, data dir and log path from `about.get`, with copy buttons; no contributors, license or notices | partial | `public/ui/about-pane.js` |
 | Review pane | `transcript-diff.js` review rows inside the transcript; no side pane or comments | partial | `public/ui/transcript-diff.js` |
 | File tree pane | Files rail tab browses and opens files; row actions Reveal in Finder, Copy path and Download copy through the save panel | present | `public/ui/file-tree.js` |
-| Browser pane | blocked — no nested webview in crust | blocked | `public/ui/browser.js` |
-| Terminal pane | blocked — no persistent pty without an FFI or dependency; `jobs.js` only lists, outputs and kills backend jobs | blocked | `public/ui/terminal.js` |
+| Browser pane | Native surface inside the window: allowlisted origins, bounds follow the host rect, URL and Go | present | `public/ui/browser-pane.js` |
+| Terminal pane | A real pty dock: control-byte parser, Enter writes CR, debounced resize, dock sits above the composer | present | `public/ui/terminal.js` |
 | Context pane | `meter.js` popover shows last-turn tokens and cost plus `session.stats`; no system prompt or raw messages | partial | `public/ui/meter.js` |
 | Session details | Details dialog: id, worktree, branch, model, stats totals, first/last, copy buttons | present | `public/ui/session-details.js` |
 | Sources pane | SOURCES rail tab lists paths touched by the active session's tools and opens them in the Files viewer | present | — |
 | Side question | `/ask <question>` calls the `ask` handler and draws `$ ` plus the answer as a note | present | — |
 | Goal | `goal-line.js` edits, clears, pauses and resumes a goal; a paused goal sends no system line | present | `public/ui/goal-line.js` |
 | Debug bar | `mod+shift+d` opens `debug-bar.js`: log tail, level/source filters, Copy and Save… | present | — |
-| Office preview | blocked — no document renderers; the transcript renders Markdown only | blocked | `public/ui/transcript.js` |
+| Office preview | File-row Preview opens the system panel (docx, pdf, image) and hides on second press or Escape | present | `public/ui/file-preview.js` |
 | Updater | blocked — no updater section in `crust.config.ts` and no update surface in crust/platform scope | blocked | `main.ts` |
 | Pairing | blocked — no pairing transport in crust/platform scope | blocked | `main.ts` |
 | SSH servers | blocked — no SSH transport in crust/platform scope | blocked | `public/ui/server-field.js` |
@@ -244,10 +244,10 @@ or missing row.
 
 ## Counts
 
-- present: 60
+- present: 63
 - partial: 29
 - missing: 9
-- blocked: 8
+- blocked: 5
 - total: 106
 
 ## Features perch has that the reference does not count

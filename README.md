@@ -59,7 +59,9 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 - Move between message boundaries with alt+up and alt+down. The landing item flashes and the caret stays in the composer.
 - Browse the project in the Files rail and see the files a session touched in the Sources pane; selecting a source opens it in the Files rail. Edited paths sort first, and each row shows the verb and a call count. A file row's menu reveals it in Finder, copies its path, or saves a copy through the native save panel.
 - Run an in-transcript search and view a session diff.
-- Watch background jobs and scheduled prompts in their own panels.
+- Watch background jobs and scheduled prompts in their own panels, and open a real terminal dock: mod+shift+` starts one login shell, typed keys reach the pty, output streams back, and closing the dock closes the shell.
+- Preview a file in the system panel from its row menu — a .docx, .pdf or image renders without Office — and press Preview again or Escape to hide it.
+- Open the embedded browser from View → Browser; it loads only the origins named in crust.config.ts and lists them, so the boundary is visible rather than implied.
 - Tail the run's own log in the debug bar, filtered by level and source, and use Save… to write the visible lines to a path through the native save panel.
 - Toggle dark/light theme and change font size from settings or the View menu; a Language select switches between Auto, English, 中文 and العربية, with right-to-left layout for Arabic.
 
@@ -107,6 +109,7 @@ Default chords below are the values in `public/ui/keymap.js`, which re-exports i
 | Toggle rail | mod+b | Keymap default |
 | Debug bar | mod+shift+d | Keymap default |
 | Toggle bottom dock | mod+j | Jobs and schedule panels as one unit |
+| Toggle terminal | mod+shift+` | One pty; closing the dock closes the shell |
 | Toggle review | mod+shift+r | Opens the newest finished turn review row |
 | Zoom | Cmd+= / Cmd+- / Cmd+0 | Not a keymap chord; native View menu accelerators in `src/menu-tree.ts` |
 

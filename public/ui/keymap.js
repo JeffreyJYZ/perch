@@ -119,6 +119,8 @@ function keyOfEvent(event) {
   // bracket so the stored mod+shift+] chord resolves in the browser too, not just in tests.
   if (event?.shiftKey && lower === "}") lower = "]";
   else if (event?.shiftKey && lower === "{") lower = "[";
+  // Shift+` reports ~ on a US layout; fold it back so the terminal chord resolves.
+  else if (event?.shiftKey && lower === "~") lower = "`";
   if (NAMED_KEYS.includes(lower)) return lower;
   if (plainKey(lower)) return lower;
   return null; // every other key answers nothing

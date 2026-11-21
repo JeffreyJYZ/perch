@@ -3,8 +3,8 @@
 
 export const MODIFIERS = ["mod", "ctrl", "alt", "shift"];
 export const NAMED_KEYS = ["enter", "tab", "escape", "up", "down", "left", "right", "space"];
-/** Digits are tab-index chords; the comma and brackets carry settings and session navigation. */
-const PLAIN_KEYS = ",[]123456789";
+/** Digits are tab-index chords; comma, brackets and backtick carry settings, sessions and the dock. */
+const PLAIN_KEYS = ",[]`123456789";
 
 export function plainKey(lower) {
   return lower.length === 1 && (/^[a-z]$/.test(lower) || PLAIN_KEYS.includes(lower));
@@ -46,6 +46,7 @@ export function chordFromEvent(event) {
   if (key.startsWith("arrow") && key.length > 5) key = key.slice(5);
   if (event.shiftKey && key === "}") key = "]";
   else if (event.shiftKey && key === "{") key = "[";
+  else if (event.shiftKey && key === "~") key = "`"; // Shift+` reports ~ on a US layout
   const primary = event.metaKey ? "mod" : event.ctrlKey ? "ctrl" : "";
   if (!primary || ["meta", "control", "alt", "shift"].includes(key)) return "";
   const modifiers = [primary];
@@ -77,6 +78,7 @@ export const BINDABLE = [
   "nextUnread",
   "previousUnread",
   "toggleBottomPanel",
+  "toggleTerminal",
   "toggleReview",
   "home",
   "nextProject",
@@ -113,6 +115,7 @@ const BASE_CHORDS = Object.freeze({
   nextUnread: "mod+shift+]",
   previousUnread: "mod+shift+[",
   toggleBottomPanel: "mod+j",
+  toggleTerminal: "mod+shift+`",
   toggleReview: "mod+shift+r",
   toggleSidebar: "mod+b",
   debug: "mod+shift+d",

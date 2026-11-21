@@ -47,6 +47,7 @@ test("menu tree has the eight top-level bars and the expected leaf labels", () =
     "Zoom Out",
     "Actual Size",
     "Toggle Fullscreen",
+    "Browser",
     "Back",
     "Forward",
     "Next Session",

@@ -29,6 +29,12 @@ declare module "crust" {
 		windows: WindowConfig[];
 		dev?: { url?: string; beforeDevCommand?: string };
 		build?: { assets?: string; beforeBuildCommand?: string; urlScheme?: string };
+		/** crust 0.2.9 surfaces this app declares; each registers only when its section exists. */
+		pty?: { shell?: string };
+		preview?: { width?: number; height?: number };
+		browser?: { origins?: string[] };
+		/** Probe-only: `"none"` launches without activating, and page testing needs no activation. */
+		testing?: { activation?: "auto" | "none" | "on-demand" };
 		security?: {
 			capabilities?: { name: string; actions: string[] }[];
 			grants?: Record<string, string[]>;

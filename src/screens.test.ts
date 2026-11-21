@@ -16,6 +16,8 @@ test("each screen maps to exactly one parked action", () => {
 	expect(screenActions("settings", WORKTREE)).toEqual([{ action: "settings.open" }]);
 	expect(screenActions("palette", WORKTREE)).toEqual([{ action: "palette.open" }]);
 	expect(screenActions("model", WORKTREE)).toEqual([{ action: "model.pick" }]);
+	expect(screenActions("terminal", WORKTREE)).toEqual([{ action: "terminal.toggle" }]);
+	expect(screenActions("browser", WORKTREE)).toEqual([{ action: "browser.toggle" }]);
 	expect(screenActions("light", WORKTREE)).toEqual([
 		{ action: "settings.save", args: { theme: "light" } },
 	]);
@@ -45,7 +47,16 @@ test("the dev-only guard refuses when a bundle marker is present", () => {
 });
 
 test("in dev the guard parks the same action the pure mapping returns", () => {
-	for (const name of ["session", "settings", "palette", "model", "light"]) {
+	for (const name of [
+		"session",
+		"settings",
+		"palette",
+		"model",
+		"terminal",
+		"browser",
+		"light",
+		"dark",
+	]) {
 		expect(seamActions(name, WORKTREE, undefined)).toEqual(screenActions(name, WORKTREE));
 	}
 });

@@ -2,8 +2,9 @@
 // every read goes through the Files rail's confined command. A refused or truncated
 // read ends here — one warn line, no save panel, no rail note.
 import { parentDir } from "./command-support.js";
+import { createPreview } from "./file-preview.js";
 
-export const ACTIONS = ["Reveal in Finder", "Copy path", "Download copy…"];
+export const ACTIONS = ["Reveal in Finder", "Copy path", "Download copy…", "Preview"];
 
 let stylesLinked = false;
 function linkStyles() {
@@ -30,6 +31,9 @@ export function absoluteDirectory(worktree, path) {
 
 const sentence = (error) => String(error?.message ?? error);
 
+const worktreeOf = (ctx) =>
+	(ctx?.state?.get("sessions") ?? []).find((s) => s?.id === ctx?.state?.get("activeId"))?.worktree;
+
 /** The three actions a file row offers. `warn` is one line, never a rail note. */
 export function createFileActions({
 	ctx,
@@ -43,7 +47,7 @@ export function createFileActions({
 	const activeId = () => ctx?.state?.get("activeId") ?? "";
 
 	async function reveal(path) {
-		const worktree = (ctx?.state?.get("sessions") ?? []).find((s) => s?.id === activeId())?.worktree;
+		const worktree = worktreeOf(ctx);
 		if (!worktree) return void warn("Reveal refused: this session has no worktree.");
 		try {
 			await plugin?.invoke("opener", "openPath", { path: absoluteDirectory(worktree, path) });
@@ -90,7 +94,7 @@ export function createFileActions({
 
 // One menu per ctx. A row keeps only its path and its two entry points.
 const menus = new WeakMap();
-const CLASSES = ["file-action-reveal", "file-action-copy", "file-action-download"];
+const CLASSES = ["file-action-reveal", "file-action-copy", "file-action-download", "file-action-preview"];
 
 function build() {
 	linkStyles();
@@ -134,6 +138,7 @@ function build() {
 
 function open(state, path, trigger, event = {}) {
 	state.path = path;
+	state.row = trigger?.parent ?? null; // the ⋯ button's parent is the row, in DOM and test DOM
 	state.trigger = trigger;
 	const { clientX: x, clientY: y } = event;
 	if (Number.isFinite(x) && Number.isFinite(y)) {
@@ -160,7 +165,12 @@ export function mountRowActions(row, path, ctx, note, warn) {
 	if (!state) {
 		state = build();
 		const actions = createFileActions({ ctx, note, warn });
-		const run = [actions.reveal, actions.copyPath, actions.download];
+		const preview = createPreview({
+			worktreeOf: () => worktreeOf(ctx),
+			toAbsolute: (worktree, path) => `${absoluteDirectory(worktree, path)}/${parts(path).name}`,
+			rowOf: () => state.row,
+		});
+		const run = [actions.reveal, actions.copyPath, actions.download, preview.show];
 		state.buttons.forEach((button, i) =>
 			button.addEventListener("click", () => {
 				close(state);

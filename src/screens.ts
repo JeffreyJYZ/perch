@@ -33,6 +33,10 @@ export function screenActions(name: string, worktree: string): ScreenAction[] {
 			return [{ action: "palette.open" }];
 		case "model":
 			return [{ action: "model.pick" }];
+		case "terminal":
+			return [{ action: "terminal.toggle" }];
+		case "browser":
+			return [{ action: "browser.toggle" }];
 		case "light":
 			return [{ action: "settings.save", args: { theme: "light" } }];
 		case "dark":

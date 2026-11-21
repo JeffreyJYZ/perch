@@ -1,0 +1,107 @@
+/* Terminal dock: an in-flow strip before the composer, so the transcript is the only
+   surface that shrinks. A body fallback opts back into fixed positioning. */
+
+.terminal-dock {
+	flex: 0 0 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	max-height: 38vh;
+	padding: 8px 16px 12px;
+	border-top: 1px solid var(--line-strong);
+	background: var(--bg-deep);
+	box-shadow: 0 -8px 24px rgb(0 0 0 / 35%);
+}
+
+.terminal-dock--overlay {
+	position: fixed;
+	inset: auto 0 0 0;
+	z-index: 6;
+}
+
+.terminal-dock[hidden] {
+	display: none;
+}
+
+.terminal-bar {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.terminal-title {
+	font-size: calc(10px * var(--scale));
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+
+.terminal-close {
+	min-block-size: 24px;
+	min-inline-size: 24px;
+	padding: 2px 8px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: transparent;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.terminal-close:hover {
+	background: var(--bg-hover);
+	color: var(--text-base);
+}
+
+.terminal-log {
+	flex: 1 1 auto;
+	min-height: 60px;
+	min-inline-size: 0;
+	margin: 0;
+	padding: 6px 8px;
+	overflow: auto;
+	overscroll-behavior: contain;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--bg-base);
+	color: var(--text-base);
+	font: calc(12px * var(--scale)) / 1.5 var(--mono);
+	white-space: pre;
+	overflow-wrap: normal;
+	tab-size: 8;
+	contain: layout paint;
+}
+
+.terminal-error {
+	flex: 0 0 auto;
+	min-height: 1.4em;
+	margin: 0;
+	color: var(--danger);
+	font: calc(11px * var(--scale)) / 1.4 var(--mono);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.terminal-error:empty {
+	visibility: hidden;
+}
+
+.terminal-input {
+	flex: 0 0 auto;
+	inline-size: 100%;
+	min-block-size: 24px;
+	padding: 4px 8px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--bg-base);
+	color: var(--text-base);
+	font: calc(12px * var(--scale)) / 1.5 var(--mono);
+	caret-color: var(--accent);
+}
+
+.terminal-input:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+}

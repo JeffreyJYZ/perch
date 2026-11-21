@@ -17,6 +17,12 @@ export default {
 	},
 	// A save may only write under the user's home, never / — an absolute prefix is required.
 	fs: { scope: [homedir()] },
+	// crust 0.2.9 surfaces. The terminal runs the host's login shell; the preview panel reads a file
+	// inside the same fs.scope; the embedded browser may load only these origins, and each is scheme
+	// plus host with no path. Edit the list to allow another site — it is read at launch.
+	pty: {},
+	preview: { width: 560, height: 420 },
+	browser: { origins: ["https://github.com", "https://developer.mozilla.org"] },
 	// The page calls `window.crust.invoke(name, args)` — the two-argument app form, which the client
 	// sends as wire `app.invoke` with `{name, args}`. The gate resolves that to `app:<name>` and keeps
 	// `app:invoke` as a second candidate, so the namespace grant below covers every command; naming
@@ -56,7 +62,38 @@ export default {
 			// The Help menu's Documentation / Open logs rows call crust's opener plugin from the
 			// page. Two narrow actions only — never the broad `opener:*`.
 			{ name: "opener", actions: ["opener:openUrl", "opener:openPath"] },
+			// The terminal dock drives one real pty; every call is named, none is implied by `shell`.
+			{
+				name: "pty",
+				actions: ["pty:open", "pty:write", "pty:resize", "pty:close", "pty:list"],
+			},
+			// The file rail's Preview action and its hide call. Paths are contained by fs.scope.
+			{ name: "preview", actions: ["preview:show", "preview:hide"] },
+			// The browser pane: one surface inside this window, bounded and closed by the page.
+			{
+				name: "browser",
+				actions: [
+					"browser:open",
+					"browser:navigate",
+					"browser:state",
+					"browser:setBounds",
+					"browser:close",
+				],
+			},
 		],
-		grants: { main: ["app", "logging", "window", "notification", "dialog", "fs", "opener"] },
+		grants: {
+			main: [
+				"app",
+				"logging",
+				"window",
+				"notification",
+				"dialog",
+				"fs",
+				"opener",
+				"pty",
+				"preview",
+				"browser",
+			],
+		},
 	},
 } satisfies Config;

@@ -1,6 +1,7 @@
 // One navigation implementation for the chords in keys.js and the File/Go menu rows.
 // A menu row parks its action on the ui-state channel; the tick hands it to the commander,
 // whose default branch delegates here. No second cycle body exists.
+import { createBrowserPane } from "./browser-pane.js";
 
 function sessionsOf(ctx) {
 	const list = ctx?.state?.get?.("sessions");
@@ -50,11 +51,20 @@ export async function cycleUnread(ctx, direction) {
 }
 
 /**
- * The eight page actions the File/Go rows park. `commands.js` delegates here in its default
- * branch, so its switch stays under the line cap. Returns true when the name was one of ours.
+ * The page actions the File/Go rows and the capture seam park. `commands.js` delegates here in
+ * its default branch, so its switch stays under the line cap. Returns true when the name was ours.
  */
-export function createMenuNav({ ctx, controls, openSession }) {
+export function createMenuNav({ ctx, controls, openSession, crust = globalThis.window?.crust }) {
+	// The View → Browser row parks a page action. The pane self-mounts on first toggle, so no
+	// index.html or app.js edit is needed, and commands.js stays at its 200-line cap.
+	let browserPane = null;
+	const browser = () =>
+		(browserPane ??= createBrowserPane({ crust, doc: globalThis.document, win: globalThis.window }));
 	const handlers = {
+		"browser.toggle": () => browser().toggle(),
+		// The terminal dock is mounted once in app.js as controls.terminal; this is that same
+		// toggle the chord and palette row use, reached by name for the dev capture seam.
+		"terminal.toggle": () => controls?.terminal?.toggle?.(),
 		"session.open": (payload) => {
 			if (payload?.id) return openSession?.(payload.id);
 			return controls?.palette?.open?.(); // "Open Session…" is the session picker
