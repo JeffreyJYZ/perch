@@ -7,5 +7,7 @@ import { mount as mountSnippets } from "./snippets.js";
 export function mountAddons(root, ctx, ta) {
 	mountGoalLine(root, ctx, ta);
 	mountTodoPill(root, ctx, ta);
-	return mountSnippets(root, ctx, ta);
+	// Publish the picker on ctx so the screen seam's `snippets.open` case can reach it.
+	ctx.snippets = mountSnippets(root, ctx, ta);
+	return ctx.snippets;
 }

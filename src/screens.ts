@@ -40,6 +40,10 @@ export function screenActions(name: string, worktree: string): ScreenAction[] {
 			return [{ action: "settings.open", args: { section: "about" } }];
 		case "palette":
 			return [{ action: "palette.open" }];
+		case "search-all":
+			return [{ action: "sessionSearch.open" }];
+		case "snippets":
+			return [{ action: "snippets.open" }];
 		case "model":
 			return [{ action: "model.pick" }];
 		case "terminal":

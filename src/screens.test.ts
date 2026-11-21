@@ -36,6 +36,13 @@ test("each screen maps to exactly one parked action", () => {
 	]);
 });
 
+test("the two overlay screens map to their front-end cases and refuse in a bundle", () => {
+	expect(screenActions("search-all", WORKTREE)).toEqual([{ action: "sessionSearch.open" }]);
+	expect(screenActions("snippets", WORKTREE)).toEqual([{ action: "snippets.open" }]);
+	expect(seamActions("search-all", WORKTREE, BUNDLE_PATH)).toEqual([]);
+	expect(seamActions("snippets", WORKTREE, BUNDLE_PATH)).toEqual([]);
+});
+
 test("review stays refused in a built bundle and maps to the View menu's pane", () => {
 	expect(screenActions("review", WORKTREE)).toEqual([{ action: "review.toggle" }]);
 	expect(seamActions("review", WORKTREE, BUNDLE_PATH)).toEqual([]);
@@ -85,6 +92,8 @@ test("in dev the guard parks the same action the pure mapping returns", () => {
 		"session",
 		"settings",
 		"palette",
+		"search-all",
+		"snippets",
 		"model",
 		"terminal",
 		"browser",

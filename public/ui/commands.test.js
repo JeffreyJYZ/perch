@@ -39,7 +39,7 @@ function harness(backend = {}) {
 		refreshSessions: async () => {},
 		openSession: async () => {},
 	});
-	return { state, root, command, calls, notes };
+	return { ctx, state, root, command, calls, notes };
 }
 
 async function withDoc(fn) {
@@ -51,6 +51,25 @@ async function withDoc(fn) {
 		globalThis.document = prev;
 	}
 }
+
+test("the two overlay cases call their control once when present, nothing when absent", async () => {
+	await withDoc(async () => {
+		const h = harness();
+		// Neither control is mounted: both cases are silent no-ops.
+		await h.command("sessionSearch.open");
+		await h.command("snippets.open");
+		expect(h.calls.length).toBe(0);
+
+		let searchCalls = 0;
+		let snippetCalls = 0;
+		h.ctx.sessionSearch = { open: () => searchCalls++ };
+		h.ctx.snippets = { open: () => snippetCalls++ };
+		await h.command("sessionSearch.open");
+		await h.command("snippets.open");
+		expect(searchCalls).toBe(1);
+		expect(snippetCalls).toBe(1);
+	});
+});
 
 test("mode.cycle applies the backend's saved view to the one settings state", async () => {
 	await withDoc(async () => {

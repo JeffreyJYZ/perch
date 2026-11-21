@@ -118,6 +118,8 @@ export function createCommander({
 			case "view.zoomReset": controls.pageZoom?.reset(); return;
 			case "palette.open": controls.palette?.open?.(); return;
 			case "mcp.open": ctx.mcpDialog?.open?.(); return;
+			case "sessionSearch.open": ctx.sessionSearch?.open?.(); return;
+			case "snippets.open": ctx.snippets?.open?.(); return;
 			case "file.open":
 				controls.files?.tabs.select("files");
 				return controls.files?.tree.open(payload.path);
