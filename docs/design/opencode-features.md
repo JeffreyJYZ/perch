@@ -146,7 +146,7 @@ or missing row.
 | Recently closed tabs | `tab.reopen` on `mod+shift+t`, stack in `sessionStorage`; no hold-key menu | present | — |
 | Sidebar toggle | `toggleRail` on `mod+b` sets `data-sidebar`, and `keys.css` hides the rail | present | — |
 | Sidebar view | Three rail tabs (Sessions, Files, SOURCES); no Recent, projects or customize | partial | `public/ui/sidebar.js` |
-| Sidebar peek | No hover preview | missing | `public/ui/sidebar.js` |
+| Sidebar peek | Hover shows a read-only tooltip with the last assistant line | present | `public/ui/session-peek.js` |
 | Back and forward | `mod+alt+left`/`mod+alt+right` walk a 20-entry in-memory session history recorded by `openSession`; no Go menu | present | — |
 | Home toggle | No home surface to toggle | missing | `public/ui/app.js` |
 | Bottom panel | `jobs.js` and `schedule.js` show and hide themselves; no `mod+j` toggle | partial | `public/ui/jobs.js` |
@@ -231,7 +231,7 @@ or missing row.
 | Edit menu | Native Edit menu has Undo and Redo; crust's menu spec has no cut/copy/paste/delete/select-all roles | partial | `src/menu-tree.ts` |
 | View menu | Native View menu has Settings, Search and zoom in/out/reset; no sidebar, terminal, reload, dev tools or fullscreen | partial | `src/menu-tree.ts` |
 | Go menu | No Go menu; previous/next session still reachable on `mod+[` and `mod+]` | partial | `src/menu-tree.ts` |
-| Window menu | No Window menu and no minimize, maximize or close-window rows | missing | `src/menu-tree.ts` |
+| Window menu | Minimize, Zoom and Close Window rows through the ui-state channel | present | `src/menu-tree.ts` |
 | Help menu | Native Help menu has Keyboard Shortcuts and About perch rows that open those settings sections; no docs, forum, logs, feedback or bug report | partial | `src/menu-tree.ts` |
 | Zoom and fullscreen | Font-size zoom through the View menu and settings; no webview zoom or fullscreen | partial | `main.ts` |
 | First-launch onboarding | `onboarding.js` shows steps and a settings or new-session CTA when no sessions exist; no project seed or draft session | partial | `public/ui/onboarding.js` |
@@ -244,9 +244,9 @@ or missing row.
 
 ## Counts
 
-- present: 31
+- present: 33
 - partial: 49
-- missing: 18
+- missing: 16
 - blocked: 8
 - total: 106
 
@@ -260,5 +260,5 @@ counted by a reference row is left out, even where this app's version is richer.
 - Server token file — `server.json` in the app data dir holds the bearer token and bound port at mode 0600 so a local client can find the server, and is removed when the server stops; `src/server/token.ts`.
 - Transcript content copy — Copy buttons on each message, fenced code block and tool card copy that item's text to the clipboard; `public/ui/transcript-actions.js`.
 
-reference rows 106 · present + partial 80 · extras 4
+reference rows 106 · present + partial 82 · extras 4
 
