@@ -3,8 +3,9 @@
  * has labels, ids, separators and accelerators but no `role`, so native edit roles are omitted
  * rather than replaced with a handler doing something else.
  *
- * Every leaf names an app command. `menu.ts` binds those names to actions; the tree stays plain
- * data so a test proves item → action without AppKit.
+ * Most leaves name an app command. `menu.ts` binds those names to actions; the tree stays plain
+ * data so a test proves item → action without AppKit. Help and Window rows instead park a page
+ * action on the ui-state channel; the page's tick drains the mailbox.
  */
 import { COMMANDS } from "./protocol.ts";
 import { push } from "./ui-state.ts";
@@ -64,6 +65,13 @@ export function buildMenu(
     id,
     onClick: () => push("settings.open", { section }),
   });
+  // Window rows park a plugin op for the page: the label/grant travel with the document, so the
+  // backend cannot call window.minimize itself. `op` is the crust method the tick resolves.
+  const windowRow = (label: string, op: "minimize" | "maximize" | "close"): MenuItem => ({
+    label,
+    id: `window.${op}`,
+    onClick: () => push("window", { op }),
+  });
   return [
     {
       label: "App",
@@ -93,6 +101,15 @@ export function buildMenu(
         leaf("New Session", "session.new", "Cmd+N"),
         leaf("Compact Session", "session.compact"),
         leaf("Undo Turn", "session.undo"),
+      ],
+    },
+    {
+      label: "Window",
+      id: "window",
+      submenu: [
+        windowRow("Minimize", "minimize"),
+        windowRow("Zoom", "maximize"),
+        windowRow("Close Window", "close"),
       ],
     },
     {

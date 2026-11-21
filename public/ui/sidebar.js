@@ -3,6 +3,8 @@
 
 import { createSearch } from "./sidebar-search.js";
 import { drawGroups } from "./sidebar-groups.js";
+import { mountPeek } from "./session-peek.js";
+import { beginRename } from "./session-rename.js";
 
 const REFRESH_MS = 2000;
 
@@ -32,6 +34,7 @@ export function mount(root, ctx) {
 	list.className = "session-list";
 	const filter = createSearch(list, render);
 	root.append(tools, filter, list);
+	const peek = mountPeek(list, ctx);
 
 	let armedId = null; // delete needs a second press
 	let unread = {}; // id → events after the seen cursor
@@ -49,6 +52,13 @@ export function mount(root, ctx) {
 			note.textContent = fail + " — " + msg(e);
 		}
 	}
+	const renameAct = {
+		run: act,
+		render,
+		setNote(text) {
+			note.textContent = text;
+		},
+	};
 
 	newBtn.addEventListener("click", () => act("session.new", undefined, "New session: no folder chosen"));
 
@@ -94,6 +104,7 @@ export function mount(root, ctx) {
 		const title = s.title || "Untitled session";
 		const li = document.createElement("li");
 		li.className = "session-row" + (isActive ? " is-active" : "");
+		li.setAttribute("data-session-id", s.id);
 
 		const select = document.createElement("button");
 		select.type = "button";
@@ -105,14 +116,14 @@ export function mount(root, ctx) {
 			armedId = null;
 			act("session.select", { id: s.id }, "Open session: could not open");
 		});
-		select.addEventListener("dblclick", () => beginRename(li, select, title, s.id));
+		select.addEventListener("dblclick", () => beginRename(li, select, title, s.id, renameAct));
 
 		const rename = document.createElement("button");
 		rename.type = "button";
 		rename.className = "session-action";
 		rename.textContent = "Rename";
 		rename.setAttribute("aria-label", "Rename " + title);
-		rename.addEventListener("click", () => beginRename(li, select, title, s.id));
+		rename.addEventListener("click", () => beginRename(li, select, title, s.id, renameAct));
 
 		const del = document.createElement("button");
 		del.type = "button";
@@ -143,44 +154,6 @@ export function mount(root, ctx) {
 		return li;
 	}
 
-	function beginRename(li, select, oldTitle, id) {
-		const input = document.createElement("input");
-		input.type = "text";
-		input.className = "session-rename";
-		input.value = oldTitle;
-		input.setAttribute("aria-label", "Session title");
-		select.replaceWith(input);
-		input.focus();
-		input.select();
-		let done = false;
-		const finish = (save) => {
-			if (done) return;
-			done = true;
-			const title = input.value.trim();
-			if (!save) {
-				note.textContent = "";
-				render();
-				return;
-			}
-			if (!title) {
-				note.textContent = "Session title: enter a title.";
-				render();
-				return;
-			}
-			act("session.rename", { id, title }, "Rename session: could not rename");
-		};
-		input.addEventListener("keydown", (ev) => {
-			if (ev.key === "Enter") {
-				ev.preventDefault();
-				finish(true);
-			} else if (ev.key === "Escape") {
-				ev.preventDefault();
-				finish(false);
-			}
-		});
-		input.addEventListener("blur", () => finish(false));
-	}
-
 	ctx.subscribe((keys) => {
 		if (Array.isArray(keys) && keys.includes("activeId")) onActive(ctx.state.get("activeId"));
 		render();
@@ -193,6 +166,7 @@ export function mount(root, ctx) {
 		stop() {
 			if (timer !== null) clearInterval(timer);
 			timer = null;
+			peek.stop();
 		},
 	};
 }

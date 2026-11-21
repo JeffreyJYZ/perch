@@ -28,6 +28,7 @@ test("menu tree has the four top-level bars and the expected leaf labels", () =>
     "Edit",
     "View",
     "Session",
+    "Window",
     "Help",
   ]);
   expect(leaves(tree).map((item) => item.label)).toEqual([
@@ -42,6 +43,9 @@ test("menu tree has the four top-level bars and the expected leaf labels", () =>
     "New Session",
     "Compact Session",
     "Undo Turn",
+    "Minimize",
+    "Zoom",
+    "Close Window",
     "Keyboard Shortcuts",
     "About perch",
   ]);

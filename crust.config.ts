@@ -30,7 +30,16 @@ export default {
 			{ name: "logging", actions: ["logging:tail"] },
 			// The multi-window menu row parks window.create on the page; the page owns the plugin
 			// call because the window grant travels with its document, not with the backend.
-			{ name: "window", actions: ["window:create"] },
+			// The Window bar adds three more, named one by one — never the broad `window:*`.
+			{
+				name: "window",
+				actions: [
+					"window:create",
+					"window:minimize",
+					"window:maximize",
+					"window:close",
+				],
+			},
 			// The page posts turn-done notifications itself. Both actions are needed: the
 			// mount asks permission once, then each hidden boundary posts one notify.
 			{ name: "notification", actions: ["notification:notify", "notification:requestPermission"] },

@@ -3,6 +3,7 @@
    are pulled in here. Groups and session controls each keep their own file. */
 @import url("./sidebar-groups.css");
 @import url("./sidebar-menu.css");
+@import url("./session-peek.css");
 
 .sidebar {
 	display: flex;

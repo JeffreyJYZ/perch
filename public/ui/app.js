@@ -148,7 +148,7 @@ export async function boot() {
 	});
 	router = wrapRouter(router, { crust: window.crust, invoke, refreshSessions, openSession });
 	router = wrapTabsRouter(router, controls.tabs);
-	controls.stateTick = mountStateTick({ ctx, invoke, applyTheme });
+	controls.stateTick = mountStateTick({ ctx, invoke, applyTheme, crust: globalThis.window?.crust });
 	mountStatus(ctx);
 	controls.notify = mountNotify(ctx);
 	mountMeter(byId("session-meta"), ctx);

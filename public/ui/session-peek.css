@@ -1,0 +1,45 @@
+/* Read-only session peek: a quiet card beside the rail, never a click target. */
+/* pointer-events:none keeps the pointer on the row; focus stays on the row too. */
+.session-peek {
+	position: fixed;
+	z-index: 40;
+	left: 256px;
+	top: 0;
+	width: 260px;
+	max-width: calc(100vw - 272px);
+	padding: 10px 12px;
+	border: 1px solid var(--line-strong);
+	border-radius: 8px;
+	background: var(--bg-layer);
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+	pointer-events: none;
+}
+
+.session-peek[hidden] { display: none; }
+
+.session-peek-title {
+	margin: 0 0 2px;
+	font-size: calc(13px * var(--scale));
+	line-height: 1.35;
+	color: var(--text-base);
+	overflow-wrap: anywhere;
+}
+
+.session-peek-meta {
+	margin: 0 0 6px;
+	font-size: calc(11px * var(--scale));
+	color: var(--text-faint);
+	overflow-wrap: anywhere;
+}
+
+.session-peek-last {
+	margin: 0;
+	font-size: calc(12px * var(--scale));
+	line-height: 1.4;
+	color: var(--text-muted);
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+	overflow: hidden;
+}

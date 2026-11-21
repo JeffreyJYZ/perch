@@ -16,6 +16,7 @@ import { forkSession, openWithSeq } from "../store/fork.ts";
 import { getDataDir } from "../store/paths.ts";
 import { read as readSettings } from "../store/settings.ts";
 import { fileList, fileRead } from "./files.ts";
+import { sessionPeek } from "./session-peek.ts";
 import {
 	exportSession,
 	moveSession,
@@ -39,6 +40,7 @@ export type DelegatedCommands = Exclude<
 	| "session.import"
 	| "session.stats"
 	| "session.move"
+	| "session.peek"
 	| "file.list"
 	| "file.read"
 	| "jobs"
@@ -124,6 +126,8 @@ export function extraCommands(
 			exportSession(text(args, "id"), text(args, "format") as ExportFormat),
 		"session.import": (args) => importSession(text(args, "path")),
 		"session.stats": (args) => sessionStats(text(args, "id")),
+		// The rail's hover preview: one log read, no write, no event.
+		"session.peek": (args) => sessionPeek(text(args, "id")),
 		"session.move": (args) => {
 			const id = text(args, "id");
 			return moveSession(id, text(args, "worktree"), loop.running(id));

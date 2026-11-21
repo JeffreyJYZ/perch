@@ -13,6 +13,8 @@
  * - `session.import {path}` → `{ ok, id }` — reads a json export into a fresh session; never overwrites
  * - `session.stats {id}` → turns, tool calls, failures and tokens
  * - `session.move {id,worktree}` → the updated `SessionMeta`
+ * - `session.peek {id}` → `{ ok, title, worktree, updatedAt, last }` — read-only hover preview;
+ *   `last` is the newest assistant item's text, trimmed to 160 characters (empty when none)
  * - `session.fork {id,seq}` → `{ ok, id }` — a new session holding events up to that message
  * - `prompt {id,text,attachments?,delivery?}` → `{ok,queued,position?}` — attachments are
  *   `{name,mediaType,bytes}`; `delivery` defaults to `"steer"`, and a prompt for a running session
@@ -58,6 +60,7 @@ export const COMMANDS = [
 	"session.import",
 	"session.stats",
 	"session.move",
+	"session.peek",
 	"session.fork",
 	"prompt",
 	"queue",
