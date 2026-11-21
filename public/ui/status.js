@@ -41,7 +41,9 @@ export function mountStatus(ctx) {
 			const title = byId("session-title");
 			const sub = byId("session-meta");
 			if (title) title.textContent = meta?.title ?? "No session";
-			if (sub) sub.textContent = meta ? `${meta.model} · ${meta.worktree}` : "Pick a folder to begin.";
+			// The onboarding panel owns the "choose a folder" sentence when there is no session;
+			// repeating it in the header put the same instruction on screen twice.
+			if (sub) sub.textContent = meta ? `${meta.model} · ${meta.worktree}` : "";
 		}
 	});
 }

@@ -151,7 +151,7 @@ or missing row.
 | Home toggle | No home surface to toggle | missing | `public/ui/app.js` |
 | Bottom panel | `jobs.js` and `schedule.js` show and hide themselves; no `mod+j` toggle | partial | `public/ui/jobs.js` |
 | Focus input | `mod+l` focuses the composer with the caret at the end and does nothing while a dialog is open | present | — |
-| Move to background | No background state | missing | `src/protocol/commands.ts` |
+| Move to background | Tab leaves the strip; the session keeps running and reopens from the rail | present | `public/ui/tabs.js` |
 | Toggle review | Per-turn review rows in `transcript-diff.js` open the `diff` answer; no `mod+shift+r` pane | partial | `public/ui/transcript-diff.js` |
 | Add selection to context | A transcript text selection shows a Quote selection button that appends `> ` lines to the composer draft | present | — |
 | Previous/next message | `alt+up`/`alt+down` jump between message boundaries and flash the landed item | present | — |
@@ -172,7 +172,7 @@ or missing row.
 | Permission dock | `approval.js`, keys 1, 2, 3 and Escape | present | — |
 | Question dock | No question renderer | missing | `public/ui/question-dock.js` |
 | Elicitation dock | No elicitation renderer | missing | `public/ui/question-dock.js` |
-| Web search dialog | No search provider setting | missing | `public/ui/settings.js` |
+| Web search dialog | Web search endpoint setting, resolved per call | present | `public/ui/web-search-field.js` |
 | Timeline search | `search.js`, literal find, `mod+f`, previous/next match | present | — |
 | Quote and comment | Quote button in `transcript-actions.js` inserts `> ` lines; no comment field | partial | `public/ui/transcript-actions.js` |
 | Jump to latest | `transcript.js` Jump to latest button | present | — |
@@ -193,7 +193,7 @@ or missing row.
 | View usage | `meter.js` shows last-turn and session totals, not allowance or Console budgets | missing | `public/ui/meter.js` |
 | Voice call | blocked — crust 0.2.5 microphone is bundle-only and this app has no capture UI yet | blocked | `public/ui/voice.js` |
 | New session draft | Native folder picker then immediate session; no branch, MCP or workspace choice | partial | `public/ui/sidebar.js` |
-| Project selector | `worktree.pick` picks a folder, no project list | missing | `public/ui/sidebar.js` |
+| Project selector | New session opens recent worktrees from the sessions log, plus Choose folder… | present | `public/ui/project-picker.js` |
 | Location dialog | Native folder picker | partial | `public/ui/sidebar.js` |
 | Worktree branch selector | No branch list | missing | `public/ui/sidebar.js` |
 | Cycle location | No worktree cycling | missing | `src/protocol/commands.ts` |
@@ -244,9 +244,9 @@ or missing row.
 
 ## Counts
 
-- present: 33
+- present: 36
 - partial: 49
-- missing: 16
+- missing: 13
 - blocked: 8
 - total: 106
 
@@ -260,5 +260,5 @@ counted by a reference row is left out, even where this app's version is richer.
 - Server token file — `server.json` in the app data dir holds the bearer token and bound port at mode 0600 so a local client can find the server, and is removed when the server stops; `src/server/token.ts`.
 - Transcript content copy — Copy buttons on each message, fenced code block and tool card copy that item's text to the clipboard; `public/ui/transcript-actions.js`.
 
-reference rows 106 · present + partial 82 · extras 4
+reference rows 106 · present + partial 85 · extras 4
 
