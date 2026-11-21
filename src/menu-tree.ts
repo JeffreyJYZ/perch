@@ -123,6 +123,9 @@ export function buildMenu(
         leaf("Zoom Out", "view.zoomOut", "Cmd+-"),
         leaf("Actual Size", "view.zoomReset", "Cmd+0"),
         windowRow("Toggle Fullscreen", "fullscreen"),
+        // The review pane is a page surface: the row parks its toggle on the same mailbox,
+        // and menu-nav.js hands it to the self-mounting pane.
+        pageRow("Review pane", "review.toggle"),
         // The browser surface is a native sibling, so the page owns its host and bounds; the
         // row parks the action on the ui-state channel like the other page surfaces.
         pageRow("Browser", "browser.toggle"),

@@ -77,6 +77,9 @@
  * - `projects.save {worktree,name?,color?}` → `{ ok, projects }` — the worktree must be one the
  *   session list knows, else `projects.save needs a known worktree`; an empty name clears the saved
  *   name back to the folder basename, and a colour is one of blue, green or amber
+ * - `skills.list {worktree?}` → `{ ok, skills: [{ name, description, root }] }` — names sorted;
+ *   `worktree` defaults to the app's own cwd when absent or not a string; a discovery failure
+ *   refuses `skills.list needs a readable worktree`
  */
 export const COMMANDS = [
 	"session.list",
@@ -123,6 +126,7 @@ export const COMMANDS = [
 	"server.token",
 	"projects.list",
 	"projects.save",
+	"skills.list",
 ] as const;
 
 /** The name the page passes to `window.crust.invoke`. */

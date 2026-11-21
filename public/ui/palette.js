@@ -16,6 +16,8 @@ export const ACTIONS = Object.freeze([
 	{ label: "Search", command: "search.open" },
 	// The same toggle the chord calls; app.js publishes it on ctx at mount time.
 	{ label: "Terminal", action: (ctx) => ctx.terminal?.toggle?.() },
+	// The View → Review pane row and this row park the same page action on the commander.
+	{ label: "Review pane", command: "review.toggle" },
 	{ label: "Compact", command: "command.run", payload: { text: "/compact" } },
 	{ label: "Undo", command: "command.run", payload: { text: "/undo" } },
 	{ label: "Diff", command: "command.run", payload: { text: "/diff" } },

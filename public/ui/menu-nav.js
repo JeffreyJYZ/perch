@@ -2,6 +2,7 @@
 // A menu row parks its action on the ui-state channel; the tick hands it to the commander,
 // whose default branch delegates here. No second cycle body exists.
 import { createBrowserPane } from "./browser-pane.js";
+import { createReviewPane } from "./review-pane.js";
 
 function sessionsOf(ctx) {
 	const list = ctx?.state?.get?.("sessions");
@@ -60,8 +61,13 @@ export function createMenuNav({ ctx, controls, openSession, crust = globalThis.w
 	let browserPane = null;
 	const browser = () =>
 		(browserPane ??= createBrowserPane({ crust, doc: globalThis.document, win: globalThis.window }));
+	// The View → Review pane row and the palette row share this one pane. It self-mounts
+	// beside the transcript on first toggle, so no index.html or app.js edit is needed.
+	let reviewPane = null;
+	const review = () => (reviewPane ??= createReviewPane({ ctx, doc: globalThis.document }));
 	const handlers = {
 		"browser.toggle": () => browser().toggle(),
+		"review.toggle": () => review().toggle(),
 		// The terminal dock is mounted once in app.js as controls.terminal; this is that same
 		// toggle the chord and palette row use, reached by name for the dev capture seam.
 		"terminal.toggle": () => controls?.terminal?.toggle?.(),

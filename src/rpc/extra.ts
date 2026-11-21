@@ -31,6 +31,7 @@ import { readMeta } from "../store/session-files.ts";
 import * as unread from "../store/unread.ts";
 import { list as listProjects, save as saveProject } from "../store/projects.ts";
 import { goalCommand } from "./goal-command.ts";
+import { skillsCommand } from "./skills.ts";
 
 /** Command names whose handlers live in this module or in allHandlers, not the inline literal. */
 export type DelegatedCommands = Exclude<
@@ -59,7 +60,7 @@ export type DelegatedCommands = Exclude<
 	| "worktree.recent"
 	| "worktree.branch"
 	| "worktree.checkout" | "server.status" | "server.token"
-	| "projects.list" | "projects.save"
+	| "projects.list" | "projects.save" | "skills.list"
 >;
 
 type Args = Record<string, unknown>;
@@ -183,6 +184,7 @@ export function extraCommands(
 			ok: true,
 			projects: saveProject({ worktree: args.worktree, name: args.name, color: args.color }),
 		}),
+		"skills.list": (args) => skillsCommand(args),
 		// The one apply path: the same reconcile a settings save calls, then a fresh count.
 		// No restart, no window, no second configuration loader.
 		"config.reload": async () => {

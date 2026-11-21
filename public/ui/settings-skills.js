@@ -1,0 +1,90 @@
+// Extensions: discovered skills. The backend's `skills.list` is the only source —
+// the one discover() walker behind it sweeps the roots; this pane only draws them.
+let styles = false;
+function linkStyles() {
+	if (styles || !globalThis.document?.head) return;
+	styles = true;
+	const style = globalThis.document.createElement("style");
+	style.textContent = `
+.skills-pane .skills-count { margin: 0 0 4px; font-size: calc(10px * var(--scale)); letter-spacing: .12em; text-transform: uppercase; color: var(--text-faint); }
+.skills-list { display: grid; gap: 8px; margin-top: 4px; }
+.skills-rows { display: grid; gap: 8px; }
+.skills-row { display: grid; gap: 2px; padding: 8px 12px; background: var(--bg-layer); border: 1px solid var(--line); border-radius: var(--radius, 4px); }
+.skills-name { font: calc(12px * var(--scale))/1.5 var(--mono); color: var(--text-base); }
+.skills-description { margin: 0; font-size: calc(11px * var(--scale)); color: var(--text-muted); }
+.skills-root { font: calc(11px * var(--scale))/1.5 var(--mono); color: var(--text-faint); overflow-wrap: anywhere; }
+.skills-note { margin: 0; min-height: calc(16px * var(--scale)); font-size: calc(11px * var(--scale)); line-height: 1.5; color: var(--text-muted); }
+`;
+	globalThis.document.head.appendChild(style);
+}
+
+export const EMPTY_SKILLS = "No skills found in .perch/skills, ~/.agents/skills or ~/.claude/skills";
+
+export function mountSkills(root, ctx) {
+	linkStyles();
+	const box = document.createElement("section");
+	box.className = "field skills-pane";
+	box.id = "section-skills";
+	const title = document.createElement("h3");
+	title.className = "label";
+	title.textContent = "Extensions";
+	const count = document.createElement("p");
+	count.className = "skills-count";
+	count.textContent = "SKILLS";
+	const list = document.createElement("div");
+	list.className = "skills-list";
+	// One polite live region for the section: its text changes, it is never created per error.
+	const note = document.createElement("p");
+	note.className = "field-hint skills-note";
+	note.setAttribute("aria-live", "polite");
+	const rows = document.createElement("div");
+	rows.className = "skills-rows";
+	list.append(note, rows);
+	box.append(title, count, list);
+	root.append(box);
+
+	function draw(skills) {
+		count.textContent = `SKILLS ${skills.length}`;
+		note.textContent = skills.length === 0 ? EMPTY_SKILLS : "";
+		const drawn = [];
+		for (const skill of skills) {
+			const row = document.createElement("div");
+			row.className = "skills-row";
+			const name = document.createElement("span");
+			name.className = "skills-name";
+			name.textContent = skill.name;
+			const description = document.createElement("p");
+			description.className = "skills-description";
+			description.textContent = typeof skill.description === "string" ? skill.description : "";
+			const path = document.createElement("span");
+			path.className = "skills-root";
+			path.textContent = skill.root;
+			row.append(name, description, path);
+			drawn.push(row);
+		}
+		rows.replaceChildren(...drawn);
+	}
+
+	let loaded = false;
+	function load() {
+		if (loaded) return Promise.resolve(undefined);
+		loaded = true;
+		if (typeof ctx.invoke !== "function") return Promise.resolve(undefined);
+		return Promise.resolve(
+			ctx.invoke("skills.list", {}, {
+				quiet: true,
+				onFailure: (sentence) => {
+					count.textContent = "SKILLS";
+					note.textContent = sentence; // the section's own line, never a transcript note
+					rows.replaceChildren();
+				},
+			}),
+		).then((answer) => {
+			if (answer?.ok && Array.isArray(answer.skills)) draw(answer.skills);
+		});
+	}
+	// Panes here refresh from the state bus; the first tick loads the list once.
+	if (typeof ctx.subscribe === "function") ctx.subscribe(() => void load());
+
+	return { element: box, count, note, rows, load };
+}

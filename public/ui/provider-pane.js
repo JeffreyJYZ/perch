@@ -1,10 +1,6 @@
-// Provider connection controls: base URL presets, a saved-settings check, and a
-// write-only API key. Split from settings.js to respect the 200-line cap.
-const PRESETS = [
-	{ label: "OpenRouter", url: "https://openrouter.ai/api/v1" },
-	{ label: "OpenAI", url: "https://api.openai.com/v1" },
-	{ label: "Local", url: "http://127.0.0.1:11434/v1" },
-];
+// Provider connection controls: a catalogue row, base URL, a saved-settings check,
+// and a write-only API key. Split from settings.js to respect the 200-line cap.
+import { PROVIDER_CATALOG, presetUrl } from "./provider-catalog.js";
 
 export function mountProvider(ctx, onClear) {
 	const element = document.createElement("div");
@@ -23,15 +19,21 @@ export function mountProvider(ctx, onClear) {
 	presets.className = "field-presets";
 	presets.setAttribute("role", "group");
 	presets.setAttribute("aria-label", "Base URL presets");
-	for (const preset of PRESETS) {
+	for (const preset of PROVIDER_CATALOG) {
 		const chip = document.createElement("button");
 		chip.type = "button";
 		chip.className = "preset-chip";
 		chip.textContent = preset.label;
 		chip.setAttribute("aria-label", `${preset.label} base URL`);
-		// A chip fills the field; only Save settings persists it.
+		// A chip only fills the field; only Save settings persists it. The key is
+		// never touched here, and Custom just focuses the field, changing nothing.
 		chip.addEventListener("click", () => {
-			base.value = preset.url;
+			const url = presetUrl(preset.label);
+			if (url === null) {
+				base.focus();
+				return;
+			}
+			base.value = url;
 		});
 		presets.append(chip);
 	}
@@ -110,7 +112,8 @@ export function mountProvider(ctx, onClear) {
 	}
 	check.addEventListener("click", () => void runCheck());
 
-	element.append(baseLabel, base, presets, baseHint, checkRow, keyLabel, key, clearKey, keyState);
+	// The catalogue row sits above the base URL field it fills.
+	element.append(presets, baseLabel, base, baseHint, checkRow, keyLabel, key, clearKey, keyState);
 
 	return {
 		element,

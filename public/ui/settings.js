@@ -1,5 +1,6 @@
 // Settings. The API key is write-only: show only whether one is stored, never its value.
 import { mount as mountMcp } from "./mcp-pane.js";
+import { mountSkills } from "./settings-skills.js";
 import { mount as mountKeybinds } from "./keybinds-pane.js";
 import { apply as applyTheme, DEFAULT_FONT, fontRefusal, FONT_MAX, FONT_MIN, setLocale } from "./theme.js";
 import { mountModels, NO_LIST } from "./settings-models.js";
@@ -79,6 +80,7 @@ export function mount(root, ctx) {
 	const about = mountAbout(ctx);
 	form.append(provider.element, models.element, worktrees.element, locale.element, notifications.element, themeWrap, server.wrap, fontWrap, permissions.element, webSearch.element, keys.element, note, save);
 	mountMcp(form, ctx);
+	mountSkills(form, ctx);
 	form.append(about.element); // About stays the last section in the pane.
 	root.append(form);
 

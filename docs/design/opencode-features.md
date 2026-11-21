@@ -176,7 +176,7 @@ or missing row.
 | Timeline search | `search.js`, literal find, `mod+f`, previous/next match | present | — |
 | Quote and comment | Quote inserts the `> ` block, then an optional comment lands after a blank line; Enter submits, Escape keeps the quote alone | present | `public/ui/quote-comment.js` |
 | Jump to latest | `transcript.js` Jump to latest button | present | — |
-| Turn diffs | Review rows and `/diff` show changed files and diffs; no comments or side pane | partial | `public/ui/transcript-diff.js` |
+| Turn diffs | Review rows, `/diff` and the side pane all show changed files through one diff renderer | present | `public/ui/review-pane.js` |
 | Background activity chips | Chips above the composer read the panels' drawn heads (`1 job`, `2 scheduled`); a chip toggles the dock | present | `public/ui/activity-chips.js` |
 | Usage limit tray | `meter.js` shows tokens and cost, no limit warning or free-model offer | partial | `public/ui/meter.js` |
 | Quota dialogs | No allowance or quota dialog | missing | `public/ui/settings.js` |
@@ -189,7 +189,7 @@ or missing row.
 | Model selection | Favorites and last three chosen above the full model.list; star toggles without selecting | present | `public/ui/model-picker.js` |
 | Model variant cycle | No variant handling | missing | `public/ui/composer.js` |
 | Agent cycle | No agent list or cycle command | missing | `src/protocol/commands.ts` |
-| Connect provider | `provider-pane.js` sets base URL and API key, keychain-backed on macOS; no provider catalog | partial | `public/ui/settings.js` |
+| Connect provider | Base URL with an OpenRouter/OpenAI/Ollama/LM Studio/Custom catalogue, write-only key, Check | present | `public/ui/provider-pane.js` |
 | View usage | `meter.js` shows last-turn and session totals, not allowance or Console budgets | missing | `public/ui/meter.js` |
 | Voice call | blocked — crust 0.2.5 microphone is bundle-only and this app has no capture UI yet | blocked | `public/ui/voice.js` |
 | New session draft | Native folder picker then immediate session; no branch, MCP or workspace choice | partial | `public/ui/sidebar.js` |
@@ -206,12 +206,12 @@ or missing row.
 | Worktrees | Settings lists worktrees with session counts, Switch through `session.move` and Reveal; no filter, delete or default environment | partial | `public/ui/settings-worktrees.js` |
 | Providers and accounts | One base URL, one write-only key, no account switch | partial | `public/ui/settings.js` |
 | Models settings | Per-model enable list (`enabledModels: string[] | null`, null = all); a disabled id stays reachable by typing it | present | `public/ui/settings-models.js` |
-| Extensions | MCP pane only, no plugins or skills | partial | `public/ui/mcp-pane.js` |
+| Extensions | MCP pane plus a Skills section listing discovered skills and roots; no plugin host | partial | `public/ui/settings-skills.js` |
 | Servers | One loopback-server boolean, no switcher or web-search preference | partial | `public/ui/server-field.js` |
 | Experimental | No experiment flags | missing | `public/ui/settings.js` |
 | Timeline detail | Font size only | partial | `public/ui/settings.js` |
 | About | `about-pane.js` section in Settings shows name, version, app id, crust version, model, data dir and log path from `about.get`, with copy buttons; no contributors, license or notices | partial | `public/ui/about-pane.js` |
-| Review pane | `transcript-diff.js` review rows inside the transcript; no side pane or comments | partial | `public/ui/transcript-diff.js` |
+| Review pane | 240px side pane with changed files and expandable diffs from the transcript renderer; no comments or repo creation | partial | `public/ui/review-pane.js` |
 | File tree pane | Files rail tab browses and opens files; row actions Reveal in Finder, Copy path and Download copy through the save panel | present | `public/ui/file-tree.js` |
 | Browser pane | Native surface inside the window: allowlisted origins, bounds follow the host rect, URL and Go | present | `public/ui/browser-pane.js` |
 | Terminal pane | A real pty dock: control-byte parser, Enter writes CR, debounced resize, dock sits above the composer | present | `public/ui/terminal.js` |
@@ -244,8 +244,8 @@ or missing row.
 
 ## Counts
 
-- present: 65
-- partial: 27
+- present: 67
+- partial: 25
 - missing: 9
 - blocked: 5
 - total: 106

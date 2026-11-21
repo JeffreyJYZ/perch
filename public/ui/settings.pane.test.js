@@ -77,7 +77,7 @@ const flush = () => Bun.sleep(0);
 test("a preset chip fills Base URL without saving or checking", () => {
 	const h = harness();
 	try {
-		for (const label of ["OpenRouter base URL", "OpenAI base URL", "Local base URL"]) {
+		for (const label of ["OpenRouter base URL", "OpenAI base URL", "Ollama base URL", "LM Studio base URL"]) {
 			expect(h.byAria(label)).not.toBeNull();
 		}
 		h.byAria("OpenRouter base URL").fire("click");
