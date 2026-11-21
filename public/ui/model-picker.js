@@ -1,52 +1,54 @@
 // Model picker. The list is always the backend's own `model.list` answer, fetched
-// on open; nothing is hardcoded here. A refusal is drawn in this dialog by the
-// same quiet path every other panel uses, verbatim — never reworded to "no models".
+// on open; nothing is hardcoded here. Favorites and recents are short lists saved
+// through settings.save; they render above the full list, which is never hidden.
 
 export const EMPTY_LINE = "The provider lists no models for this key.";
+export const FAVORITE_LABEL = "Favorites";
+export const RECENT_LABEL = "Recent";
+export const RECENT_CAP = 3;
+
+function el(tag, cls, text) {
+	const node = document.createElement(tag);
+	if (cls) node.className = cls;
+	if (text !== undefined) node.textContent = text;
+	return node;
+}
 
 export function mount(host, ctx) {
-	const dialog = document.createElement("div");
-	dialog.className = "pick-dialog";
+	const dialog = el("div", "pick-dialog");
 	dialog.setAttribute("role", "dialog");
 	dialog.setAttribute("aria-modal", "true");
 	dialog.setAttribute("aria-label", "Choose a model");
-
-	const input = document.createElement("input");
+	const input = el("input", "pick-input");
 	input.type = "search";
-	input.className = "pick-input";
 	input.placeholder = "Filter provider/model ids";
 	input.setAttribute("role", "combobox");
 	input.setAttribute("aria-label", "Filter models");
 	input.setAttribute("aria-autocomplete", "list");
 	input.setAttribute("aria-expanded", "false");
-
-	const list = document.createElement("div");
-	list.className = "pick-list";
+	const list = el("div", "pick-list");
 	list.id = "model-list";
 	list.setAttribute("role", "listbox");
 	list.setAttribute("aria-label", "Available models");
 	input.setAttribute("aria-controls", list.id);
-
-	const note = document.createElement("p");
-	note.className = "pick-note";
+	const note = el("p", "pick-note");
 	note.setAttribute("role", "status");
 	note.hidden = true;
-
 	dialog.append(input, list, note);
 	host.append(dialog);
 	host.hidden = true;
 
-	let entries = [];
-	let shown = [];
-	let rowEls = [];
-	let selected = 0;
+	let entries = [], shown = [], favorites = [], recents = [];
+	let rowEls = [], entryOf = [], selected = 0, loaded = false;
 
 	function say(sentence) {
 		note.textContent = sentence ?? "";
 		note.hidden = !sentence;
 		note.className = sentence ? "pick-note pick-error" : "pick-note";
 	}
-
+	function ids(value) {
+		return Array.isArray(value) ? [...new Set(value.filter((id) => typeof id === "string" && id))] : [];
+	}
 	function mark() {
 		rowEls.forEach((row, index) => {
 			const on = index === selected;
@@ -55,53 +57,64 @@ export function mount(host, ctx) {
 		});
 		input.setAttribute("aria-activedescendant", rowEls[selected]?.id ?? "");
 	}
-
+	function row(entry, nodes) {
+		const on = favorites.includes(entry.id);
+		// Glyph plus aria-pressed: favorite state is never carried by colour alone.
+		const star = el("button", "pick-star", on ? "★" : "☆");
+		star.type = "button";
+		star.setAttribute("aria-pressed", String(on));
+		star.setAttribute("aria-label", `${on ? "Unstar" : "Star"} ${entry.id}`);
+		star.addEventListener("click", (event) => {
+			event.stopPropagation?.();
+			toggleFavorite(entry.id);
+		});
+		const node = el("div", "pick-row pick-model");
+		node.id = `model-row-${rowEls.length}`;
+		node.setAttribute("role", "option");
+		node.setAttribute("aria-selected", "false");
+		node.append(star, el("span", "", entry.id));
+		if (entry.current) node.append(el("span", "pick-current-label", "current"));
+		node.addEventListener("click", () => {
+			selected = rowEls.indexOf(node);
+			mark();
+			save();
+		});
+		rowEls.push(node);
+		entryOf.push(entry);
+		nodes.push(node);
+	}
+	function section(label, wanted, nodes) {
+		const here = wanted.filter((id) => shown.some((entry) => entry.id === id));
+		if (!here.length) return;
+		nodes.push(el("div", "pick-section-label", label));
+		for (const id of here) {
+			const entry = entries.find((candidate) => candidate.id === id);
+			if (entry) row(entry, nodes);
+		}
+	}
 	function draw() {
 		const query = input.value.toLowerCase();
 		shown = entries.filter((entry) => entry.id.toLowerCase().includes(query));
 		selected = 0;
 		rowEls = [];
+		entryOf = [];
 		const nodes = [];
-		if (!entries.length) {
-			const empty = document.createElement("div");
-			empty.className = "pick-note";
-			empty.textContent = EMPTY_LINE;
-			nodes.push(empty);
-		}
-		shown.forEach((entry, index) => {
-			const row = document.createElement("div");
-			row.className = "pick-row pick-model";
-			row.id = `model-row-${index}`;
-			row.setAttribute("role", "option");
-			row.setAttribute("aria-selected", "false");
-			const id = document.createElement("span");
-			id.textContent = entry.id;
-			row.append(id);
-			if (entry.current) {
-				const current = document.createElement("span");
-				current.className = "pick-current-label";
-				current.textContent = "current";
-				row.append(current);
-			}
-			row.addEventListener("click", () => {
-				selected = index;
-				mark();
-				save();
-			});
-			rowEls.push(row);
-			nodes.push(row);
-		});
+		if (!entries.length) nodes.push(el("div", "pick-note", EMPTY_LINE));
+		section(FAVORITE_LABEL, favorites, nodes);
+		section(RECENT_LABEL, recents.filter((id) => !favorites.includes(id)), nodes);
+		for (const entry of shown) row(entry, nodes);
 		list.replaceChildren(...nodes);
 		mark();
 	}
-
 	async function load() {
 		say("");
-		const models = await ctx.invoke(
-			"model.list",
-			{},
-			{ quiet: true, onFailure: (sentence) => say(sentence) },
-		);
+		if (!loaded) {
+			const settings = ctx.state.get("settings") ?? {};
+			favorites = ids(settings.favoriteModels);
+			recents = ids(settings.recentModels).slice(0, RECENT_CAP);
+			loaded = true;
+		}
+		const models = await ctx.invoke("model.list", {}, { quiet: true, onFailure: (s) => say(s) });
 		if (models === undefined) return; // the refusal is already drawn above
 		entries = Array.isArray(models)
 			? models
@@ -110,7 +123,6 @@ export function mount(host, ctx) {
 			: [];
 		draw();
 	}
-
 	function close() {
 		if (host.hidden) return;
 		host.hidden = true;
@@ -118,21 +130,26 @@ export function mount(host, ctx) {
 		input.value = "";
 		document.getElementById("prompt")?.focus?.();
 	}
-
-	function save() {
-		const id = shown[selected]?.id;
-		if (!id) return;
-		close();
-		void ctx.command("settings.save", { model: id });
+	function toggleFavorite(id) {
+		favorites = favorites.includes(id) ? favorites.filter((old) => old !== id) : [...favorites, id];
+		void ctx.command("settings.save", { favoriteModels: favorites });
+		draw();
 	}
-
+	function save() {
+		const id = entryOf[selected]?.id;
+		if (!id) return;
+		recents = [id, ...recents.filter((old) => old !== id)].slice(0, RECENT_CAP);
+		close();
+		void ctx.command("settings.save", { model: id, recentModels: recents });
+	}
 	input.addEventListener("input", draw);
 	input.addEventListener("keydown", (event) => {
 		if (event.key === "ArrowDown" || event.key === "ArrowUp") {
 			event.preventDefault?.();
-			if (shown.length) {
+			if (rowEls.length) {
+				// Traverse every rendered option: favorites, recents, then the full list.
 				const step = event.key === "ArrowDown" ? 1 : -1;
-				selected = (selected + step + shown.length) % shown.length;
+				selected = (selected + step + rowEls.length) % rowEls.length;
 				mark();
 			}
 		} else if (event.key === "Enter") {
@@ -146,7 +163,6 @@ export function mount(host, ctx) {
 			input.focus?.();
 		}
 	});
-
 	function open() {
 		input.value = "";
 		host.hidden = false;
@@ -154,6 +170,5 @@ export function mount(host, ctx) {
 		input.focus?.();
 		void load();
 	}
-
 	return { open, close, isOpen: () => !host.hidden, rows: () => rowEls.slice(), input };
 }

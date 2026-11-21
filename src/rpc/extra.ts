@@ -30,6 +30,7 @@ import { importSession } from "../store/import.ts";
 import { readMeta } from "../store/session-files.ts";
 import * as unread from "../store/unread.ts";
 import * as goal from "../store/goal.ts";
+import { list as listProjects, save as saveProject } from "../store/projects.ts";
 
 /** Command names whose handlers live in this module or in allHandlers, not the inline literal. */
 export type DelegatedCommands = Exclude<
@@ -57,6 +58,7 @@ export type DelegatedCommands = Exclude<
 	| "worktree.recent"
 	| "worktree.branch"
 	| "worktree.checkout" | "server.status" | "server.token"
+	| "projects.list" | "projects.save"
 >;
 
 type Args = Record<string, unknown>;
@@ -189,6 +191,11 @@ export function extraCommands(
 		// The side question never emits an item or appends to the log; ask() owns the one call.
 		ask: (args) => ask({ id: text(args, "id"), text: text(args, "text"), wire }),
 		"about.get": () => aboutInfo(),
+		"projects.list": () => ({ ok: true, projects: listProjects() }),
+		"projects.save": (args) => ({
+			ok: true,
+			projects: saveProject({ worktree: args.worktree, name: args.name, color: args.color }),
+		}),
 		// The one apply path: the same reconcile a settings save calls, then a fresh count.
 		// No restart, no window, no second configuration loader.
 		"config.reload": async () => {

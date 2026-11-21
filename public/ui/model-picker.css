@@ -12,3 +12,24 @@
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 }
+
+.pick-section-label {
+	padding: 6px 12px 2px;
+	color: var(--text-faint);
+	font: calc(10px * var(--scale)) var(--ui);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.pick-star {
+	padding: 0 2px;
+	border: 0;
+	background: none;
+	color: var(--text-muted);
+	font: calc(13px * var(--scale)) var(--ui);
+	cursor: pointer;
+}
+
+.pick-star[aria-pressed="true"] {
+	color: var(--accent-text);
+}

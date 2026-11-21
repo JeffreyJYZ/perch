@@ -61,6 +61,11 @@
  *   the bearer token is never part of this answer
  * - `server.token` → `{ ok, token }` — reads the 0600 token file; refuses `the server is not
  *   running` when absent. Call it only when Reveal is pressed.
+ * - `projects.list` → `{ ok, projects: { [worktree]: { name?, color? } } }` — the saved rail names
+ *   and dot tokens; a missing or corrupt file reads as an empty map
+ * - `projects.save {worktree,name?,color?}` → `{ ok, projects }` — the worktree must be one the
+ *   session list knows, else `projects.save needs a known worktree`; an empty name clears the saved
+ *   name back to the folder basename, and a colour is one of blue, green or amber
  */
 export const COMMANDS = [
 	"session.list",
@@ -104,6 +109,8 @@ export const COMMANDS = [
 	"todo.list",
 	"server.status",
 	"server.token",
+	"projects.list",
+	"projects.save",
 ] as const;
 
 /** The name the page passes to `window.crust.invoke`. */

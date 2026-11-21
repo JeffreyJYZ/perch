@@ -1,72 +1,7 @@
 import { expect, test } from "bun:test";
-import { make, find, textOf } from "./test-dom.js";
-import { mount as mountModelPicker, EMPTY_LINE } from "./model-picker.js";
-
-globalThis.__PERCH_NO_BOOT__ = true;
-const { invoke } = await import("./app.js");
-globalThis.__PERCH_NO_BOOT__ = false;
-
-async function harness(models, settings = { model: "z-ai/glm" }) {
-	const savedDocument = globalThis.document;
-	const savedWindow = globalThis.window;
-	let doc;
-	const node = (tag) => {
-		const n = make(tag);
-		n.focus = () => {
-			doc.activeElement = n;
-		};
-		return n;
-	};
-	const prompt = node("textarea");
-	doc = {
-		documentElement: node("html"),
-		activeElement: null,
-		createElement: node,
-		getElementById: (id) => (id === "prompt" ? prompt : null),
-	};
-	globalThis.document = doc;
-	const wire = [];
-	globalThis.window = {
-		crust: {
-			invoke: async (name, command, _args) => {
-				if (typeof command === "string") throw new Error(`app.${command}`);
-				wire.push([name, command ?? {}]);
-				if (name === "model.list") {
-					if (models instanceof Error) throw models;
-					return models;
-				}
-				return undefined;
-			},
-		},
-	};
-	const commands = [];
-	const ctx = {
-		invoke,
-		state: { get: (key) => (key === "settings" ? settings : undefined) },
-		command: (name, payload) => {
-			commands.push([name, payload]);
-			return Promise.resolve();
-		},
-	};
-	const host = node("div");
-	const picker = mountModelPicker(host, ctx);
-	return {
-		doc,
-		host,
-		picker,
-		prompt,
-		wire,
-		commands,
-		open: async () => {
-			picker.open();
-			await Bun.sleep(0);
-		},
-		restore() {
-			globalThis.document = savedDocument;
-			globalThis.window = savedWindow;
-		},
-	};
-}
+import { find, textOf } from "./test-dom.js";
+import { EMPTY_LINE } from "./model-picker.js";
+import { harness } from "./model-picker.harness.js";
 
 test("the list comes from the backend's own model.list answer, never a hardcoded one", async () => {
 	const h = await harness([{ id: "acme/only", name: "Only" }]);
@@ -93,7 +28,7 @@ test("the current model is marked and Enter saves the chosen id exactly once", a
 		h.picker.input.fire("keydown", { key: "ArrowDown" });
 		expect(h.picker.rows()[1].getAttribute("aria-selected")).toBe("true");
 		h.picker.input.fire("keydown", { key: "Enter" });
-		expect(h.commands).toEqual([["settings.save", { model: "openai/gpt" }]]);
+		expect(h.commands).toEqual([["settings.save", { model: "openai/gpt", recentModels: ["openai/gpt"] }]]);
 		expect(h.picker.isOpen()).toBe(false);
 		expect(h.doc.activeElement).toBe(h.prompt);
 	} finally {

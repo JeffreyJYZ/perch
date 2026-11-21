@@ -186,7 +186,7 @@ or missing row.
 | Mode toggle | No shell mode | missing | `public/ui/composer.js` |
 | Queue and steer | `queue-strip.js` lists and removes queued prompts; running sends use `delivery: "queue"`; no reorder, undo or steer control | partial | `public/ui/composer.js` |
 | Todos pill | `todo-pill.js` shows `2/5 todos` above the input with a read-only popover of status glyphs, read from `todo.list` on idle and session open | present | — |
-| Model selection | `model-picker.js` filters `model.list` and marks the current model; settings select also works; no favorites or recent | partial | `public/ui/model-picker.js` |
+| Model selection | Favorites and last three chosen above the full model.list; star toggles without selecting | present | `public/ui/model-picker.js` |
 | Model variant cycle | No variant handling | missing | `public/ui/composer.js` |
 | Agent cycle | No agent list or cycle command | missing | `src/protocol/commands.ts` |
 | Connect provider | `provider-pane.js` sets base URL and API key, keychain-backed on macOS; no provider catalog | partial | `public/ui/settings.js` |
@@ -202,7 +202,7 @@ or missing row.
 | Appearance | Dark and light theme plus font size; no tabs layout or reduce motion | partial | `public/ui/settings.js` |
 | Notifications and sounds | Banner and control notes; turn-done OS notification only while the window is hidden; no sounds or per-event alerts | partial | `public/ui/notify-ui.js` |
 | Keyboard shortcuts | 19 bindable actions in text fields with conflict refusals and fixed Enter; no record, unbind button, reset or six groups | partial | `public/ui/keybinds-pane.js` |
-| Projects | `sidebar-groups.js` folds sessions into collapsible worktree groups with folder names and counts; no project records, icon, color or settings pane | partial | `public/ui/sidebar-groups.js` |
+| Projects | projects.json holds a name and one of three colour dots per worktree; clearing restores the basename | present | `public/ui/project-rename.js` |
 | Worktrees | `session.move` and `worktree.pick`, no list | partial | `public/ui/settings.js` |
 | Providers and accounts | One base URL, one write-only key, no account switch | partial | `public/ui/settings.js` |
 | Models settings | Dropdown of `model.list`, no enable or disable | partial | `public/ui/settings.js` |
@@ -216,7 +216,7 @@ or missing row.
 | Browser pane | blocked — no nested webview in crust | blocked | `public/ui/browser.js` |
 | Terminal pane | blocked — no persistent pty without an FFI or dependency; `jobs.js` only lists, outputs and kills backend jobs | blocked | `public/ui/terminal.js` |
 | Context pane | `meter.js` popover shows last-turn tokens and cost plus `session.stats`; no system prompt or raw messages | partial | `public/ui/meter.js` |
-| Session details | `session-menu.js` export, stats, move, Copy ID; no branch, worktree or sign-in controls | partial | `public/ui/session-menu.js` |
+| Session details | Details dialog: id, worktree, branch, model, stats totals, first/last, copy buttons | present | `public/ui/session-details.js` |
 | Sources pane | SOURCES rail tab lists paths touched by the active session's tools and opens them in the Files viewer | present | — |
 | Side question | `/ask <question>` calls the `ask` handler and draws `$ ` plus the answer as a note | present | — |
 | Goal | `goal-line.js` edits and clears a goal stored in session meta and sent as a system line; no pause or resume control | partial | `public/ui/goal-line.js` |
@@ -244,8 +244,8 @@ or missing row.
 
 ## Counts
 
-- present: 44
-- partial: 45
+- present: 47
+- partial: 42
 - missing: 9
 - blocked: 8
 - total: 106
@@ -260,7 +260,7 @@ counted by a reference row is left out, even where this app's version is richer.
 - Server token file — `server.json` in the app data dir holds the bearer token and bound port at mode 0600 so a local client can find the server, and is removed when the server stops; `src/server/token.ts`.
 - Transcript content copy — Copy buttons on each message, fenced code block and tool card copy that item's text to the clipboard; `public/ui/transcript-actions.js`.
 
-reference rows 106 · present + partial 92 · extras 4
+reference rows 106 · present + partial 95 · extras 4
 
 
 ## Not planned, with the evidence

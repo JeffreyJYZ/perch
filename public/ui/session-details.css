@@ -1,0 +1,88 @@
+/* Session details dialog: dark-first native <dialog>. Top layer, Esc dismissal
+   and focus return to the Details button are the browser's, not a handler. */
+
+dialog.session-details-dialog {
+	width: min(520px, calc(100vw - 32px));
+	max-block-size: calc(80vh * var(--scale, 1));
+	overflow: auto;
+	padding: 0;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background: var(--bg-layer);
+	color: var(--text-base);
+	font: inherit;
+	box-shadow: 0 12px 40px rgb(0 0 0 / 45%);
+}
+dialog.session-details-dialog:modal {
+	overscroll-behavior: contain;
+}
+dialog.session-details-dialog::backdrop {
+	overflow: hidden;
+	overscroll-behavior: contain;
+	background: rgb(0 0 0 / 45%);
+}
+dialog.session-details-dialog[open] {
+	display: grid;
+}
+
+.session-details-dialog .eyebrow {
+	margin: 0;
+	padding: calc(12px * var(--scale, 1)) calc(14px * var(--scale, 1));
+	border-block-end: 1px solid var(--line);
+}
+
+.session-details-row {
+	display: grid;
+	grid-template-columns: 76px minmax(0, 1fr) auto;
+	gap: 0 calc(8px * var(--scale, 1));
+	align-items: baseline;
+	padding: calc(5px * var(--scale, 1)) calc(14px * var(--scale, 1));
+}
+.session-details-row:nth-of-type(odd) {
+	background: var(--bg-hover);
+}
+.session-details-label {
+	color: var(--text-muted);
+	font-size: calc(11px * var(--scale, 1));
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+.session-details-value {
+	overflow-wrap: anywhere;
+	font: calc(12px * var(--scale, 1)) var(--mono);
+}
+.session-details-copy,
+.session-details-close {
+	border: 1px solid var(--line);
+	border-radius: 5px;
+	background: transparent;
+	color: var(--text-muted);
+	font: inherit;
+	font-size: calc(11px * var(--scale, 1));
+	cursor: pointer;
+}
+.session-details-copy:hover,
+.session-details-close:hover {
+	border-color: var(--accent);
+	color: var(--text-base);
+}
+.session-details-close {
+	justify-self: end;
+	margin: calc(6px * var(--scale, 1)) calc(14px * var(--scale, 1)) calc(12px * var(--scale, 1));
+	padding: calc(4px * var(--scale, 1)) calc(12px * var(--scale, 1));
+}
+.session-details-line {
+	margin: 0;
+	padding: calc(6px * var(--scale, 1)) calc(14px * var(--scale, 1));
+	border-block-start: 1px solid var(--line);
+	font: calc(12px * var(--scale, 1)) var(--mono);
+}
+.session-details-error {
+	margin: 0;
+	padding: calc(8px * var(--scale, 1)) calc(14px * var(--scale, 1));
+	color: var(--error);
+	font-size: calc(12px * var(--scale, 1));
+}
+.session-details-error:empty {
+	display: none;
+}

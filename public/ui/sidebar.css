@@ -2,6 +2,7 @@
 /* Split by responsibility; index.html links only this file, so the siblings
    are pulled in here. Groups and session controls each keep their own file. */
 @import url("./sidebar-groups.css");
+@import url("./project-groups.css");
 @import url("./sidebar-menu.css");
 @import url("./sidebar-view.css");
 @import url("./session-peek.css");

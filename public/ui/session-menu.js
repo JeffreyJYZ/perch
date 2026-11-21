@@ -1,8 +1,11 @@
-// Session-scoped controls: export, stats, branch, move and copy. Mounted into the
+// Session-scoped controls: export, details, branch, move and copy. Mounted into the
 // main header beside the session title, never into the rail. Calls go via ctx.invoke.
 
 import { copyText } from "./session-copy.js";
 import { mountBranch } from "./session-branch.js";
+import { formatStats, mountDetails } from "./session-details.js";
+
+export { formatStats };
 
 const NO_SESSION = "No active session";
 const COPY_LABEL = "Copy ID", COPIED_LABEL = "Copied", COPIED_MS = 2000;
@@ -10,15 +13,6 @@ const COPY_LABEL = "Copy ID", COPIED_LABEL = "Copied", COPIED_MS = 2000;
 function msg(e) {
 	if (e == null) return "request failed";
 	return typeof e === "string" ? e : e.message || String(e);
-}
-
-/** One stats line: `1 turns · write×1, grep×1 · 1 failed · 150 in / 20 out`. */
-export function formatStats(s) {
-	if (!s) return "";
-	const names = Object.entries(s.toolCalls ?? {})
-		.map(([name, n]) => `${name}×${n}`)
-		.join(", ");
-	return `${s.turns} turns · ${names || "no calls"} · ${s.failedCalls} failed · ${s.tokensIn} in / ${s.tokensOut} out`;
 }
 
 function button(label, cls, title) {
@@ -40,7 +34,7 @@ export function mount(root, ctx) {
 	row.className = "session-menu-row";
 	const markdown = button("Export MD", "session-export", "Export this session as Markdown");
 	const json = button("Export JSON", "session-export session-export-json", "Export this session as JSON");
-	const statsBtn = button("Stats", "session-stats", "Show tool calls, failures and token counts");
+	const detailsBtn = button("Details", "session-stats session-details", "Show title, id, worktree, branch, model and stats");
 	const move = button("Move", "session-move", "Move this session's worktree directory");
 	const copyId = button("Copy ID", "session-copy-id", "Copy this session's ID");
 	const path = document.createElement("input");
@@ -48,7 +42,7 @@ export function mount(root, ctx) {
 	path.className = "session-move-path";
 	path.setAttribute("aria-label", "Worktree directory");
 	path.hidden = true;
-	row.append(markdown, json, statsBtn, move, copyId, path);
+	row.append(markdown, json, detailsBtn, move, copyId, path);
 
 	const note = document.createElement("p");
 	note.className = "session-menu-note control-note";
@@ -59,8 +53,9 @@ export function mount(root, ctx) {
 	const active = () => ctx.state?.get("activeId");
 	const worktreeOf = () =>
 		(ctx.state?.get("sessions") ?? []).find((s) => s.id === active())?.worktree ?? "";
-	const buttons = [markdown, json, statsBtn, move, copyId];
+	const buttons = [markdown, json, detailsBtn, move, copyId];
 	mountBranch(row, ctx, note, buttons, active, copyId);
+	mountDetails(detailsBtn, ctx, row);
 	let lastActive = active();
 	let armed = false;
 	let copyTimer = null;
@@ -98,7 +93,6 @@ export function mount(root, ctx) {
 	json.addEventListener("click", () =>
 		run("session.export", { format: "json" }, (a) => `Exported ${a.path}`),
 	);
-	statsBtn.addEventListener("click", () => run("session.stats", {}, formatStats));
 
 	copyId.addEventListener("click", () => {
 		const id = active();

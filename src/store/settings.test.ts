@@ -162,3 +162,18 @@ test("a hand-edited out-of-range size is clamped on read", () => {
 	expect(read().fontSize).toBe(FONT_MAX);
 	expect(notes[0]).toContain(`drawn at ${FONT_MAX}`);
 });
+
+test("recentModels cap at three, newest first, with no repeats or non-strings", () => {
+	save({ model: "m1", recentModels: ["a", "b", "c", "a", 7] });
+	expect(read().recentModels).toEqual(["a", "b", "c"]);
+	expect(save({ model: "m2", recentModels: ["c", "a", "d"] }).recentModels).toEqual(["c", "a", "d"]);
+	expect(save({ model: "m3" }).recentModels).toEqual(["c", "a", "d"]);
+});
+
+test("favoriteModels survive an unrelated save and clear to an empty list", () => {
+	save({ favoriteModels: ["a", "a", "b", 7] });
+	expect(read().favoriteModels).toEqual(["a", "b"]);
+	expect(save({ theme: "light" }).favoriteModels).toEqual(["a", "b"]);
+	expect(save({ favoriteModels: [] }).favoriteModels).toEqual([]);
+	expect("favoriteModels" in JSON.parse(readFileSync(settingsPath(), "utf8"))).toBe(false);
+});

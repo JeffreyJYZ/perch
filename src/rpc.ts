@@ -146,6 +146,9 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 			// Present means apply ("" clears through the store); absent leaves the saved endpoint alone.
 			if ("searchEndpoint" in args) patch.searchEndpoint = args.searchEndpoint;
 			if ("sessionView" in args) patch.sessionView = args.sessionView; // presence means apply
+			// The picker sends both lists explicitly; presence, not truthiness, means apply.
+			if ("recentModels" in args) patch.recentModels = args.recentModels;
+			if ("favoriteModels" in args) patch.favoriteModels = args.favoriteModels;
 			// Absent leaves the stored key alone; "" clears it. Truthiness dropped Clear key.
 			if (typeof args.apiKey === "string") patch.apiKey = args.apiKey;
 			// Validate first: a bad entry must not disturb the stored server list.

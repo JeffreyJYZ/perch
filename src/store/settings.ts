@@ -1,14 +1,24 @@
 // settings.json holds baseUrl, model, theme, (when set) fontSize, the keybind table and
 // `server`. The key never lands in the file or an event; `keyStored` comes from the keychain.
 // Chords are parsed and written by the one grammar in keymap.js, shared with the page.
+// Field normalizers live in settings-fields.ts; this file owns read/save and persistence.
 
 import { readFileSync } from "node:fs";
 import { resolveTable } from "../../public/ui/keymap.js";
 import { type ApprovalPermissions, normalizePermissions } from "../agent/loop/approvals.ts";
-import { checkHttpUrl } from "../agent/tools/web/http.ts";
 import type { SessionView, Settings } from "../protocol.ts";
 import { KEYCHAIN_ACCOUNT, KEYCHAIN_SERVICE, keychain, keyStored } from "./keychain.ts";
 import { fileExists, settingsPath, writeJsonAtomic } from "./paths.ts";
+import {
+	fontSizeOf,
+	modelIds,
+	RECENT_MODELS_MAX,
+	searchEndpointOf,
+	sessionViewOf,
+} from "./settings-fields.ts";
+
+// index.ts re-exports this module; keep the old import paths working after the split.
+export { FONT_MAX, FONT_MIN, RECENT_MODELS_MAX, SESSION_VIEWS, modelIds } from "./settings-fields.ts";
 
 export interface KeybindsView {
 	/** The chord each action answers to after saved bindings are applied. */
@@ -26,6 +36,10 @@ type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & {
 	searchEndpoint?: string;
 	/** Written only when non-default; absent means the all view. */
 	sessionView?: SessionView;
+	/** Last three chosen model ids, newest first. Written only when non-empty. */
+	recentModels?: string[];
+	/** Starred model ids. Written only when non-empty. */
+	favoriteModels?: string[];
 };
 /** The page sees fontSize only when set; `server` and `permissions` are always present, off by default. */
 export type SettingsWithFont = Settings & {
@@ -35,16 +49,11 @@ export type SettingsWithFont = Settings & {
 	permissions: ApprovalPermissions;
 	/** Empty means "use the built-in default"; the search tool reads this on every call. */
 	searchEndpoint: string;
+	/** Newest first, capped at RECENT_MODELS_MAX. Empty means nothing chosen yet. */
+	recentModels: string[];
+	/** Starred model ids, in the order they were starred. */
+	favoriteModels: string[];
 };
-
-export const FONT_MIN = 10;
-export const FONT_MAX = 20;
-export const SESSION_VIEWS: readonly SessionView[] = ["all", "recent", "unread"];
-
-/** Never persist an unknown view: a hand-edited file returns to all. */
-function sessionViewOf(value: unknown): SessionView {
-	return SESSION_VIEWS.includes(value as SessionView) ? (value as SessionView) : "all";
-}
 
 export const DEFAULT_SETTINGS: Stored = {
 	baseUrl: "https://openrouter.ai/api/v1",
@@ -69,6 +78,10 @@ export interface SavePatch {
 	searchEndpoint?: unknown;
 	/** Present means apply; an unknown value falls back to the all view. */
 	sessionView?: unknown;
+	/** Present means apply; non-string entries and repeats are dropped, capped at three. */
+	recentModels?: unknown;
+	/** Present means apply; non-string entries and repeats are dropped. */
+	favoriteModels?: unknown;
 }
 
 let noteFn: (text: string) => void = (text) => console.warn(`  settings  ${text}`);
@@ -95,37 +108,9 @@ export function savedSearchEndpoint(): string {
 	return typeof value === "string" ? value : "";
 }
 
-/** Refuse a bad value before anything is written; "" or absent clears the key. */
-function searchEndpointOf(value: unknown): string | undefined {
-	if (value === undefined || value === null || value === "") return undefined;
-	if (typeof value !== "string" || !checkHttpUrl(value, "searchEndpoint").ok) {
-		throw new Error("searchEndpoint must be an http(s) URL");
-	}
-	return value;
-}
-
-/** Default when empty, clamped with a note when out of range, never a failed save. */
-function fontSizeOf(value: unknown): number | undefined {
-	if (value === undefined || value === null || value === "") return undefined;
-	let size: number;
-	if (typeof value === "number") size = value;
-	else if (typeof value === "string" && value.trim() !== "") size = Number(value);
-	else {
-		noteFn(`Font size ${JSON.stringify(value)} is not a number; using the default.`);
-		return undefined;
-	}
-	if (!Number.isFinite(size)) {
-		noteFn(`Font size ${JSON.stringify(value)} is not a number; using the default.`);
-		return undefined;
-	}
-	const drawn = Math.min(FONT_MAX, Math.max(FONT_MIN, size));
-	if (drawn !== size) noteFn(`Font size ${size} outside ${FONT_MIN}–${FONT_MAX}; drawn at ${drawn}.`);
-	return drawn;
-}
-
 export function read(): SettingsWithFont {
 	const stored = readStored();
-	const fontSize = fontSizeOf(stored.fontSize);
+	const fontSize = fontSizeOf(stored.fontSize, noteFn);
 	const table = resolveTable(stored.keybinds);
 	const permissions = normalizePermissions(stored.permissions);
 	for (const note of permissions.notes) noteFn(note);
@@ -137,6 +122,8 @@ export function read(): SettingsWithFont {
 		searchEndpoint: typeof stored.searchEndpoint === "string" ? stored.searchEndpoint : "",
 		server: stored.server === true,
 		sessionView: sessionViewOf(stored.sessionView),
+		recentModels: modelIds(stored.recentModels, RECENT_MODELS_MAX),
+		favoriteModels: modelIds(stored.favoriteModels),
 		...(fontSize === undefined ? {} : { fontSize }),
 		keybinds: { chords: table.chords, refusals: table.refusals },
 		permissions: permissions.permissions,
@@ -146,11 +133,18 @@ export function read(): SettingsWithFont {
 export function save(patch: SavePatch): SettingsWithFont {
 	const current = read();
 	const stored = readStored();
-	const fontSize = "fontSize" in patch ? fontSizeOf(patch.fontSize) : current.fontSize;
+	const fontSize = "fontSize" in patch ? fontSizeOf(patch.fontSize, noteFn) : current.fontSize;
 	const server = "server" in patch ? patch.server === true : current.server;
 	const searchEndpoint =
 		"searchEndpoint" in patch ? searchEndpointOf(patch.searchEndpoint) : current.searchEndpoint || undefined;
 	const sessionView = "sessionView" in patch ? sessionViewOf(patch.sessionView) : current.sessionView;
+	// Both model lists are owned here: carry the stored value forward unless the patch replaces it.
+	const recentModels =
+		"recentModels" in patch
+			? modelIds(patch.recentModels, RECENT_MODELS_MAX)
+			: modelIds(stored.recentModels, RECENT_MODELS_MAX);
+	const favoriteModels =
+		"favoriteModels" in patch ? modelIds(patch.favoriteModels) : modelIds(stored.favoriteModels);
 	const normalized = normalizePermissions(
 		"permissions" in patch ? patch.permissions : stored.permissions,
 	);
@@ -178,6 +172,8 @@ export function save(patch: SavePatch): SettingsWithFont {
 		...(server ? { server } : {}),
 		...(searchEndpoint ? { searchEndpoint } : {}),
 		...(sessionView === "all" ? {} : { sessionView }),
+		...(recentModels.length ? { recentModels } : {}),
+		...(favoriteModels.length ? { favoriteModels } : {}),
 		...(fontSize === undefined ? {} : { fontSize }),
 		...(keybinds && Object.keys(keybinds).length > 0 ? { keybinds } : {}),
 		...(plainPermissions ? {} : { permissions }),
