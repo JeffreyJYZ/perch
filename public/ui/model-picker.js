@@ -122,7 +122,10 @@ export function mount(host, ctx) {
 		// Re-read on every open: a settings save can narrow the list during this session.
 		const current = ctx.state.get("settings") ?? {};
 		enabled = Array.isArray(current.enabledModels) ? current.enabledModels : null;
-		const models = await ctx.invoke("model.list", {}, { quiet: true, onFailure: (s) => say(s) });
+		const models = await ctx.invoke("model.list", {}, {
+			quiet: true,
+			onFailure: (s) => { say(s); ctx.settingsNote?.(s); },
+		});
 		if (models === undefined) return; // the refusal is already drawn above
 		entries = Array.isArray(models)
 			? models

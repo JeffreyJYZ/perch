@@ -18,18 +18,19 @@ import { mountWebSearch } from "./web-search-field.js";
 import { mountAppearanceMotion } from "./settings-appearance-motion.js";
 import { mountRailAppearance } from "./settings-appearance.js";
 import { applyType, mountSettingsType } from "./settings-type.js";
+import { createKeyGuard } from "./settings-key-guard.js";
 
 function msg(e) {
 	if (e == null) return "request failed";
 	return typeof e === "string" ? e : e.message || String(e);
 }
-
 export function mount(root, ctx) {
 	const form = document.createElement("form");
 	form.className = "settings";
 
-	const provider = mountProvider(ctx, () => act({ apiKey: "" }, "Settings: clear key failed"));
-	const models = mountModels(ctx);
+	const guard = createKeyGuard(ctx);
+	const provider = mountProvider(guard.providerCtx, () => act({ apiKey: "" }, "Settings: clear key failed"));
+	const models = mountModels(guard.modelsCtx);
 	const worktrees = mountWorktrees(ctx);
 	const locale = mountLocale();
 	const shell = mountShell();
@@ -40,7 +41,6 @@ export function mount(root, ctx) {
 	const type = mountSettingsType();
 	// One Appearance section: the rail group owns the heading, motion rides inside it.
 	appearance.element.append(motion.element);
-
 	const themeWrap = document.createElement("div");
 	themeWrap.className = "field";
 	const themeLabel = document.createElement("label");
@@ -95,10 +95,12 @@ export function mount(root, ctx) {
 	mountSkills(form, ctx);
 	form.append(about.element); // About stays the last section in the pane.
 	root.append(form);
+	guard.attach(form, note);
 
 	function render() {
 		const s = ctx.state.settings;
 		if (!s) return;
+		guard.render(s);
 		provider.render(s);
 		models.render(s);
 		worktrees.render();

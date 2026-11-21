@@ -59,6 +59,7 @@ export async function harness(models, settings = { model: "z-ai/glm" }) {
 		prompt,
 		wire,
 		commands,
+		ctx,
 		open: async () => {
 			picker.open();
 			await Bun.sleep(0);

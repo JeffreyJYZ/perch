@@ -49,6 +49,19 @@ test("a refused call draws the backend sentence verbatim, never 'no models'", as
 	}
 });
 
+test("a refusal is also handed to the settings pane line", async () => {
+	const h = await harness(new Error("provider key is not set"));
+	try {
+		const pane = [];
+		h.ctx.settingsNote = (text) => pane.push(text);
+		await h.open();
+		expect(pane).toEqual(["model.list refused: provider key is not set"]);
+		expect(textOf(find(h.host, "pick-error"))).toBe(pane[0]);
+	} finally {
+		h.restore();
+	}
+});
+
 test("an empty answer draws exactly the one empty-list line", async () => {
 	const h = await harness([]);
 	try {
