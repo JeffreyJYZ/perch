@@ -22,6 +22,13 @@
 	overscroll-behavior: contain;
 	position: relative;
 }
+/* Raised background: the transcript column becomes a hairline card on the deep
+   layer. Canvas keeps the flat look above, with no background or border. */
+.transcript.transcript-panel {
+	background: var(--bg-deep);
+	border: 1px solid var(--line);
+	padding: 16px;
+}
 .tr-item,
 .tr-empty {
 	margin: 0 0 calc(var(--density-gap, 8px) * 2);

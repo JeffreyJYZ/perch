@@ -6,6 +6,7 @@
 @import url("./sidebar-menu.css");
 @import url("./sidebar-view.css");
 @import url("./session-peek.css");
+@import url("./projects-view.css");
 
 .sidebar {
 	display: flex;
@@ -186,3 +187,7 @@
 	border-radius: var(--radius, 4px);
 	padding: 3px 6px;
 }
+
+/* Four view chips wrap inside the 176px rail; wrapping costs height, not width,
+   so the row never overlaps the main column. Overrides sidebar-view.css. */
+.session-view { flex-wrap: wrap; row-gap: 4px; }

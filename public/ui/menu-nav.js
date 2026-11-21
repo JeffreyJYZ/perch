@@ -82,6 +82,7 @@ export function createMenuNav({
 		"review.toggle": () => review().toggle(),
 		"edit.cut": () => editRun("cut"),
 		"edit.copy": () => editRun("copy"),
+		"edit.delete": () => editRun("delete"),
 		"edit.paste": () => editRun("paste"),
 		"edit.selectAll": () => editRun("selectAll"),
 		// The App → Reload configuration row parks the palette's own effect: one note, the count,

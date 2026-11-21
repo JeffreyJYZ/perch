@@ -41,6 +41,7 @@ test("menu tree has the eight top-level bars and the expected leaf labels", () =
     "Cut",
     "Copy",
     "Paste",
+    "Delete",
     "Select All",
     "Undo",
     "Redo",

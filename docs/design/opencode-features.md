@@ -145,7 +145,7 @@ or missing row.
 | Previous/next unread session | nextUnread mod+shift+] and previousUnread mod+shift+[ , wrapping, skip read | present | `public/ui/keys.js` |
 | Recently closed tabs | `tab.reopen` on `mod+shift+t`, stack in `sessionStorage`; no hold-key menu | present | — |
 | Sidebar toggle | `toggleRail` on `mod+b` sets `data-sidebar`, and `keys.css` hides the rail | present | — |
-| Sidebar view | Three rail tabs (Sessions, Files, SOURCES); no Recent, projects or customize | partial | `public/ui/sidebar.js` |
+| Sidebar view | Sessions/Files/Sources tabs, All/Recent/Unread chips plus a Projects chip, project groups; no tab customisation | partial | `public/ui/sidebar.js` |
 | Sidebar peek | Hover shows a read-only tooltip with the last assistant line | present | `public/ui/session-peek.js` |
 | Back and forward | `mod+alt+left`/`mod+alt+right` walk a 20-entry in-memory session history recorded by `openSession`; no Go menu | present | — |
 | Home toggle | mod+shift+h deselects to home and reopens the remembered session | present | `public/ui/home-toggle.js` |
@@ -209,7 +209,7 @@ or missing row.
 | Extensions | MCP pane plus a Skills section listing discovered skills and roots; no plugin host | partial | `public/ui/settings-skills.js` |
 | Servers | One loopback-server boolean, no switcher or web-search preference | partial | `public/ui/server-field.js` |
 | Experimental | No experiment flags | missing | `public/ui/settings.js` |
-| Timeline detail | Width Narrow/Standard/Wide and Density Comfortable/Compact applied live; no background placement or advanced rules | partial | `public/ui/settings-timeline.js` |
+| Timeline detail | Width presets plus a 32-72rem custom value, Canvas/Raised background, Comfortable/Compact density, applied live | present | `public/ui/settings-timeline.js` |
 | About | `about-pane.js` section in Settings shows name, version, app id, crust version, model, data dir and log path from `about.get`, with copy buttons; no contributors, license or notices | partial | `public/ui/about-pane.js` |
 | Review pane | 240px side pane with changed files and expandable diffs from the transcript renderer; no comments or repo creation | partial | `public/ui/review-pane.js` |
 | File tree pane | Files rail tab browses and opens files; row actions Reveal in Finder, Copy path and Download copy through the save panel | present | `public/ui/file-tree.js` |
@@ -228,7 +228,7 @@ or missing row.
 | WSL servers | blocked — no WSL surface in crust/platform scope | blocked | `public/ui/server-field.js` |
 | App menu | About perch, Reload configuration, Open logs folder, Quit; no restart, hide or CLI install because crust exposes none | partial | `src/menu-tree.ts` |
 | File menu | File menu carries New Session Cmd+N, Open Session…, Close Tab Cmd+W and Close Window | present | `src/menu-tree.ts` |
-| Edit menu | Undo, Redo, Cut, Copy, Paste, Select All over the focused editable or transcript selection; no Delete row | partial | `src/menu-tree.ts` |
+| Edit menu | Undo, Redo, Cut, Copy, Paste, Delete and Select All over the focused editable or transcript selection | present | `src/menu-tree.ts` |
 | View menu | Settings, Search, zoom in/out/reset and Toggle Fullscreen; no sidebar toggle, reload, dev tools or terminal | partial | `src/menu-tree.ts` |
 | Go menu | Back, Forward, Next/Previous Session, Next/Previous Unread; no accelerator, the rebindable chord is the one keyboard route | present | `src/menu-tree.ts` |
 | Window menu | Minimize, Zoom and Close Window rows through the ui-state channel | present | `src/menu-tree.ts` |
@@ -244,8 +244,8 @@ or missing row.
 
 ## Counts
 
-- present: 69
-- partial: 23
+- present: 71
+- partial: 21
 - missing: 9
 - blocked: 5
 - total: 106

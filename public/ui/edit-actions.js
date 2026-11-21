@@ -1,8 +1,10 @@
-// The four native Edit rows park a page action on the ui-state channel; menu-nav.js hands it here.
-// One implementation for cut/copy/paste/selectAll: the focused editable is the target when there is
-// one, otherwise a live transcript selection. With neither, the action answers nothing — a menu
-// click never invents an empty clipboard string. A browser refusal is one console line, never a
-// transcript note. No bridge call and no DOM at import time, so page-unit tests supply their own.
+// The native Edit rows park page actions on the ui-state channel; menu-nav.js hands them here.
+// One implementation for cut/copy/paste/delete/selectAll: the focused editable is the target when
+// there is one, otherwise a live transcript selection. With neither, the action answers nothing —
+// a menu click never invents an empty clipboard string. Delete is stricter: it needs a real
+// selection, so a collapsed caret does nothing instead of behaving like Backspace. A browser
+// refusal is one console line, never a transcript note. No bridge call and no DOM at import time,
+// so page-unit tests supply their own.
 
 function editableOf(active) {
 	if (!active) return null;
@@ -24,6 +26,23 @@ export function editTarget(doc, active, selection) {
 		return { editable: null, selection: live };
 	}
 	return { editable: null, selection: null };
+}
+
+/**
+ * Delete must never act like Backspace: only a real selection counts. A selected range in an input
+ * or textarea is one; a contenteditable needs a non-collapsed, non-empty live selection.
+ */
+function hasSelection(found, doc, selection) {
+	if (found.selection) return true; // editTarget only returns a non-collapsed, non-empty one
+	const editable = found.editable;
+	if (!editable) return false;
+	if (typeof editable.selectionStart === "number" && typeof editable.selectionEnd === "number") {
+		return editable.selectionEnd > editable.selectionStart;
+	}
+	const live = selection ?? doc?.getSelection?.();
+	return Boolean(
+		live && !live.isCollapsed && !live.collapsed && String(live.toString?.() ?? "").trim(),
+	);
 }
 
 export function createEditActions({
@@ -78,9 +97,17 @@ export function createEditActions({
 		exec("insertText", text);
 	}
 
+	/** Delete removes a selected range; a collapsed caret is a no-op, never a Backspace. */
+	function remove() {
+		const found = target();
+		if (!hasSelection(found, doc, selection)) return;
+		exec("delete");
+	}
+
 	const actions = {
 		cut: () => selected("cut"),
 		copy: () => selected("copy"),
+		delete: () => remove(),
 		selectAll: () => selected("selectAll"),
 		paste,
 	};

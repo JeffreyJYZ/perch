@@ -93,12 +93,14 @@ export function buildMenu(
     accelerator,
     onClick: () => push(action),
   });
-  // Cut/Copy/Paste/Select All are page edits: each row parks an action the page runs against the
-  // focused editable or the transcript selection. Undo/Redo stay backend commands and are kept.
+  // Cut/Copy/Paste/Delete/Select All are page edits: each parks an action the page runs against
+  // the focused editable or the transcript selection. Delete alone needs a real selection.
+  // Undo/Redo stay backend commands and are kept.
   const edit = [
     pageRow("Cut", "edit.cut", "Cmd+X"),
     pageRow("Copy", "edit.copy", "Cmd+C"),
     pageRow("Paste", "edit.paste", "Cmd+V"),
+    pageRow("Delete", "edit.delete"),
     pageRow("Select All", "edit.selectAll", "Cmd+A"),
     leaf("Undo", "edit.undo", "Cmd+Z"),
   ];

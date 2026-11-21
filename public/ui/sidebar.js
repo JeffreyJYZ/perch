@@ -6,6 +6,7 @@ import { emptyLine, emptyMessage, filterByView, mountView, normalizeView } from 
 import { drawGroups } from "./sidebar-groups.js";
 import { mountPeek } from "./session-peek.js";
 import { beginRename } from "./session-rename.js";
+import { mountProjectsView } from "./projects-view.js";
 
 const REFRESH_MS = 2000;
 
@@ -42,6 +43,15 @@ export function mount(root, ctx) {
 	});
 	root.append(tools, filter, views.element, list);
 	const peek = mountPeek(list, ctx);
+
+	// Projects is a chip in this pane, not a fourth rail tab. Skip in test DOMs
+	// with no rail, so the three-segment view tests stay unchanged.
+	const pane = typeof document.getElementById === "function" ? document.getElementById("session-pane") : null;
+	if (pane) mountProjectsView(ctx, {
+		viewFieldset: views.element,
+		sessionList: list,
+		onSelect(w) { filter.value = w; if (filter.dispatchEvent) filter.dispatchEvent(new Event("input")); else filter.fire?.("input"); },
+	});
 
 	let armedId = null; // delete needs a second press
 	let unread = {}; // id → events after the seen cursor

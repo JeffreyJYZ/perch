@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { createMenuNav } from "./menu-nav.js";
 
-const NAMES = ["edit.cut", "edit.copy", "edit.paste", "edit.selectAll"];
+const NAMES = ["edit.cut", "edit.copy", "edit.paste", "edit.delete", "edit.selectAll"];
 
 test("every Edit row reaches one shared edit action runner", () => {
 	const ran = [];
@@ -12,7 +12,7 @@ test("every Edit row reaches one shared edit action runner", () => {
 		editActions: { run: (name) => void ran.push(name) },
 	});
 	for (const name of NAMES) expect(handler(name), `${name} is handled`).toBe(true);
-	expect(ran).toEqual(["cut", "copy", "paste", "selectAll"]);
+	expect(ran).toEqual(["cut", "copy", "paste", "delete", "selectAll"]);
 });
 
 test("menu-nav leaves unknown actions alone", () => {

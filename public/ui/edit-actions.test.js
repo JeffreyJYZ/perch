@@ -1,7 +1,13 @@
 import { expect, test } from "bun:test";
 import { createEditActions, editTarget } from "./edit-actions.js";
 
-function rig({ active = null, selection = null, text = "clipboard text", fail = false } = {}) {
+function rig({
+	active = null,
+	selection = null,
+	text = "clipboard text",
+	fail = false,
+	refuse = false,
+} = {}) {
 	const calls = [];
 	const logs = [];
 	const doc = {
@@ -9,7 +15,7 @@ function rig({ active = null, selection = null, text = "clipboard text", fail = 
 		getSelection: () => selection,
 		execCommand: (command, ...rest) => {
 			calls.push([command, ...rest]);
-			return true;
+			return !refuse;
 		},
 	};
 	const nav = {
@@ -93,6 +99,38 @@ test("a collapsed or empty selection is not a target", () => {
 	const doc = { getSelection: () => null };
 	expect(editTarget(doc, null, { isCollapsed: true, toString: () => "x" }).selection).toBeNull();
 	expect(editTarget(doc, null, { isCollapsed: false, toString: () => "   " }).selection).toBeNull();
+});
+
+test("a selected range in a textarea is deleted with execCommand(\"delete\")", () => {
+	const area = textarea();
+	const { edit, calls } = rig({ active: area });
+	edit.delete();
+	expect(calls).toEqual([["delete"]]);
+});
+
+test("a collapsed caret does nothing at all: calls == [] and no note", () => {
+	const caret = { ...textarea(), selectionStart: 3, selectionEnd: 3 };
+	const { edit, calls, logs } = rig({ active: caret });
+	edit.run("delete");
+	// The assertion the brief asks for: a collapsed caret is never a Backspace.
+	expect(calls).toEqual([]);
+	expect(logs).toEqual([]);
+});
+
+test("a live transcript selection is deleted too", () => {
+	const selection = { isCollapsed: false, toString: () => "selected transcript" };
+	const { edit, calls } = rig({ selection });
+	edit.delete();
+	expect(calls).toEqual([["delete"]]);
+});
+
+test("a refused delete is one console line, never a second write", () => {
+	const area = textarea();
+	const { edit, calls, logs } = rig({ active: area, refuse: true });
+	edit.delete();
+	expect(calls).toEqual([["delete"]]);
+	expect(logs).toHaveLength(1);
+	expect(logs[0]).toContain("edit.delete");
 });
 
 test("an execCommand refusal is one console line, never a second write", () => {

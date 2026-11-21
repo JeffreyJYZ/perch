@@ -13,11 +13,12 @@ function editRows() {
 	return buildMenu(actions(), ["redo"]).find((item) => item.id === "edit")?.submenu ?? [];
 }
 
-test("Edit holds Cut, Copy, Paste and Select All above the kept Undo and Redo", () => {
+test("Edit holds Cut, Copy, Paste, Delete and Select All above the kept Undo and Redo", () => {
 	expect(editRows().map((row) => [row.label, row.id, row.accelerator])).toEqual([
 		["Cut", "edit.cut", "Cmd+X"],
 		["Copy", "edit.copy", "Cmd+C"],
 		["Paste", "edit.paste", "Cmd+V"],
+		["Delete", "edit.delete", undefined],
 		["Select All", "edit.selectAll", "Cmd+A"],
 		["Undo", "edit.undo", "Cmd+Z"],
 		["Redo", "edit.redo", "Cmd+Shift+Z"],
@@ -30,13 +31,14 @@ test("Redo keeps its old gate; the four page rows do not depend on it", () => {
 		"edit.cut",
 		"edit.copy",
 		"edit.paste",
+		"edit.delete",
 		"edit.selectAll",
 		"edit.undo",
 	]);
 });
 
 test("each Edit page row parks exactly its own action; Undo and Redo stay native", async () => {
-	for (const name of ["edit.cut", "edit.copy", "edit.paste", "edit.selectAll"]) {
+	for (const name of ["edit.cut", "edit.copy", "edit.paste", "edit.delete", "edit.selectAll"]) {
 		clear();
 		const row = editRows().find((item) => item.id === name);
 		await row?.onClick?.();

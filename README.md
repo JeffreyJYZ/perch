@@ -31,6 +31,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 - Keep several sessions open in a tab strip; activate a tab by number, close one, reopen the last closed tab, close the others or one side from the `⋯` menu, and reorder by drag or Alt+Shift+Left/Right.
 - See sessions grouped by worktree in the rail when more than one project is present. Each group is a collapsible folder with a session count, and rail search crosses group boundaries.
 - Cycle to the next or previous session, jump to the next one with unread events, or travel back and forward through the sessions you visited.
+- Switch the rail between All, Recent, Unread and Projects; a Projects row filters the session list to that worktree.
 - Search sessions from the rail and see which ones have unread events; unread is cleared when you open a session.
 - Export a session to Markdown or JSON beside its log, import a JSON export into a new session, or copy the active session id from the session menu.
 - Compact the oldest exchanges of a session, undo or redo a git snapshot, and read a session's turns, tool calls, failures and tokens.
@@ -71,7 +72,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 - Set the provider base URL and API key; the key is write-only and stored in the macOS keychain when available. A catalog row fills the URL for OpenRouter, OpenAI, Ollama or LM Studio, and Custom leaves the field to you.
 - Pick a model from the provider's list or type a model id, and switch theme, language, font size, keybindings and tool approvals. The picker keeps a starred list and the last three chosen models above the full list, and Settings can disable individual models.
 - Hear a turn finish with a two-note chime, a failure and a permission card each with a lower tone, all behind their own Notifications toggles; the system notification still fires only while the window is hidden, and a card head reads NEEDS YOU.
-- Set the transcript width (Narrow/Standard/Wide) and density (Comfortable/Compact) in Settings; both apply before Save.
+- Set the transcript width (Narrow/Standard/Wide, or a custom 32-72rem), a Canvas or Raised background, and Comfortable/Compact density in Settings; all apply before Save.
 - Rebind a chord by recording it — Esc cancels, and a conflict names both actions — unbind one so it answers nothing, or reset every row to its default.
 - Edit MCP servers and turn the optional HTTP server on or off. The palette's MCP servers row opens the same pane in a dialog, and Reload configuration re-reads the settings file, reconciles the configured servers once and reports the count; it does not restart the app.
 - Filter the worktree list and star one as the default, which the New session picker then lists first.
@@ -80,7 +81,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 
 ### Desktop
 
-- Use the native menu for app, file, edit, view, go, session, window and help actions; Edit routes Cut, Copy, Paste and Select All to the focused field or the transcript selection. The bar also carries New Session, Close Tab, Back/Forward, session cycling, Zoom In, Zoom Out, Actual Size and Toggle Fullscreen. Menu accelerators never duplicate a keymap chord, so every routing key stays rebindable.
+- Use the native menu for app, file, edit, view, go, session, window and help actions; Edit routes Cut, Copy, Paste, Delete and Select All to the focused field or the transcript selection. The bar also carries New Session, Close Tab, Back/Forward, session cycling, Zoom In, Zoom Out, Actual Size and Toggle Fullscreen. Menu accelerators never duplicate a keymap chord, so every routing key stays rebindable.
 - Open Keyboard Shortcuts or About perch from the Help menu; each scrolls settings to its section.
 - Open the app from a `perch://` deep link; registration happens at build time in the macOS bundle.
 - Get one OS notification when a turn finishes while the window is hidden.
