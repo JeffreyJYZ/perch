@@ -88,19 +88,21 @@ export function buildMenu(
     accelerator,
     onClick: () => push(action),
   });
-  // Cut/Copy/Paste/Delete/Select All are page edits: each parks an action the page runs against
+  // Cut/Copy/Delete/Select All are page edits: each parks an action the page runs against
   // the focused editable or the transcript selection. Delete alone needs a real selection.
-  // Undo/Redo stay backend commands and are kept.
+  // Undo/Redo stay backend commands and are kept. No Edit row claims a standard editing
+  // accelerator: a native menu accelerator swallows the keystroke before WebKit's own
+  // editing command can handle it. Paste is the platform's own Cmd+V, not a page action,
+  // so it has no row and no handler.
   const edit = [
-    pageRow("Cut", "edit.cut", "Cmd+X"),
-    pageRow("Copy", "edit.copy", "Cmd+C"),
-    pageRow("Paste", "edit.paste", "Cmd+V"),
+    pageRow("Cut", "edit.cut"),
+    pageRow("Copy", "edit.copy"),
     pageRow("Delete", "edit.delete"),
-    pageRow("Select All", "edit.selectAll", "Cmd+A"),
-    leaf("Undo", "edit.undo", "Cmd+Z"),
+    pageRow("Select All", "edit.selectAll"),
+    leaf("Undo", "edit.undo"),
   ];
   // The row only exists once the redo command lands; COMMANDS is that single source of truth.
-  if (commands.includes("redo")) edit.push(leaf("Redo", "edit.redo", "Cmd+Shift+Z"));
+  if (commands.includes("redo")) edit.push(leaf("Redo", "edit.redo"));
   return [
     {
       label: "App",

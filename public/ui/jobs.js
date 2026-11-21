@@ -29,22 +29,28 @@ function row(job, kill) {
 }
 
 /**
- * Hide or show the jobs and schedule hosts as one unit. Only the hosts' `hidden`
- * flag changes, so each panel keeps its child nodes, order and refresh state;
- * nothing is persisted. Used by the mod+j chord.
+ * The one dock state is the hosts' `hidden` flag: closed hides both hosts, open
+ * shows both. Each panel keeps its own rows and order because only the hosts are
+ * touched; the counts come from the heads the refresh still draws. The mod+j chord
+ * and the activity chip both come through here. `controls.dockOpen` mirrors the
+ * state for callers that keep the object, but is never read back.
  */
 export function toggleDock(controls) {
-  const doc = globalThis.document;
-  const jobs = controls?.jobsHost ?? doc?.getElementById?.("jobs-host");
-  const schedule = controls?.scheduleHost ?? doc?.getElementById?.("schedule-host");
-  if (!jobs && !schedule) return false;
-  const hide = !(jobs?.hidden || schedule?.hidden);
-  if (jobs) jobs.hidden = hide;
-  if (schedule) schedule.hidden = hide;
-  return hide;
+	const doc = globalThis.document;
+	const jobs = controls?.jobsHost ?? doc?.getElementById?.("jobs-host");
+	const schedule = controls?.scheduleHost ?? doc?.getElementById?.("schedule-host");
+	if (!jobs && !schedule) return false;
+	const hide = !(jobs?.hidden || schedule?.hidden);
+	if (jobs) jobs.hidden = hide;
+	if (schedule) schedule.hidden = hide;
+	if (controls) controls.dockOpen = !hide;
+	return hide;
 }
 
 export function mount(root, ctx) {
+	// The dock starts closed. Refresh still draws rows and the head into the hidden
+	// host, so the chip reports the count without opening the detail view.
+	if (root) root.hidden = true;
 	const el = document.createElement("section");
 	el.className = "jobs-panel";
 	el.setAttribute("aria-label", "Background jobs");

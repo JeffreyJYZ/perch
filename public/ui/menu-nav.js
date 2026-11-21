@@ -75,7 +75,8 @@ export function createMenuNav({
 	let reviewPane = null;
 	const review = () => (reviewPane ??= createReviewPane({ ctx, doc: globalThis.document }));
 	// The Edit rows park page actions. One lazy editor reads the live DOM when a row is chosen,
-	// so a refusal never turns into a transcript note and no second clipboard path exists.
+	// so a refusal never turns into a transcript note. Paste has no row: Cmd+V belongs to
+	// WebKit's own editing command, and a native accelerator would swallow the keystroke.
 	let edit = editActions ?? null;
 	const editRun = (name) => (edit ??= createEditActions()).run(name);
 	const handlers = {
@@ -84,7 +85,6 @@ export function createMenuNav({
 		"edit.cut": () => editRun("cut"),
 		"edit.copy": () => editRun("copy"),
 		"edit.delete": () => editRun("delete"),
-		"edit.paste": () => editRun("paste"),
 		"edit.selectAll": () => editRun("selectAll"),
 		// The App → Reload configuration row parks the palette's own effect: one note, the count,
 		// and the backend's sentence verbatim on refusal. No second note implementation here.

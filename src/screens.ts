@@ -96,3 +96,19 @@ export function parkCapture(
 	if (!path || builtBundleMarker(execPath)) return;
 	timers.setTimeout(() => enqueue("capture", { path }), delay);
 }
+
+/**
+ * Park one prompt after the session has opened, so a real turn can stream while the window is
+ * behind another app. Dev-only, same bundle guard; the page's own `prompt.send` action is the
+ * one the composer uses, so this starts nothing a person could not.
+ */
+export function parkPrompt(
+	text: string | undefined,
+	enqueue: (action: string, args?: Record<string, unknown>) => unknown = push,
+	delay = 2500,
+	timers: { setTimeout: typeof setTimeout } = globalThis,
+	execPath: string = process.execPath,
+): void {
+	if (!text || builtBundleMarker(execPath)) return;
+	timers.setTimeout(() => enqueue("prompt.send", { text }), delay);
+}

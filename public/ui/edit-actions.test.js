@@ -1,13 +1,7 @@
 import { expect, test } from "bun:test";
 import { createEditActions, editTarget } from "./edit-actions.js";
 
-function rig({
-	active = null,
-	selection = null,
-	text = "clipboard text",
-	fail = false,
-	refuse = false,
-} = {}) {
+function rig({ active = null, selection = null, refuse = false } = {}) {
 	const calls = [];
 	const logs = [];
 	const doc = {
@@ -18,15 +12,7 @@ function rig({
 			return !refuse;
 		},
 	};
-	const nav = {
-		clipboard: {
-			readText: async () => {
-				if (fail) throw new Error("denied");
-				return text;
-			},
-		},
-	};
-	const edit = createEditActions({ doc, nav, log: (line) => logs.push(line) });
+	const edit = createEditActions({ doc, log: (line) => logs.push(line) });
 	return { edit, calls, logs };
 }
 
@@ -47,23 +33,6 @@ test("selectAll with nothing focused does nothing", () => {
 	// The assertion the brief asks for: no editable, no selection, no command and no note.
 	expect(calls).toEqual([]);
 	expect(logs).toEqual([]);
-});
-
-test("paste inserts clipboard text through execCommand(\"insertText\")", async () => {
-	const area = textarea();
-	const { edit, calls } = rig({ active: area, text: "pasted" });
-	await edit.paste();
-	expect(calls).toEqual([["insertText", false, "pasted"]]);
-	expect(area.value).toBe("hello");
-});
-
-test("a rejected clipboard read logs one line and leaves the value unchanged", async () => {
-	const area = textarea();
-	const { edit, calls, logs } = rig({ active: area, fail: true });
-	await edit.paste();
-	expect(logs).toHaveLength(1);
-	expect(area.value).toBe("hello");
-	expect(calls).toEqual([]);
 });
 
 test("a live transcript selection is the fallback target for copy", () => {

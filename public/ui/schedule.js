@@ -33,6 +33,9 @@ function row(entry, cancel) {
 }
 
 export function mount(root, ctx) {
+	// Closed until the chip or mod+j opens the dock; refresh still fills the hidden
+	// host so the scheduled chip keeps counting.
+	if (root) root.hidden = true;
 	const el = document.createElement("section");
 	el.className = "jobs-panel schedule-panel";
 	el.setAttribute("aria-label", "Scheduled prompts");
