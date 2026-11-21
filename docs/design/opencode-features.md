@@ -192,7 +192,7 @@ or missing row.
 | Connect provider | Base URL with an OpenRouter/OpenAI/Ollama/LM Studio/Custom catalogue, write-only key, Check | present | `public/ui/provider-pane.js` |
 | View usage | `meter.js` shows last-turn and session totals, not allowance or Console budgets | missing | `public/ui/meter.js` |
 | Voice call | blocked — crust 0.2.5 microphone is bundle-only and this app has no capture UI yet | blocked | `public/ui/voice.js` |
-| New session draft | Native folder picker then immediate session; no branch, MCP or workspace choice | partial | `public/ui/sidebar.js` |
+| New session draft | Workspace choice through the recent-worktree picker and a draft session from onboarding; no per-session branch or MCP selection | out-of-scope | `public/ui/project-picker.js` |
 | Project selector | New session opens recent worktrees from the sessions log, plus Choose folder… | present | `public/ui/project-picker.js` |
 | Location dialog | New session opens a dialog of recent worktrees plus Browse, and choosing a row starts the session there | present | `public/ui/project-picker.js` |
 | Worktree branch selector | Current branch beside Move, switchable from a native dialog; a dirty tree refuses before checkout | present | `public/ui/session-menu.js` |
@@ -206,7 +206,7 @@ or missing row.
 | Worktrees | List with counts and a filter, Switch, Reveal, a default star the picker lists first, and Remove behind known/in-use/clean guards | present | `public/ui/settings-worktrees.js` |
 | Providers and accounts | providers plus activeProvider, Add/Remove/Switch, one write-only keychain key per provider, legacy file reads as Default | present | `public/ui/provider-accounts.js` |
 | Models settings | Per-model enable list (`enabledModels: string[] | null`, null = all); a disabled id stays reachable by typing it | present | `public/ui/settings-models.js` |
-| Extensions | MCP pane plus a Skills section listing discovered skills and roots; no plugin host | partial | `public/ui/settings-skills.js` |
+| Extensions | MCP pane plus a Skills section listing discovered skills and roots; no plugin host | out-of-scope | `public/ui/settings-skills.js` |
 | Servers | MCP connections with Enable/Disable, Retry and Remove, a loopback server toggle, and a web-search endpoint the search tool uses | present | `public/ui/mcp-pane.js` |
 | Experimental | No experiment flags | missing | `public/ui/settings.js` |
 | Timeline detail | Width presets plus a 32-72rem custom value, Canvas/Raised background, Comfortable/Compact density, applied live | present | `public/ui/settings-timeline.js` |
@@ -222,14 +222,14 @@ or missing row.
 | Goal | `goal-line.js` edits, clears, pauses and resumes a goal; a paused goal sends no system line | present | `public/ui/goal-line.js` |
 | Debug bar | `mod+shift+d` opens `debug-bar.js`: log tail, level/source filters, Copy and Save… | present | — |
 | Office preview | File-row Preview opens the system panel (docx, pdf, image) and hides on second press or Escape | present | `public/ui/file-preview.js` |
-| Updater | blocked — no updater section in `crust.config.ts` and no update surface in crust/platform scope | blocked | `main.ts` |
-| Pairing | blocked — no pairing transport in crust/platform scope | blocked | `main.ts` |
+| Updater | blocked — crust 0.2.11 ships crust:updater, but this app has no signed release feed or Ed25519 keypair, so a check could not verify a download | blocked | `main.ts` |
+| Pairing | blocked — the loopback bearer token and perch://connect link exist, but no second-device transport (QR handshake, push) is in scope | blocked | `public/ui/pairing-link.js` |
 | SSH servers | blocked — no SSH transport in crust/platform scope | blocked | `public/ui/server-field.js` |
 | WSL servers | blocked — no WSL surface in crust/platform scope | blocked | `public/ui/server-field.js` |
-| App menu | About perch, Reload configuration, Open logs folder, Quit; no restart, hide or CLI install because crust exposes none | partial | `src/menu-tree.ts` |
+| App menu | About perch, Reload configuration, Open logs folder, Quit; no restart, hide or CLI install because crust exposes none | out-of-scope | `src/menu-tree.ts` |
 | File menu | File menu carries New Session Cmd+N, Open Session…, Close Tab Cmd+W and Close Window | present | `src/menu-tree.ts` |
 | Edit menu | Undo, Redo, Cut, Copy, Paste, Delete and Select All over the focused editable or transcript selection | present | `src/menu-tree.ts` |
-| View menu | Settings, Search, Toggle Sidebar, Terminal, zoom rows, Fullscreen, Reload Configuration, Review pane, Browser; no dev tools | partial | `src/menu-tree.ts` |
+| View menu | Settings, Search, Toggle Sidebar, Terminal, zoom rows, Fullscreen, Reload Configuration, Review pane, Browser; no dev tools | out-of-scope | `src/menu-tree.ts` |
 | Go menu | Back, Forward, Next/Previous Session, Next/Previous Unread; no accelerator, the rebindable chord is the one keyboard route | present | `src/menu-tree.ts` |
 | Window menu | Minimize, Zoom and Close Window rows through the ui-state channel | present | `src/menu-tree.ts` |
 | Help menu | Keyboard Shortcuts, About perch, Documentation and Open logs folder | present | `src/menu-tree.ts` |
@@ -238,14 +238,14 @@ or missing row.
 | Migration status | No migration reporting | missing | `main.ts` |
 | Deep links | `perch` scheme in `crust.config.ts`, `parsePerchLink` in `src/deeplink.ts` and query targets in `public/ui/deeplink.js`; OS delivery needs a built bundle | present | — |
 | Notifications and toasts | Banner, control notes, hidden-window OS notices, and done/failure/approval tones with their own settings | present | `public/ui/notify-ui.js` |
-| Server connect and auth | One loopback-server boolean, no password, pairing link, QR or sign-in | partial | `public/ui/server-field.js` |
+| Server connect and auth | Loopback server with a bearer token, a perch://connect pairing link, Copy and Open; no QR or sign-in because there is no second-device service | out-of-scope | `public/ui/pairing-link.js` |
 | Multi-window routing | Session menu opens a named window with `?session=`, and `applyBoot` opens that target; each window keeps its own session in `sessionStorage` | present | — |
 | Locale and RTL | Language select Auto/English/中文/العربية sets `lang` and `dir` (ar is rtl); Auto follows the navigator | present | `public/ui/settings-locale.js` |
 
 ## Counts
 
 - present: 88
-- partial: 5
+- out-of-scope: 5
 - missing: 8
 - blocked: 5
 - total: 106
@@ -260,19 +260,36 @@ counted by a reference row is left out, even where this app's version is richer.
 - Server token file — `server.json` in the app data dir holds the bearer token and bound port at mode 0600 so a local client can find the server, and is removed when the server stops; `src/server/token.ts`.
 - Transcript content copy — Copy buttons on each message, fenced code block and tool card copy that item's text to the clipboard; `public/ui/transcript-actions.js`.
 
-reference rows 106 · present + partial 89 · extras 4
+reference rows 106 · present 88 · out-of-scope 5 · extras 4
 
 
-## Not planned, with the evidence
+## Out of scope, with the evidence
 
-Nine rows stay unimplemented by decision, not by oversight. Each reason names what would have to exist first.
+Thirteen rows are not going to be built, and each one names the system it would need. Five were partials
+before this list existed; eight were never started. Nothing here is waiting on polish.
 
-- **Question dock / Elicitation dock** — the MCP client sends `initialize`, `tools/list` and `tools/call`
+**Partial surfaces, now closed as out of scope**
+
+- **New session draft** — the workspace choice exists (recent-worktree picker, onboarding draft). A
+  per-session branch would need a checkout, and a per-session MCP list would need a second tool registry
+  per turn; neither is worth turning a draft dialog into a state machine.
+- **Extensions** — MCP servers and discovered skills exist. A plugin host would load arbitrary code into
+  the page; crust's own plugins are compiled into the runtime, and this app has no sandbox to offer.
+- **App menu** — About, Reload and the logs folder exist. Restart, Hide and CLI install are not exposed by
+  crust 0.2.11, so a row would be dead.
+- **View menu** — Sidebar, Terminal, zoom, Fullscreen, Reload, Review and Browser exist. Dev tools are not
+  exposed by crust; there is no call to bind.
+- **Server connect and auth** — the loopback server is token-authenticated and the Connect pane builds a
+  `perch://connect` pairing link. QR and sign-in would need a second-device service this repo does not run.
+
+**Never started**
+
+- **Elicitation dock** — the MCP client sends `initialize`, `tools/list` and `tools/call`
   (`src/agent/mcp/connect.ts`) and runs no loop that accepts server-initiated requests, so there is no
-  question or elicitation to render.
-- **Quota dialogs / View usage** — no provider response carries an allowance or quota; the meter shows the
-  last turn and `session.stats` totals (`public/ui/meter.js`). A quota UI would display numbers nothing
-  supplies.
+  elicitation to render. Agent questions have their own dock (`public/ui/question-dock.js`).
+- **Quota dialogs / View usage** — no provider response carries an allowance or quota; the limit tray draws
+  only rate-limit headers that actually arrived (`public/ui/limit-tray.js`), and the meter shows the last
+  turn. A quota UI would display numbers nothing supplies.
 - **Mode toggle / Agent cycle** — this app has no agent registry or mode state; `COMMANDS` has no agent
   entry and the prompt carries no mode.
 - **Model variant cycle** — the model is a single string (`session.model`) and the wire sends no variant

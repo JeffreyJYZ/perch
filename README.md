@@ -140,10 +140,19 @@ The visual preview harness is `scripts/preview.ts` with `scripts/preview-stub.js
 
 ## Limits
 
-- No terminal pane: there is no persistent pty without an FFI or extra dependency.
-- No browser pane: the app cannot host a nested webview.
-- No office preview: there are no document renderers.
-- The turn-done notification fires only when the window is hidden; a foreground turn is silent.
-- `crust dev` denies microphone access; capture is only granted in a built macOS bundle, and this app has no capture UI.
+- The agent has no plugin host. MCP servers and discovered skills are the extension points; loading arbitrary page code is not offered.
+- The native menus carry what crust exposes. Restart, Hide, CLI install and dev tools have no crust call, so no row is drawn for them.
+- The updater is not enabled: crust ships `crust:updater`, but this app has no signed release feed or Ed25519 keypair, so a check could not verify a download.
+- The loopback server is token-authenticated and the Connect pane builds a `perch://connect` link. There is no QR handshake or sign-in because no second-device service exists here.
 - The loopback HTTP server is off by default. Enable it with `server: true` in `settings.json` or `PERCH_SERVER=1`.
+- SSH and WSL servers are out of scope; a session's tools run in its worktree on this machine.
+- Voice capture is not offered: crust's microphone is bundle-only and this app has no capture UI.
+- A new session chooses a workspace, not a branch or a per-session MCP list; those would need a checkout or a per-turn tool registry.
+- There is no experiment-flag system and no prior store to migrate, so Experimental and Migration status have nothing to show.
+- Provider allowances are whatever rate-limit headers actually arrive; the limit tray never invents a quota.
+- The turn-done notification fires only when the window is hidden; sounds are separate and always available.
 - The app is macOS-first. Keychain, folder picker and deep-link registration are macOS-only, and a build on another platform produces a flat binary without signing or an `.app`.
+
+The full 106-row comparison against the reference, with verdicts and reasons, is in
+`docs/design/opencode-features.md`; the visual language it follows is in
+`docs/design/ai-client-oss-reference.md`.
