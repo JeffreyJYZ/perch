@@ -4,6 +4,8 @@
 
 const STYLE_ID = "digest-dialog-styles";
 export const DIALOG_ID = "digest-dialog";
+export const ZERO_WEEK_DAYS = 7;
+export const ZERO_WEEK_SUMMARY = "No sessions in the last 7 days.";
 
 const FIELDS = [
 	["sessions", "sessions"],
@@ -35,8 +37,20 @@ const number = (value) =>
 /** The field list is data: a day without `cost` draws no cost row. */
 export function drawDays(doc, body, days) {
 	body.replaceChildren();
-	for (const day of Array.isArray(days) ? days : []) {
-		if (!day || typeof day !== "object") continue;
+	const list = (Array.isArray(days) ? days : []).filter((day) => day && typeof day === "object");
+	// A whole zero week says one thing; seven empty blocks say nothing.
+	const isZero = (day) =>
+		FIELDS.every(([key]) => {
+			const shown = number(day[key]);
+			return shown === undefined || Number(shown) === 0;
+		});
+	if (list.length === ZERO_WEEK_DAYS && list.every(isZero)) {
+		const summary = part(doc, "p", "digest-empty");
+		summary.textContent = ZERO_WEEK_SUMMARY;
+		body.appendChild(summary);
+		return;
+	}
+	for (const day of list) {
 		const group = part(doc, "section", "digest-day");
 		const title = part(doc, "h3", "digest-day-title");
 		title.textContent = typeof day.date === "string" ? day.date : "";
@@ -67,7 +81,6 @@ export function mountDigest(ctx) {
 	const heading = part(doc, "h2", "eyebrow");
 	heading.id = `${DIALOG_ID}-title`;
 	heading.textContent = "Daily digest";
-	heading.tabIndex = -1;
 	const closeButton = part(doc, "button", "digest-dialog-close");
 	closeButton.type = "button";
 	closeButton.textContent = "Close";
@@ -108,7 +121,7 @@ export function mountDigest(ctx) {
 		body.replaceChildren();
 		if (typeof dialog.showModal === "function") dialog.showModal();
 		else dialog.open = true;
-		heading.focus({ preventScroll: true });
+		closeButton.focus({ preventScroll: true }); // its only control, not the heading
 		dialog.scrollTop = 0;
 		load();
 	}

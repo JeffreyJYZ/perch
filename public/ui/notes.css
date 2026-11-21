@@ -1,0 +1,76 @@
+/* Notes scratchpad: the settings shell's rhythm on a native <dialog>.
+   Top layer, Esc dismissal and focus return belong to the dialog. */
+
+dialog.project-dialog.notes-dialog {
+	width: min(560px, calc(100vw - 48px));
+	max-inline-size: calc(560px * var(--scale));
+	padding: calc(24px * var(--scale));
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: var(--bg-base);
+	color: var(--text-base);
+	font: inherit;
+}
+dialog.notes-dialog:modal { overscroll-behavior: contain; }
+dialog.notes-dialog::backdrop {
+	overflow: hidden;
+	overscroll-behavior: contain;
+	background: rgba(0, 0, 0, 0.6);
+}
+
+.project-dialog.notes-dialog .eyebrow {
+	margin: 0;
+	padding: 0 0 calc(12px * var(--scale));
+	border: 0;
+	font-size: calc(10px * var(--scale));
+	font-weight: inherit;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+.notes-input {
+	display: block;
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-height: calc(220px * var(--scale));
+	padding: calc(10px * var(--scale));
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: var(--bg-deep);
+	color: var(--text-base);
+	font: inherit;
+	font-size: calc(13px * var(--scale));
+	resize: vertical;
+}
+.notes-input:focus {
+	outline: none;
+	border-color: var(--line-strong);
+}
+.notes-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: calc(12px * var(--scale));
+	margin-block-start: calc(10px * var(--scale));
+}
+.notes-count {
+	margin: 0;
+	color: var(--text-muted);
+	font-size: calc(13px * var(--scale));
+}
+.notes-done {
+	min-block-size: calc(30px * var(--scale));
+	padding: 0 calc(10px * var(--scale));
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: transparent;
+	color: var(--text-base);
+	font: inherit;
+	font-size: calc(13px * var(--scale));
+	cursor: pointer;
+}
+.notes-done:hover,
+.notes-done:focus-visible {
+	border-color: var(--line-strong);
+	color: var(--text-base);
+}

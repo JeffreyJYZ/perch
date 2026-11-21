@@ -1,6 +1,19 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 import { NOTES_KEY, NOTE_SAVE_MS, countWords, mountNotes, readNotes } from "./notes.js";
 import { find, make, textOf } from "./test-dom.js";
+
+const CSS = readFileSync(new URL("./notes.css", import.meta.url), "utf8");
+function rule(selector) {
+	const clean = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
+	const blocks = [...clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+		selector: m[1].trim().replace(/\s+/g, " "),
+		body: m[2].trim(),
+	}));
+	const hit = blocks.find((b) => b.selector === selector);
+	expect(hit).toBeDefined();
+	return hit.body;
+}
 
 function storage(initial = {}) {
 	const data = new Map(Object.entries(initial));
@@ -77,6 +90,33 @@ test("notes save debounced, not on every keystroke", async () => {
 		expect(h.ls.getItem(NOTES_KEY)).toBeNull();
 		await new Promise((resolve) => setTimeout(resolve, NOTE_SAVE_MS + 40));
 		expect(JSON.parse(h.ls.getItem(NOTES_KEY))["/work/a"]).toBe("debounced");
+	} finally {
+		h.restore();
+	}
+});
+
+test("the dialog is 560px with 24px padding and a 220px resizable textarea", () => {
+	const dialog = rule("dialog.project-dialog.notes-dialog");
+	expect(dialog).toContain("width: min(560px, calc(100vw - 48px))");
+	expect(dialog).toContain("padding: calc(24px * var(--scale))");
+	const textarea = rule(".notes-input");
+	expect(textarea).toContain("min-height: calc(220px * var(--scale))");
+	expect(textarea).toContain("resize: vertical");
+	const eyebrow = rule(".project-dialog.notes-dialog .eyebrow");
+	expect(eyebrow).toContain("font-size: calc(10px * var(--scale))");
+	expect(eyebrow).toContain("letter-spacing: 0.1em");
+	expect(rule(".notes-footer")).toContain("justify-content: space-between");
+	expect(rule(".notes-done")).toContain("min-block-size: calc(30px * var(--scale))");
+});
+
+test("the word count and Done share one footer row", () => {
+	const h = harness();
+	try {
+		const footer = find(h.dialog, "notes-footer");
+		const done = find(h.dialog, "notes-done");
+		expect(footer.children).toEqual([h.count, done]);
+		expect(h.dialog.children).not.toContain(h.count);
+		expect(h.dialog.children).not.toContain(done);
 	} finally {
 		h.restore();
 	}

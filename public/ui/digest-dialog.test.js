@@ -1,8 +1,23 @@
 // The dialog renders only what stats.daily returned: a day without a stored cost
 // has no cost row, and Home needs no active session to open it.
+import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 import { all, find, make, textOf } from "./test-dom.js";
-import { DIALOG_ID, drawDays, mountDigest } from "./digest-dialog.js";
+import {
+	DIALOG_ID, ZERO_WEEK_DAYS, ZERO_WEEK_SUMMARY, drawDays, mountDigest,
+} from "./digest-dialog.js";
+
+const CSS = readFileSync(new URL("./digest-dialog.css", import.meta.url), "utf8");
+function rule(selector) {
+	const clean = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
+	const blocks = [...clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+		selector: m[1].trim().replace(/\s+/g, " "),
+		body: m[2].trim(),
+	}));
+	const hit = blocks.find((b) => b.selector === selector);
+	expect(hit).toBeDefined();
+	return hit.body;
+}
 
 const full = {
 	date: "2026-01-07", sessions: 2, userTurns: 3, assistantTurns: 3,
@@ -90,6 +105,45 @@ test("drawDays leaves out absent fields on a bare object too", () => {
 	} finally { globalThis.document = previous; }
 });
 
+const zeroWeek = () => Array.from({ length: ZERO_WEEK_DAYS }, (_, i) => ({
+	date: `2026-01-${String(i + 1).padStart(2, "0")}`,
+	sessions: 0, userTurns: 0, assistantTurns: 0,
+}));
+
+test("a week of zero days shows one summary instead of seven empty blocks", () => {
+	const previous = globalThis.document;
+	globalThis.document = { createElement: make };
+	try {
+		const body = make("div");
+		drawDays(globalThis.document, body, zeroWeek());
+		expect(all(body, "digest-day")).toHaveLength(0);
+		expect(textOf(find(body, "digest-empty"))).toBe(ZERO_WEEK_SUMMARY);
+	} finally { globalThis.document = previous; }
+});
+
+test("one real day keeps its rows beside the zero days", () => {
+	const previous = globalThis.document;
+	globalThis.document = { createElement: make };
+	try {
+		const body = make("div");
+		const days = zeroWeek();
+		days[3] = { ...days[3], sessions: 2, userTurns: 3, assistantTurns: 3 };
+		drawDays(globalThis.document, body, days);
+		expect(find(body, "digest-empty")).toBeNull();
+		expect(all(body, "digest-day")).toHaveLength(ZERO_WEEK_DAYS);
+		expect(labels(dayOf({ digest: { body } }, "2026-01-04"))).toEqual([
+			"sessions2", "user turns3", "assistant turns3",
+		]);
+	} finally { globalThis.document = previous; }
+});
+
+test("the dialog is 600px and the zero-state line is 13px muted", () => {
+	expect(rule(".digest-dialog")).toContain("width: min(600px, calc(100vw - 48px))");
+	const empty = rule(".digest-empty");
+	expect(empty).toContain("font-size: 13px");
+	expect(empty).toContain("color: #8b95a5");
+});
+
 test("a refusal is the dialog's own line and a reopen retries", async () => {
 	const r = rig({ failWith: "stats.daily refused: offline" });
 	try {
@@ -104,15 +158,19 @@ test("a refusal is the dialog's own line and a reopen retries", async () => {
 	} finally { r.restore(); }
 });
 
-test("open is showModal with focus on the title, Esc left to the dialog", () => {
+test("open focuses Close with preventScroll, never the heading; Esc left to the dialog", () => {
 	const r = rig();
 	try {
 		r.digest.dialog.scrollTop = 80;
 		r.digest.open();
+		const heading = find(r.digest.dialog, "eyebrow");
+		const close = find(r.digest.dialog, "digest-dialog-close");
 		expect(r.digest.dialog.open).toBe(true);
 		expect(r.digest.dialog.methods).toContain("showModal");
-		expect(find(r.digest.dialog, "eyebrow").focusedWith).toEqual({ preventScroll: true });
-		expect(r.doc.activeElement).toBe(find(r.digest.dialog, "eyebrow"));
+		expect(close.focusedWith).toEqual({ preventScroll: true });
+		expect(r.doc.activeElement).toBe(close);
+		expect(heading.focusedWith).toBeUndefined(); // no focus ring on the heading
+		expect(heading.tabIndex).toBeUndefined();
 		expect(r.digest.dialog.scrollTop).toBe(0);
 		expect(r.digest.dialog.listeners.keydown).toBeUndefined();
 		r.digest.close();

@@ -5,6 +5,26 @@ import { build, doc, el } from "./snippets-dom.js";
 
 const EMPTY = "No snippets yet — save a draft with the action below.";
 
+const STYLE_ID = "snippets-styles";
+function ensureStyles(document) {
+	if (!document?.head || !document.createElement || document.getElementById?.(STYLE_ID)) return;
+	const link = document.createElement("link");
+	link.id = STYLE_ID;
+	link.rel = "stylesheet";
+	link.href = "/ui/snippets.css";
+	document.head.append(link);
+}
+
+/** Reparent a node in both the browser and the minimal test DOM. */
+function move(node, into) {
+	const prior = node.parentNode;
+	if (Array.isArray(prior?.children)) {
+		const at = prior.children.indexOf(node);
+		if (at >= 0) prior.children.splice(at, 1);
+	}
+	into.append(node);
+}
+
 /** Pure caret edit: insert splices at the selection and keeps the rest; replace swaps all. */
 export function insertAtCaret(value, start, end, snippet, replace) {
 	if (replace) return { value: snippet, caret: snippet.length };
@@ -15,7 +35,16 @@ export function insertAtCaret(value, start, end, snippet, replace) {
 
 export function mount(root, ctx, ta) {
 	const document = doc(root);
+	ensureStyles(document);
 	const { button, dialog, list, save, saveRow, name, confirm, noteNode } = build(document, root);
+	const footer = el(document, "div", "snippets-footer");
+	const closeButton = el(document, "button", "snippets-close", "Close");
+	closeButton.type = "button";
+	closeButton.setAttribute?.("aria-label", "Close snippets");
+	closeButton.addEventListener?.("click", close);
+	move(save, footer);
+	footer.append(closeButton);
+	dialog.append(footer);
 	const setNote = (line) => {
 		if (noteNode) noteNode.textContent = line;
 	};
@@ -143,5 +172,8 @@ export function mount(root, ctx, ta) {
 	ctx.subscribe?.(refresh);
 	refresh();
 
-	return { open, close, dialog, button, rows: () => rows.slice(), items: () => items.slice(), apply, beginSave, confirmSave };
+	return {
+		open, close, dialog, button, footer, closeButton,
+		rows: () => rows.slice(), items: () => items.slice(), apply, beginSave, confirmSave,
+	};
 }

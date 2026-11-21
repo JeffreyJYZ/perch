@@ -3,7 +3,7 @@
 import { expect, test } from "bun:test";
 import { all, find, make, textOf } from "./test-dom.js";
 import { BINDABLE, DEFAULT_CHORDS } from "./keymap-catalog.js";
-import { DIALOG_ID, mountShortcuts } from "./shortcuts-dialog.js";
+import { DIALOG_ID, humanLabel, mountShortcuts } from "./shortcuts-dialog.js";
 
 function rig({ chords } = {}) {
 	const previous = globalThis.document;
@@ -43,14 +43,24 @@ function rig({ chords } = {}) {
 	};
 }
 
-const chordFor = (r, action) => r.chordsShown()[r.labels().indexOf(action)];
+const chordFor = (r, action) => r.chordsShown()[r.labels().indexOf(humanLabel(action))];
+
+test("action ids become human labels, including an unmapped camelCase id", () => {
+	expect(humanLabel("focusInput")).toBe("Focus input");
+	expect(humanLabel("cycleMode")).toBe("Cycle build/plan");
+	expect(humanLabel("newSession")).toBe("New session");
+	expect(humanLabel("previousUnread")).toBe("Previous unread");
+	expect(humanLabel("someBrandNewAction")).toBe("Some brand new action");
+	expect(humanLabel("someBrandNewAction")).not.toBe("someBrandNewAction");
+});
 
 test("every bindable action appears with the chord from the catalog", () => {
 	const r = rig();
 	try {
 		expect(r.sheet.dialog.tagName).toBe("dialog");
 		expect(r.sheet.dialog.id).toBe(DIALOG_ID);
-		expect(r.labels().sort()).toEqual([...BINDABLE].sort());
+		expect(r.labels().sort()).toEqual(BINDABLE.map(humanLabel).sort());
+		expect(r.labels()).not.toContain("focusInput");
 		expect(chordFor(r, "search")).toBe(DEFAULT_CHORDS.search);
 		expect(chordFor(r, "shortcuts")).toBe("shift+?");
 		expect(all(r.sheet.body, "shortcuts-group").map((g) => find(g, "shortcuts-group-title").textContent)).toEqual([
@@ -77,7 +87,7 @@ test("the filter narrows rows and drops groups with no match", () => {
 	try {
 		r.sheet.filter.value = "unread";
 		r.sheet.filter.fire("input");
-		expect(r.labels()).toEqual(["nextUnread", "previousUnread"]);
+		expect(r.labels()).toEqual(["Next unread", "Previous unread"]);
 		expect(all(r.sheet.body, "shortcuts-group")).toHaveLength(1);
 		r.sheet.filter.value = "no-such-action";
 		r.sheet.filter.fire("input");
@@ -85,15 +95,19 @@ test("the filter narrows rows and drops groups with no match", () => {
 	} finally { r.restore(); }
 });
 
-test("open is showModal with focus on the title; close is the dialog's own", () => {
+test("open focuses the filter with preventScroll, never the heading; close is the dialog's own", () => {
 	const r = rig();
 	try {
 		r.sheet.dialog.scrollTop = 120;
 		r.sheet.open();
+		const heading = find(r.sheet.dialog, "eyebrow");
+		const filter = find(r.sheet.dialog, "shortcuts-filter");
 		expect(r.sheet.dialog.open).toBe(true);
 		expect(r.sheet.dialog.methods).toContain("showModal");
-		expect(find(r.sheet.dialog, "eyebrow").focusedWith).toEqual({ preventScroll: true });
-		expect(r.doc.activeElement).toBe(find(r.sheet.dialog, "eyebrow"));
+		expect(filter.focusedWith).toEqual({ preventScroll: true });
+		expect(r.doc.activeElement).toBe(filter);
+		expect(heading.focusedWith).toBeUndefined(); // no focus ring on the heading
+		expect(heading.tabIndex).toBeUndefined();
 		expect(r.sheet.dialog.scrollTop).toBe(0);
 		expect(r.sheet.dialog.listeners.keydown).toBeUndefined(); // Esc belongs to the platform
 		r.sheet.filter.value = "search";

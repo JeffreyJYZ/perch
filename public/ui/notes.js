@@ -4,6 +4,16 @@
 export const NOTE_SAVE_MS = 400;
 export const NOTES_KEY = "perch.notes.v1";
 
+const STYLE_ID = "notes-styles";
+function ensureStyles(doc) {
+	if (!doc?.head || !doc.createElement || doc.getElementById?.(STYLE_ID)) return;
+	const link = doc.createElement("link");
+	link.id = STYLE_ID;
+	link.rel = "stylesheet";
+	link.href = "/ui/notes.css";
+	doc.head.appendChild(link);
+}
+
 function store() {
 	try {
 		return globalThis.localStorage ?? null;
@@ -54,6 +64,7 @@ export function countWords(text) {
 
 /** Adds the Notes header action and its dialog to the session menu row. */
 export function mountNotes(row, ctx, keyOf) {
+	ensureStyles(document);
 	const button = document.createElement("button");
 	button.type = "button";
 	button.className = "session-notes";
@@ -82,7 +93,10 @@ export function mountNotes(row, ctx, keyOf) {
 	done.type = "button";
 	done.className = "notes-done";
 	done.textContent = "Done";
-	dialog.append(heading, textarea, count, done);
+	const footer = document.createElement("div");
+	footer.className = "notes-footer";
+	footer.append(count, done);
+	dialog.append(heading, textarea, footer);
 	row.append(dialog);
 
 	let timer = null;
@@ -136,5 +150,8 @@ export function mountNotes(row, ctx, keyOf) {
 		openKey = "";
 	});
 
-	return { button, dialog, textarea, count, close, flush, open: () => button.fire("click") };
+	return {
+		button, dialog, textarea, count, done, footer, close, flush,
+		open: () => button.fire("click"),
+	};
 }

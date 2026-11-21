@@ -7,6 +7,52 @@ import { CATEGORIES, DEFAULT_CHORDS, chordText } from "./keymap-catalog.js";
 const STYLE_ID = "shortcuts-dialog-styles";
 export const DIALOG_ID = "shortcuts-dialog";
 
+// Internal action ids are bindings, not copy. The sheet speaks the user's words.
+const LABELS = {
+	settings: "Settings",
+	search: "Search",
+	palette: "Palette",
+	focusInput: "Focus input",
+	cycleMode: "Cycle build/plan",
+	shortcuts: "Keyboard shortcuts",
+	newSession: "New session",
+	nextSession: "Next session",
+	previousSession: "Previous session",
+	nextUnread: "Next unread",
+	previousUnread: "Previous unread",
+	home: "Home",
+	nextProject: "Next project",
+	toggleBottomPanel: "Toggle bottom panel",
+	toggleTerminal: "Toggle terminal",
+	toggleReview: "Toggle review",
+	toggleSidebar: "Toggle sidebar",
+	debug: "Debug",
+	closeTab: "Close tab",
+	reopenTab: "Reopen tab",
+	historyBack: "History back",
+	historyForward: "History forward",
+	previousMessage: "Previous message",
+	nextMessage: "Next message",
+	zoomReset: "Reset zoom",
+};
+for (let i = 1; i <= 9; i += 1) LABELS[`activateTab${i}`] = `Activate tab ${i}`;
+Object.freeze(LABELS);
+
+/** Known ids get a human label; an unmapped id is split from camelCase, never printed raw. */
+export function humanLabel(action) {
+	const id = String(action ?? "");
+	if (LABELS[id]) return LABELS[id];
+	const words = id
+		.replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+		.replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+		.split(/[\s_-]+/)
+		.filter(Boolean)
+		.map((word) => word.toLowerCase());
+	if (words.length === 0) return "";
+	words[0] = words[0].charAt(0).toUpperCase() + words[0].slice(1);
+	return words.join(" ");
+}
+
 function ensureStyles(doc) {
 	if (!doc?.head || !doc.createElement || doc.getElementById?.(STYLE_ID)) return;
 	const link = doc.createElement("link");
@@ -33,7 +79,6 @@ export function mountShortcuts(ctx) {
 	const heading = part(doc, "h2", "eyebrow");
 	heading.id = `${DIALOG_ID}-title`;
 	heading.textContent = "Keyboard shortcuts";
-	heading.tabIndex = -1; // focus the title, never a control below the fold
 	const closeButton = part(doc, "button", "shortcuts-dialog-close");
 	closeButton.type = "button";
 	closeButton.textContent = "Close";
@@ -60,10 +105,11 @@ export function mountShortcuts(ctx) {
 			for (const action of category.actions) {
 				// A saved unbound entry is an empty string: the sheet says "unbound".
 				const chord = chordText(chords[action] ?? DEFAULT_CHORDS[action]) || "unbound";
-				if (query && !`${action} ${chord}`.toLowerCase().includes(query)) continue;
+				const text = humanLabel(action);
+				if (query && !`${action} ${text} ${chord}`.toLowerCase().includes(query)) continue;
 				const row = part(doc, "div", "shortcuts-row");
 				const label = part(doc, "span", "shortcuts-action");
-				label.textContent = action;
+				label.textContent = text;
 				const value = part(doc, "span", "shortcuts-chord");
 				value.textContent = chord; // exactly as bound, no modifier guessing
 				row.append(label, value);
@@ -93,7 +139,7 @@ export function mountShortcuts(ctx) {
 		draw();
 		if (typeof dialog.showModal === "function") dialog.showModal();
 		else dialog.open = true;
-		heading.focus({ preventScroll: true });
+		filter.focus({ preventScroll: true }); // the first field, not the heading
 		dialog.scrollTop = 0;
 	}
 

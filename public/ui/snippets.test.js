@@ -1,7 +1,20 @@
 // Composer snippets: pure caret maths plus the picker's round trip and keys.
 // Fake DOM with native-dialog methods; no app launch, no network, no bridge.
+import { readFileSync } from "node:fs";
 import { afterEach, expect, test } from "bun:test";
 import { insertAtCaret, mount } from "./snippets.js";
+
+const CSS = readFileSync(new URL("./snippets.css", import.meta.url), "utf8");
+function rule(selector) {
+	const clean = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
+	const blocks = [...clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+		selector: m[1].trim().replace(/\s+/g, " "),
+		body: m[2].trim(),
+	}));
+	const hit = blocks.find((b) => b.selector === selector);
+	expect(hit).toBeDefined();
+	return hit.body;
+}
 
 function make(tag) {
 	return {
@@ -138,6 +151,32 @@ test("Save draft as snippet names it, keeps the draft and redraws the list", asy
 	expect(ta.value).toBe("a draft worth keeping");
 	expect(note.textContent).toContain("saved");
 	expect(picker.items()).toEqual([{ name: "old", text: "OLD" }]);
+});
+
+test("Close sits beside Save draft in the footer and closes without touching the draft", async () => {
+	globalThis.document = { createElement: make, head: make("head"), getElementById: () => null };
+	const { root, ta, picker } = harness([{ name: "one", text: "ONE" }]);
+	await picker.open();
+	const close = find(picker.dialog, "snippets-close");
+	expect(find(picker.dialog, "snippets-footer").children).toEqual([find(root, "snippets-save"), close]);
+	expect(close.textContent).toBe("Close");
+	ta.value = "keep me";
+	close.fire("click");
+	expect(picker.dialog.open).toBe(false);
+	expect(ta.value).toBe("keep me");
+	expect(ta.focused).toBe(true);
+});
+
+test("the dialog is 480px with 24px padding, 34px rows and a 13px empty state", () => {
+	const dialog = rule("dialog.snippets-dialog");
+	expect(dialog).toContain("width: min(480px, calc(100vw - 48px))");
+	expect(dialog).toContain("padding: calc(24px * var(--scale))");
+	expect(rule(".snippets-row")).toContain("min-block-size: calc(34px * var(--scale))");
+	const empty = rule(".snippets-empty");
+	expect(empty).toContain("font-size: calc(13px * var(--scale))");
+	expect(empty).toContain("line-height: normal");
+	expect(rule(".snippets-footer")).toContain("justify-content: space-between");
+	expect(rule(".snippets-close")).toContain("min-block-size: calc(30px * var(--scale))");
 });
 
 test("empty list is explicit and no session disables the action", async () => {

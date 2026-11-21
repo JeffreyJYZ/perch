@@ -31,6 +31,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 - Start a session in a folder you pick, then rename, delete, move to another worktree, or fork it at a chosen message.
 - Keep several sessions open in a tab strip; activate a tab by number, close one, reopen the last closed tab, close the others or one side from the `⋯` menu, and reorder by drag or Alt+Shift+Left/Right.
 - See sessions grouped by worktree in the rail when more than one project is present. Each group is a collapsible folder with a session count, and rail search crosses group boundaries.
+- Star a session to pin it and filter the rail with `Pinned`; archive a session to clear it from All, Recent, Unread and Pinned, then restore it from `Archived`. Pins and archives are per worktree, capped and pruned when a session disappears.
 - Cycle to the next or previous session, jump to the next one with unread events, or travel back and forward through the sessions you visited.
 - Switch the rail between All, Recent, Unread and Projects; a Projects row filters the session list to that worktree.
 - Search sessions from the rail and see which ones have unread events; unread is cleared when you open a session.
@@ -40,6 +41,8 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 ### Composer
 
 - Send a prompt with Enter and add a newline with Shift+Enter; while a turn runs, Enter queues the next prompt instead of sending it immediately. Move the caret to the end of the input from anywhere with mod+l.
+- Reach the last 20 prompts sent in this worktree with ArrowUp and ArrowDown while the caret is on the first line; Escape restores the draft you were typing, and slash commands or snippet inserts never enter the history.
+- Save reusable prompt text from the `Snippets` action beside Attach. Picking a snippet inserts it at the caret, Shift+pick replaces the draft, and a snippet never sends a turn. Notes are per worktree through the header's `Notes` action, with debounced save and a word count.
 - Queued prompts collect in a strip above the composer, each with remove, move up/down and Steer controls; the last removal leaves one Undo that restores it at its original index. The strip never holds a draft and never cancels a turn.
 - Attach images with the file button or by drag-and-drop, remove them from chips before sending, and get a refusal when the chosen model cannot see images.
 - Open the slash command list with a leading `/`: compact, undo, redo, diff, rename, delete, import, ask. The palette also searches the app's own protocol commands by name. `/ask <question>` returns one side completion as a note and never enters the session log.
@@ -67,6 +70,8 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 - Preview a file in the system panel from its row menu — a .docx, .pdf or image renders without Office — and press Preview again or Escape to hide it.
 - Open the embedded browser from View → Browser; it loads only the origins named in crust.config.ts and lists them, so the boundary is visible rather than implied.
 - Open the context meter for token and cost rows, the system lines the last turn carried, the roles and text of its request, and a Copy JSON control. Clicking it opens View usage: turns, tool calls, failed calls, tokens in and out, session total and first/last activity, all from the session's real stats — with no invented quota or allowance row, because the app has no such source.
+- Search every session at once from the palette's `Search all sessions`: title, user, assistant and note lines are matched, tool payloads and reasoning are skipped, the list caps with an `N more` count, and Enter opens the matching session on the hit.
+- Quick-open a file with the palette's `Go to file…`, which searches this session's real workspace through the shared, ignore-aware walker and opens the result in the preview panel. A seven-day digest shows sessions, turns, tokens and stored cost per day, with absent fields omitted.
 - Tail the run's own log in the debug bar, filtered by level and source, and use Save… to write the visible lines to a path through the native save panel.
 - Zoom the whole page from 50% to 200% with Cmd+=/-, Cmd+0 or Ctrl+wheel; font size stays a separate setting.
 - Watch provider rate-limit headers in a LIMITS tray beside the cost meter, with a low-remaining warning at 10%.
@@ -110,6 +115,7 @@ Default chords below are the values in `public/ui/keymap.js`, which re-exports i
 | Search | mod+f | Keymap default; opens the in-transcript search bar |
 | New session | mod+t | Keymap default; opens the folder picker |
 | Cycle Build/Plan | mod+. | Keymap default; flips the mode, saves it, and affects the next tool call |
+| Keyboard cheat sheet | shift+? | Keymap default; filterable list of every action and its resolved chord |
 | Next session | mod+] | Keymap default |
 | Previous session | mod+[ | Keymap default |
 | Next unread session | mod+shift+] | Keymap default |
