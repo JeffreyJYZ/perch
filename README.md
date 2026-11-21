@@ -42,7 +42,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 - Send a prompt with Enter and add a newline with Shift+Enter; while a turn runs, Enter queues the next prompt instead of sending it immediately. Move the caret to the end of the input from anywhere with mod+l.
 - Queued prompts collect in a strip above the composer, each with remove, move up/down and Steer controls; the last removal leaves one Undo that restores it at its original index. The strip never holds a draft and never cancels a turn.
 - Attach images with the file button or by drag-and-drop, remove them from chips before sending, and get a refusal when the chosen model cannot see images.
-- Open the slash command list with a leading `/`: compact, undo, redo, diff, rename, delete, import, ask. `/ask <question>` returns one side completion as a note and never enters the session log.
+- Open the slash command list with a leading `/`: compact, undo, redo, diff, rename, delete, import, ask. The palette also searches the app's own protocol commands by name. `/ask <question>` returns one side completion as a note and never enters the session log.
 - Cancel a running turn, or press Escape to clear a draft and then cancel.
 - Set a session goal in the line above the composer, with Edit, Pause/Resume and Clear controls. The goal lives in the session's metadata and the line is hidden when no goal is set; a paused goal sends no system line.
 - Read the model's todo list from the small `N/M todos` pill above the composer. Click it to expand a read-only list; it re-reads on idle and on session open.
@@ -82,7 +82,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 
 ### Desktop
 
-- Use the native menu for app, file, edit, view, go, session, window and help actions; Edit routes Cut, Copy, Paste, Delete and Select All to the focused field or the transcript selection. The bar also carries New Session, Close Tab, Back/Forward, session cycling, Zoom In, Zoom Out, Actual Size and Toggle Fullscreen. Menu accelerators never duplicate a keymap chord, so every routing key stays rebindable.
+- Use the native menu for app, file, edit, view, go, session, window and help actions; View toggles the sidebar and terminal and reloads configuration; Edit routes Cut, Copy, Paste, Delete and Select All to the focused field or the transcript selection. The bar also carries New Session, Close Tab, Back/Forward, session cycling, Zoom In, Zoom Out, Actual Size and Toggle Fullscreen. Menu accelerators never duplicate a keymap chord, so every routing key stays rebindable.
 - Open Keyboard Shortcuts or About perch from the Help menu; each scrolls settings to its section.
 - Open the app from a `perch://` deep link; registration happens at build time in the macOS bundle.
 - Get one OS notification when a turn finishes while the window is hidden.

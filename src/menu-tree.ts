@@ -2,10 +2,9 @@
  * The menu as data. crust 0.2.6's menu grammar (`node_modules/crust/src/plugins/menu-spec.ts`)
  * has labels, ids, separators and accelerators but no `role`, so native edit roles are omitted
  * rather than replaced with a handler doing something else.
- *
  * Most leaves name an app command. `menu.ts` binds those names to actions; the tree stays plain
- * data so a test proves item → action without AppKit. Help and Window rows instead park a page
- * action on the ui-state channel; the page's tick drains the mailbox.
+ * data so a test proves item → action without AppKit. Other rows park a page action on the
+ * ui-state channel; the page's tick drains the mailbox.
  */
 import { COMMANDS } from "./protocol.ts";
 import { push } from "./ui-state.ts";
@@ -57,15 +56,13 @@ export function buildMenu(
     accelerator,
     onClick: () => actions[action](),
   });
-  // Help rows park a section-scoped settings.open on the ui-state channel. The page's tick
-  // drains it; no backend command is invented for a page-surface action.
+  // Help rows park section-scoped settings.open on the ui-state channel; no backend command is invented.
   const help = (label: string, section: string, id: string): MenuItem => ({
     label,
     id,
     onClick: () => push("settings.open", { section }),
   });
-  // Page rows park one action on the mailbox; `id` is the native selection and stays unique,
-  // while `action` is the page command the row reuses (logs, reload, docs).
+  // `id` is the unique native selection; `action` is the page command the row reuses (logs, reload, docs).
   const park = (label: string, action: string, id: string = action): MenuItem => ({
     label,
     id,
@@ -73,9 +70,8 @@ export function buildMenu(
   });
   // A separator is spec data, not a selectable row; leaves() skips it.
   const separator = (id: string): MenuItem => ({ label: "", id, separator: true });
-  // Window rows park a plugin op for the page: the label/grant travel with the document, so the
-  // backend cannot call window.minimize itself. `op` is the crust method the tick resolves.
-  // `fullscreen` is the one op needing a read first: the page asks isFullscreen and sets its inverse.
+  // Window rows park a plugin op: the label/grant travel with the document, so the backend cannot
+  // call window.minimize itself. `fullscreen` first reads isFullscreen, then sets the inverse.
   const windowRow = (
     label: string,
     op: "minimize" | "maximize" | "close" | "fullscreen",
@@ -85,8 +81,7 @@ export function buildMenu(
     id,
     onClick: () => push("window", { op }),
   });
-  // File, Go and Edit rows park a page action on the same ui-state mailbox the Window bar uses.
-  // The page's tick hands it to its commander; no backend command is invented for a page surface.
+  // File, Go, Edit and View rows park a page action the tick hands to its commander; no backend command is invented.
   const pageRow = (label: string, action: string, accelerator?: string): MenuItem => ({
     label,
     id: action,
@@ -140,10 +135,15 @@ export function buildMenu(
       submenu: [
         leaf("Settings…", "view.settings", "Cmd+,"),
         leaf("Search", "view.search", "Cmd+F"),
+        // Sidebar and Terminal park the names the chord and palette already answer.
+        pageRow("Toggle Sidebar", "sidebar.toggle"),
+        pageRow("Terminal", "terminal.toggle"),
+        separator("view.separator"),
         leaf("Zoom In", "view.zoomIn", "Cmd+="),
         leaf("Zoom Out", "view.zoomOut", "Cmd+-"),
         leaf("Actual Size", "view.zoomReset", "Cmd+0"),
         windowRow("Toggle Fullscreen", "fullscreen"),
+        park("Reload Configuration", "config.reload", "view.reload"),
         // The review pane is a page surface: the row parks its toggle on the same mailbox,
         // and menu-nav.js hands it to the self-mounting pane.
         pageRow("Review pane", "review.toggle"),

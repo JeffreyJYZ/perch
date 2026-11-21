@@ -21,18 +21,14 @@ import { fileCommands } from "./files-extra.ts";
 import { serverCommands } from "./server-extra.ts";
 import { sessionPeek } from "./session-peek.ts";
 import { sessionContextCommand } from "./session-context.ts";
-import {
-	exportSession,
-	moveSession,
-	stats as sessionStats,
-	type ExportFormat,
-} from "../store/export.ts";
+import { exportSession, moveSession, stats as sessionStats, type ExportFormat } from "../store/export.ts";
 import { importSession } from "../store/import.ts";
 import { readMeta } from "../store/session-files.ts";
 import * as unread from "../store/unread.ts";
 import { list as listProjects, save as saveProject } from "../store/projects.ts";
 import { goalCommand } from "./goal-command.ts";
 import { skillsCommand } from "./skills.ts";
+import { searchCommands } from "./commands-search.ts";
 
 /** Command names whose handlers live in this module or in allHandlers, not the inline literal. */
 export type DelegatedCommands = Exclude<
@@ -62,7 +58,7 @@ export type DelegatedCommands = Exclude<
 	| "worktree.recent"
 	| "worktree.branch"
 	| "worktree.checkout" | "server.status" | "server.token"
-	| "projects.list" | "projects.save" | "skills.list"
+	| "projects.list" | "projects.save" | "skills.list" | "commands.search"
 >;
 
 type Args = Record<string, unknown>;
@@ -190,6 +186,7 @@ export function extraCommands(
 			projects: saveProject({ worktree: args.worktree, name: args.name, color: args.color }),
 		}),
 		"skills.list": (args) => skillsCommand(args),
+		"commands.search": (args) => searchCommands(text(args, "query")),
 		// The one apply path: the same reconcile a settings save calls, then a fresh count.
 		// No restart, no window, no second configuration loader.
 		"config.reload": async () => {

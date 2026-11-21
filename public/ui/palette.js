@@ -5,6 +5,7 @@
 import { insertReference } from "./composer-reference.js";
 import { nextProject } from "./cycle.js";
 import { mount as mountMcpDialog } from "./mcp-dialog.js";
+import { createCommandSearch } from "./palette-commands.js";
 import { runEffect } from "./palette-effect.js";
 import { createFileSearch, drawRows, fileEntries } from "./palette-files.js";
 
@@ -81,22 +82,34 @@ export function mount(host, ctx) {
 	let rowEls = [];
 	let selected = 0;
 	const search = createFileSearch(ctx, { delay: ctx.searchDelay, isOpen: () => !host.hidden });
+	const commandSearch = createCommandSearch(ctx, {
+		actions: ACTIONS,
+		delay: ctx.searchDelay,
+		isOpen: () => !host.hidden,
+	});
 
 	function mark() {
 		rowEls.forEach((row, index) => {
 			const on = index === selected;
 			row.className = on ? "pick-row pick-active" : "pick-row";
 			row.setAttribute("aria-selected", String(on));
+			if (shown[index]?.reference) {
+				row.classList.add("pick-reference");
+				row.setAttribute("aria-disabled", "true");
+			}
 		});
 		input.setAttribute("aria-activedescendant", rowEls[selected]?.id ?? "");
 	}
 
 	function draw() {
 		const query = input.value;
-		const all = entries.concat(fileEntries(search.paths()));
-		shown = all.filter((entry) => entry.label.toLowerCase().includes(query.toLowerCase()));
+		const all = entries.concat(commandSearch.entries(), fileEntries(search.paths()));
+		shown = all.filter(
+			(entry) => entry.raw || entry.label.toLowerCase().includes(query.toLowerCase()),
+		);
 		selected = 0;
 		rowEls = drawRows(list, shown, query, (index) => {
+			if (shown[index]?.reference) return;
 			selected = index;
 			mark();
 			void run();
@@ -107,6 +120,7 @@ export function mount(host, ctx) {
 	function close() {
 		if (host.hidden) return;
 		search.cancel();
+		commandSearch.cancel();
 		host.hidden = true;
 		input.setAttribute("aria-expanded", "false");
 		input.value = "";
@@ -115,7 +129,7 @@ export function mount(host, ctx) {
 
 	async function run() {
 		const entry = shown[selected];
-		if (!entry) return;
+		if (!entry || entry.reference) return;
 		const modal = entry.command === "mcp.open";
 		if (!modal) close();
 		if (typeof entry.action === "function") {
@@ -138,6 +152,7 @@ export function mount(host, ctx) {
 
 	input.addEventListener("input", () => {
 		draw();
+		commandSearch.query(input.value, () => draw());
 		search.query(input.value, () => draw());
 	});
 	input.addEventListener("keydown", (event) => {
@@ -145,7 +160,12 @@ export function mount(host, ctx) {
 			event.preventDefault?.();
 			if (shown.length) {
 				const step = event.key === "ArrowDown" ? 1 : -1;
-				selected = (selected + step + shown.length) % shown.length;
+				// Reference rows carry no action; the arrow walk steps over them.
+				let next = selected;
+				do {
+					next = (next + step + shown.length) % shown.length;
+				} while (shown[next]?.reference && next !== selected);
+				selected = next;
 				mark();
 			}
 		} else if (event.key === "Enter") {

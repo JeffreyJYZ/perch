@@ -83,6 +83,9 @@
  * - `skills.list {worktree?}` → `{ ok, skills: [{ name, description, root }] }` — names sorted;
  *   `worktree` defaults to the app's own cwd when absent or not a string; a discovery failure
  *   refuses `skills.list needs a readable worktree`
+ * - `commands.search {query}` → `{ ok, commands: [{ name, description? }] }` — case-insensitive
+ *   substring of these protocol names, sorted, capped at 20; an empty query returns the first 20
+ *   in declaration order; `description` is verbatim from this block where a name has one
  */
 export const COMMANDS = [
 	"session.list",
@@ -131,6 +134,7 @@ export const COMMANDS = [
 	"projects.list",
 	"projects.save",
 	"skills.list",
+	"commands.search",
 ] as const;
 
 /** The name the page passes to `window.crust.invoke`. */

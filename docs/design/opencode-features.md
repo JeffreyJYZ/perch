@@ -136,10 +136,10 @@ or missing row.
 | Feature | Perch surface | Verdict | File to close |
 | --- | --- | --- | --- |
 | Command palette | `mod+k` filters actions, sessions and project files (debounced `files.search`); the matched slice is a `<mark>` | present | `public/ui/palette.js` |
-| Search commands | Palette actions and the leading-slash list; no `commands.search` command | partial | `public/ui/palette.js` |
+| Search commands | Palette Commands section over the protocol names via commands.search, with reference rows kept non-selectable | present | `public/ui/palette-commands.js` |
 | Home | Projects grouped by saved name with a colour dot, Recent capped at 8 in Today/Yesterday/Earlier groups, Recently closed from the tab store, plus New session and Open folder | present | `public/ui/home.js` |
 | Session search on home | Field on the home panel filters titles, worktrees and ids through the rail's own match rule; `/` focuses it while home shows | present | `public/ui/home.js` |
-| Add project | `worktree.pick` on New session; no project records | partial | `public/ui/sidebar.js` |
+| Add project | New session picks a worktree, and projects.json keeps a name and colour per worktree with inline rename | present | `public/ui/project-rename.js` |
 | Session tabs | Strip above the transcript: add, close, close others/right/left/below, drag reorder and Alt+Shift+arrows, recently closed | present | `public/ui/tabs.js` |
 | Previous/next session | `keys.js` cycles via `mod+]` and `mod+[` | present | — |
 | Previous/next unread session | nextUnread mod+shift+] and previousUnread mod+shift+[ , wrapping, skip read | present | `public/ui/keys.js` |
@@ -229,7 +229,7 @@ or missing row.
 | App menu | About perch, Reload configuration, Open logs folder, Quit; no restart, hide or CLI install because crust exposes none | partial | `src/menu-tree.ts` |
 | File menu | File menu carries New Session Cmd+N, Open Session…, Close Tab Cmd+W and Close Window | present | `src/menu-tree.ts` |
 | Edit menu | Undo, Redo, Cut, Copy, Paste, Delete and Select All over the focused editable or transcript selection | present | `src/menu-tree.ts` |
-| View menu | Settings, Search, zoom in/out/reset and Toggle Fullscreen; no sidebar toggle, reload, dev tools or terminal | partial | `src/menu-tree.ts` |
+| View menu | Settings, Search, Toggle Sidebar, Terminal, zoom rows, Fullscreen, Reload Configuration, Review pane, Browser; no dev tools | partial | `src/menu-tree.ts` |
 | Go menu | Back, Forward, Next/Previous Session, Next/Previous Unread; no accelerator, the rebindable chord is the one keyboard route | present | `src/menu-tree.ts` |
 | Window menu | Minimize, Zoom and Close Window rows through the ui-state channel | present | `src/menu-tree.ts` |
 | Help menu | Keyboard Shortcuts, About perch, Documentation and Open logs folder | present | `src/menu-tree.ts` |
@@ -237,15 +237,15 @@ or missing row.
 | First-launch onboarding | Steps plus Start a draft session and three recent projects; an empty list falls back to the real launch folder from about.get | present | `public/ui/onboarding.js` |
 | Migration status | No migration reporting | missing | `main.ts` |
 | Deep links | `perch` scheme in `crust.config.ts`, `parsePerchLink` in `src/deeplink.ts` and query targets in `public/ui/deeplink.js`; OS delivery needs a built bundle | present | — |
-| Notifications and toasts | `#banner`, inline control notes and one turn-done OS notification per hidden turn; no sounds | partial | `public/ui/notify-ui.js` |
+| Notifications and toasts | Banner, control notes, hidden-window OS notices, and done/failure/approval tones with their own settings | present | `public/ui/notify-ui.js` |
 | Server connect and auth | One loopback-server boolean, no password, pairing link, QR or sign-in | partial | `public/ui/server-field.js` |
 | Multi-window routing | Session menu opens a named window with `?session=`, and `applyBoot` opens that target; each window keeps its own session in `sessionStorage` | present | — |
 | Locale and RTL | Language select Auto/English/中文/العربية sets `lang` and `dir` (ar is rtl); Auto follows the navigator | present | `public/ui/settings-locale.js` |
 
 ## Counts
 
-- present: 73
-- partial: 19
+- present: 76
+- partial: 16
 - missing: 9
 - blocked: 5
 - total: 106

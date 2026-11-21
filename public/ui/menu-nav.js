@@ -4,6 +4,7 @@
 import { createBrowserPane } from "./browser-pane.js";
 import { createReviewPane } from "./review-pane.js";
 import { createEditActions } from "./edit-actions.js";
+import { dispatch } from "./keys-actions.js";
 import { runEffect } from "./palette-effect.js";
 
 function sessionsOf(ctx) {
@@ -88,6 +89,9 @@ export function createMenuNav({
 		// The App → Reload configuration row parks the palette's own effect: one note, the count,
 		// and the backend's sentence verbatim on refusal. No second note implementation here.
 		"config.reload": () => runEffect(ctx, { effect: "config.reload" }),
+		// The View → Sidebar row runs the toggleSidebar chord's own action, so the rail flip has
+		// one body and the menu never grows a second copy of it.
+		"sidebar.toggle": () => dispatch("toggleSidebar", {}, ctx, controls),
 		// The terminal dock is mounted once in app.js as controls.terminal; this is that same
 		// toggle the chord and palette row use, reached by name for the dev capture seam.
 		"terminal.toggle": () => controls?.terminal?.toggle?.(),
