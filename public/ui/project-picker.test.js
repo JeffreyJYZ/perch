@@ -19,7 +19,9 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
 function harness(entries = [], picked = null) {
   const commands = [];
   const invokes = [];
+  const settings = {};
   const ctx = {
+    state: { get: (key) => (key === "settings" ? settings : undefined) },
     invoke: async (name, args) => {
       invokes.push([name, args]);
       if (name === "worktree.recent") return { ok: true, entries };
@@ -39,7 +41,7 @@ function harness(entries = [], picked = null) {
     dialog.open = false;
     dialog.fire("close");
   };
-  return { host, picker, dialog, commands, invokes };
+  return { host, picker, dialog, commands, invokes, settings };
 }
 
 const entries = () => [
@@ -107,4 +109,15 @@ test("the router opens the picker only for a plain New session", async () => {
   expect(passed).toBeNull();
   router("session.new", { worktree: "/x" });
   expect(passed).toEqual(["session.new", { worktree: "/x" }]);
+});
+
+test("the starred default worktree is listed first and marked DEFAULT", async () => {
+  const h = harness(entries());
+  h.settings.defaultWorktree = "/b/two";
+  h.picker.open();
+  await settle();
+  const rows = h.picker.rows();
+  expect(textOf(all(rows[0], "project-path")[0])).toBe("/b/two");
+  expect(textOf(rows[0])).toContain("DEFAULT");
+  expect(textOf(all(rows[1], "project-path")[0])).toBe("/a/one");
 });

@@ -128,7 +128,7 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 		"settings.get": () => settingsView(),
 		"ui.state": uiState,
 		"settings.save": (args) => {
-			const patch: Parameters<typeof settings.save>[0] = {};
+			const patch: Parameters<typeof settings.save>[0] = { ...("defaultWorktree" in args ? { defaultWorktree: args.defaultWorktree } : {}) };
 			for (const key of ["baseUrl", "model"] as const) {
 				const value = text(args, key);
 				if (value) patch[key] = value;

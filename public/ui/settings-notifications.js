@@ -13,6 +13,11 @@ const TOGGLES = [
 		label: "Sound on failure",
 		hint: "A low tone when a turn fails, even in the foreground.",
 	},
+	{
+		key: "soundOnAsk",
+		label: "Sound on approval",
+		hint: "A low tone when a permission card arrives, even in the foreground.",
+	},
 ];
 
 export function mountNotifications() {
@@ -58,11 +63,13 @@ export function mountNotifications() {
 		render(settings) {
 			inputs.soundOnDone.checked = settings?.soundOnDone === true;
 			inputs.soundOnFail.checked = settings?.soundOnFail !== false;
+			inputs.soundOnAsk.checked = settings?.soundOnAsk !== false;
 		},
 		read() {
 			return {
 				soundOnDone: inputs.soundOnDone.checked === true,
 				soundOnFail: inputs.soundOnFail.checked === true,
+				soundOnAsk: inputs.soundOnAsk.checked === true,
 			};
 		},
 	};

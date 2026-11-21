@@ -41,6 +41,13 @@ export function mount(host, ctx, { now = () => Date.now() } = {}) {
   let entries = [];
   let rows = [];
 
+  // The starred default lives in settings on the same state bus the boot reads.
+  // No second store: a row is marked and sorted from that one value.
+  function defaultOf() {
+    const settings = ctx.state?.get?.("settings");
+    return typeof settings?.defaultWorktree === "string" ? settings.defaultWorktree : "";
+  }
+
   async function start(worktree) {
     if (typeof worktree !== "string" || !worktree) return;
     close();
@@ -58,7 +65,11 @@ export function mount(host, ctx, { now = () => Date.now() } = {}) {
       row.id = `project-row-${index}`;
       row.setAttribute("role", "option");
       row.setAttribute("aria-selected", "false");
-      row.setAttribute("aria-label", `${basename(entry.worktree)} — ${entry.worktree}`);
+      const isDefault = entry.worktree === defaultOf();
+      row.setAttribute(
+        "aria-label",
+        `${basename(entry.worktree)} — ${entry.worktree}${isDefault ? " — DEFAULT" : ""}`,
+      );
       const name = document.createElement("span");
       name.className = "project-name";
       name.textContent = basename(entry.worktree);
@@ -69,6 +80,12 @@ export function mount(host, ctx, { now = () => Date.now() } = {}) {
       time.className = "project-time";
       time.textContent = relativeTime(entry.at, now());
       row.append(name, path, time);
+      if (isDefault) {
+        const marker = document.createElement("span");
+        marker.className = "project-default";
+        marker.textContent = "DEFAULT";
+        row.append(marker);
+      }
       row.addEventListener("click", () => void start(entry.worktree));
       rows.push(row);
       return row;
@@ -82,6 +99,12 @@ export function mount(host, ctx, { now = () => Date.now() } = {}) {
     entries = raw
       .filter((entry) => entry && typeof entry.worktree === "string" && entry.worktree)
       .filter((entry, index, all) => all.findIndex((one) => one.worktree === entry.worktree) === index);
+    const defaultWorktree = defaultOf();
+    // Array.prototype.sort is stable, so ties keep the backend's newest-first order.
+    entries.sort(
+      (a, b) =>
+        (a.worktree === defaultWorktree ? -1 : 0) - (b.worktree === defaultWorktree ? -1 : 0),
+    );
     draw();
   }
 

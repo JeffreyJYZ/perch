@@ -4,6 +4,7 @@
 // window is visible. `notify` asks for authorization itself; the permission probe is not
 // implemented on darwin, so this module never calls `requestPermission`. Only `notify` can refuse.
 import { createSound } from "./notify-sound.js";
+import { mount as mountApprovalAlert } from "./approval-alert.js";
 
 const PREFIX = "perch — ";
 const BODY = "turn finished";
@@ -83,7 +84,11 @@ export function createNotifier({
 
 /** Hook events where the state fold already sees them; reset and set never notify. */
 export function mount(ctx, options = {}) {
-  const notifier = createNotifier({ crust: globalThis.window?.crust, ...options });
+  const warn = options.warn ?? ((line) => console.warn(line));
+  const sound = options.sound ?? createSound({ warn });
+  const notifier = createNotifier({ crust: globalThis.window?.crust, ...options, warn, sound });
+  // One mount at the app's existing notify seam; the approval alert owns its own fold hook.
+  const approval = mountApprovalAlert(ctx, { ...options, warn, sound });
   const state = ctx.state;
   if (state) {
     const applyEvents = state.applyEvents ?? (() => {});
@@ -97,5 +102,5 @@ export function mount(ctx, options = {}) {
       return apply(event);
     };
   }
-  return notifier;
+  return Object.assign(notifier, { approval });
 }

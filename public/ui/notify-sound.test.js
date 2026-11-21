@@ -73,6 +73,14 @@ test("the failure tone is a single lower note", () => {
 	expect(freqs).toEqual([180]);
 });
 
+test("the approval-ask tone is the same single lower note as a failure", () => {
+	const f = fake();
+	const { sound } = soundWith(f);
+	sound.playAsk();
+	const freqs = f.instances[0].oscillators.map((osc) => osc.frequency.value);
+	expect(freqs).toEqual([180]);
+});
+
 test("no AudioContext logs one quiet line and plays nothing", () => {
 	const warns = [];
 	const sound = createSound({ audioContext: () => undefined, warn: (line) => warns.push(line) });

@@ -76,3 +76,23 @@ test("turning both back to their defaults removes the keys again", () => {
 	expect(read().soundOnDone).toBe(false);
 	expect(read().soundOnFail).toBe(true);
 });
+
+test("a legacy file reads the approval-ask tone on and gains no key on an unrelated save", () => {
+	legacy();
+	expect(read().soundOnAsk).toBe(true);
+	save({ theme: "light" });
+	expect("soundOnAsk" in stored()).toBe(false);
+	expect(read().soundOnAsk).toBe(true);
+});
+
+test("soundOnAsk round trips false and turning it back on removes the key", () => {
+	legacy();
+	const saved = save({ soundOnAsk: false });
+	expect(saved.soundOnAsk).toBe(false);
+	expect(stored().soundOnAsk).toBe(false);
+	save({ model: "m2" });
+	expect(read().soundOnAsk).toBe(false);
+	save({ soundOnAsk: true });
+	expect("soundOnAsk" in stored()).toBe(false);
+	expect(read().soundOnAsk).toBe(true);
+});

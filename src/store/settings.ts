@@ -23,7 +23,7 @@ import {
 	type SavePatch,
 } from "./settings-fields.ts";
 import { patchSounds, readSounds, type SoundPatch, type SoundSettings } from "./settings-sound.ts";
-
+import { patchDefaultWorktree, readDefaultWorktree, type DefaultWorktreePatch, type DefaultWorktreeSettings } from "./settings-default-worktree.ts";
 // index.ts re-exports this module; keep the old import paths working after the split.
 export { FONT_MAX, FONT_MIN, RECENT_MODELS_MAX, SESSION_VIEWS, modelIds } from "./settings-fields.ts";
 export type { KeybindsView, Locale, SavePatch } from "./settings-fields.ts";
@@ -50,9 +50,11 @@ type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & {
 	soundOnDone?: boolean;
 	/** Written only when off; absent means failed turns sound. */
 	soundOnFail?: boolean;
+	/** Written only when off; absent means an arriving approval card sounds. */
+	soundOnAsk?: boolean;
 };
-/** The page sees fontSize only when set; `server` and `permissions` are always present, off by default. Turn sounds keep their defaults: done off, failure on. */
-export type SettingsWithFont = Settings & SoundSettings & {
+/** The page sees fontSize only when set; `server` and `permissions` are always present, off by default. Sounds keep their defaults: done off, failure and ask on. */
+export type SettingsWithFont = Settings & SoundSettings & DefaultWorktreeSettings & {
 	fontSize?: number;
 	keybinds: KeybindsView;
 	server: boolean;
@@ -117,14 +119,14 @@ export function read(): SettingsWithFont {
 		favoriteModels: modelIds(stored.favoriteModels),
 		enabledModels: enabledModelsOf(stored.enabledModels),
 		locale: localeOf(stored.locale),
-		...readSounds(stored),
+		...readSounds(stored), ...readDefaultWorktree(stored),
 		...(fontSize === undefined ? {} : { fontSize }),
 		keybinds: { chords: table.chords, refusals: table.refusals },
 		permissions: permissions.permissions,
 	};
 }
 
-export function save(patch: SavePatch & SoundPatch): SettingsWithFont {
+export function save(patch: SavePatch & SoundPatch & DefaultWorktreePatch): SettingsWithFont {
 	const current = read();
 	const stored = readStored();
 	const fontSize = "fontSize" in patch ? fontSizeOf(patch.fontSize, noteFn) : current.fontSize;
@@ -176,7 +178,7 @@ export function save(patch: SavePatch & SoundPatch): SettingsWithFont {
 		...(favoriteModels.length ? { favoriteModels } : {}),
 		...(enabledModels === null ? {} : { enabledModels }),
 		...(locale === "auto" ? {} : { locale }),
-		...sounds.stored,
+		...sounds.stored, ...patchDefaultWorktree(patch, current),
 		...(fontSize === undefined ? {} : { fontSize }),
 		...(keybinds && Object.keys(keybinds).length > 0 ? { keybinds } : {}),
 		...(plainPermissions ? {} : { permissions }),

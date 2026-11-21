@@ -194,16 +194,16 @@ or missing row.
 | Voice call | blocked — crust 0.2.5 microphone is bundle-only and this app has no capture UI yet | blocked | `public/ui/voice.js` |
 | New session draft | Native folder picker then immediate session; no branch, MCP or workspace choice | partial | `public/ui/sidebar.js` |
 | Project selector | New session opens recent worktrees from the sessions log, plus Choose folder… | present | `public/ui/project-picker.js` |
-| Location dialog | Native folder picker | partial | `public/ui/sidebar.js` |
+| Location dialog | New session opens a dialog of recent worktrees plus Browse, and choosing a row starts the session there | present | `public/ui/project-picker.js` |
 | Worktree branch selector | Current branch beside Move, switchable from a native dialog; a dirty tree refuses before checkout | present | `public/ui/session-menu.js` |
 | Cycle location | Next project in the palette: worktrees in rail order, newest session each, wrapping | present | `public/ui/cycle.js` |
 | Settings dialog | `settings.js` opens over the page, `mod+,` and Close control | present | — |
 | Preferences and general | Base URL, key, model, theme, server toggle, font size, permissions, keybinds; no language, shell, fonts or spellcheck | partial | `public/ui/settings.js` |
 | Appearance | Dark and light theme plus font size; no tabs layout or reduce motion | partial | `public/ui/settings.js` |
-| Notifications and sounds | Banner and notes; OS turn-done only while hidden; done and failure tones with two settings; no alert for a permission or question card | partial | `public/ui/notify-ui.js` |
+| Notifications and sounds | Banner and notes; hidden-only OS notices; done, failure and approval tones behind three settings; no question card exists to alert on | partial | `public/ui/notify-ui.js` |
 | Keyboard shortcuts | Every row has Record (Esc cancels, conflict refused with both names), Unbind (explicit null) and Reset all; a recorded chord fires and the old one stops answering | present | `public/ui/keybinds-pane.js` |
 | Projects | projects.json holds a name and one of three colour dots per worktree; clearing restores the basename | present | `public/ui/project-rename.js` |
-| Worktrees | Settings lists worktrees with session counts, Switch through `session.move` and Reveal; no filter, delete or default environment | partial | `public/ui/settings-worktrees.js` |
+| Worktrees | Settings lists worktrees with session counts, a filter, Switch, Reveal and a default star the New session picker lists first; no delete | partial | `public/ui/settings-worktrees.js` |
 | Providers and accounts | One base URL, one write-only key, no account switch | partial | `public/ui/settings.js` |
 | Models settings | Per-model enable list (`enabledModels: string[] | null`, null = all); a disabled id stays reachable by typing it | present | `public/ui/settings-models.js` |
 | Extensions | MCP pane plus a Skills section listing discovered skills and roots; no plugin host | partial | `public/ui/settings-skills.js` |
@@ -226,7 +226,7 @@ or missing row.
 | Pairing | blocked — no pairing transport in crust/platform scope | blocked | `main.ts` |
 | SSH servers | blocked — no SSH transport in crust/platform scope | blocked | `public/ui/server-field.js` |
 | WSL servers | blocked — no WSL surface in crust/platform scope | blocked | `public/ui/server-field.js` |
-| App menu | Native App menu has Quit only; Settings sits in the View menu, no About, CLI install, reload, restart, logs or hide | partial | `src/menu-tree.ts` |
+| App menu | About perch, Reload configuration, Open logs folder, Quit; no restart, hide or CLI install because crust exposes none | partial | `src/menu-tree.ts` |
 | File menu | File menu carries New Session Cmd+N, Open Session…, Close Tab Cmd+W and Close Window | present | `src/menu-tree.ts` |
 | Edit menu | Native Edit menu has Undo and Redo; crust's menu spec has no cut/copy/paste/delete/select-all roles | partial | `src/menu-tree.ts` |
 | View menu | Settings, Search, zoom in/out/reset and Toggle Fullscreen; no sidebar toggle, reload, dev tools or terminal | partial | `src/menu-tree.ts` |
@@ -244,8 +244,8 @@ or missing row.
 
 ## Counts
 
-- present: 67
-- partial: 25
+- present: 68
+- partial: 24
 - missing: 9
 - blocked: 5
 - total: 106

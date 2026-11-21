@@ -69,9 +69,10 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 
 - Set the provider base URL and API key; the key is write-only and stored in the macOS keychain when available. A catalog row fills the URL for OpenRouter, OpenAI, Ollama or LM Studio, and Custom leaves the field to you.
 - Pick a model from the provider's list or type a model id, and switch theme, language, font size, keybindings and tool approvals. The picker keeps a starred list and the last three chosen models above the full list, and Settings can disable individual models.
-- Hear a turn finish with a two-note chime and a failure with a lower tone, each behind its own Notifications toggle; the system notification still fires only while the window is hidden.
+- Hear a turn finish with a two-note chime, a failure and a permission card each with a lower tone, all behind their own Notifications toggles; the system notification still fires only while the window is hidden, and a card head reads NEEDS YOU.
 - Rebind a chord by recording it — Esc cancels, and a conflict names both actions — unbind one so it answers nothing, or reset every row to its default.
 - Edit MCP servers and turn the optional HTTP server on or off. The palette's MCP servers row opens the same pane in a dialog, and Reload configuration re-reads the settings file, reconciles the configured servers once and reports the count; it does not restart the app.
+- Filter the worktree list and star one as the default, which the New session picker then lists first.
 - Browse discovered skills under Extensions: name, description and the folder each came from, with the three searched roots named when none exist.
 - Read the About section at the foot of the pane for app name, version, app id, crust version and model, with copy buttons for the data directory and log path.
 

@@ -76,5 +76,9 @@ export function createSound({
 		playFail() {
 			play([FAIL_NOTE]);
 		},
+		/** The same low tone for an arriving permission card; no new sound asset. */
+		playAsk() {
+			play([FAIL_NOTE]);
+		},
 	};
 }

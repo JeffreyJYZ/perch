@@ -37,6 +37,8 @@ export interface MenuItem {
   action?: MenuActionName;
   onClick?: MenuAction;
   submenu?: MenuItem[];
+  /** crust's menu-spec draws a native separator; no selection id is dispatched for it. */
+  separator?: boolean;
 }
 
 /** Menu rows, with the action names fixed here so the test can map them to spies. */
@@ -65,13 +67,15 @@ export function buildMenu(
     id,
     onClick: () => push("settings.open", { section }),
   });
-  // Documentation and logs open something outside the page, so they park their own action name
-  // on the same mailbox. The page's tick routes it to the Help actions in the command router.
-  const helpPage = (label: string, id: string): MenuItem => ({
+  // Page rows park one action on the mailbox; `id` is the native selection and stays unique,
+  // while `action` is the page command the row reuses (logs, reload, docs).
+  const park = (label: string, action: string, id: string = action): MenuItem => ({
     label,
     id,
-    onClick: () => push(id),
+    onClick: () => push(action),
   });
+  // A separator is spec data, not a selectable row; leaves() skips it.
+  const separator = (id: string): MenuItem => ({ label: "", id, separator: true });
   // Window rows park a plugin op for the page: the label/grant travel with the document, so the
   // backend cannot call window.minimize itself. `op` is the crust method the tick resolves.
   // `fullscreen` is the one op needing a read first: the page asks isFullscreen and sets its inverse.
@@ -96,7 +100,14 @@ export function buildMenu(
     {
       label: "App",
       id: "app",
-      submenu: [leaf("Quit perch", "app.quit", "Cmd+Q")],
+      submenu: [
+        help("About perch", "about", "app.about"),
+        park("Reload configuration", "config.reload", "app.reload"),
+        // Same parked action as Help's logs row: one handler in the page's command router.
+        park("Open logs folder", "help.logs", "app.logs"),
+        separator("app.separator"),
+        leaf("Quit perch", "app.quit", "Cmd+Q"),
+      ],
     },
     {
       label: "File",
@@ -168,29 +179,11 @@ export function buildMenu(
       submenu: [
         help("Keyboard Shortcuts", "keybinds", "help.shortcuts"),
         help("About perch", "about", "help.about"),
-        helpPage("Documentation", "help.docs"),
-        helpPage("Open logs folder", "help.logs"),
+        park("Documentation", "help.docs"),
+        park("Open logs folder", "help.logs"),
       ],
     },
   ];
 }
 
-/** Selectable rows only: containers and separators are not click targets. */
-export function leaves(items: readonly MenuItem[]): MenuItem[] {
-  const out: MenuItem[] = [];
-  for (const item of items) {
-    if (item.submenu) out.push(...leaves(item.submenu));
-    else out.push(item);
-  }
-  return out;
-}
-
-/** The shape crust's `menu.setAppMenu` accepts: no handlers cross the bridge. */
-export function toSpec(items: readonly MenuItem[]): Record<string, unknown>[] {
-  return items.map((item) => {
-    const spec: Record<string, unknown> = { label: item.label, id: item.id };
-    if (item.accelerator) spec.accelerator = item.accelerator;
-    if (item.submenu) spec.submenu = toSpec(item.submenu);
-    return spec;
-  });
-}
+export { leaves, toSpec } from "./menu-spec.ts";

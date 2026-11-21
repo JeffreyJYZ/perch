@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { make, textOf } from "./test-dom.js";
+import { all, make, textOf } from "./test-dom.js";
 import { mountWorktrees } from "./settings-worktrees.js";
 
 const sessions = [
@@ -9,7 +9,7 @@ const sessions = [
 	{ id: "s4", worktree: "" },
 ];
 
-function harness() {
+function harness(list = sessions) {
 	const savedDocument = globalThis.document;
 	const savedWindow = globalThis.window;
 	globalThis.document = { createElement: make, activeElement: null };
@@ -18,12 +18,23 @@ function harness() {
 		crust: { invoke: async (...args) => { crustCalls.push(args); return { ok: true }; } },
 	};
 	const moves = [];
+	const commands = [];
+	const settings = {};
 	const state = {
 		activeId: "s3",
-		sessions,
-		get: (key) => (key === "sessions" ? sessions : key === "activeId" ? "s3" : undefined),
+		sessions: list,
+		get: (key) =>
+			key === "sessions" ? list : key === "activeId" ? "s3" : key === "settings" ? settings : undefined,
 	};
-	const ctx = { state, invoke: async (name, args) => { moves.push([name, args]); return { id: args.id }; } };
+	const ctx = {
+		state,
+		invoke: async (name, args) => { moves.push([name, args]); return { id: args.id }; },
+		command: (name, payload) => {
+			commands.push([name, payload]);
+			Object.assign(settings, payload);
+			return Promise.resolve();
+		},
+	};
 	const w = mountWorktrees(ctx);
 	const rows = () => w.element.children.find((n) => n.className === "worktree-list").children;
 	const byAria = (label) => {
@@ -38,7 +49,7 @@ function harness() {
 		return walk(w.element);
 	};
 	return {
-		w, state, moves, crustCalls, rows, byAria,
+		w, state, moves, commands, settings, crustCalls, rows, byAria,
 		render: () => w.render(),
 		restore: () => { globalThis.document = savedDocument; globalThis.window = savedWindow; },
 	};
@@ -88,6 +99,64 @@ test("no active session makes Switch refuse instead of calling session.move", ()
 		h.render();
 		h.byAria("Switch to /repo/main").fire("click");
 		expect(h.moves).toHaveLength(0);
+	} finally {
+		h.restore();
+	}
+});
+
+test("the filter appears only with two or more worktrees", () => {
+	const one = harness([{ id: "a", worktree: "/repo/alpha", title: "Alpha" }]);
+	try {
+		one.render();
+		expect(all(one.w.element, "worktree-filter")[0].hidden).toBe(true);
+	} finally {
+		one.restore();
+	}
+	const two = harness([
+		{ id: "a", worktree: "/repo/alpha", title: "Alpha" },
+		{ id: "b", worktree: "/repo/beta", title: "Beta" },
+	]);
+	try {
+		two.render();
+		expect(all(two.w.element, "worktree-filter")[0].hidden).toBe(false);
+	} finally {
+		two.restore();
+	}
+});
+
+test("typing alpha leaves the alpha row; clearing restores both", () => {
+	const h = harness([
+		{ id: "a", worktree: "/repo/alpha", title: "Alpha task" },
+		{ id: "b", worktree: "/repo/beta", title: "Beta task" },
+	]);
+	try {
+		h.render();
+		expect(h.rows()).toHaveLength(2);
+		const input = all(h.w.element, "worktree-filter-input")[0];
+		input.value = "alpha";
+		input.fire("input");
+		expect(h.rows()).toHaveLength(1);
+		expect(textOf(h.rows()[0])).toContain("/repo/alpha");
+		input.value = "";
+		input.fire("input");
+		expect(h.rows()).toHaveLength(2);
+	} finally {
+		h.restore();
+	}
+});
+
+test("starring writes the path and unstarring removes it", async () => {
+	const h = harness();
+	try {
+		h.render();
+		h.byAria("Star /repo/main").fire("click");
+		await Bun.sleep(0);
+		expect(h.commands.at(-1)).toEqual(["settings.save", { defaultWorktree: "/repo/main" }]);
+		expect(textOf(h.rows()[0])).toContain("DEFAULT");
+		h.byAria("Unstar /repo/main").fire("click");
+		await Bun.sleep(0);
+		expect(h.commands.at(-1)).toEqual(["settings.save", { defaultWorktree: "" }]);
+		expect(h.settings.defaultWorktree).toBe("");
 	} finally {
 		h.restore();
 	}

@@ -34,6 +34,9 @@ test("menu tree has the eight top-level bars and the expected leaf labels", () =
     "Help",
   ]);
   expect(leaves(tree).map((item) => item.label)).toEqual([
+    "About perch",
+    "Reload configuration",
+    "Open logs folder",
     "Quit perch",
     "New Session",
     "Open Session…",

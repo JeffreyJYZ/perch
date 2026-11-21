@@ -2,6 +2,9 @@
 // each row counts its sessions. Switch moves the active session through the same
 // session.move command the header's Move control uses. Reveal is the crust opener
 // plugin, called only on click — no second viewer, no removal (that is git's job).
+// A star writes defaultWorktree; New session's picker lists that path first.
+import { filterRows, mountWorktreeFilter } from "./worktree-filter.js";
+
 function sessionsOf(ctx) {
 	const raw = ctx.state?.get?.("sessions") ?? ctx.state?.sessions;
 	return Array.isArray(raw) ? raw : [];
@@ -25,7 +28,13 @@ export function mountWorktrees(ctx) {
 	heading.textContent = "Worktrees";
 	const list = document.createElement("div");
 	list.className = "worktree-list";
-	element.append(heading, list);
+	let query = "";
+	let overrideDefault;
+	const filter = mountWorktreeFilter((value) => {
+		query = value;
+		render();
+	});
+	element.append(heading, filter.element, list);
 
 	const note = document.createElement("p");
 	note.className = "field-hint control-note";
@@ -40,21 +49,57 @@ export function mountWorktrees(ctx) {
 		}
 	}
 
+	function star(path, isDefault) {
+		const next = isDefault ? "" : path;
+		overrideDefault = next;
+		render();
+		note.textContent = "";
+		void Promise.resolve(ctx.command("settings.save", { defaultWorktree: next }))
+			.then(() => {
+				note.textContent = next ? `Default ${path}` : "Default cleared";
+			})
+			.catch((error) => {
+				note.textContent = `Default failed: ${String(error?.message ?? error)}`;
+			});
+	}
+
 	function render() {
 		const sessions = sessionsOf(ctx);
 		const active = sessions.find((item) => item?.id === (ctx.state?.get?.("activeId") ?? ctx.state?.activeId));
 		const counts = new Map();
+		const titles = new Map();
+		const branches = new Map();
 		for (const session of sessions) {
 			if (!session?.worktree) continue;
 			counts.set(session.worktree, (counts.get(session.worktree) ?? 0) + 1);
+			if (typeof session.title === "string") {
+				titles.set(session.worktree, [...(titles.get(session.worktree) ?? []), session.title]);
+			}
+			if (typeof session.branch === "string") branches.set(session.worktree, session.branch);
+		}
+		filter.render(counts.size);
+		const stored = ctx.state?.get?.("settings")?.defaultWorktree;
+		const defaultPath =
+			overrideDefault !== undefined ? overrideDefault : typeof stored === "string" ? stored : "";
+		const descriptors = [];
+		for (const [path, count] of counts) {
+			descriptors.push({
+				path,
+				count,
+				title: (titles.get(path) ?? []).join(" "),
+				branch: branches.get(path) ?? "",
+			});
 		}
 		const rows = [];
-		for (const [path, count] of counts) {
+		for (const { path, count } of filterRows(descriptors, query)) {
 			const row = document.createElement("div");
 			row.className = "worktree-row";
+			const isDefault = path === defaultPath;
 			const name = document.createElement("span");
 			name.className = "worktree-name";
-			name.textContent = `${path} (${count})`;
+			name.textContent = `${path} (${count})` + (isDefault ? " DEFAULT" : "");
+			const starBtn = button(isDefault ? "★" : "☆", isDefault ? `Unstar ${path}` : `Star ${path}`);
+			starBtn.addEventListener("click", () => star(path, isDefault));
 			const switchBtn = button("Switch", `Switch to ${path}`);
 			switchBtn.addEventListener("click", () => {
 				const id = active?.id ?? ctx.state?.activeId ?? "";
@@ -70,7 +115,7 @@ export function mountWorktrees(ctx) {
 			});
 			const revealBtn = button("Reveal", `Reveal ${path}`);
 			revealBtn.addEventListener("click", () => void reveal(path));
-			row.append(name, switchBtn, revealBtn);
+			row.append(name, starBtn, switchBtn, revealBtn);
 			rows.push(row);
 		}
 		list.replaceChildren(...rows);

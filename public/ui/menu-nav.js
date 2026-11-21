@@ -3,6 +3,7 @@
 // whose default branch delegates here. No second cycle body exists.
 import { createBrowserPane } from "./browser-pane.js";
 import { createReviewPane } from "./review-pane.js";
+import { runEffect } from "./palette-effect.js";
 
 function sessionsOf(ctx) {
 	const list = ctx?.state?.get?.("sessions");
@@ -68,6 +69,9 @@ export function createMenuNav({ ctx, controls, openSession, crust = globalThis.w
 	const handlers = {
 		"browser.toggle": () => browser().toggle(),
 		"review.toggle": () => review().toggle(),
+		// The App → Reload configuration row parks the palette's own effect: one note, the count,
+		// and the backend's sentence verbatim on refusal. No second note implementation here.
+		"config.reload": () => runEffect(ctx, { effect: "config.reload" }),
 		// The terminal dock is mounted once in app.js as controls.terminal; this is that same
 		// toggle the chord and palette row use, reached by name for the dev capture seam.
 		"terminal.toggle": () => controls?.terminal?.toggle?.(),
