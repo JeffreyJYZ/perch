@@ -58,19 +58,21 @@ test("no leaf is left with neither an onClick nor a platform role", () => {
   }
 });
 
-test("menu actions reach the page's commands through app.invoke", async () => {
+test("the zoom rows park page actions; app.quit still invokes the backend", async () => {
   const invoke = mock(
     async (_name: string, _args?: Record<string, unknown>) => true,
   );
-  const actions = menuActions({ invoke } as unknown as App);
+  const parked: string[] = [];
+  const actions = menuActions(
+    { invoke } as unknown as App,
+    (action) => void parked.push(action),
+  );
   await actions["view.zoomIn"]();
+  await actions["view.zoomOut"]();
   await actions["view.zoomReset"]();
   await actions["app.quit"]();
-  expect(invoke.mock.calls.map((call) => call[0])).toEqual([
-    "zoom",
-    "zoom",
-    "quit",
-  ]);
+  expect(parked).toEqual(["view.zoomIn", "view.zoomOut", "view.zoomReset"]);
+  expect(invoke.mock.calls.map((call) => call[0])).toEqual(["quit"]);
 });
 
 test("a native selection dispatches through the same onClick the tree declares", async () => {

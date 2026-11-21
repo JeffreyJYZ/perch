@@ -1,0 +1,17 @@
+/* Text-only rate-limit readout: no track, no fill, no progressbar role. */
+.limit-tray {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5em;
+  margin-left: 0.6em;
+  font: calc(11px * var(--scale))/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-faint);
+}
+.limit-tray-label {
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+.limit-tray-warning { color: var(--danger); }
+.limit-tray-warning[hidden] { display: none; }

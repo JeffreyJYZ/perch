@@ -62,3 +62,34 @@
 .connect-line {
 	margin: 4px 0;
 }
+
+/* Connection block: a pairing link for a running loopback server. */
+.pairing-link {
+	margin-top: 12px;
+	padding-top: 10px;
+	border-top: 1px solid var(--line);
+}
+
+.pairing-heading {
+	margin-bottom: 6px;
+}
+
+.pairing-preview {
+	color: var(--link);
+	text-decoration: underline;
+	overflow-wrap: anywhere;
+}
+
+.pairing-open {
+	padding: 4px 10px;
+	background: transparent;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	color: var(--text-muted);
+	font-size: calc(12px * var(--scale));
+}
+
+.pairing-open:hover {
+	border-color: var(--line-strong);
+	color: var(--text-base);
+}

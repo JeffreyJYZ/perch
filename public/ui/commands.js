@@ -102,12 +102,11 @@ export function createCommander({
 				// The settings pane scrolls to a Help-menu section once, then clears the key.
 				ctx.state.set("settingsSection", payload.section ?? "");
 				return;
-			case "settings.close":
-				controls.settings?.close?.();
-				return;
-			case "search.open":
-				controls.search?.open?.();
-				return;
+			case "settings.close": controls.settings?.close?.(); return;
+			case "search.open": controls.search?.open?.(); return;
+			case "view.zoomIn": controls.pageZoom?.step(1); return;
+			case "view.zoomOut": controls.pageZoom?.step(-1); return;
+			case "view.zoomReset": controls.pageZoom?.reset(); return;
 			case "palette.open": controls.palette?.open?.(); return;
 			case "mcp.open": ctx.mcpDialog?.open?.(); return;
 			case "file.open":

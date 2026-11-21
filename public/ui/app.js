@@ -6,6 +6,7 @@ import { mount as mountSidebar } from "./sidebar.js";
 import { mount as mountTranscript } from "./transcript.js";
 import { mount as mountSearch } from "./search.js";
 import { mount as mountKeys } from "./keys.js";
+import { mountPageZoom } from "./page-zoom.js";
 import { mount as mountJobs } from "./jobs.js";
 import { mount as mountSchedule } from "./schedule.js";
 import { mount as mountSessionMenu } from "./session-menu.js";
@@ -124,15 +125,14 @@ export async function boot() {
 	controls.schedule = mountSchedule(byId("schedule-host"), ctx);
 	mountApproval(byId("approval-host"), ctx);
 	mountSettings(byId("settings"), ctx);
+	controls.pageZoom = mountPageZoom(); // after Settings: the readout joins the Appearance section
 	const settingsPanel = byId("settings");
 	controls.settings = {
-		open: () => (settingsPanel.hidden = false),
-		close: () => (settingsPanel.hidden = true),
+		open: () => (settingsPanel.hidden = false), close: () => (settingsPanel.hidden = true),
 	};
 	byId("settings-open").addEventListener("click", () => ctx.command("settings.open"));
 	byId("settings-close").addEventListener("click", () => ctx.command("settings.close"));
-	// Both overlays are mounted before the key listener so the palette chord has a
-	// surface to open; actions route back through the same commander as the buttons.
+	// Overlays mount before the key listener so the palette chord has a surface; actions route through the commander.
 	controls.palette = mountPalette(byId("palette-host"), ctx);
 	controls.modelPicker = mountModelPicker(byId("model-host"), ctx);
 	controls.projectPicker = mountProjectPicker(byId("project-picker-host"), ctx);

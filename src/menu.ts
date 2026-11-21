@@ -76,9 +76,11 @@ export function menuActions(
     "edit.redo": () => app.invoke("redo", { id: currentSessionId() }),
     "view.settings": () => enqueue("settings.open"),
     "view.search": () => enqueue("search.open"),
-    "view.zoomIn": () => app.invoke("zoom", { delta: 1 }),
-    "view.zoomOut": () => app.invoke("zoom", { delta: -1 }),
-    "view.zoomReset": () => app.invoke("zoom", { reset: true }),
+    // The zoom rows keep their ids but park a page action: zoom is a root-element
+    // style, and only the document that owns it can apply it.
+    "view.zoomIn": () => enqueue("view.zoomIn"),
+    "view.zoomOut": () => enqueue("view.zoomOut"),
+    "view.zoomReset": () => enqueue("view.zoomReset"),
     "session.new": async () => {
       const picked = (await app.invoke("worktree.pick")) as {
         path?: string | null;

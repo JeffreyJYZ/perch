@@ -1,5 +1,7 @@
-// The loopback server block's live state. Nothing here asks for the token: status exposes only
-// the port and the path, and server.token is invoked only by the Reveal button.
+// The loopback server block's live state. Status exposes only the port and the path; the token
+// is read through the pairing controller and only ever lands in a link href or the clipboard.
+import { createPairing } from "./pairing-link.js";
+
 let nextId = 0;
 
 function message(error) {
@@ -81,6 +83,14 @@ export function mount(ctx, host, toggle) {
 	element.append(status, pathRow, tokenRow, controls, line);
 	host.append(element);
 
+	const pairing = createPairing({
+		host: element,
+		call: (name) => call(name),
+		crust: globalThis.window?.crust,
+		copy: (text, button, tip) => copy(text, button, tip),
+		warn: (text) => void (line.textContent = text),
+	});
+
 	async function call(name) {
 		const bridge = globalThis.window?.crust;
 		if (typeof bridge?.invoke !== "function") return undefined;
@@ -91,7 +101,8 @@ export function mount(ctx, host, toggle) {
 		if (!text) return;
 		let ok = false;
 		try {
-			if (!globalThis.navigator?.clipboard) throw new Error("clipboard unavailable");
+			if (!globalThis.navigator?.clipboard)
+				throw new Error("clipboard unavailable");
 			await globalThis.navigator.clipboard.writeText(text);
 			ok = true;
 		} catch {
@@ -116,22 +127,25 @@ export function mount(ctx, host, toggle) {
 	function draw(state) {
 		const enabled = state?.enabled === true;
 		status.textContent = enabled
-			? state.url ? `Running at ${state.url}` : "Running"
+			? state.url
+				? `Running at ${state.url}`
+				: "Running"
 			: "Off";
-		const tokenPath = enabled && typeof state.tokenPath === "string" ? state.tokenPath : "";
+		const tokenPath =
+			enabled && typeof state.tokenPath === "string" ? state.tokenPath : "";
 		path.textContent = tokenPath || "—";
 		copyPath.disabled = !tokenPath;
-		if (!enabled) hideToken();
+		if (!enabled) {
+			hideToken();
+			pairing.clear();
+		}
 	}
 
 	async function revealToken() {
 		reveal.disabled = true;
 		try {
-			const answer = await call("server.token");
-			if (!answer || answer.ok === false || typeof answer.token !== "string") {
-				throw new Error("the server is not running");
-			}
-			token.textContent = answer.token;
+			const answer = await pairing.secretToken();
+			token.textContent = answer;
 			tokenRow.hidden = false;
 			token.hidden = false;
 			copyToken.hidden = false;
@@ -149,7 +163,10 @@ export function mount(ctx, host, toggle) {
 	async function refresh() {
 		try {
 			const state = await call("server.status");
-			if (state && typeof state === "object") draw(state);
+			if (state && typeof state === "object") {
+				draw(state);
+				await pairing.update(state);
+			}
 		} catch (error) {
 			line.textContent = `server.status refused: ${message(error)}`;
 		}
@@ -157,15 +174,23 @@ export function mount(ctx, host, toggle) {
 
 	reveal.addEventListener("click", () => void revealToken());
 	hide.addEventListener("click", hideToken);
-	copyPath.addEventListener("click", () => void copy(path.textContent, copyPath, pathTip));
-	copyToken.addEventListener("click", () => void copy(token.textContent, copyToken, tokenTip));
+	copyPath.addEventListener(
+		"click",
+		() => void copy(path.textContent, copyPath, pathTip),
+	);
+	copyToken.addEventListener(
+		"click",
+		() => void copy(token.textContent, copyToken, tokenTip),
+	);
 	toggle?.addEventListener?.("change", () => {
 		line.textContent = "Applies on the next launch.";
 	});
 
 	const bridge = globalThis.window?.crust;
 	if (typeof bridge?.invoke === "function") {
-		void Promise.resolve(bridge.ready).then(refresh).catch(() => {});
+		void Promise.resolve(bridge.ready)
+			.then(refresh)
+			.catch(() => {});
 	}
 	return { element, refresh, draw, hideToken, call };
 }

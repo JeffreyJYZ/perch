@@ -2,6 +2,7 @@
 // the last turn, the session and the last request. Totals are fetched once per open, never per render.
 
 import { mount as mountContext } from "./context-pane.js";
+import { mount as mountLimitTray } from "./limit-tray.js";
 import { compact, drawSession, drawTurn, group } from "./meter-rows.js";
 
 let stylesLinked = false;
@@ -43,6 +44,26 @@ function firstFocusable(node) {
 }
 export function mount(root, ctx) {
 	linkStyles();
+	// The rate-limit tray is a sibling, not part of the cost meter: it appears only
+	// after a `limit` event and never depends on a usage event being present.
+	const tray = mountLimitTray(root, ctx);
+	const state = ctx.state;
+	if (state) {
+		const applyEvents = state.applyEvents;
+		if (typeof applyEvents === "function") {
+			state.applyEvents = (events) => {
+				for (const event of events ?? []) if (event?.type === "limit") tray.update(event);
+				return applyEvents(events);
+			};
+		}
+		const apply = state.apply;
+		if (typeof apply === "function") {
+			state.apply = (event) => {
+				if (event?.type === "limit") tray.update(event);
+				return apply(event);
+			};
+		}
+	}
 	const host = document.createElement("span");
 	host.className = "meter-host";
 	const el = document.createElement("button");

@@ -2,7 +2,8 @@
 // `fetch`; the API key is sent as a bearer header and never logged or returned.
 
 import { log } from "../log.ts";
-import type { ModelInfo } from "../protocol";
+import type { LimitReport, ModelInfo } from "../protocol";
+import { readLimit, type LimitChunk } from "./provider/limit";
 import {
 	abortableSleep,
 	abortError,
@@ -23,6 +24,9 @@ import {
 
 export type { StreamChunk, Wire } from "./provider/wire";
 
+/** The provider's chunk plus the optional rate-limit snapshot of its response. */
+type ProviderChunk = StreamChunk | LimitChunk;
+
 function requestHeaders(apiKey: string, accept: string): Record<string, string> {
 	const headers: Record<string, string> = { "content-type": "application/json", accept };
 	if (apiKey) headers.authorization = `Bearer ${apiKey}`;
@@ -34,7 +38,7 @@ export async function* streamChat(
 	messages: unknown[],
 	tools: unknown[],
 	signal: AbortSignal,
-): AsyncGenerator<StreamChunk> {
+): AsyncGenerator<ProviderChunk> {
 	const url = chatUrl(wire.baseUrl);
 	const body = requestBody(wire.model, messages, tools);
 	let attempt = 0;
@@ -80,6 +84,10 @@ export async function* streamChat(
 			continue;
 		}
 
+		// Parsed once from this response's own headers. No pair means no field on
+		// the done chunk, so the loop emits no event and the page draws nothing.
+		const limit: LimitReport | undefined = readLimit(response.headers);
+
 		const reader = response.body?.getReader();
 		if (!reader) {
 			const decision = decideRetry({ attempt, shown: false, truncated: true });
@@ -93,13 +101,13 @@ export async function* streamChat(
 		const calls = new Map<number, Acc>();
 		let usage: unknown;
 		let shown = false;
-		let done = false;
+		let sawDone = false;
 		let streamError: unknown;
 
 		const apply = (event: string): StreamChunk[] => {
 			const decoded = decodeEvent(event, calls);
 			if (decoded.done) {
-				done = true;
+				sawDone = true;
 				return [];
 			}
 			if (decoded.usage !== undefined) usage = decoded.usage;
@@ -117,22 +125,22 @@ export async function* streamChat(
 			const chunks: StreamChunk[] = [];
 			for (const event of events) {
 				chunks.push(...apply(event));
-				if (done) break;
+				if (sawDone) break;
 			}
 			return chunks;
 		};
 
 		try {
-			while (!done) {
+			while (!sawDone) {
 				const part = await reader.read();
 				if (part.done) break;
 				yield* emit(drain(decoder.feed(part.value)));
 			}
-			if (!done) yield* emit(drain(decoder.finish()));
+			if (!sawDone) yield* emit(drain(decoder.finish()));
 		} catch (err) {
 			streamError = err;
 		} finally {
-			if (!done) {
+			if (!sawDone) {
 				try {
 					await reader.cancel();
 				} catch {
@@ -154,7 +162,7 @@ export async function* streamChat(
 			await abortableSleep(decision.delayMs, signal);
 			continue;
 		}
-		if (!done) {
+		if (!sawDone) {
 			if (shown) throw new ProviderError("stream truncated after output");
 			const decision = decideRetry({ attempt, shown: false, truncated: true });
 			if (!decision) throw new ProviderError("stream truncated");
@@ -163,9 +171,11 @@ export async function* streamChat(
 			continue;
 		}
 
-		const tail: StreamChunk[] = [];
+		const tail: ProviderChunk[] = [];
 		flushCalls(calls, tail);
-		tail.push({ type: "done", usage });
+		const done: LimitChunk = { type: "done", usage };
+		if (limit) done.limit = limit;
+		tail.push(done);
 		for (const chunk of tail) yield chunk;
 		return;
 	}

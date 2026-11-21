@@ -66,6 +66,8 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 - Open the embedded browser from View → Browser; it loads only the origins named in crust.config.ts and lists them, so the boundary is visible rather than implied.
 - Open the context meter for token and cost rows, the system lines the last turn carried, the roles and text of its request, and a Copy JSON control.
 - Tail the run's own log in the debug bar, filtered by level and source, and use Save… to write the visible lines to a path through the native save panel.
+- Zoom the whole page from 50% to 200% with Cmd+=/-, Cmd+0 or Ctrl+wheel; font size stays a separate setting.
+- Watch provider rate-limit headers in a LIMITS tray beside the cost meter, with a low-remaining warning at 10%.
 - Toggle dark/light theme, change font size, turn on Reduce motion, and choose which rail tabs are shown and in what order from settings or the View menu; a Language select switches between Auto, English, 中文 and العربية, with right-to-left layout for Arabic.
 
 ### Settings
@@ -75,7 +77,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 - Hear a turn finish with a two-note chime, a failure and a permission card each with a lower tone, all behind their own Notifications toggles; the system notification still fires only while the window is hidden, and a card head reads NEEDS YOU.
 - Set the transcript width (Narrow/Standard/Wide, or a custom 32-72rem), a Canvas or Raised background, and Comfortable/Compact density in Settings; all apply before Save.
 - Rebind a chord by recording it — Esc cancels, and a conflict names both actions — unbind one so it answers nothing, or reset every row to its default.
-- Edit MCP servers and turn the optional HTTP server on or off. The palette's MCP servers row opens the same pane in a dialog, and Reload configuration re-reads the settings file, reconciles the configured servers once and reports the count; it does not restart the app.
+- Edit MCP servers and turn the optional HTTP server on or off. While it runs, the Connect pane builds a perch://connect pairing link with Copy and Open, and keeps the token masked on screen. The palette's MCP servers row opens the same pane in a dialog, and Reload configuration re-reads the settings file, reconciles the configured servers once and reports the count; it does not restart the app.
 - Filter the worktree list and star one as the default, which the New session picker then lists first.
 - Browse discovered skills under Extensions: name, description and the folder each came from, with the three searched roots named when none exist.
 - Read the About section at the foot of the pane for app name, version, app id, crust version and model, with copy buttons for the data directory and log path.

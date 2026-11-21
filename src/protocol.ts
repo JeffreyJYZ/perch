@@ -62,8 +62,18 @@ export type AgentEvent =
 	| { seq: number; at: number; type: "permission"; request: PermissionRequest }
 	| { seq: number; at: number; type: "permission-resolved"; id: string; decision: Decision }
 	| { seq: number; at: number; type: "usage"; usage: UsageReport }
+	| ({ seq: number; at: number; type: "limit" } & LimitReport)
 	| { seq: number; at: number; type: "queue"; items: { text: string }[] }
 	| { seq: number; at: number; type: "note"; text: string };
+
+/** Rate-limit numbers from one provider response. A missing pair stays absent, never zero. */
+export interface LimitReport {
+	source: "headers";
+	remainingRequests?: number;
+	limitRequests?: number;
+	remainingTokens?: number;
+	limitTokens?: number;
+}
 
 /** One turn's token totals and money, as the provider stated them. */
 export interface UsageReport {

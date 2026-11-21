@@ -97,6 +97,7 @@ const OWNED_CHORD: Record<string, string> = {
   "Cmd+,": "settings",
   "Cmd+F": "search",
   "Cmd+W": "closeTab",
+  "Cmd+0": "zoomReset",
 };
 
 test("no menu accelerator duplicates a default chord it does not own", () => {

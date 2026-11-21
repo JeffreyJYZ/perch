@@ -35,6 +35,7 @@
 	--error: var(--danger);
 
 	--scale: 1;
+	zoom: 100%; /* real page zoom, written inline on the root by page-zoom.js; --scale stays font size */
 }
 
 [data-theme="light"] {

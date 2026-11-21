@@ -6,6 +6,7 @@
  */
 import type { Attachment, Decision, Item, PermissionRequest } from "../protocol.ts";
 import { PermissionGate } from "./permission.ts";
+import { limitEvent, watchLimits } from "./provider/limit.ts";
 import { SessionBus } from "./loop/events.ts";
 import { PromptQueue, type Delivery, type QueueItem, type QueuedPrompt } from "./loop/queue.ts";
 import { runTurn, type SessionReference, type TurnDeps } from "./loop/turn.ts";
@@ -119,11 +120,12 @@ export class AgentLoop {
 			attachments: args.attachments,
 			references: args.references,
 			wire: this.deps.wire,
-			// Snapshot at the call, before the generator starts: the request the loop sent,
-			// never the wire object and never a header.
+			// Snapshot before start: the request sent, never a wire object or header.
 			stream: (wire, messages, tools, signal) => {
 				rememberRequest(args.session, messages);
-				return upstream(wire, messages, tools, signal);
+				return watchLimits(upstream(wire, messages, tools, signal), (info) =>
+					bus.emit(args.session, limitEvent(info)),
+				);
 			},
 			tools: this.deps.tools,
 			gate: this.deps.gate,

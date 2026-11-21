@@ -94,6 +94,17 @@
  * - `git.init {id}` → `{ ok, path }` — runs `git init` in that worktree only when it has no .git;
  *   an existing repository refuses `git.init needs a folder without a repository` before any spawn
  */
+
+/**
+ * Events the page reads through `poll`, never invokes. One in particular is not a
+ * transcript item and has no state of its own:
+ * - `limit` → `{ seq, at, type: "limit", source: "headers", remainingRequests?,
+ *   limitRequests?, remainingTokens?, limitTokens? }` — one per provider response that
+ *   carries at least one complete `(remaining, limit)` header pair. Header names match
+ *   case-insensitively and only finite numbers are kept. A response with no complete pair
+ *   emits nothing at all, so the page's LIMITS tray never appears without an event and
+ *   never renders a missing header as zero.
+ */
 export const COMMANDS = [
 	"session.list",
 	"session.new",

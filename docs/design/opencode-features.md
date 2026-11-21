@@ -178,7 +178,7 @@ or missing row.
 | Jump to latest | `transcript.js` Jump to latest button | present | — |
 | Turn diffs | Review rows, `/diff` and the side pane all show changed files through one diff renderer | present | `public/ui/review-pane.js` |
 | Background activity chips | Chips above the composer read the panels' drawn heads (`1 job`, `2 scheduled`); a chip toggles the dock | present | `public/ui/activity-chips.js` |
-| Usage limit tray | `meter.js` shows tokens and cost, no limit warning or free-model offer | partial | `public/ui/meter.js` |
+| Usage limit tray | LIMITS tray from provider rate-limit headers, text values, low-remaining warning at 10%; hidden when absent | present | `public/ui/limit-tray.js` |
 | Quota dialogs | No allowance or quota dialog | missing | `public/ui/settings.js` |
 | Prompt composer | `composer.js`, Enter sends, Shift+Enter newline, Escape clears or cancels | present | — |
 | Attachments | `attach.js`, picker and drag-drop with chips | present | — |
@@ -199,7 +199,7 @@ or missing row.
 | Cycle location | Next project in the palette: worktrees in rail order, newest session each, wrapping | present | `public/ui/cycle.js` |
 | Settings dialog | `settings.js` opens over the page, `mod+,` and Close control | present | — |
 | Preferences and general | Base URL, key, model, theme, server toggle, font size, permissions, keybinds; no language, shell, fonts or spellcheck | partial | `public/ui/settings.js` |
-| Appearance | Dark/light theme, font size, Reduce motion and rail tab visibility/order; no webview zoom | partial | `public/ui/settings-appearance.js` |
+| Appearance | Dark/light theme, font size, page zoom, Reduce motion, rail tab visibility/order; no session tab layout | partial | `public/ui/settings-appearance.js` |
 | Notifications and sounds | Banner and notes; hidden-only OS notices; done, failure and approval tones behind three settings; no question card exists to alert on | partial | `public/ui/notify-ui.js` |
 | Keyboard shortcuts | Every row has Record (Esc cancels, conflict refused with both names), Unbind (explicit null) and Reset all; a recorded chord fires and the old one stops answering | present | `public/ui/keybinds-pane.js` |
 | Projects | projects.json holds a name and one of three colour dots per worktree; clearing restores the basename | present | `public/ui/project-rename.js` |
@@ -233,7 +233,7 @@ or missing row.
 | Go menu | Back, Forward, Next/Previous Session, Next/Previous Unread; no accelerator, the rebindable chord is the one keyboard route | present | `src/menu-tree.ts` |
 | Window menu | Minimize, Zoom and Close Window rows through the ui-state channel | present | `src/menu-tree.ts` |
 | Help menu | Keyboard Shortcuts, About perch, Documentation and Open logs folder | present | `src/menu-tree.ts` |
-| Zoom and fullscreen | Font-size zoom through the View menu and settings, plus window fullscreen from the View menu; no webview pinch or Ctrl-scroll zoom | partial | `main.ts` |
+| Zoom and fullscreen | Page zoom 50-200 via Cmd+=/-/0 and Ctrl+wheel (real zoom, not font size), plus window fullscreen | present | `public/ui/page-zoom.js` |
 | First-launch onboarding | Steps plus Start a draft session and three recent projects; an empty list falls back to the real launch folder from about.get | present | `public/ui/onboarding.js` |
 | Migration status | No migration reporting | missing | `main.ts` |
 | Deep links | `perch` scheme in `crust.config.ts`, `parsePerchLink` in `src/deeplink.ts` and query targets in `public/ui/deeplink.js`; OS delivery needs a built bundle | present | — |
@@ -244,8 +244,8 @@ or missing row.
 
 ## Counts
 
-- present: 78
-- partial: 14
+- present: 80
+- partial: 12
 - missing: 9
 - blocked: 5
 - total: 106

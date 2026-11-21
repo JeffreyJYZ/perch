@@ -3,8 +3,8 @@
 
 export const MODIFIERS = ["mod", "ctrl", "alt", "shift"];
 export const NAMED_KEYS = ["enter", "tab", "escape", "up", "down", "left", "right", "space"];
-/** Digits are tab-index chords; comma, brackets and backtick carry settings, sessions and the dock. */
-const PLAIN_KEYS = ",[]`123456789";
+/** Digits are tab-index chords (0 is reset); comma, brackets and backtick carry settings and the dock. */
+const PLAIN_KEYS = ",[]`0123456789";
 
 export function plainKey(lower) {
   return lower.length === 1 && (/^[a-z]$/.test(lower) || PLAIN_KEYS.includes(lower));
@@ -102,6 +102,7 @@ export const BINDABLE = [
   "historyForward",
   "previousMessage",
   "nextMessage",
+  "zoomReset",
 ];
 
 /** The chords the window answers to when the saved table is empty. */
@@ -136,6 +137,7 @@ const BASE_CHORDS = Object.freeze({
   previousMessage: "alt+up",
   nextMessage: "alt+down",
   home: "mod+shift+h",
+  zoomReset: "mod+0",
 });
 
 // Next project wants mod+shift+], but nextUnread already owns that chord. A taken
