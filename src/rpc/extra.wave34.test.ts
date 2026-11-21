@@ -40,12 +40,21 @@ function writeServers(servers: unknown[]): void {
 	writeFileSync(join(dir, "settings.json"), `${JSON.stringify({ mcpServers: servers })}\n`);
 }
 
-test("config.reload calls reconcile exactly once and returns the count", async () => {
+test("config.reload calls reconcile exactly once and returns the counts and settings view", async () => {
 	writeServers([{ name: "a", command: "alpha" }, { name: "b", url: "http://b.test/mcp" }]);
 	const { handlers, count, seen } = harness();
-	const answer = (await handlers["config.reload"]({})) as { ok: boolean; servers: number };
+	const answer = (await handlers["config.reload"]({})) as {
+		ok: boolean;
+		servers: number;
+		skills: unknown[];
+		settings: Record<string, unknown>;
+	};
 	expect(count()).toBe(1);
-	expect(answer).toEqual({ ok: true, servers: 2 });
+	expect(answer.ok).toBe(true);
+	expect(answer.servers).toBe(2);
+	expect(Array.isArray(answer.skills)).toBe(true);
+	expect(typeof answer.settings).toBe("object");
+	expect(answer.settings.mcpServers).toHaveLength(2);
 	expect((seen() as { name: string }[]).map((s) => s.name)).toEqual(["a", "b"]);
 });
 
@@ -53,7 +62,8 @@ test("config.reload re-reads the file, so an empty file answers zero servers", a
 	const { handlers, count } = harness();
 	const answer = (await handlers["config.reload"]({})) as { ok: boolean; servers: number };
 	expect(count()).toBe(1);
-	expect(answer).toEqual({ ok: true, servers: 0 });
+	expect(answer.ok).toBe(true);
+	expect(answer.servers).toBe(0);
 });
 
 test("a reload failure keeps the backend's sentence", async () => {

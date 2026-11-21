@@ -1,5 +1,5 @@
-// MCP servers in the settings pane. Every change goes through settings.save — the path that
-// already reconciles the running host — so there is no second apply path.
+// MCP servers in the settings pane. Add, Enable/Disable and Remove go through settings.save —
+// the path that already reconciles the running host. Retry calls mcp.retry for that one server.
 
 const REFUSALS = {
 	name: 'MCP server "name": enter a name.',
@@ -108,6 +108,18 @@ export function mount(root, ctx) {
 				),
 			);
 		});
+		const retry = button("Retry", `Retry ${server.name}`);
+		retry.addEventListener("click", () => {
+			note.textContent = "";
+			void Promise.resolve(ctx.command("mcp.retry", { name: server.name })).then(
+				(answer) => {
+					note.textContent = `Retried ${server.name}: ${answer?.servers ?? 0} MCP servers.`;
+				},
+				(e) => {
+					note.textContent = msg(e);
+				},
+			);
+		});
 		const remove = button("Remove", `Remove ${server.name}`);
 		let armed = false;
 		remove.addEventListener("click", () => {
@@ -118,7 +130,7 @@ export function mount(root, ctx) {
 			}
 			commit(servers.filter((_, at) => at !== index));
 		});
-		line.append(label, kind, toggle, remove);
+		line.append(label, kind, toggle, retry, remove);
 		return line;
 	}
 

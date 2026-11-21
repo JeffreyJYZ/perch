@@ -40,6 +40,8 @@
  *   `app.info()`, the model from one settings read; no identity string lives in the page
  * - `config.reload` → `{ ok, servers }` — runs the settings-save reconcile path once, re-reads the
  *   settings file and answers the server count; never restarts, never opens a window
+ * - `mcp.retry {name}` → `{ ok, servers }` — reconciles the configured servers once and answers the
+ *   count; an unknown name refuses `mcp.retry needs a configured server` before any reconcile
  * - `ui.state` → `{ fontSize, theme, pending }` — the settings tick and the menu mailbox in one answer
  * - `settings.save {baseUrl,model,theme,apiKey?,keybinds?}` → `Settings`
  * - `model.list` → `ModelInfo[]`
@@ -131,6 +133,7 @@ export const COMMANDS = [
 	"settings.save",
 	"about.get",
 	"config.reload",
+	"mcp.retry",
 	"model.list",
 	"worktree.pick",
 	"worktree.recent",

@@ -34,7 +34,7 @@ test("the App Reload row parks one effect that draws the counted note", async ()
 		expect(h.nav("config.reload")).toBe(true);
 		await Bun.sleep(0);
 		expect(h.invoked).toEqual(["config.reload"]);
-		expect(h.store.items).toEqual([{ kind: "note", text: "Configuration reloaded: 3 servers." }]);
+		expect(h.store.items).toEqual([{ kind: "note", text: "Configuration reloaded: 3 MCP servers, 0 skills." }]);
 	} finally {
 		h.restore();
 	}

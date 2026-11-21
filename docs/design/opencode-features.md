@@ -158,7 +158,7 @@ or missing row.
 | Toggle MCPs | Palette MCP servers opens a dialog over the same settings.save path: transport, Enable/Disable, two-press Remove | present | `public/ui/mcp-dialog.js` |
 | Auto-accept permissions | `permissions-pane.js` sets off/readOnly/all and an always-allowed list; approval card offers For session | present | — |
 | Export logs | Debug bar on `mod+shift+d`; Save… calls `dialog.savePanel` then `fs.writeTextFile` | present | — |
-| Reload configuration | Palette row invokes `config.reload`, which reconciles MCP servers and draws `Configuration reloaded: N servers.`; agents, commands, skills and plugins are not reloaded | partial | `src/rpc/extra.ts` |
+| Reload configuration | Re-reads settings from disk, applies theme/font/zoom/locale/tab layout, reconciles MCP and re-discovers skills; note names both counts. No agent/command/plugin registry exists to reload | present | `src/rpc/reload.ts` |
 | New session | `commands.js` calls `worktree.pick` then `session.new` | present | — |
 | Undo and redo | `/undo` runs; redo is the native Edit menu row on `Cmd+Shift+Z` | present | — |
 | Compact session | `/compact` and the Session menu row | present | — |
@@ -207,7 +207,7 @@ or missing row.
 | Providers and accounts | providers plus activeProvider, Add/Remove/Switch, one write-only keychain key per provider, legacy file reads as Default | present | `public/ui/provider-accounts.js` |
 | Models settings | Per-model enable list (`enabledModels: string[] | null`, null = all); a disabled id stays reachable by typing it | present | `public/ui/settings-models.js` |
 | Extensions | MCP pane plus a Skills section listing discovered skills and roots; no plugin host | partial | `public/ui/settings-skills.js` |
-| Servers | Loopback server toggle and a web-search endpoint that the search tool uses; no server switcher or retry control | partial | `public/ui/web-search-field.js` |
+| Servers | MCP connections with Enable/Disable, Retry and Remove, a loopback server toggle, and a web-search endpoint the search tool uses | present | `public/ui/mcp-pane.js` |
 | Experimental | No experiment flags | missing | `public/ui/settings.js` |
 | Timeline detail | Width presets plus a 32-72rem custom value, Canvas/Raised background, Comfortable/Compact density, applied live | present | `public/ui/settings-timeline.js` |
 | About | Name, version, id, crust version, model, data dir and log path, contributors, third-party notices (crust licence read from the package) and the repository licence state | present | `public/ui/about-pane.js` |
@@ -244,8 +244,8 @@ or missing row.
 
 ## Counts
 
-- present: 84
-- partial: 8
+- present: 86
+- partial: 6
 - missing: 9
 - blocked: 5
 - total: 106

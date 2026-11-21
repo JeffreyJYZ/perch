@@ -85,7 +85,7 @@ test("the Reload configuration row invokes config.reload and draws the count", a
 		row.fire("click");
 		await Bun.sleep(0);
 		expect(h.calls).toEqual(["config.reload"]);
-		expect(notes(h)).toContain("Configuration reloaded: 3 servers.");
+		expect(notes(h)).toContain("Configuration reloaded: 3 MCP servers, 0 skills.");
 	} finally {
 		h.restore();
 	}

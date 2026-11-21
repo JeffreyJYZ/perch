@@ -148,6 +148,17 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 			void mcp.reconcile(readMcpServers());
 			return settingsView();
 		},
+		// Retry is one reconcile of the configured set, never a settings write. The name check
+		// runs first so a stale row cannot reconnect the host.
+		"mcp.retry": async (args) => {
+			const servers = readMcpServers();
+			const name = text(args, "name");
+			if (!servers.some((server) => server.name === name)) {
+				throw new Error("mcp.retry needs a configured server");
+			}
+			await mcp.reconcile(servers);
+			return { ok: true, servers: servers.length };
+		},
 		"model.list": async () => await listModels(wire()),
 		"worktree.pick": async () =>
 			deps.pick ? await deps.pick() : { path: null },
