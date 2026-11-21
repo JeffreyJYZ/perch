@@ -36,7 +36,10 @@ export function mountStateTick({
 	function ownLabel() {
 		if (!labelPending) {
 			labelPending = Promise.resolve(crust?.invoke("window", "label"))
-				.then((value) => (typeof value === "string" ? value : ""))
+				// The plugin answers `{ ok, label }`; a bare string is tolerated for older shapes.
+				.then((value) =>
+					typeof value === "string" ? value : typeof value?.label === "string" ? value.label : "",
+				)
 				.catch((error) => {
 					warn(`window label refused: ${String(error?.message ?? error)}`);
 					labelPending = null;
@@ -66,11 +69,49 @@ export function mountStateTick({
 		order.push(id);
 		if (order.length > SEEN_LIMIT) seen.delete(order.shift());
 		if (action.action === "window") void windowAction(action.args);
+		else if (action.action === "capture") void captureAction(action.args);
 		else void ctx.command(action.action, action.args ?? {});
 	}
 
+	// Dev seam: the app renders its own webview to a PNG and writes it. No OS input, no focus.
+	async function captureAction(args) {
+		const path = typeof args?.path === "string" ? args.path : "";
+		if (!path || typeof crust?.invoke !== "function") {
+			warn(`capture skipped: path=${JSON.stringify(path)} crust=${typeof crust?.invoke}`);
+			return;
+		}
+		try {
+			const label = await ownLabel();
+			if (!label) {
+				warn("capture skipped: no window label");
+				return;
+			}
+			const shot = await crust.invoke("window", "capture", { label });
+			const png = shot?.png;
+			if (typeof png !== "string" || png.length === 0) {
+				warn(`capture skipped: no png (${JSON.stringify(Object.keys(shot ?? {}))})`);
+				return;
+			}
+			await crust.invoke("fs", "writeBinary", { path, bytes: { __crustBytes: png } });
+			console.warn(`capture wrote ${path} (${png.length} b64 chars)`);
+		} catch (error) {
+			warn(`capture failed: ${String(error?.message ?? error)}`);
+		}
+	}
+
+	// A hidden window still asks, just slowly: one quiet call every five seconds keeps the
+	// theme, scale and pending actions current while the window is behind another app, at a
+	// cost small enough not to matter. A visible window keeps the one-second cadence.
+	let lastHiddenAsk = 0;
+	function hiddenAskDue(now) {
+		if (globalThis.document?.visibilityState === "visible") return true;
+		if (now - lastHiddenAsk < 5000) return false;
+		lastHiddenAsk = now;
+		return true;
+	}
+
 	async function tick() {
-		if (busy || globalThis.document?.visibilityState !== "visible") return;
+		if (busy || !hiddenAskDue(Date.now())) return;
 		busy = true;
 		try {
 			// The same quiet path the panels use: a refusal makes no note, state.error or banner.

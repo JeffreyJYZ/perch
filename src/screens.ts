@@ -68,3 +68,19 @@ export function parkScreen(
 		enqueue(item.action, item.args);
 	}
 }
+
+/**
+ * Park one capture after the screen has had time to open. The page draws its own webview
+ * (`window.capture`) and writes the PNG through `fs.writeBinary`, so no OS input is involved
+ * and neither focus nor stacking matters. Same bundle guard as `parkScreen`.
+ */
+export function parkCapture(
+	path: string | undefined,
+	enqueue: (action: string, args?: Record<string, unknown>) => unknown = push,
+	delay = 1500,
+	timers: { setTimeout: typeof setTimeout } = globalThis,
+	execPath: string = process.execPath,
+): void {
+	if (!path || builtBundleMarker(execPath)) return;
+	timers.setTimeout(() => enqueue("capture", { path }), delay);
+}

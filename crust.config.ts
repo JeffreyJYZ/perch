@@ -38,6 +38,7 @@ export default {
 					"window:minimize",
 					"window:maximize",
 					"window:close",
+					"window:capture",
 					"window:label",
 				],
 			},
@@ -47,7 +48,7 @@ export default {
 			// The debug bar's Save… control. Two narrow actions only: it picks a path and writes
 			// text; it never reads, lists or deletes. fs.scope above bounds where that write lands.
 			{ name: "dialog", actions: ["dialog:savePanel"] },
-			{ name: "fs", actions: ["fs:writeTextFile"] },
+			{ name: "fs", actions: ["fs:writeTextFile", "fs:writeBinary"] },
 			// The Help menu's Documentation / Open logs rows call crust's opener plugin from the
 			// page. Two narrow actions only — never the broad `opener:*`.
 			{ name: "opener", actions: ["opener:openUrl", "opener:openPath"] },

@@ -19,7 +19,7 @@ function rig({ pending = [], refuseMethod = null, refuseLabel = false, label = "
 			if (ns !== "window") return undefined;
 			if (cmd === "label") {
 				if (refuseLabel) throw new Error("forbidden");
-				return label;
+				return { ok: true, label };
 			}
 			if (cmd === refuseMethod) throw new Error("forbidden");
 			return undefined;

@@ -83,15 +83,16 @@ test("a failed ui.state writes no note, no banner and is not retried by the tick
 	}
 });
 
-test("a hidden document does not call ui.state at all", async () => {
+test("a hidden document asks at most once every five seconds", async () => {
 	const h = harness({ uiState: () => ({ theme: "dark", pending: [] }) });
 	try {
 		await boot();
 		await Bun.sleep(0);
 		h.document.visibilityState = "hidden";
 		await tickAll(h);
+		await tickAll(h);
 		const asks = h.calls.filter(([ns, name]) => ns === "app.invoke" && name === "ui.state");
-		expect(asks).toHaveLength(0);
+		expect(asks).toHaveLength(1);
 	} finally {
 		h.restore();
 	}

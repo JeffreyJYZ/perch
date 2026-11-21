@@ -10,7 +10,7 @@ import { errorLine, log } from "./src/log.ts";
 import { installDesktopMenu } from "./src/menu.ts";
 import { installNotifications } from "./src/notify.ts";
 import { registerCommands } from "./src/rpc.ts";
-import { parkScreen } from "./src/screens.ts";
+import { parkCapture, parkScreen } from "./src/screens.ts";
 import { startServer, type ServerHandle } from "./src/server/api.ts";
 import { serverEnabled } from "./src/server/config.ts";
 import {
@@ -157,6 +157,8 @@ try {
     console.log("  ready     perch-crust backend listening");
     log.info("ready");
     parkScreen(process.env.PERCH_SCREEN, process.cwd());
+    parkCapture(process.env.PERCH_CAPTURE);
+    if (process.env.PERCH_CAPTURE) log.info("capture parked", { path: process.env.PERCH_CAPTURE });
     const adopted = adoptLaunchLink();
     if (adopted) log.info("deep link adopted", { kind: adopted.kind });
     const warn = (line: string) => log.warn(line);
