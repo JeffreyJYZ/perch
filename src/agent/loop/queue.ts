@@ -106,6 +106,27 @@ export class PromptQueue {
 		return this.items(session);
 	}
 
+	/**
+	 * Reinsert a removed prompt at `at`, clamped to the list. Undo is backend state: the
+	 * strip sends back the text (and index) it removed, never a private client copy.
+	 */
+	restore(session: string, at: unknown, text: unknown, delivery?: unknown): QueueItem[] {
+		if (typeof text !== "string" || text.length === 0) {
+			throw new Error("queue.restore needs the prompt text");
+		}
+		const list = this.#pending.get(session) ?? [];
+		const wanted = typeof at === "number" && Number.isInteger(at) ? at : list.length;
+		const index = Math.max(0, Math.min(wanted, list.length));
+		list.splice(index, 0, {
+			session,
+			text,
+			delivery: delivery === "queue" ? "queue" : "steer",
+		});
+		this.#pending.set(session, list);
+		this.changed(session);
+		return this.items(session);
+	}
+
 	/** A deleted session leaves no queue behind; there is no page to tell. */
 	drop(session: string): void {
 		this.#pending.delete(session);

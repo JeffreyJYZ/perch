@@ -153,6 +153,8 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 			if ("enabledModels" in args) patch.enabledModels = args.enabledModels;
 			// Presence means apply; an unknown language returns to auto in the store.
 			if ("locale" in args) patch.locale = args.locale;
+			if ("soundOnDone" in args) patch.soundOnDone = args.soundOnDone;
+			if ("soundOnFail" in args) patch.soundOnFail = args.soundOnFail;
 			// Absent leaves the stored key alone; "" clears it. Truthiness dropped Clear key.
 			if (typeof args.apiKey === "string") patch.apiKey = args.apiKey;
 			// Validate first: a bad entry must not disturb the stored server list.

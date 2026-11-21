@@ -1,5 +1,7 @@
 // The queue strip: one row per pending prompt, above the composer. It never owns a draft,
 // never cancels a turn, and only redraws from state or from a command's answer.
+// Removing a row leaves one pending undo; the removed text and index go back to the backend
+// on Undo, so restoring is real state, not a client copy. Nothing restores automatically.
 
 import { failureSentence, mountPanelError } from "./panel-error.js";
 
@@ -45,6 +47,14 @@ function row(item, index, last, actions) {
 	return li;
 }
 
+/** The one pending undo, drawn as a row with the removed text as its accessible name. */
+function undoRow(actions) {
+	const li = document.createElement("li");
+	li.className = "queue-undo-row";
+	li.append(button("Undo", "queue-undo", actions.undo().text, actions.restore));
+	return li;
+}
+
 export function mount(root, ctx) {
 	if (!root) return { draw() {} };
 	const error = mountPanelError(root);
@@ -54,6 +64,7 @@ export function mount(root, ctx) {
 	list.setAttribute("role", "list");
 	root.setAttribute("aria-live", "polite");
 	root.append(list);
+	let undo = null;
 
 	const onFailure = (sentence) => {
 		error.show(sentence);
@@ -62,34 +73,52 @@ export function mount(root, ctx) {
 
 	async function send(args) {
 		const id = ctx.state?.get("activeId");
-		if (!id) return;
+		if (!id) return undefined;
 		error.clear();
 		let answer;
 		try {
 			answer = await ctx.invoke("queue", { id, ...args }, { quiet: true, onFailure });
 		} catch (cause) {
 			onFailure(failureSentence("queue", cause));
-			return;
+			return undefined;
 		}
 		if (answer?.ok && Array.isArray(answer.items)) ctx.state.set("queue", answer.items);
+		return answer;
 	}
 
 	const actions = {
-		remove: (at) => send({ op: "remove", at }),
+		undo: () => undo,
+		remove: (at) => {
+			const text = (ctx.state?.get("queue") ?? [])[at]?.text;
+			// A second removal replaces the first; only the last one is kept.
+			if (typeof text === "string") undo = { at, text };
+			return send({ op: "remove", at });
+		},
+		restore: async () => {
+			if (!undo) return;
+			const pending = undo;
+			undo = null;
+			draw();
+			const answer = await send({ op: "restore", at: pending.at, text: pending.text });
+			if (!answer?.ok) undo = pending; // keep it so the person can retry
+			draw();
+		},
 		move: (from, to) => send({ op: "move", from, to }),
 		steer: (at) => send({ op: "steer", at }),
 	};
 
 	function draw() {
 		const items = ctx.state?.get("queue") ?? [];
-		root.hidden = items.length === 0 && !error.refused;
-		list.replaceChildren(
-			...items.map((item, index) => row(item, index, index === items.length - 1, actions)),
-		);
+		root.hidden = items.length === 0 && !undo && !error.refused;
+		const rows = items.map((item, index) => row(item, index, index === items.length - 1, actions));
+		if (undo) rows.push(undoRow(actions));
+		list.replaceChildren(...rows);
 	}
 
 	ctx.subscribe((keys) => {
-		if (keys.includes("queue") || keys.includes("activeId")) draw();
+		// A turn boundary expires the pending undo; removing/restoring only emits "queue".
+		if (keys.includes("turn")) undo = null;
+		if (keys.includes("queue") || keys.includes("activeId") || keys.includes("turn")) draw();
 	});
 	draw();
 	return { draw, ...actions };

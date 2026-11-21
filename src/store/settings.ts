@@ -22,6 +22,7 @@ import {
 	type Locale,
 	type SavePatch,
 } from "./settings-fields.ts";
+import { patchSounds, readSounds, type SoundPatch, type SoundSettings } from "./settings-sound.ts";
 
 // index.ts re-exports this module; keep the old import paths working after the split.
 export { FONT_MAX, FONT_MIN, RECENT_MODELS_MAX, SESSION_VIEWS, modelIds } from "./settings-fields.ts";
@@ -45,9 +46,13 @@ type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & {
 	enabledModels?: string[] | null;
 	/** Language choice; absent means auto. */
 	locale?: Locale;
+	/** Written only when on; absent means the turn-end chime is off. */
+	soundOnDone?: boolean;
+	/** Written only when off; absent means failed turns sound. */
+	soundOnFail?: boolean;
 };
-/** The page sees fontSize only when set; `server` and `permissions` are always present, off by default. */
-export type SettingsWithFont = Settings & {
+/** The page sees fontSize only when set; `server` and `permissions` are always present, off by default. Turn sounds keep their defaults: done off, failure on. */
+export type SettingsWithFont = Settings & SoundSettings & {
 	fontSize?: number;
 	keybinds: KeybindsView;
 	server: boolean;
@@ -112,13 +117,14 @@ export function read(): SettingsWithFont {
 		favoriteModels: modelIds(stored.favoriteModels),
 		enabledModels: enabledModelsOf(stored.enabledModels),
 		locale: localeOf(stored.locale),
+		...readSounds(stored),
 		...(fontSize === undefined ? {} : { fontSize }),
 		keybinds: { chords: table.chords, refusals: table.refusals },
 		permissions: permissions.permissions,
 	};
 }
 
-export function save(patch: SavePatch): SettingsWithFont {
+export function save(patch: SavePatch & SoundPatch): SettingsWithFont {
 	const current = read();
 	const stored = readStored();
 	const fontSize = "fontSize" in patch ? fontSizeOf(patch.fontSize, noteFn) : current.fontSize;
@@ -137,6 +143,7 @@ export function save(patch: SavePatch): SettingsWithFont {
 	const enabledModels =
 		"enabledModels" in patch ? enabledModelsOf(patch.enabledModels) : enabledModelsOf(stored.enabledModels);
 	const locale = "locale" in patch ? localeOf(patch.locale) : localeOf(stored.locale);
+	const sounds = patchSounds(patch, current);
 	const normalized = normalizePermissions(
 		"permissions" in patch ? patch.permissions : stored.permissions,
 	);
@@ -169,6 +176,7 @@ export function save(patch: SavePatch): SettingsWithFont {
 		...(favoriteModels.length ? { favoriteModels } : {}),
 		...(enabledModels === null ? {} : { enabledModels }),
 		...(locale === "auto" ? {} : { locale }),
+		...sounds.stored,
 		...(fontSize === undefined ? {} : { fontSize }),
 		...(keybinds && Object.keys(keybinds).length > 0 ? { keybinds } : {}),
 		...(plainPermissions ? {} : { permissions }),

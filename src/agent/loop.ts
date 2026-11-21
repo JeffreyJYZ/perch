@@ -98,6 +98,10 @@ export class AgentLoop {
 		return this.#queue.steer(session, at);
 	}
 
+	queueRestore(session: string, at: unknown, text: unknown, delivery?: unknown): QueueItem[] {
+		return this.#queue.restore(session, at, text, delivery);
+	}
+
 	private start(args: PromptArgs): void {
 		const { bus } = this.deps;
 		const controller = new AbortController();

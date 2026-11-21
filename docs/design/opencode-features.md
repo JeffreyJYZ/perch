@@ -137,7 +137,7 @@ or missing row.
 | --- | --- | --- | --- |
 | Command palette | `mod+k` filters actions, sessions and project files (debounced `files.search`); the matched slice is a `<mark>` | present | `public/ui/palette.js` |
 | Search commands | Palette actions and the leading-slash list; no `commands.search` command | partial | `public/ui/palette.js` |
-| Home | `home-host` draws Recent sessions (up to 8 with relative times) and New session/Open folder controls when no session is active; no projects, recently closed or time groups | partial | `public/ui/home.js` |
+| Home | Projects grouped by saved name with a colour dot, Recent capped at 8 in Today/Yesterday/Earlier groups, Recently closed from the tab store, plus New session and Open folder | present | `public/ui/home.js` |
 | Session search on home | Field on the home panel filters titles, worktrees and ids through the rail's own match rule; `/` focuses it while home shows | present | `public/ui/home.js` |
 | Add project | `worktree.pick` on New session; no project records | partial | `public/ui/sidebar.js` |
 | Session tabs | Strip above the transcript: add, close, close others/right/left/below, drag reorder and Alt+Shift+arrows, recently closed | present | `public/ui/tabs.js` |
@@ -184,7 +184,7 @@ or missing row.
 | Attachments | `attach.js`, picker and drag-drop with chips | present | — |
 | Slash commands | `command-list.js`, eight names, literal filter | present | — |
 | Mode toggle | No shell mode | missing | `public/ui/composer.js` |
-| Queue and steer | `queue-strip.js` lists, removes, reorders (move) and steers queued prompts; no undo of a removed prompt | partial | `public/ui/queue-strip.js` |
+| Queue and steer | List, remove, move up/down, steer to the front, and one backend undo that restores the removed prompt at its index | present | `public/ui/queue-strip.js` |
 | Todos pill | `todo-pill.js` shows `2/5 todos` above the input with a read-only popover of status glyphs, read from `todo.list` on idle and session open | present | — |
 | Model selection | Favorites and last three chosen above the full model.list; star toggles without selecting | present | `public/ui/model-picker.js` |
 | Model variant cycle | No variant handling | missing | `public/ui/composer.js` |
@@ -200,7 +200,7 @@ or missing row.
 | Settings dialog | `settings.js` opens over the page, `mod+,` and Close control | present | — |
 | Preferences and general | Base URL, key, model, theme, server toggle, font size, permissions, keybinds; no language, shell, fonts or spellcheck | partial | `public/ui/settings.js` |
 | Appearance | Dark and light theme plus font size; no tabs layout or reduce motion | partial | `public/ui/settings.js` |
-| Notifications and sounds | Banner and control notes; turn-done OS notification only while the window is hidden; no sounds or per-event alerts | partial | `public/ui/notify-ui.js` |
+| Notifications and sounds | Banner and notes; OS turn-done only while hidden; done and failure tones with two settings; no alert for a permission or question card | partial | `public/ui/notify-ui.js` |
 | Keyboard shortcuts | Every row has Record (Esc cancels, conflict refused with both names), Unbind (explicit null) and Reset all; a recorded chord fires and the old one stops answering | present | `public/ui/keybinds-pane.js` |
 | Projects | projects.json holds a name and one of three colour dots per worktree; clearing restores the basename | present | `public/ui/project-rename.js` |
 | Worktrees | Settings lists worktrees with session counts, Switch through `session.move` and Reveal; no filter, delete or default environment | partial | `public/ui/settings-worktrees.js` |
@@ -244,8 +244,8 @@ or missing row.
 
 ## Counts
 
-- present: 63
-- partial: 29
+- present: 65
+- partial: 27
 - missing: 9
 - blocked: 5
 - total: 106

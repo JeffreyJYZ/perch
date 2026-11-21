@@ -65,5 +65,11 @@ export function queueCommand(args: Args, deps: PromptDeps): { ok: true; items: Q
 	if (args.op === "remove") return { ok: true, items: deps.loop.queueRemove(id, args.at) };
 	if (args.op === "move") return { ok: true, items: deps.loop.queueMove(id, args.from, args.to) };
 	if (args.op === "steer") return { ok: true, items: deps.loop.queueSteer(id, args.at) };
+	if (args.op === "restore") {
+		return {
+			ok: true,
+			items: deps.loop.queueRestore(id, args.at, args.text, args.delivery),
+		};
+	}
 	return { ok: true, items: deps.loop.queueItems(id) };
 }

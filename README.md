@@ -26,7 +26,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 
 ### Sessions
 
-- Land on a home panel when sessions exist but none is open: a short recent-sessions list with New session and Open folder actions, and a search field that filters titles, worktrees and ids. Onboarding takes its place when there are no sessions yet.
+- Land on a home panel when sessions exist but none is open: recent sessions capped at 8 under Today/Yesterday/Earlier, grouped by project name with its colour dot, a Recently closed list, New session and Open folder actions, and a search field that filters titles, worktrees and ids. Onboarding takes its place when there are no sessions yet.
 - Start a session in a folder you pick, then rename, delete, move to another worktree, or fork it at a chosen message.
 - Keep several sessions open in a tab strip; activate a tab by number, close one, reopen the last closed tab, close the others or one side from the `⋯` menu, and reorder by drag or Alt+Shift+Left/Right.
 - See sessions grouped by worktree in the rail when more than one project is present. Each group is a collapsible folder with a session count, and rail search crosses group boundaries.
@@ -38,7 +38,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 ### Composer
 
 - Send a prompt with Enter and add a newline with Shift+Enter; while a turn runs, Enter queues the next prompt instead of sending it immediately. Move the caret to the end of the input from anywhere with mod+l.
-- Queued prompts collect in a strip above the composer, each with remove, move up/down and Steer controls. The strip never holds a draft and never cancels a turn.
+- Queued prompts collect in a strip above the composer, each with remove, move up/down and Steer controls; the last removal leaves one Undo that restores it at its original index. The strip never holds a draft and never cancels a turn.
 - Attach images with the file button or by drag-and-drop, remove them from chips before sending, and get a refusal when the chosen model cannot see images.
 - Open the slash command list with a leading `/`: compact, undo, redo, diff, rename, delete, import, ask. `/ask <question>` returns one side completion as a note and never enters the session log.
 - Cancel a running turn, or press Escape to clear a draft and then cancel.
@@ -69,6 +69,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 
 - Set the provider base URL and API key; the key is write-only and stored in the macOS keychain when available.
 - Pick a model from the provider's list or type a model id, and switch theme, language, font size, keybindings and tool approvals. The picker keeps a starred list and the last three chosen models above the full list, and Settings can disable individual models.
+- Hear a turn finish with a two-note chime and a failure with a lower tone, each behind its own Notifications toggle; the system notification still fires only while the window is hidden.
 - Rebind a chord by recording it — Esc cancels, and a conflict names both actions — unbind one so it answers nothing, or reset every row to its default.
 - Edit MCP servers and turn the optional HTTP server on or off. The palette's MCP servers row opens the same pane in a dialog, and Reload configuration re-reads the settings file, reconciles the configured servers once and reports the count; it does not restart the app.
 - Read the About section at the foot of the pane for app name, version, app id, crust version and model, with copy buttons for the data directory and log path.

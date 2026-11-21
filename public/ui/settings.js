@@ -5,6 +5,7 @@ import { apply as applyTheme, DEFAULT_FONT, fontRefusal, FONT_MAX, FONT_MIN, set
 import { mountModels, NO_LIST } from "./settings-models.js";
 import { mountWorktrees } from "./settings-worktrees.js";
 import { mountLocale } from "./settings-locale.js";
+import { mountNotifications } from "./settings-notifications.js";
 import { mount as mountConnect } from "./connect-pane.js";
 import { serverField } from "./server-field.js";
 import { mountProvider } from "./provider-pane.js";
@@ -25,6 +26,7 @@ export function mount(root, ctx) {
 	const models = mountModels(ctx);
 	const worktrees = mountWorktrees(ctx);
 	const locale = mountLocale();
+	const notifications = mountNotifications();
 
 	const themeWrap = document.createElement("div");
 	themeWrap.className = "field";
@@ -75,7 +77,7 @@ export function mount(root, ctx) {
 	const keys = mountKeybinds(ctx);
 	keys.element.id = "section-keybinds";
 	const about = mountAbout(ctx);
-	form.append(provider.element, models.element, worktrees.element, locale.element, themeWrap, server.wrap, fontWrap, permissions.element, webSearch.element, keys.element, note, save);
+	form.append(provider.element, models.element, worktrees.element, locale.element, notifications.element, themeWrap, server.wrap, fontWrap, permissions.element, webSearch.element, keys.element, note, save);
 	mountMcp(form, ctx);
 	form.append(about.element); // About stays the last section in the pane.
 	root.append(form);
@@ -87,6 +89,7 @@ export function mount(root, ctx) {
 		models.render(s);
 		worktrees.render();
 		locale.render(s);
+		notifications.render(s);
 		if (document.activeElement !== theme) theme.value = s.theme === "light" ? "light" : "dark";
 		if (document.activeElement !== server.input) server.input.checked = s.server === true;
 		const size = Number(s.fontSize);
@@ -142,6 +145,7 @@ export function mount(root, ctx) {
 			model,
 			enabledModels: models.readEnabled(),
 			locale: locale.read(),
+			...notifications.read(),
 			theme: theme.value === "light" ? "light" : "dark",
 			server: server.input.checked === true,
 			fontSize: rawFont, // "" clears; the store clamps and notes an out-of-range value

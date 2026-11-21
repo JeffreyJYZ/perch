@@ -105,3 +105,43 @@
 	border-color: var(--line-strong);
 	color: var(--text-base);
 }
+
+/* Time and project headers are labels over their rows, never buttons. */
+.home-time {
+	padding: 6px 0 2px;
+	font-size: calc(10px * var(--scale));
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+.home-project {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 0;
+	font-size: calc(11px * var(--scale));
+	color: var(--text-muted);
+}
+.home-project-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.home-project .project-dot {
+	flex: 0 0 auto;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+}
+
+.home-closed-label { margin-top: 4px; }
+.home-closed-list {
+	list-style: none;
+	margin: 0 0 18px;
+	padding: 0;
+	display: grid;
+	gap: 8px;
+}
+.home-closed-row .home-session { background: var(--bg-deep); }
+.home-closed-row .home-title { color: var(--text-muted); }

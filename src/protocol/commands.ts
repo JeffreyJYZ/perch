@@ -21,11 +21,14 @@
  *   is queued and answered with its one-based position, never refused. `@session:<id>` tokens in
  *   `text` resolve against the live session list into a reference line on the turn's requests;
  *   the transcript keeps the text exactly as typed and unknown ids are skipped
- * - `queue {id,op,at?,from?,to?}` → `{ok,items:[{text}]}` — `op` is `"list"`, `"remove"`, `"move"`
- *   or `"steer"`. `remove`/`steer` need `at`; `move` needs `from` and `to`. Every change answers with
- *   the redrawn queue. `move` refuses `queue.move needs two in-range indexes`; `steer` on an empty
- *   queue refuses `queue.steer needs a queued prompt`. A steered entry moves to the front marked
- *   `steer`, so the next turn boundary takes it first
+ * - `queue {id,op,at?,from?,to?,text?,delivery?}` → `{ok,items:[{text}]}` — `op` is `"list"`,
+ *   `"remove"`, `"move"`, `"steer"` or `"restore"`. `remove`/`steer` need `at`; `move` needs `from`
+ *   and `to`; `restore` needs `text` and takes `at` plus an optional `delivery` (`"steer"` by default).
+ *   Every change answers with the redrawn queue. `move` refuses `queue.move needs two in-range
+ *   indexes`; `steer` on an empty queue refuses `queue.steer needs a queued prompt`; `restore` with
+ *   a missing or empty `text` refuses `queue.restore needs the prompt text`. `restore` inserts the
+ *   removed prompt back at `at`, clamped to the list, so undo is backend state and not a client copy.
+ *   A steered entry moves to the front marked `steer`, so the next turn boundary takes it first
  * - `cancel {id}` → `true`
  * - `poll {id,cursor}` → `Poll`
  * - `permission.answer {id,request,decision}` → `true`
