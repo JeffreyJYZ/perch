@@ -1,6 +1,8 @@
 // Search lane. Finds literal text in the nodes the transcript actually drew.
 // Markdown markers live only in item text, never in these text nodes, so
 // searching for "**" cannot match a bold run. No regex: "(" means "(".
+import { keysInclude } from "./state-keys.js";
+
 const GAP = "\uE000"; // private-use separator between rendered text nodes
 const SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT"]);
 
@@ -176,7 +178,7 @@ export function mount(bar, ctx) {
 		if (event.key === "Enter") { event.preventDefault?.(); go(event.shiftKey ? -1 : 1); }
 		else if (event.key === "Escape") { event.preventDefault?.(); close(); }
 	});
-	ctx.subscribe?.((keys) => { if (!bar.hidden && keys.includes("items")) scan(); });
+	ctx.subscribe?.((keys) => { if (!bar.hidden && keysInclude(keys, "items")) scan(); });
 
 	return { open, close, next: () => go(1), previous: () => go(-1), query: () => input.value };
 }

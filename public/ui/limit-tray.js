@@ -1,6 +1,8 @@
 // Text-only rate-limit readout. The host is created on mount but attached only
 // after a real `limit` event; absent headers never draw a zero-valued tray.
 
+import { keysInclude } from "./state-keys.js";
+
 let stylesLinked = false;
 function linkStyles() {
 	if (stylesLinked || !document.head) return;
@@ -86,7 +88,7 @@ export function mount(root, ctx) {
 		warning.hidden = !shown.warning;
 	}
 	ctx?.subscribe?.((keys) => {
-		if (keys.includes("activeId") || keys.includes("session")) clear();
+		if (keysInclude(keys, "activeId") || keysInclude(keys, "session")) clear();
 	});
 	return { update, clear, format };
 }

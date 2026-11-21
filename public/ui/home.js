@@ -3,6 +3,7 @@
 // session.select path; the filter reuses sidebar-search.js's visible()/noMatch()
 // rule — one rule, not a second copy — as a pure draw, no backend call.
 
+import { isFullRedraw, keysInclude } from "./state-keys.js";
 import { noMatch, visible } from "./sidebar-search.js";
 import { createTabStore } from "./tabs-store.js";
 import {
@@ -123,9 +124,9 @@ export function mount(root, ctx) {
 	globalThis.document?.addEventListener?.("keydown", keydown);
 	ctx.subscribe?.((keys) => {
 		if (
-			!Array.isArray(keys) ||
-			keys.includes("sessions") ||
-			keys.includes("activeId")
+			isFullRedraw(keys) ||
+			keysInclude(keys, "sessions") ||
+			keysInclude(keys, "activeId")
 		)
 			render();
 	});

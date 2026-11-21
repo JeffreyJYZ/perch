@@ -1,6 +1,7 @@
 // Session-scoped controls: export, details, branch, move and copy. Mounted into the
 // main header beside the session title, never into the rail. Calls go via ctx.invoke.
 
+import { keysInclude } from "./state-keys.js";
 import { copyText } from "./session-copy.js";
 import { mountBranch } from "./session-branch.js";
 import { formatStats, mountDetails } from "./session-details.js";
@@ -167,7 +168,7 @@ export function mount(root, ctx) {
 		if (id && !armed && document.activeElement !== path) path.value = worktreeOf();
 	}
 	ctx.subscribe((keys) => {
-		if (keys.includes("activeId") || keys.includes("sessions")) render();
+		if (keysInclude(keys, "activeId") || keysInclude(keys, "sessions")) render();
 	});
 	render();
 	return { formatStats, render };

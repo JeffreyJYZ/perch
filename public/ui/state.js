@@ -1,6 +1,8 @@
 // Shared view state. Mounted first so every other page module can render from
 // `ctx.state` alone. No DOM, no bridge calls — only the event fold lives here.
 
+import { keysInclude } from "./state-keys.js";
+
 const EMPTY = {
 	sessions: [],
 	activeId: null,
@@ -123,7 +125,9 @@ export function mount(root, ctx) {
 	});
 
 	ctx.subscribe((keys) => {
-		if (keys.includes("error") && data.error) root.setAttribute("data-error", data.error);
+		// An emitter may redraw without naming keys (`emit()`); that is a full redraw, not an error.
+		if (keysInclude(keys, "error") && data.error) root.setAttribute("data-error", data.error);
+		else if (keysInclude(keys, "error")) root.removeAttribute("data-error");
 	});
 	return ctx.state;
 }

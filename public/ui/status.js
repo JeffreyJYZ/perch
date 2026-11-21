@@ -2,6 +2,8 @@
 // banner: boot calls pass { boot: true } to invoke(), so only a transcript note
 // is drawn. Turn and stream failures still set state.error and land in #banner.
 
+import { keysInclude } from "./state-keys.js";
+
 const byId = (id) => document.getElementById(id);
 
 export const ACTIVE_KEY = "perch-crust:active";
@@ -14,12 +16,12 @@ export function setBanner(text) {
 
 export function mountStatus(ctx) {
 	ctx.subscribe((keys) => {
-		if (keys.includes("streamLine")) {
+		if (keysInclude(keys, "streamLine")) {
 			const line = byId("stream-line");
 			if (line) line.textContent = ctx.state.get("streamLine");
 		}
-		if (keys.includes("error")) setBanner(ctx.state.get("error") ?? "");
-		if (keys.includes("turn")) {
+		if (keysInclude(keys, "error")) setBanner(ctx.state.get("error") ?? "");
+		if (keysInclude(keys, "turn")) {
 			const running = ctx.state.get("turn") === "running";
 			const label = byId("turn-state");
 			if (label) {
@@ -27,14 +29,14 @@ export function mountStatus(ctx) {
 				label.dataset.running = String(running);
 			}
 		}
-		if (keys.includes("activeId")) {
+		if (keysInclude(keys, "activeId")) {
 			try {
 				sessionStorage.setItem(ACTIVE_KEY, ctx.state.get("activeId") ?? "");
 			} catch {
 				// Storage is a convenience, not a requirement.
 			}
 		}
-		if (keys.includes("activeId") || keys.includes("sessions")) {
+		if (keysInclude(keys, "activeId") || keysInclude(keys, "sessions")) {
 			const meta = (ctx.state.get("sessions") ?? []).find(
 				(session) => session.id === ctx.state.get("activeId"),
 			);

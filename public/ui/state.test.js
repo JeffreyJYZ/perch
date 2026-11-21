@@ -78,3 +78,25 @@ test("reset rebuilds a session from replayed items and a stored cursor", () => {
 	expect(state.cursor).toBe(4);
 	expect(state.turn).toBe("idle");
 });
+
+test("an emit with no key list does not throw and clears a stale error attribute", () => {
+	const attributes = new Map();
+	const root = {
+		setAttribute: (name, value) => attributes.set(name, value),
+		removeAttribute: (name) => attributes.delete(name),
+	};
+	const ctx = {
+		listeners: new Set(),
+		subscribe(fn) {
+			this.listeners.add(fn);
+			return () => this.listeners.delete(fn);
+		},
+		emit(keys) {
+			for (const fn of Array.from(this.listeners)) fn(keys);
+		},
+	};
+	mount(root, ctx);
+	expect(() => ctx.emit()).not.toThrow();
+	ctx.emit(["error"]);
+	expect(attributes.has("data-error")).toBe(false);
+});

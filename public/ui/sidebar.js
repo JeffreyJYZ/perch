@@ -1,6 +1,7 @@
 // Session list. Reads ctx.state.sessions/activeId; every action goes through ctx.command.
 // Unread dots come from unread.list; opening a session clears its dot and marks it seen.
 
+import { keysInclude } from "./state-keys.js";
 import { createSearch } from "./sidebar-search.js";
 import { emptyLine, emptyMessage, filterByView, mountView, normalizeView } from "./sidebar-view.js";
 import { drawGroups } from "./sidebar-groups.js";
@@ -177,8 +178,8 @@ export function mount(root, ctx) {
 	}
 
 	ctx.subscribe((keys) => {
-		if (Array.isArray(keys) && keys.includes("activeId")) onActive(ctx.state.get("activeId"));
-		if (Array.isArray(keys) && keys.includes("settings")) {
+		if (keysInclude(keys, "activeId")) onActive(ctx.state.get("activeId"));
+		if (keysInclude(keys, "settings")) {
 			view = normalizeView(ctx.state?.settings?.sessionView);
 			views.set(view);
 		}

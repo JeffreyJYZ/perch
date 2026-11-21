@@ -2,6 +2,7 @@
 // the last turn, the session and the last request. Totals are fetched once per open, never per render.
 
 import { mount as mountContext } from "./context-pane.js";
+import { keysInclude } from "./state-keys.js";
 import { mount as mountLimitTray } from "./limit-tray.js";
 import { compact, drawSession, drawTurn, group } from "./meter-rows.js";
 
@@ -165,7 +166,7 @@ export function mount(root, ctx) {
 		attach();
 	}
 	ctx.subscribe((keys) => {
-		if (keys.includes("usage") || keys.includes("activeId")) render();
+		if (keysInclude(keys, "usage") || keysInclude(keys, "activeId")) render();
 	});
 	render();
 	return { render, format, open: toggle, close };

@@ -2,6 +2,7 @@
 // stream (any transcript or turn change) plus a slow tick so a job that finishes between turns
 // still updates. Stop sends the backend's own kill command; no local process state lives here.
 import { failureSentence, mountPanelError } from "./panel-error.js";
+import { keysInclude } from "./state-keys.js";
 
 const REFRESH_MS = 1500;
 
@@ -98,7 +99,7 @@ export function mount(root, ctx) {
 	}
 
 	const unsubscribe = ctx.subscribe((keys) => {
-		if (keys.includes("items") || keys.includes("turn") || keys.includes("jobs")) {
+		if (keysInclude(keys, "items") || keysInclude(keys, "turn") || keysInclude(keys, "jobs")) {
 			error.clear(); // an event is permission to try once more
 			void refresh();
 		}

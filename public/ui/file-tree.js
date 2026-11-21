@@ -2,6 +2,7 @@
 // worktree-relative path the backend returned, and every read goes back through the
 // same confined command. Refusals are drawn here, never dropped into the transcript.
 import { mountRowActions } from "./file-actions.js";
+import { keysInclude } from "./state-keys.js";
 
 const TRUNCATED_NOTE = "Showing the first 512 KiB.";
 const EMPTY_NOTE = "Empty directory.";
@@ -163,7 +164,7 @@ export function mount(root, ctx) {
 	});
 	if (typeof ctx.subscribe === "function") {
 		ctx.subscribe((keys) => {
-			if (Array.isArray(keys) && keys.includes("activeId") && !root.hidden) void load();
+			if (keysInclude(keys, "activeId") && !root.hidden) void load();
 		});
 	}
 	return { load, open: show, close, viewer };

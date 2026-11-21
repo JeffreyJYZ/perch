@@ -1,6 +1,7 @@
 // First launch. Shown from real state only: a stored provider key and the session
 // list. No dismiss flag, no storage — once a session exists this never renders.
 // The draft button and the project rows share one opener: ctx.command("session.new", { worktree }).
+import { isFullRedraw, keysInclude } from "./state-keys.js";
 import {
 	ABOUT_REFUSAL,
 	RECENT_LIMIT,
@@ -123,7 +124,12 @@ export function mount(root, ctx, { launchFolder } = {}) {
 	}
 
 	ctx.subscribe?.((keys) => {
-		if (!Array.isArray(keys) || keys.includes("settings") || keys.includes("sessions")) render();
+		if (
+			isFullRedraw(keys) ||
+			keysInclude(keys, "settings") ||
+			keysInclude(keys, "sessions")
+		)
+			render();
 	});
 	render();
 	return { render };

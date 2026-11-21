@@ -2,6 +2,8 @@
 // containment and Esc dismissal; every refusal comes from the backend and is
 // drawn verbatim in the menu note. The dialog reuses the picker's styled rows.
 
+import { keysInclude } from "./state-keys.js";
+
 const RUNNING = "a turn is running";
 
 function reason(e) {
@@ -115,7 +117,7 @@ export function mountBranch(row, ctx, note, buttons, active, before) {
 	});
 
 	ctx.subscribe((keys) => {
-		if (keys.includes("activeId")) void refresh();
+		if (keysInclude(keys, "activeId")) void refresh();
 	});
 	void refresh();
 	return { refresh, close, dialog, options: () => options.slice() };

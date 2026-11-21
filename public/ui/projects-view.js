@@ -4,6 +4,7 @@
 // returns to All. No second filter implementation, no rail-tab injection.
 
 import { normalizeProjects, projectRows } from "./projects-data.js";
+import { keysInclude } from "./state-keys.js";
 
 /**
  * Adds a Projects radio + label to the session-view fieldset and a row list to
@@ -150,7 +151,7 @@ export function mountProjectsView(ctx, elements) {
 	}
 
 	ctx.subscribe?.((keys) => {
-		if (Array.isArray(keys) && keys.includes("sessions")) draw();
+		if (keysInclude(keys, "sessions")) draw();
 	});
 	void refresh();
 	draw();

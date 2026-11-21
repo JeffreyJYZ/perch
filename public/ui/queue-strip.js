@@ -4,6 +4,7 @@
 // on Undo, so restoring is real state, not a client copy. Nothing restores automatically.
 
 import { failureSentence, mountPanelError } from "./panel-error.js";
+import { keysInclude } from "./state-keys.js";
 
 function button(label, cls, aria, onClick, inert = false) {
 	const b = document.createElement("button");
@@ -117,8 +118,13 @@ export function mount(root, ctx) {
 
 	ctx.subscribe((keys) => {
 		// A turn boundary expires the pending undo; removing/restoring only emits "queue".
-		if (keys.includes("turn")) undo = null;
-		if (keys.includes("queue") || keys.includes("activeId") || keys.includes("turn")) draw();
+		if (keysInclude(keys, "turn")) undo = null;
+		if (
+			keysInclude(keys, "queue") ||
+			keysInclude(keys, "activeId") ||
+			keysInclude(keys, "turn")
+		)
+			draw();
 	});
 	draw();
 	return { draw, ...actions };

@@ -2,6 +2,8 @@
 // the transcript items already in state. No backend command of its own. A row
 // hands its path to the Files tab's existing viewer, never a second reader.
 
+import { keysInclude } from "./state-keys.js";
+
 const EDIT_TOOLS = new Set(["write", "edit", "patch"]);
 const READ_TOOLS = new Set(["read"]);
 
@@ -66,7 +68,7 @@ export function mount(host, ctx, { openPath } = {}) {
 	ctx.subscribe?.((keys) => {
 		// A session switch resets items and activeId; either change recomputes from
 		// the items now in state, so the old session's rows cannot linger.
-		if (Array.isArray(keys) && (keys.includes("items") || keys.includes("activeId"))) draw();
+		if (keysInclude(keys, "items") || keysInclude(keys, "activeId")) draw();
 	});
 	draw();
 	return { draw };

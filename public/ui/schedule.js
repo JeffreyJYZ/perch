@@ -1,6 +1,7 @@
 // Schedule lane: a small panel over the page's schedule command. Reuses the jobs-panel classes
 // so it needs no new CSS. Refresh follows the same event subscription and slow tick as jobs.js.
 import { failureSentence, mountPanelError } from "./panel-error.js";
+import { keysInclude } from "./state-keys.js";
 
 const REFRESH_MS = 1500;
 
@@ -86,7 +87,7 @@ export function mount(root, ctx) {
 	}
 
 	const unsubscribe = ctx.subscribe((keys) => {
-		if (keys.includes("items") || keys.includes("turn") || keys.includes("schedule")) {
+		if (keysInclude(keys, "items") || keysInclude(keys, "turn") || keysInclude(keys, "schedule")) {
 			error.clear();
 			void refresh();
 		}

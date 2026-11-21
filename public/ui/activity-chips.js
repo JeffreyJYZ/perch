@@ -5,6 +5,7 @@
 // A chip click never touches prompt.send.
 
 import { toggleDock } from "./jobs.js";
+import { isFullRedraw, keysInclude } from "./state-keys.js";
 
 const LINK_ID = "activity-chips-styles";
 const REFRESH_MS = 1500;
@@ -108,7 +109,7 @@ export function mount(root, ctx, ref) {
 	}
 
 	const unsubscribe = ctx?.subscribe?.((keys) => {
-		if (!keys || ACTIVITY_KEYS.some((key) => keys.includes(key))) refresh();
+		if (isFullRedraw(keys) || ACTIVITY_KEYS.some((key) => keysInclude(keys, key))) refresh();
 	});
 	if (typeof globalThis.setInterval === "function") {
 		timer = globalThis.setInterval(() => refresh(), REFRESH_MS);

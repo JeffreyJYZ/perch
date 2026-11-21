@@ -2,6 +2,7 @@
 // the pane sits beside it at 240px while the composer stays full width below both.
 // One `diff {id}` ask per open and per session switch, plus the comments for those
 // files and one read-only repo check; a refusal is the backend's own sentence.
+import { keysInclude } from "./state-keys.js";
 import {
 	buildGitControl,
 	buildPane,
@@ -71,7 +72,7 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 		if (listening || typeof ctx?.subscribe !== "function") return;
 		listening = true;
 		ctx.subscribe((keys) => {
-			if (!visible || !keys.includes("activeId")) return;
+			if (!visible || !keysInclude(keys, "activeId")) return;
 			const id = ctx?.state?.get?.("activeId") ?? null;
 			if (id === lastId) return;
 			gitControl?.disarm(); // a confirmation belongs to one session only

@@ -4,6 +4,8 @@
 // Escape cancels); with no goal the line is hidden. CSS is linked at runtime because
 // index.html belongs to the app shell, not this lane.
 
+import { isFullRedraw, keysInclude } from "./state-keys.js";
+
 const LINK_ID = "goal-line-styles";
 const GOAL_LINE = "goal-line";
 const GOAL_EDIT = "goal-line-edit";
@@ -151,7 +153,7 @@ export function mount(root, ctx, textarea) {
 	});
 
 	ctx.subscribe?.((keys) => {
-		if (!keys || keys.includes("activeId")) void refresh();
+		if (isFullRedraw(keys) || keysInclude(keys, "activeId")) void refresh();
 	});
 	void refresh();
 	return { line, label, marker, edit, pause, clear, input };
