@@ -28,6 +28,7 @@ import { goalCommand } from "./goal-command.ts";
 import { skillsCommand } from "./skills.ts";
 import { searchCommands } from "./commands-search.ts";
 import { reviewCommands } from "./review.ts";
+import { snippetsCommands } from "./snippets.ts";
 import { reloadCommand } from "./reload.ts";
 import { worktreeRecent, worktreeRemoveCommand } from "./worktrees.ts";
 
@@ -61,6 +62,7 @@ export type DelegatedCommands = Exclude<
 	| "worktree.checkout" | "worktree.remove" | "server.status" | "server.token"
 	| "projects.list" | "projects.save" | "skills.list" | "commands.search"
 	| "review.comments" | "git.status" | "git.init"
+	| "snippets.list" | "snippets.save" | "snippets.remove"
 >;
 
 type Args = Record<string, unknown>;
@@ -178,6 +180,7 @@ export function extraCommands(
 		"skills.list": (args) => skillsCommand(args),
 		"commands.search": (args) => searchCommands(text(args, "query")),
 		...reviewCommands,
+		...snippetsCommands,
 		// A real reload: re-read disk, reconcile servers, rediscover skills, return the fresh view.
 		"config.reload": (args) => reloadCommand(args, mcp),
 	};

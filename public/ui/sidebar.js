@@ -9,16 +9,10 @@ import { mountPeek } from "./session-peek.js";
 import { beginRename } from "./session-rename.js";
 import { mountProjectsView } from "./projects-view.js";
 import { mountRailTabs } from "./sidebar-tabs.js";
+import { badge, msg } from "./sidebar-util.js";
+import { mountPins } from "./sidebar-pins.js";
 
 const REFRESH_MS = 2000;
-
-function msg(e) { return e == null ? "request failed" : typeof e === "string" ? e : e.message || String(e); }
-
-function badge(cls, text, label) {
-	const el = Object.assign(document.createElement("span"), { className: cls, textContent: text });
-	el.setAttribute("aria-label", label);
-	return el;
-}
 
 export function mount(root, ctx) {
 	const tools = document.createElement("div");
@@ -40,6 +34,7 @@ export function mount(root, ctx) {
 		render(); // optimistic: the view changes now, the save confirms later
 		act("settings.save", { sessionView: next }, "Session view: could not save");
 	});
+	const pins = mountPins(views.element, render);
 	root.append(tools, filter, views.element, list);
 	mountRailTabs(ctx);
 	const peek = mountPeek(list, ctx);
@@ -114,7 +109,7 @@ export function mount(root, ctx) {
 	}
 
 	function render() {
-		const sessions = filterByView(ctx.state.sessions || [], view, unread);
+		const sessions = filterByView(pins.apply(ctx.state.sessions || []), view, unread);
 		const empty = emptyMessage(view);
 		if (empty && sessions.length === 0) {
 			list.replaceChildren(emptyLine(empty));
@@ -169,6 +164,7 @@ export function mount(root, ctx) {
 		actions.className = "session-actions";
 		actions.append(rename, del);
 		li.append(select);
+		li.append(pins.button(s, title));
 		const marker = isActive ? null : unread[s.id];
 		const count = Number(marker) || 0;
 		if (count > 0) li.append(badge("unread-count", String(count), `${count} new event${count === 1 ? "" : "s"}`));

@@ -168,6 +168,14 @@ export function mount(bar, ctx) {
 		scan();
 	}
 
+	/** Seed the bar from the global overlay: open on the matched line, no second search. */
+	function find(text) {
+		bar.hidden = false;
+		input.value = typeof text === "string" ? text : "";
+		input.focus?.();
+		scan();
+	}
+
 	function close() {
 		bar.hidden = true; unmark(); nodes = []; matches = []; active = -1;
 		input.value = ""; count.textContent = "";
@@ -180,5 +188,7 @@ export function mount(bar, ctx) {
 	});
 	ctx.subscribe?.((keys) => { if (!bar.hidden && keysInclude(keys, "items")) scan(); });
 
-	return { open, close, next: () => go(1), previous: () => go(-1), query: () => input.value };
+	const api = { open, close, find, next: () => go(1), previous: () => go(-1), query: () => input.value };
+	ctx.searchBar = api; // the global overlay lands on a match through this one seam
+	return api;
 }

@@ -8,6 +8,7 @@ import { mount as mountMcpDialog } from "./mcp-dialog.js";
 import { createCommandSearch } from "./palette-commands.js";
 import { runEffect } from "./palette-effect.js";
 import { createFileSearch, drawRows, fileEntries } from "./palette-files.js";
+import { mount as mountSessionSearch } from "./session-search.js";
 
 export const ACTIONS = Object.freeze([
 	{ label: "New session", command: "session.new" },
@@ -15,6 +16,7 @@ export const ACTIONS = Object.freeze([
 	{ label: "Move to background", command: "tab.background" },
 	{ label: "Settings", command: "settings.open" },
 	{ label: "Search", command: "search.open" },
+	{ label: "Search all sessions", action: (ctx) => ctx.sessionSearch?.open?.() },
 	// The same toggle the chord calls; app.js publishes it on ctx at mount time.
 	{ label: "Terminal", action: (ctx) => ctx.terminal?.toggle?.() },
 	// The View → Review pane row and this row park the same page action on the commander.
@@ -52,6 +54,7 @@ export function mount(host, ctx) {
 	const mcpHost = globalThis.document?.body ?? host.parentNode ?? host;
 	const mcpDialog = mountMcpDialog(mcpHost, ctx);
 	ctx.mcpDialog = mcpDialog;
+	ctx.sessionSearch = mountSessionSearch(ctx);
 
 	const dialog = document.createElement("div");
 	dialog.className = "pick-dialog";

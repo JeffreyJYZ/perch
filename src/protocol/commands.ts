@@ -104,6 +104,16 @@
  * - `git.status {id}` → `{ ok, repo }` — read-only check of whether the session worktree has a .git
  * - `git.init {id}` → `{ ok, path }` — runs `git init` in that worktree only when it has no .git;
  *   an existing repository refuses `git.init needs a folder without a repository` before any spawn
+ * - `snippets.list` → `{ ok, snippets: [{ name, text, at }] }` — saved prompt snippets from the
+ *   0600 `<dataDir>/snippets.json`; corrupt or missing reads as an empty list
+ * - `snippets.save {name,text}` → `{ ok, snippets, replaced? }` — upsert by exact name, so a
+ *   duplicate replaces and answers `replaced: true`; text capped by a named constant
+ * - `snippets.remove {name}` → `{ ok, snippets }` — removes one name and answers the redrawn list;
+ *   a snippet is inert text and no snippets command ever dispatches a prompt
+ * - `sessions.search {query,includeTool?,includeReasoning?}` → `{ ok, hits: [{ id, title, worktree,
+ *   source, line, at, start }], total, more }` — case-insensitive literal search over every session's
+ *   title, user, assistant and note lines; tool payloads and reasoning are skipped unless their flags
+ *   are set, hits are capped and the remainder is counted as `more` rather than dropped silently
  */
 
 /**
@@ -171,6 +181,10 @@ export const COMMANDS = [
 	"review.comments",
 	"git.status",
 	"git.init",
+	"snippets.list",
+	"snippets.save",
+	"snippets.remove",
+	"sessions.search",
 ] as const;
 
 /** The name the page passes to `window.crust.invoke`. */

@@ -9,8 +9,7 @@ import { mountCommandList } from "./command-list.js";
 import { DISABLED_HINT, buildComposer, setDisabled } from "./composer-dom.js";
 import { mount as mountMode } from "./composer-mode.js";
 import { grow } from "./composer-height.js";
-import { mount as mountGoalLine } from "./goal-line.js";
-import { mount as mountTodoPill } from "./todo-pill.js";
+import { mountAddons } from "./composer-addons.js";
 
 function msg(e) {
 	if (e == null) return "request failed";
@@ -195,6 +194,5 @@ export function mount(root, ctx) {
 
 	ctx.subscribe(update);
 	update();
-	mountGoalLine(root, ctx, ta);
-	mountTodoPill(root, ctx, ta);
+	mountAddons(root, ctx, ta);
 }

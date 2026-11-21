@@ -260,8 +260,11 @@ counted by a reference row is left out, even where this app's version is richer.
 - Server token file — `server.json` in the app data dir holds the bearer token and bound port at mode 0600 so a local client can find the server, and is removed when the server stops; `src/server/token.ts`.
 - Transcript content copy — Copy buttons on each message, fenced code block and tool card copy that item's text to the clipboard; `public/ui/transcript-actions.js`.
 - Settings section index — a sticky index derived from the sections that actually exist, 180px at desktop and a chip strip below 720px, with scroll tracking, `aria-current`, reduced-motion-aware scrolling and focus moved to the heading; `public/ui/settings-index.js`.
+- Prompt snippets — a `Snippets` action beside Attach opens a native picker; pick inserts at the caret, Shift+pick replaces the draft, and saving names the snippet. Stored in a 0600 `snippets.json` with unique names; picking never sends a turn; `public/ui/snippets.js`, `src/store/snippets.ts`, `src/rpc/snippets.ts`.
+- All-session search — a `Search all sessions` palette row opens a native dialog that searches every session log's title, user, assistant and note lines, skips tool payloads and reasoning by default, caps hits with an `N more` count, and opens the matching session on Enter; `public/ui/session-search.js`, `src/rpc/sessions-search.ts`.
+- Pinned sessions — a star on each rail row with `aria-pressed` and a `Pinned` filter chip; pins live in localStorage per worktree, capped at 50, pruned when a session disappears, and pinned rows sort first within their group; `public/ui/sidebar-pins.js`.
 
-reference rows 106 · present 92 · out-of-scope 9 · extras 5
+reference rows 106 · present 92 · out-of-scope 9 · extras 8
 
 
 ## Out of scope, with the evidence

@@ -1,0 +1,96 @@
+/* Global session search. Dark-first, matching the app's tokens; light follows the app theme. */
+dialog.session-search-dialog {
+	width: min(720px, 90vw);
+	max-height: min(70vh, 640px);
+	padding: 18px 22px;
+	color: var(--text, #eee);
+	background: var(--surface, #1c1c1e);
+	border: 1px solid var(--line-strong, #444);
+	border-radius: 10px;
+	box-shadow: 0 18px 60px rgb(0 0 0 / 45%);
+	overflow: auto;
+}
+
+dialog.session-search-dialog:modal {
+	overscroll-behavior: contain;
+}
+
+dialog.session-search-dialog::backdrop {
+	background: rgb(0 0 0 / 50%);
+	overflow: hidden;
+	overscroll-behavior: contain;
+}
+
+.session-search-dialog h2 {
+	margin: 0 0 12px;
+}
+
+.session-search-input {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 9px 11px;
+	color: inherit;
+	background: var(--canvas, #141416);
+	border: 1px solid var(--line-strong, #444);
+	border-radius: 6px;
+	font: 13px var(--mono, ui-monospace, monospace);
+}
+
+.session-search-status,
+.session-search-more {
+	margin: 10px 0 4px;
+	color: var(--muted, #999);
+	font: 11px var(--mono, ui-monospace, monospace);
+}
+
+.session-search-more {
+	color: var(--accent, #d99b55);
+}
+
+.session-search-results {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: 8px 0 14px;
+}
+
+.session-search-group-title {
+	padding: 4px 0;
+	color: var(--muted, #999);
+	font: 11px var(--mono, ui-monospace, monospace);
+	letter-spacing: 0.04em;
+}
+
+.session-search-row {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 7px 10px;
+	text-align: left;
+	color: inherit;
+	background: transparent;
+	border: 1px solid transparent;
+	border-radius: 5px;
+	font: 12px var(--mono, ui-monospace, monospace);
+	cursor: pointer;
+}
+
+.session-search-row:hover,
+.session-search-row.session-search-active {
+	background: var(--surface-raised, #262629);
+	border-color: var(--line-strong, #444);
+}
+
+.session-search-hit {
+	background: rgb(217 155 85 / 28%);
+	border-bottom: 1px solid var(--accent, #d99b55);
+}
+
+.session-search-close {
+	padding: 6px 12px;
+	color: inherit;
+	background: var(--canvas, #141416);
+	border: 1px solid var(--line-strong, #444);
+	border-radius: 5px;
+	cursor: pointer;
+}
