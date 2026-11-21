@@ -50,6 +50,9 @@
  *   remainder sorted; refusals are one sentence and name the missing id or worktree
  * - `worktree.checkout {id,branch}` → `{ ok, branch }` — refuses a running turn, a name that is not
  *   a branch here, or uncommitted changes before it runs `git checkout`
+ * - `worktree.remove {id}` → `{ ok, worktree }` — `id` is the worktree path; refuses an unknown path,
+ *   a worktree any session still uses, or uncommitted changes. Runs `git worktree remove <path>`
+ *   with no `--force`; refusals are one sentence and name the guard that fired
  * - `file.list {id,path?,showHidden?}` → `{ path, entries: [{ name, kind, size }] }` or `{ ok: false, reason }`
  * - `file.read {id,path}` → `{ path, text, bytes, truncated }` or `{ ok: false, reason }`
  * - `files.search {id,query,limit?}` → `{ ok, paths }` — ignore-aware walk of the session's
@@ -133,6 +136,7 @@ export const COMMANDS = [
 	"worktree.recent",
 	"worktree.branch",
 	"worktree.checkout",
+	"worktree.remove",
 	"file.list",
 	"file.read",
 	"files.search",

@@ -1,5 +1,6 @@
 /** Process launch, whole-group kill and stream capture for the bash tool. */
 import { spawn } from "bun";
+import { savedShellPath } from "../../store/settings-shell.ts";
 import { message } from "./exec-support.ts";
 
 export interface ProcessRun {
@@ -47,6 +48,13 @@ async function streamText(stream: ReadableStream<Uint8Array>): Promise<string> {
 	return text + decoder.decode();
 }
 
+/** Build the launch argv. On Unix the chosen shell runs the whole command under braces. */
+export function commandArgv(command: string, shellPath: string, win = process.platform === "win32"): string[] {
+	return win
+		? ["cmd.exe", "/d", "/s", "/c", command]
+		: [shellPath, "-c", `{\n${command}\n} 2>&1`];
+}
+
 /**
  * `detached` gives the shell its own process group; every kill targets `-pid`, so a child the
  * shell spawned dies with it. SIGKILL follows SIGTERM after half a second, with a hard deadline
@@ -60,9 +68,7 @@ export async function runCommand(
 ): Promise<ProcessRun> {
 	const win = process.platform === "win32";
 	// Braces put the redirect around the whole command: one pipe, true output order.
-	const argv = win
-		? ["cmd.exe", "/d", "/s", "/c", command]
-		: ["/bin/sh", "-c", `{\n${command}\n} 2>&1`];
+	const argv = commandArgv(command, savedShellPath(), win);
 	let proc: ReturnType<typeof spawn>;
 	try {
 		proc = spawn(argv, {

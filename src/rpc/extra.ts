@@ -15,7 +15,6 @@ import { COMMANDS } from "../protocol.ts";
 import { worktreeBranch, worktreeCheckout } from "../git/branch.ts";
 import { forkSession, openWithSeq } from "../store/fork.ts";
 import { getDataDir } from "../store/paths.ts";
-import { list as listSessions } from "../store/session.ts";
 import { read as readSettings } from "../store/settings.ts";
 import { fileCommands } from "./files-extra.ts";
 import { serverCommands } from "./server-extra.ts";
@@ -30,6 +29,7 @@ import { goalCommand } from "./goal-command.ts";
 import { skillsCommand } from "./skills.ts";
 import { searchCommands } from "./commands-search.ts";
 import { reviewCommands } from "./review.ts";
+import { worktreeRecent, worktreeRemoveCommand } from "./worktrees.ts";
 
 /** Command names whose handlers live in this module or in allHandlers, not the inline literal. */
 export type DelegatedCommands = Exclude<
@@ -58,7 +58,7 @@ export type DelegatedCommands = Exclude<
 	| "config.reload"
 	| "worktree.recent"
 	| "worktree.branch"
-	| "worktree.checkout" | "server.status" | "server.token"
+	| "worktree.checkout" | "worktree.remove" | "server.status" | "server.token"
 	| "projects.list" | "projects.save" | "skills.list" | "commands.search"
 	| "review.comments" | "git.status" | "git.init"
 >;
@@ -145,20 +145,8 @@ export function extraCommands(
 			const id = text(args, "id");
 			return moveSession(id, text(args, "worktree"), loop.running(id));
 		},
-		// The New session picker reads this instead of the native folder dialog.
-		// sessions.list() is newest-first, so the first session seen for a worktree
-		// is its newest; `at` is the last activity, not the creation time.
-		"worktree.recent": () => {
-			const seen = new Set<string>();
-			const entries: { worktree: string; title: string; at: number }[] = [];
-			for (const session of listSessions()) {
-				if (!session.worktree || seen.has(session.worktree)) continue;
-				seen.add(session.worktree);
-				entries.push({ worktree: session.worktree, title: session.title, at: session.updatedAt });
-				if (entries.length === 8) break;
-			}
-			return { ok: true, entries };
-		},
+		"worktree.recent": () => worktreeRecent(),
+		"worktree.remove": (args) => worktreeRemoveCommand(args.id),
 		"worktree.branch": (args) => worktreeBranch(text(args, "id")),
 		"worktree.checkout": (args) =>
 			worktreeCheckout(text(args, "id"), text(args, "branch"), loop.running(text(args, "id"))),

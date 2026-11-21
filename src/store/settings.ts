@@ -22,6 +22,7 @@ import {
 	type Locale,
 	type SavePatch,
 } from "./settings-fields.ts";
+import { patchShell, readShell, type ShellPatch, type ShellSettings } from "./settings-shell.ts";
 import { patchSounds, readSounds, type SoundPatch, type SoundSettings } from "./settings-sound.ts";
 import { patchDefaultWorktree, readDefaultWorktree, type DefaultWorktreePatch, type DefaultWorktreeSettings } from "./settings-default-worktree.ts";
 import { type LayoutPatch, type LayoutSettings, patchLayout, readLayout } from "./settings-layout.ts";
@@ -58,9 +59,11 @@ type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & Partial<LayoutSett
 	soundOnFail?: boolean;
 	/** Written only when off; absent means an arriving approval card sounds. */
 	soundOnAsk?: boolean;
+	/** Written only when not sh; absent means the agent's bash tool uses /bin/sh. */
+	toolShell?: ShellSettings["toolShell"];
 };
 /** The page sees fontSize only when set; `server` and `permissions` are always present, off by default. Sounds keep their defaults: done off, failure and ask on. */
-export type SettingsWithFont = Settings & SoundSettings & DefaultWorktreeSettings & LayoutSettings & RailsSettings & MotionSettings & TypeSettings & TabStripSettings & {
+export type SettingsWithFont = Settings & SoundSettings & ShellSettings & DefaultWorktreeSettings & LayoutSettings & RailsSettings & MotionSettings & TypeSettings & TabStripSettings & {
 	fontSize?: number;
 	/** The stored list, or one provider named Default for a legacy file. */
 	providers: Provider[];
@@ -132,13 +135,13 @@ export function read(): SettingsWithFont {
 		favoriteModels: modelIds(stored.favoriteModels),
 		enabledModels: enabledModelsOf(stored.enabledModels),
 		locale: localeOf(stored.locale),
-		...readSounds(stored), ...readDefaultWorktree(stored), ...readLayout(stored, noteFn), ...readRails(stored), ...readMotion(stored), ...readType(stored), ...readTabStrip(stored),
+		...readSounds(stored), ...readShell(stored), ...readDefaultWorktree(stored), ...readLayout(stored, noteFn), ...readRails(stored), ...readMotion(stored), ...readType(stored), ...readTabStrip(stored),
 		keybinds: { chords: table.chords, refusals: table.refusals },
 		permissions: permissions.permissions,
 	};
 }
 
-export function save(patch: SavePatch & ProviderPatch & SoundPatch & DefaultWorktreePatch & LayoutPatch & RailsPatch & TypePatch & TabStripPatch): SettingsWithFont {
+export function save(patch: SavePatch & ProviderPatch & SoundPatch & ShellPatch & DefaultWorktreePatch & LayoutPatch & RailsPatch & TypePatch & TabStripPatch): SettingsWithFont {
 	const current = read();
 	const stored = readStored();
 	const plan = providerPlan(patch, current.baseUrl, stored.providers, stored.activeProvider);
@@ -186,7 +189,7 @@ export function save(patch: SavePatch & ProviderPatch & SoundPatch & DefaultWork
 		...(favoriteModels.length ? { favoriteModels } : {}),
 		...(enabledModels === null ? {} : { enabledModels }),
 		...(locale === "auto" ? {} : { locale }),
-		...sounds.stored, ...patchDefaultWorktree(patch, current), ...layout, ...rails, ...motion, ...patchType(patch, current), ...tabs,
+		...sounds.stored, ...patchShell(patch, current), ...patchDefaultWorktree(patch, current), ...layout, ...rails, ...motion, ...patchType(patch, current), ...tabs,
 		...(keybinds && Object.keys(keybinds).length > 0 ? { keybinds } : {}),
 		...(plainPermissions ? {} : { permissions }),
 	};

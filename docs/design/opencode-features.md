@@ -198,16 +198,16 @@ or missing row.
 | Worktree branch selector | Current branch beside Move, switchable from a native dialog; a dirty tree refuses before checkout | present | `public/ui/session-menu.js` |
 | Cycle location | Next project in the palette: worktrees in rail order, newest session each, wrapping | present | `public/ui/cycle.js` |
 | Settings dialog | `settings.js` opens over the page, `mod+,` and Close control | present | — |
-| Preferences and general | Base URL, key, model, theme, server toggle, font size, permissions, keybinds; no language, shell, fonts or spellcheck | partial | `public/ui/settings.js` |
+| Preferences and general | Base URL, key, model, theme, server, font size, permissions, keybinds, language, UI font, composer spellcheck and the tool shell for foreground and background commands | present | `public/ui/settings.js` |
 | Appearance | Dark/light theme, font size, page zoom, Reduce motion, rail tab visibility/order, session tabs Strip/Compact/Hidden | present | `public/ui/settings-appearance.js` |
 | Notifications and sounds | Banner and notes; hidden-only OS notices; done, failure and approval tones behind three settings; no question card exists to alert on | partial | `public/ui/notify-ui.js` |
 | Keyboard shortcuts | Every row has Record (Esc cancels, conflict refused with both names), Unbind (explicit null) and Reset all; a recorded chord fires and the old one stops answering | present | `public/ui/keybinds-pane.js` |
 | Projects | projects.json holds a name and one of three colour dots per worktree; clearing restores the basename | present | `public/ui/project-rename.js` |
-| Worktrees | Settings lists worktrees with session counts, a filter, Switch, Reveal and a default star the New session picker lists first; no delete | partial | `public/ui/settings-worktrees.js` |
+| Worktrees | List with counts and a filter, Switch, Reveal, a default star the picker lists first, and Remove behind known/in-use/clean guards | present | `public/ui/settings-worktrees.js` |
 | Providers and accounts | providers plus activeProvider, Add/Remove/Switch, one write-only keychain key per provider, legacy file reads as Default | present | `public/ui/provider-accounts.js` |
 | Models settings | Per-model enable list (`enabledModels: string[] | null`, null = all); a disabled id stays reachable by typing it | present | `public/ui/settings-models.js` |
 | Extensions | MCP pane plus a Skills section listing discovered skills and roots; no plugin host | partial | `public/ui/settings-skills.js` |
-| Servers | One loopback-server boolean, no switcher or web-search preference | partial | `public/ui/server-field.js` |
+| Servers | Loopback server toggle and a web-search endpoint that the search tool uses; no server switcher or retry control | partial | `public/ui/web-search-field.js` |
 | Experimental | No experiment flags | missing | `public/ui/settings.js` |
 | Timeline detail | Width presets plus a 32-72rem custom value, Canvas/Raised background, Comfortable/Compact density, applied live | present | `public/ui/settings-timeline.js` |
 | About | Name, version, id, crust version, model, data dir and log path, contributors, third-party notices (crust licence read from the package) and the repository licence state | present | `public/ui/about-pane.js` |
@@ -244,8 +244,8 @@ or missing row.
 
 ## Counts
 
-- present: 82
-- partial: 10
+- present: 84
+- partial: 8
 - missing: 9
 - blocked: 5
 - total: 106

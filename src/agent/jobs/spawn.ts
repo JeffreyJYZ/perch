@@ -5,6 +5,7 @@
  */
 import { spawn } from "bun";
 import { join } from "node:path";
+import { savedShellPath } from "../../store/settings-shell.ts";
 import { message } from "../tools/exec-support.ts";
 import { killGroup, type JobRegistry } from "./registry.ts";
 
@@ -16,10 +17,25 @@ export type StartOutcome =
 	| { ok: true; jobId: string; pid: number }
 	| { ok: false; reason: string };
 
+/** Only what startJob needs from Bun.spawn; tests inject a recorder so nothing real runs. */
+export interface SpawnedProcess {
+	pid: number;
+	exited: Promise<number | null>;
+	signalCode: string | number | null;
+}
+
+export type JobSpawner = (
+	argv: string[],
+	options: { cwd: string; stdout: "ignore"; stderr: "ignore"; detached: boolean },
+) => SpawnedProcess;
+
+const defaultSpawner: JobSpawner = (argv, options) => spawn(argv, options);
+
 export async function startJob(
 	command: string,
 	cwd: string,
 	registry: JobRegistry,
+	spawner: JobSpawner = defaultSpawner,
 ): Promise<StartOutcome> {
 	const id = `job-${Date.now().toString(36)}-${++seq}`;
 	const outputPath = join(registry.tempDir(), `${id}.log`);
@@ -27,10 +43,10 @@ export async function startJob(
 	// One redirect around the whole command keeps stdout and stderr in production order.
 	const argv = win
 		? ["cmd.exe", "/d", "/s", "/c", command]
-		: ["/bin/sh", "-c", `{\n${command}\n} > "${outputPath}" 2>&1`];
-	let proc: ReturnType<typeof spawn>;
+		: [savedShellPath(), "-c", `{\n${command}\n} > "${outputPath}" 2>&1`];
+	let proc: SpawnedProcess;
 	try {
-		proc = spawn(argv, { cwd, stdout: "ignore", stderr: "ignore", detached: true });
+		proc = spawner(argv, { cwd, stdout: "ignore", stderr: "ignore", detached: true });
 	} catch (error) {
 		return { ok: false, reason: `bash could not start background job: ${message(error)}` };
 	}

@@ -30,6 +30,8 @@ export function mountWorktrees(ctx) {
 	list.className = "worktree-list";
 	let query = "";
 	let overrideDefault;
+	let armedPath = "";
+	const removed = new Set();
 	const filter = mountWorktreeFilter((value) => {
 		query = value;
 		render();
@@ -63,6 +65,32 @@ export function mountWorktrees(ctx) {
 			});
 	}
 
+	function removeReason(path, count) {
+		if (!path) return "worktree.remove needs a known worktree";
+		if (count > 0) return "worktree.remove: sessions still use this worktree";
+		return "";
+	}
+
+	async function remove(path) {
+		if (armedPath !== path) {
+			armedPath = path;
+			render();
+			note.textContent = `Press Confirm: Remove worktree again to remove ${path}.`;
+			return;
+		}
+		armedPath = "";
+		note.textContent = "";
+		try {
+			await ctx.invoke("worktree.remove", { id: path });
+			removed.add(path);
+			render();
+			note.textContent = `Removed ${path}`;
+			ctx.emit?.("sessions"); // the New session picker reloads worktree.recent on open
+		} catch (error) {
+			note.textContent = String(error?.message ?? error);
+		}
+	}
+
 	function render() {
 		const sessions = sessionsOf(ctx);
 		const active = sessions.find((item) => item?.id === (ctx.state?.get?.("activeId") ?? ctx.state?.activeId));
@@ -77,12 +105,12 @@ export function mountWorktrees(ctx) {
 			}
 			if (typeof session.branch === "string") branches.set(session.worktree, session.branch);
 		}
-		filter.render(counts.size);
 		const stored = ctx.state?.get?.("settings")?.defaultWorktree;
 		const defaultPath =
 			overrideDefault !== undefined ? overrideDefault : typeof stored === "string" ? stored : "";
 		const descriptors = [];
 		for (const [path, count] of counts) {
+			if (removed.has(path)) continue;
 			descriptors.push({
 				path,
 				count,
@@ -90,6 +118,11 @@ export function mountWorktrees(ctx) {
 				branch: branches.get(path) ?? "",
 			});
 		}
+		// A starred path stays removable even after its last session is gone.
+		if (defaultPath && !counts.has(defaultPath) && !removed.has(defaultPath)) {
+			descriptors.push({ path: defaultPath, count: 0, title: "", branch: "" });
+		}
+		filter.render(descriptors.length);
 		const rows = [];
 		for (const { path, count } of filterRows(descriptors, query)) {
 			const row = document.createElement("div");
@@ -115,7 +148,21 @@ export function mountWorktrees(ctx) {
 			});
 			const revealBtn = button("Reveal", `Reveal ${path}`);
 			revealBtn.addEventListener("click", () => void reveal(path));
-			row.append(name, starBtn, switchBtn, revealBtn);
+			const reason = removeReason(path, count);
+			const armed = armedPath === path;
+			const removeBtn = button(
+				armed ? "Confirm: Remove worktree" : "Remove",
+				armed ? `Confirm: Remove worktree (${path})` : `Remove ${path}`,
+			);
+			removeBtn.disabled = Boolean(reason);
+			if (reason) {
+				removeBtn.setAttribute("title", reason);
+				removeBtn.setAttribute("aria-description", reason);
+			}
+			removeBtn.addEventListener("click", () => {
+				if (!reason) void remove(path);
+			});
+			row.append(name, starBtn, switchBtn, revealBtn, removeBtn);
 			rows.push(row);
 		}
 		list.replaceChildren(...rows);

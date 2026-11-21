@@ -6,6 +6,7 @@ import { apply as applyTheme, DEFAULT_FONT, fontRefusal, FONT_MAX, FONT_MIN, set
 import { mountModels, NO_LIST } from "./settings-models.js";
 import { mountWorktrees } from "./settings-worktrees.js";
 import { mountLocale } from "./settings-locale.js";
+import { mountShell } from "./settings-shell.js";
 import { mountNotifications } from "./settings-notifications.js";
 import { mountTimeline } from "./settings-timeline.js";
 import { mount as mountConnect } from "./connect-pane.js";
@@ -31,6 +32,7 @@ export function mount(root, ctx) {
 	const models = mountModels(ctx);
 	const worktrees = mountWorktrees(ctx);
 	const locale = mountLocale();
+	const shell = mountShell();
 	const notifications = mountNotifications();
 	const timeline = mountTimeline();
 	const appearance = mountRailAppearance(ctx);
@@ -88,7 +90,7 @@ export function mount(root, ctx) {
 	const keys = mountKeybinds(ctx);
 	keys.element.id = "section-keybinds";
 	const about = mountAbout(ctx);
-	form.append(provider.element, models.element, worktrees.element, locale.element, notifications.element, timeline.element, appearance.element, themeWrap, type.element, server.wrap, fontWrap, permissions.element, webSearch.element, keys.element, note, save);
+	form.append(provider.element, models.element, worktrees.element, locale.element, shell.element, notifications.element, timeline.element, appearance.element, themeWrap, type.element, server.wrap, fontWrap, permissions.element, webSearch.element, keys.element, note, save);
 	mountMcp(form, ctx);
 	mountSkills(form, ctx);
 	form.append(about.element); // About stays the last section in the pane.
@@ -101,6 +103,7 @@ export function mount(root, ctx) {
 		models.render(s);
 		worktrees.render();
 		locale.render(s);
+		shell.render(s);
 		notifications.render(s);
 		timeline.render(s);
 		appearance.render(s);
@@ -161,6 +164,7 @@ export function mount(root, ctx) {
 			model,
 			enabledModels: models.readEnabled(),
 			locale: locale.read(),
+			toolShell: shell.read(),
 			...notifications.read(),
 			...timeline.read(),
 			...appearance.read(),
