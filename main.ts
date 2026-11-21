@@ -157,7 +157,7 @@ try {
     console.log("  ready     perch-crust backend listening");
     log.info("ready");
     parkScreen(process.env.PERCH_SCREEN, process.cwd());
-    parkCapture(process.env.PERCH_CAPTURE);
+    parkCapture(process.env.PERCH_CAPTURE, undefined, Number(process.env.PERCH_CAPTURE_MS ?? 1500));
     if (process.env.PERCH_CAPTURE) log.info("capture parked", { path: process.env.PERCH_CAPTURE });
     const adopted = adoptLaunchLink();
     if (adopted) log.info("deep link adopted", { kind: adopted.kind });

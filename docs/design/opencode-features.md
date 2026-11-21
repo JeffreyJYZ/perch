@@ -245,8 +245,8 @@ or missing row.
 ## Counts
 
 - present: 41
-- partial: 49
-- missing: 8
+- partial: 48
+- missing: 9
 - blocked: 8
 - total: 106
 
@@ -260,5 +260,22 @@ counted by a reference row is left out, even where this app's version is richer.
 - Server token file — `server.json` in the app data dir holds the bearer token and bound port at mode 0600 so a local client can find the server, and is removed when the server stops; `src/server/token.ts`.
 - Transcript content copy — Copy buttons on each message, fenced code block and tool card copy that item's text to the clipboard; `public/ui/transcript-actions.js`.
 
-reference rows 106 · present + partial 90 · extras 4
+reference rows 106 · present + partial 89 · extras 4
 
+
+## Not planned, with the evidence
+
+Nine rows stay unimplemented by decision, not by oversight. Each reason names what would have to exist first.
+
+- **Question dock / Elicitation dock** — the MCP client sends `initialize`, `tools/list` and `tools/call`
+  (`src/agent/mcp/connect.ts`) and runs no loop that accepts server-initiated requests, so there is no
+  question or elicitation to render.
+- **Quota dialogs / View usage** — no provider response carries an allowance or quota; the meter shows the
+  last turn and `session.stats` totals (`public/ui/meter.js`). A quota UI would display numbers nothing
+  supplies.
+- **Mode toggle / Agent cycle** — this app has no agent registry or mode state; `COMMANDS` has no agent
+  entry and the prompt carries no mode.
+- **Model variant cycle** — the model is a single string (`session.model`) and the wire sends no variant
+  field; a cycle control would change nothing.
+- **Experimental** — no experiment-flag system exists to expose.
+- **Migration status** — this is the first shipped release; there is no prior store to migrate.
