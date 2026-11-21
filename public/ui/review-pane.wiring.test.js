@@ -60,12 +60,14 @@ test("menu-nav toggles one self-mounted pane for both entry points", async () =>
 	try {
 		expect(nav("review.toggle")).toBe(true);
 		await Bun.sleep(0);
-		expect(calls).toEqual([{ name: "diff", args: { id: "s1" } }]);
+		expect(calls.filter((call) => call.name === "diff")).toEqual([
+			{ name: "diff", args: { id: "s1" } },
+		]);
 		expect(all(doc.body, "rp-file-path").map(textOf)).toEqual(["a.ts"]);
 		// A second toggle from the palette row closes the same pane, no new ask.
 		expect(nav("review.toggle")).toBe(true);
 		expect(find(doc.body, "review-pane")).toBe(null);
-		expect(calls).toHaveLength(1);
+		expect(calls.filter((call) => call.name === "diff")).toHaveLength(1);
 	} finally {
 		globalThis.document = previous;
 	}

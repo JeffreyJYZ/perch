@@ -1,8 +1,15 @@
 // Self-mounting right-hand review pane. It wraps the transcript in a flex row so
 // the pane sits beside it at 240px while the composer stays full width below both.
-// One `diff {id}` ask per open and per session switch; a refusal is the backend's
-// own sentence, and the diff text is drawn by review-pane-core.js via tint().
-import { buildPane, drawFiles, drawLine, EMPTY_LINE, LOADING_LINE } from "./review-pane-core.js";
+// One `diff {id}` ask per open and per session switch, plus the comments for those
+// files and one read-only repo check; a refusal is the backend's own sentence.
+import {
+	buildGitControl,
+	buildPane,
+	drawFiles,
+	drawLine,
+	EMPTY_LINE,
+	LOADING_LINE,
+} from "./review-pane-core.js";
 
 const linked = new WeakSet();
 
@@ -45,6 +52,8 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 	let ticket = 0;
 	let listening = false;
 	let lastId = null;
+	let gitControl = null;
+	let repo = null;
 
 	function ensure() {
 		if (view) return view;
@@ -52,6 +61,9 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 		view = buildPane(doc);
 		mounting = wrapTranscript(doc, view.host);
 		view.close.addEventListener("click", () => close());
+		gitControl = buildGitControl(doc, () => confirmInit());
+		gitControl.host.hidden = true;
+		view.host.append(gitControl.host);
 		return view;
 	}
 
@@ -62,8 +74,32 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 			if (!visible || !keys.includes("activeId")) return;
 			const id = ctx?.state?.get?.("activeId") ?? null;
 			if (id === lastId) return;
+			gitControl?.disarm(); // a confirmation belongs to one session only
 			void refresh();
 		});
+	}
+
+	async function invoke(name, args) {
+		return await ctx?.invoke?.(name, args);
+	}
+
+	async function addComment(id, path, text) {
+		const answer = await invoke("review.comments", { id, path, op: "add", text });
+		if (!answer || answer.ok === false || !Array.isArray(answer.comments)) {
+			throw new Error(String(answer?.reason ?? "review.comments refused"));
+		}
+		return answer.comments;
+	}
+
+	async function confirmInit() {
+		const id = ctx?.state?.get?.("activeId") ?? null;
+		if (!id) return;
+		try {
+			await invoke("git.init", { id });
+		} catch {
+			// a refusal is redrawn by the refresh below as the button's own state
+		}
+		await refresh();
 	}
 
 	async function refresh() {
@@ -75,7 +111,7 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 		drawLine(doc, pane.list, "rp-loading", LOADING_LINE);
 		let answer;
 		try {
-			answer = await ctx?.invoke?.("diff", { id });
+			answer = await invoke("diff", { id });
 		} catch (error) {
 			answer = { ok: false, reason: error?.message ? String(error.message) : String(error) };
 		}
@@ -91,16 +127,41 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 			return;
 		}
 		const files = Array.isArray(answer?.files) ? answer.files : [];
+		const status = await invoke("git.status", { id }).catch(() => null);
+		if (!visible || mine !== ticket) return;
+		repo = status?.ok === true && typeof status.repo === "boolean" ? status.repo : null;
+		if (gitControl) gitControl.host.hidden = repo !== false;
+		const listed = await Promise.all(
+			files.map(
+				async (file) =>
+					await invoke("review.comments", {
+						id,
+						path: String(file?.path ?? ""),
+						op: "list",
+					}).catch(() => null),
+			),
+		);
+		if (!visible || mine !== ticket) return;
+		const comments = {};
+		files.forEach((file, index) => {
+			const path = String(file?.path ?? "");
+			comments[path] = Array.isArray(listed[index]?.comments) ? listed[index].comments : [];
+		});
 		if (!files.length) drawLine(doc, pane.list, "rp-empty", EMPTY_LINE);
-		else drawFiles(doc, pane.list, files);
+		else {
+			drawFiles(doc, pane.list, files, {
+				comments,
+				onAdd: (path, text) => addComment(id, path, text),
+			});
+		}
 	}
 
 	function show() {
-		if (visible) return;
+		if (visible) return Promise.resolve();
 		visible = true;
 		ensure();
 		listen();
-		void refresh();
+		return refresh();
 	}
 
 	function close() {
@@ -108,6 +169,8 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 		visible = false;
 		ticket += 1; // an in-flight answer from the old session is ignored
 		lastId = null;
+		repo = null;
+		gitControl = null;
 		if (!view) return;
 		mounting?.restore?.();
 		view.host.remove?.();
@@ -115,5 +178,14 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 		mounting = null;
 	}
 
-	return { open: show, close, toggle: () => (visible ? close() : show()), isOpen: () => visible };
+	return {
+		open: show,
+		close,
+		toggle: () => {
+			if (visible) close();
+			else void show();
+			return true;
+		},
+		isOpen: () => visible,
+	};
 }

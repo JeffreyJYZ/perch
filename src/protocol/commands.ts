@@ -86,6 +86,13 @@
  * - `commands.search {query}` → `{ ok, commands: [{ name, description? }] }` — case-insensitive
  *   substring of these protocol names, sorted, capped at 20; an empty query returns the first 20
  *   in declaration order; `description` is verbatim from this block where a name has one
+ * - `review.comments {id,path,op:"list"|"add"|"remove",text?,at?}` → `{ ok, comments: [{ text, at }] }` —
+ *   one JSON file per session under `<dataDir>/review/<session>.json`, keyed by path; an empty
+ *   comment refuses `review.comments needs text`, an unknown session refuses `review.comments needs
+ *   a known session`, and a corrupt file reads as no comments
+ * - `git.status {id}` → `{ ok, repo }` — read-only check of whether the session worktree has a .git
+ * - `git.init {id}` → `{ ok, path }` — runs `git init` in that worktree only when it has no .git;
+ *   an existing repository refuses `git.init needs a folder without a repository` before any spawn
  */
 export const COMMANDS = [
 	"session.list",
@@ -135,6 +142,9 @@ export const COMMANDS = [
 	"projects.save",
 	"skills.list",
 	"commands.search",
+	"review.comments",
+	"git.status",
+	"git.init",
 ] as const;
 
 /** The name the page passes to `window.crust.invoke`. */

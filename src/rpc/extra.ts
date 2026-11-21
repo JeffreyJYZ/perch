@@ -29,6 +29,7 @@ import { list as listProjects, save as saveProject } from "../store/projects.ts"
 import { goalCommand } from "./goal-command.ts";
 import { skillsCommand } from "./skills.ts";
 import { searchCommands } from "./commands-search.ts";
+import { reviewCommands } from "./review.ts";
 
 /** Command names whose handlers live in this module or in allHandlers, not the inline literal. */
 export type DelegatedCommands = Exclude<
@@ -59,6 +60,7 @@ export type DelegatedCommands = Exclude<
 	| "worktree.branch"
 	| "worktree.checkout" | "server.status" | "server.token"
 	| "projects.list" | "projects.save" | "skills.list" | "commands.search"
+	| "review.comments" | "git.status" | "git.init"
 >;
 
 type Args = Record<string, unknown>;
@@ -187,6 +189,7 @@ export function extraCommands(
 		}),
 		"skills.list": (args) => skillsCommand(args),
 		"commands.search": (args) => searchCommands(text(args, "query")),
+		...reviewCommands,
 		// The one apply path: the same reconcile a settings save calls, then a fresh count.
 		// No restart, no window, no second configuration loader.
 		"config.reload": async () => {

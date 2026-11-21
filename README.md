@@ -60,7 +60,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 - Read a transcript with prose, reasoning, tool cards, unified diffs and notes; copy, quote, review, follow or fork from a message. Quote inserts the quoted block and then takes an optional comment after a blank line; Escape keeps the quote alone. Selecting transcript text adds a floating Quote selection button that prefixes each line into the composer draft.
 - Move between message boundaries with alt+up and alt+down. The landing item flashes and the caret stays in the composer.
 - Browse the project in the Files rail and see the files a session touched in the Sources pane; selecting a source opens it in the Files rail. Edited paths sort first, and each row shows the verb and a call count. A file row's menu reveals it in Finder, copies its path, or saves a copy through the native save panel.
-- Run an in-transcript search and view a session diff in the transcript or in a 240px review pane with expandable per-file diffs.
+- Run an in-transcript search and view a session diff in the transcript or in a 240px review pane with expandable per-file diffs, per-file comments, and Create Git repo when the folder has none.
 - Watch background jobs and scheduled prompts in their own panels, and open a real terminal dock: mod+shift+` starts one login shell, typed keys reach the pty, output streams back, and closing the dock closes the shell.
 - Preview a file in the system panel from its row menu — a .docx, .pdf or image renders without Office — and press Preview again or Escape to hide it.
 - Open the embedded browser from View → Browser; it loads only the origins named in crust.config.ts and lists them, so the boundary is visible rather than implied.
@@ -70,7 +70,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 
 ### Settings
 
-- Set the provider base URL and API key; the key is write-only and stored in the macOS keychain when available. A catalog row fills the URL for OpenRouter, OpenAI, Ollama or LM Studio, and Custom leaves the field to you.
+- Keep several providers, switch the active one, and store one write-only key in the macOS keychain per provider; a single-provider settings file still reads as Default. A catalog row fills the URL for OpenRouter, OpenAI, Ollama or LM Studio, and Custom leaves the field to you.
 - Pick a model from the provider's list or type a model id, and switch theme, language, font size, keybindings and tool approvals. The picker keeps a starred list and the last three chosen models above the full list, and Settings can disable individual models.
 - Hear a turn finish with a two-note chime, a failure and a permission card each with a lower tone, all behind their own Notifications toggles; the system notification still fires only while the window is hidden, and a card head reads NEEDS YOU.
 - Set the transcript width (Narrow/Standard/Wide, or a custom 32-72rem), a Canvas or Raised background, and Comfortable/Compact density in Settings; all apply before Save.

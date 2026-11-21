@@ -8,8 +8,9 @@ import { normalizeTable } from "../../public/ui/keymap-catalog.js";
 import { resolveTable } from "../../public/ui/keymap.js";
 import { type ApprovalPermissions, normalizePermissions } from "../agent/loop/approvals.ts";
 import type { SessionView, Settings } from "../protocol.ts";
-import { KEYCHAIN_ACCOUNT, KEYCHAIN_SERVICE, keychain, keyStored } from "./keychain.ts";
+import { applyKey, copyLegacyKey, KEYCHAIN_ACCOUNT, keyStored } from "./keychain.ts";
 import { fileExists, settingsPath, writeJsonAtomic } from "./paths.ts";
+import { type Provider, type ProviderPatch, keyAccount, providerPlan, providersView } from "./settings-providers.ts";
 import {
 	enabledModelsOf,
 	localeOf,
@@ -26,10 +27,13 @@ import { patchDefaultWorktree, readDefaultWorktree, type DefaultWorktreePatch, t
 import { type LayoutPatch, type LayoutSettings, patchLayout, readLayout } from "./settings-layout.ts";
 import { type MotionSettings, type RailsPatch, type RailsSettings, patchMotion, patchRails, readMotion, readRails } from "./settings-rails.ts";
 // index.ts re-exports this module; keep the old import paths working after the split.
-export { FONT_MAX, FONT_MIN, RECENT_MODELS_MAX, SESSION_VIEWS, modelIds } from "./settings-fields.ts";
-export type { KeybindsView, Locale, SavePatch } from "./settings-fields.ts";
+export { FONT_MAX, FONT_MIN, RECENT_MODELS_MAX, SESSION_VIEWS, modelIds, type KeybindsView, type Locale, type SavePatch } from "./settings-fields.ts";
+export { DEFAULT_PROVIDER_NAME, keyAccount, providersView, type Provider, type ProviderPatch, type ProvidersView } from "./settings-providers.ts";
 
 type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & Partial<LayoutSettings> & Partial<RailsSettings> & Partial<MotionSettings> & {
+	/** Present only once more than one provider exists; absent means the legacy single-provider file. */
+	providers?: Provider[];
+	activeProvider?: string;
 	/** null is an explicit unbind; it keeps the action from falling back to its default. */
 	keybinds?: Record<string, string | null>;
 	server?: boolean;
@@ -56,6 +60,11 @@ type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & Partial<LayoutSett
 /** The page sees fontSize only when set; `server` and `permissions` are always present, off by default. Sounds keep their defaults: done off, failure and ask on. */
 export type SettingsWithFont = Settings & SoundSettings & DefaultWorktreeSettings & LayoutSettings & RailsSettings & MotionSettings & {
 	fontSize?: number;
+	/** The stored list, or one provider named Default for a legacy file. */
+	providers: Provider[];
+	activeProvider: string;
+	/** True once a providers list exists; false for a legacy single-provider file. */
+	hasList: boolean;
 	keybinds: KeybindsView;
 	server: boolean;
 	permissions: ApprovalPermissions;
@@ -78,9 +87,7 @@ export const DEFAULT_SETTINGS: Stored = {
 };
 
 let noteFn: (text: string) => void = (text) => console.warn(`  settings  ${text}`);
-export function setSettingsNote(fn: (text: string) => void): void {
-	noteFn = fn;
-}
+export function setSettingsNote(fn: (text: string) => void): void { noteFn = fn; }
 
 function readStored(): Partial<Stored> {
 	const path = settingsPath();
@@ -106,11 +113,16 @@ export function read(): SettingsWithFont {
 	const table = resolveTable(normalizeTable(stored.keybinds));
 	const permissions = normalizePermissions(stored.permissions);
 	for (const note of permissions.notes) noteFn(note);
+	const baseUrl = typeof stored.baseUrl === "string" ? stored.baseUrl : DEFAULT_SETTINGS.baseUrl;
+	const view = providersView(stored.providers, stored.activeProvider, baseUrl);
 	return {
-		baseUrl: typeof stored.baseUrl === "string" ? stored.baseUrl : DEFAULT_SETTINGS.baseUrl,
+		baseUrl,
+		providers: view.providers,
+		activeProvider: view.activeProvider,
+		hasList: view.hasList,
 		model: typeof stored.model === "string" ? stored.model : DEFAULT_SETTINGS.model,
 		theme: stored.theme === "light" || stored.theme === "dark" ? stored.theme : DEFAULT_SETTINGS.theme,
-		keyStored: keyStored(),
+		keyStored: keyStored(view.hasList ? keyAccount(view.activeProvider) : KEYCHAIN_ACCOUNT),
 		searchEndpoint: typeof stored.searchEndpoint === "string" ? stored.searchEndpoint : "",
 		server: stored.server === true,
 		sessionView: sessionViewOf(stored.sessionView),
@@ -124,31 +136,24 @@ export function read(): SettingsWithFont {
 	};
 }
 
-export function save(patch: SavePatch & SoundPatch & DefaultWorktreePatch & LayoutPatch & RailsPatch): SettingsWithFont {
+export function save(patch: SavePatch & ProviderPatch & SoundPatch & DefaultWorktreePatch & LayoutPatch & RailsPatch): SettingsWithFont {
 	const current = read();
 	const stored = readStored();
+	const plan = providerPlan(patch, current.baseUrl, stored.providers, stored.activeProvider);
 	const layout = patchLayout(patch, current, noteFn);
 	const rails = patchRails(patch, current);
 	const motion = patchMotion(patch, current);
 	const server = "server" in patch ? patch.server === true : current.server;
-	const searchEndpoint =
-		"searchEndpoint" in patch ? searchEndpointOf(patch.searchEndpoint) : current.searchEndpoint || undefined;
+	const searchEndpoint = "searchEndpoint" in patch ? searchEndpointOf(patch.searchEndpoint) : current.searchEndpoint || undefined;
 	const sessionView = "sessionView" in patch ? sessionViewOf(patch.sessionView) : current.sessionView;
 	// Both model lists are owned here: carry the stored value forward unless the patch replaces it.
-	const recentModels =
-		"recentModels" in patch
-			? modelIds(patch.recentModels, RECENT_MODELS_MAX)
-			: modelIds(stored.recentModels, RECENT_MODELS_MAX);
-	const favoriteModels =
-		"favoriteModels" in patch ? modelIds(patch.favoriteModels) : modelIds(stored.favoriteModels);
+	const recentModels = "recentModels" in patch ? modelIds(patch.recentModels, RECENT_MODELS_MAX) : modelIds(stored.recentModels, RECENT_MODELS_MAX);
+	const favoriteModels = "favoriteModels" in patch ? modelIds(patch.favoriteModels) : modelIds(stored.favoriteModels);
 	// null means all enabled: absent from the file today, so an old file stays byte-identical.
-	const enabledModels =
-		"enabledModels" in patch ? enabledModelsOf(patch.enabledModels) : enabledModelsOf(stored.enabledModels);
+	const enabledModels = "enabledModels" in patch ? enabledModelsOf(patch.enabledModels) : enabledModelsOf(stored.enabledModels);
 	const locale = "locale" in patch ? localeOf(patch.locale) : localeOf(stored.locale);
 	const sounds = patchSounds(patch, current);
-	const normalized = normalizePermissions(
-		"permissions" in patch ? patch.permissions : stored.permissions,
-	);
+	const normalized = normalizePermissions("permissions" in patch ? patch.permissions : stored.permissions);
 	for (const note of normalized.notes) noteFn(note);
 	const permissions = normalized.permissions;
 	// Default off with an empty list is today's behaviour: keep the file byte-identical.
@@ -156,8 +161,7 @@ export function save(patch: SavePatch & SoundPatch & DefaultWorktreePatch & Layo
 	let keybinds = stored.keybinds;
 	if ("keybinds" in patch) {
 		// Keep what was typed: read() resolves it again so a refusal survives a reopen. A refused
-		// entry is never applied — resolveTable leaves that action on its default. An explicit null
-		// is an unbind, never a malformed chord, and is written back as null.
+		// entry is never applied; explicit null is an unbind, written back as null.
 		const raw = patch.keybinds as Record<string, unknown>;
 		const kept: Record<string, string | null> = {};
 		for (const [action, chord] of Object.entries(raw ?? {})) {
@@ -168,9 +172,10 @@ export function save(patch: SavePatch & SoundPatch & DefaultWorktreePatch & Layo
 		keybinds = kept;
 	}
 	const next: Stored = {
-		baseUrl: typeof patch.baseUrl === "string" ? patch.baseUrl : current.baseUrl,
+		baseUrl: plan.baseUrl,
 		model: typeof patch.model === "string" ? patch.model : current.model,
 		theme: patch.theme === "light" || patch.theme === "dark" ? patch.theme : current.theme,
+		...(plan.listExists ? { providers: plan.providers, activeProvider: plan.activeProvider } : {}),
 		...(server ? { server } : {}),
 		...(searchEndpoint ? { searchEndpoint } : {}),
 		...(sessionView === "all" ? {} : { sessionView }),
@@ -183,17 +188,7 @@ export function save(patch: SavePatch & SoundPatch & DefaultWorktreePatch & Layo
 		...(plainPermissions ? {} : { permissions }),
 	};
 	writeJsonAtomic(settingsPath(), next);
-
-	if (typeof patch.apiKey === "string") {
-		try {
-			if (patch.apiKey.length > 0) {
-				keychain().set(KEYCHAIN_SERVICE, KEYCHAIN_ACCOUNT, patch.apiKey);
-			} else {
-				keychain().delete(KEYCHAIN_SERVICE, KEYCHAIN_ACCOUNT);
-			}
-		} catch {
-			noteFn("the API key could not be stored in the keychain");
-		}
-	}
+	applyKey(patch, plan.account, noteFn);
+	copyLegacyKey(plan.migrateTo, noteFn);
 	return read();
 }

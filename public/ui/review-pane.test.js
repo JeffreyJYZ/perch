@@ -11,7 +11,7 @@ const FILES = [
 	{ path: "b.ts", diff: "+add" },
 ];
 
-function harness(answer, activeId = "s1") {
+function harness(answer, activeId = "s1", extra = {}) {
 	const previous = globalThis.document;
 	const doc = { createElement: make, head: make("head"), body: make("body") };
 	const main = make("main");
@@ -42,8 +42,14 @@ function harness(answer, activeId = "s1") {
 		},
 		invoke: async (name, args) => {
 			calls.push({ name, args });
-			if (answer instanceof Error) throw answer;
-			return answer;
+			if (name === "diff") {
+				if (answer instanceof Error) throw answer;
+				return answer;
+			}
+			if (name === "git.status") return { ok: true, repo: extra.repo ?? false };
+			if (name === "review.comments") return { ok: true, comments: extra.comments ?? [] };
+			if (name === "git.init") return extra.init ?? { ok: true };
+			return undefined;
 		},
 	};
 	const pane = createReviewPane({ ctx, doc });
@@ -70,7 +76,9 @@ test("opening asks diff once and draws one row per file with path and counts", a
 	const h = harness({ ok: true, files: FILES });
 	try {
 		await h.pane.open();
-		expect(h.calls).toEqual([{ name: "diff", args: { id: "s1" } }]);
+		expect(h.calls.filter((call) => call.name === "diff")).toEqual([
+			{ name: "diff", args: { id: "s1" } },
+		]);
 		expect(h.rows()).toHaveLength(2);
 		expect(all(h.doc.body, "rp-file-path").map(textOf)).toEqual(["a.ts", "b.ts"]);
 		expect(all(h.doc.body, "rp-file-count").map(textOf)).toEqual(["+1 −1", "+1 −0"]);
@@ -149,7 +157,10 @@ test("switching sessions re-asks once and draws the new session's files", async 
 		await h.pane.open();
 		h.switchTo("s2");
 		await settle();
-		expect(h.calls.map((call) => call.args.id)).toEqual(["s1", "s2"]);
+		expect(h.calls.filter((call) => call.name === "diff").map((call) => call.args.id)).toEqual([
+			"s1",
+			"s2",
+		]);
 		expect(all(h.doc.body, "rp-file-path").map(textOf)).toEqual(["a.ts", "b.ts"]);
 	} finally {
 		h.restore();
@@ -165,7 +176,10 @@ test("closing from the header restores the transcript and a reopen asks once", a
 		expect(find(h.doc.body, "review-pane")).toBe(null);
 		expect(h.transcript.parent).toBe(h.main);
 		await h.pane.open();
-		expect(h.calls.map((call) => call.args.id)).toEqual(["s1", "s1"]);
+		expect(h.calls.filter((call) => call.name === "diff").map((call) => call.args.id)).toEqual([
+			"s1",
+			"s1",
+		]);
 	} finally {
 		h.restore();
 	}

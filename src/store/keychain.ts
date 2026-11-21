@@ -51,10 +51,34 @@ export function resetKeychain(): void {
 }
 
 /** Read whether a key is stored without ever returning the secret. */
-export function keyStored(): boolean {
+export function keyStored(account: string = KEYCHAIN_ACCOUNT): boolean {
 	try {
-		return keychain().get(KEYCHAIN_SERVICE, KEYCHAIN_ACCOUNT).found;
+		return keychain().get(KEYCHAIN_SERVICE, account).found;
 	} catch {
 		return false;
+	}
+}
+
+/** Apply a save's key field to one account. Absent leaves it alone; "" deletes. */
+export function applyKey(patch: { apiKey?: string }, account: string, note: (text: string) => void): void {
+	if (typeof patch.apiKey !== "string") return;
+	try {
+		if (patch.apiKey.length > 0) keychain().set(KEYCHAIN_SERVICE, account, patch.apiKey);
+		else keychain().delete(KEYCHAIN_SERVICE, account);
+	} catch {
+		note("the API key could not be stored in the keychain");
+	}
+}
+
+/** Copy a legacy key into the first provider's account when a list first appears. */
+export function copyLegacyKey(target: string, note: (text: string) => void): void {
+	if (!target) return;
+	try {
+		const legacy = keychain().get(KEYCHAIN_SERVICE, KEYCHAIN_ACCOUNT);
+		if (!legacy.found || typeof legacy.secret !== "string") return;
+		if (keychain().get(KEYCHAIN_SERVICE, target).found) return;
+		keychain().set(KEYCHAIN_SERVICE, target, legacy.secret);
+	} catch {
+		note("the legacy API key could not be migrated");
 	}
 }

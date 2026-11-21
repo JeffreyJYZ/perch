@@ -204,14 +204,14 @@ or missing row.
 | Keyboard shortcuts | Every row has Record (Esc cancels, conflict refused with both names), Unbind (explicit null) and Reset all; a recorded chord fires and the old one stops answering | present | `public/ui/keybinds-pane.js` |
 | Projects | projects.json holds a name and one of three colour dots per worktree; clearing restores the basename | present | `public/ui/project-rename.js` |
 | Worktrees | Settings lists worktrees with session counts, a filter, Switch, Reveal and a default star the New session picker lists first; no delete | partial | `public/ui/settings-worktrees.js` |
-| Providers and accounts | One base URL, one write-only key, no account switch | partial | `public/ui/settings.js` |
+| Providers and accounts | providers plus activeProvider, Add/Remove/Switch, one write-only keychain key per provider, legacy file reads as Default | present | `public/ui/provider-accounts.js` |
 | Models settings | Per-model enable list (`enabledModels: string[] | null`, null = all); a disabled id stays reachable by typing it | present | `public/ui/settings-models.js` |
 | Extensions | MCP pane plus a Skills section listing discovered skills and roots; no plugin host | partial | `public/ui/settings-skills.js` |
 | Servers | One loopback-server boolean, no switcher or web-search preference | partial | `public/ui/server-field.js` |
 | Experimental | No experiment flags | missing | `public/ui/settings.js` |
 | Timeline detail | Width presets plus a 32-72rem custom value, Canvas/Raised background, Comfortable/Compact density, applied live | present | `public/ui/settings-timeline.js` |
 | About | `about-pane.js` section in Settings shows name, version, app id, crust version, model, data dir and log path from `about.get`, with copy buttons; no contributors, license or notices | partial | `public/ui/about-pane.js` |
-| Review pane | 240px side pane with changed files and expandable diffs from the transcript renderer; no comments or repo creation | partial | `public/ui/review-pane.js` |
+| Review pane | 240px side pane: changed files, expandable diffs, per-file comments, Create Git repo behind a confirm | present | `public/ui/review-pane.js` |
 | File tree pane | Files rail tab browses and opens files; row actions Reveal in Finder, Copy path and Download copy through the save panel | present | `public/ui/file-tree.js` |
 | Browser pane | Native surface inside the window: allowlisted origins, bounds follow the host rect, URL and Go | present | `public/ui/browser-pane.js` |
 | Terminal pane | A real pty dock: control-byte parser, Enter writes CR, debounced resize, dock sits above the composer | present | `public/ui/terminal.js` |
@@ -244,8 +244,8 @@ or missing row.
 
 ## Counts
 
-- present: 76
-- partial: 16
+- present: 78
+- partial: 14
 - missing: 9
 - blocked: 5
 - total: 106

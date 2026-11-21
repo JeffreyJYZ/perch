@@ -46,5 +46,8 @@ export function settingsPatchOf(args: Args): SettingsPatch {
 	if ("reduceMotion" in args) patch.reduceMotion = args.reduceMotion;
 	// Absent leaves the stored key alone; "" clears it. Truthiness dropped Clear key.
 	if (typeof args.apiKey === "string") patch.apiKey = args.apiKey;
+	// Presence, not truthiness: an empty provider list must reach the store to be refused.
+	if ("providers" in args) patch.providers = args.providers;
+	if ("activeProvider" in args) patch.activeProvider = args.activeProvider;
 	return patch;
 }

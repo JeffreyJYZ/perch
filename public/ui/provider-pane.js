@@ -1,6 +1,7 @@
-// Provider connection controls: a catalogue row, base URL, a saved-settings check,
-// and a write-only API key. Split from settings.js to respect the 200-line cap.
+// Provider connection controls: accounts, a catalogue row, base URL, a saved-settings
+// check, and a write-only API key. Split from settings.js to respect the 200-line cap.
 import { PROVIDER_CATALOG, presetUrl } from "./provider-catalog.js";
+import { mountAccounts } from "./provider-accounts.js";
 
 export function mountProvider(ctx, onClear) {
 	const element = document.createElement("div");
@@ -54,6 +55,9 @@ export function mountProvider(ctx, onClear) {
 	status.setAttribute("role", "status");
 	status.setAttribute("aria-live", "polite");
 	checkRow.append(check, status);
+
+	// The selector and Add / Remove act on the active provider only; the key is never read here.
+	const accounts = mountAccounts(ctx, (text) => { status.textContent = text; });
 
 	const keyLabel = document.createElement("label");
 	keyLabel.className = "field-label";
@@ -112,8 +116,8 @@ export function mountProvider(ctx, onClear) {
 	}
 	check.addEventListener("click", () => void runCheck());
 
-	// The catalogue row sits above the base URL field it fills.
-	element.append(presets, baseLabel, base, baseHint, checkRow, keyLabel, key, clearKey, keyState);
+	// Accounts sit above the catalogue row, which fills the active provider's base URL field.
+	element.append(accounts.element, presets, baseLabel, base, baseHint, checkRow, keyLabel, key, clearKey, keyState);
 
 	return {
 		element,
@@ -126,6 +130,7 @@ export function mountProvider(ctx, onClear) {
 			return value ? { apiKey: value } : {};
 		},
 		render(s) {
+			accounts.render(s);
 			if (document.activeElement !== base) base.value = s.baseUrl || "";
 			key.placeholder = s.keyStored ? "Key stored" : "Paste a new key and save to add one.";
 			keyState.textContent = s.keyStored

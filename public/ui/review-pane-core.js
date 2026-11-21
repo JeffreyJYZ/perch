@@ -59,9 +59,11 @@ export function drawLine(doc, list, cls, text) {
  * file's diff text and handed to tint(); no second parser touches the text, so
  * an expanded row reads exactly like the transcript row for the same file.
  */
-export function drawFiles(doc, list, files) {
+export function drawFiles(doc, list, files, opts = {}) {
+	const comments = opts.comments ?? {};
+	const onAdd = typeof opts.onAdd === "function" ? opts.onAdd : () => [];
 	const rows = [];
-	for (const file of Array.isArray(files) ? files : []) {
+	for (const [index, file] of (Array.isArray(files) ? files : []).entries()) {
 		const path = String(file?.path ?? "");
 		const diff = String(file?.diff ?? "");
 		const row = doc.createElement("details");
@@ -76,12 +78,15 @@ export function drawFiles(doc, list, files) {
 		const { add, del } = counts(diff);
 		count.textContent = `+${add} −${del}`;
 		summary.append(name, count);
+		const mine = Array.isArray(comments[path]) ? comments[path] : [];
+		const control = buildCommentControl(doc, path, index, mine, onAdd);
+		summary.append(control.toggle);
 		const body = doc.createElement("div");
 		body.className = "rp-file-body";
 		const pre = doc.createElement("pre");
 		pre.className = "tr-diff";
 		pre.textContent = diff;
-		body.append(pre);
+		body.append(pre, control.pop);
 		row.append(summary, body);
 		rows.push(row);
 		// tint() swaps a fresh <pre> in through the parent, so the node is in the row first.
@@ -92,4 +97,96 @@ export function drawFiles(doc, list, files) {
 	}
 	list.replaceChildren(...rows);
 	return rows;
+}
+
+export const commentLabel = (n) => `${n} comments`;
+
+/**
+ * Inline comment popover on a file row: a button holding the `N comments` count,
+ * a hidden textarea, Enter to add and Escape to cancel. No polyfill or network:
+ * the manual disclosure is the fallback the popover guidance allows, and focus
+ * returns to the trigger on close so keyboard users keep their place.
+ */
+export function buildCommentControl(doc, path, index, mine, onAdd) {
+	const toggle = doc.createElement("button");
+	toggle.type = "button";
+	toggle.className = "rp-comment";
+	toggle.setAttribute("aria-expanded", "false");
+	toggle.setAttribute("aria-label", `Comments on ${path}`);
+	const label = doc.createElement("span");
+	label.className = "rp-comment-label";
+	label.textContent = commentLabel(mine.length);
+	toggle.append(label);
+
+	const pop = doc.createElement("div");
+	pop.className = "rp-comment-pop";
+	pop.id = `rp-comment-${index}`;
+	pop.hidden = true;
+	toggle.setAttribute("aria-controls", pop.id);
+	const area = doc.createElement("textarea");
+	area.className = "rp-comment-input";
+	area.setAttribute("aria-label", `Add a comment on ${path}`);
+	area.placeholder = "Add a comment";
+	pop.append(area);
+
+	const hide = () => {
+		pop.hidden = true;
+		toggle.setAttribute("aria-expanded", "false");
+	};
+	toggle.addEventListener("click", () => {
+		const open = pop.hidden;
+		pop.hidden = !open;
+		toggle.setAttribute("aria-expanded", open ? "true" : "false");
+		if (open) area.focus?.();
+	});
+	area.addEventListener("keydown", (event) => {
+		if (event.key === "Escape") {
+			event.preventDefault?.();
+			area.value = "";
+			hide();
+			toggle.focus?.();
+			return;
+		}
+		if (event.key !== "Enter" || event.shiftKey) return;
+		event.preventDefault?.();
+		const text = String(area.value ?? "").trim();
+		if (!text) return;
+		void Promise.resolve(onAdd(path, text))
+			.then((next) => {
+				label.textContent = commentLabel(Array.isArray(next) ? next.length : mine.length + 1);
+				area.value = "";
+				hide();
+				toggle.focus?.();
+			})
+			.catch(() => {}); // a refused add leaves the text and the popover open
+	});
+	return { toggle, pop, area, label };
+}
+
+/** Two-press Create Git repo control. First press arms, second confirms once. */
+export function buildGitControl(doc, onConfirm) {
+	const host = doc.createElement("div");
+	host.className = "rp-git";
+	const button = doc.createElement("button");
+	button.type = "button";
+	button.className = "rp-git-init";
+	let armed = false;
+	const disarm = () => {
+		armed = false;
+		button.textContent = "Create Git repo";
+		button.setAttribute("aria-pressed", "false");
+	};
+	disarm();
+	button.addEventListener("click", () => {
+		if (!armed) {
+			armed = true;
+			button.textContent = "Confirm: Create Git repo";
+			button.setAttribute("aria-pressed", "true");
+			return;
+		}
+		disarm();
+		void onConfirm();
+	});
+	host.append(button);
+	return { host, button, disarm };
 }

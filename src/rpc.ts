@@ -22,6 +22,7 @@ import { extraCommands, type DelegatedCommands } from "./rpc/extra.ts";
 import { promptCommand, queueCommand } from "./rpc/prompt.ts";
 import { repairCommands } from "./rpc/repair-extra.ts";
 import { configureScheduler, scheduleCommand } from "./rpc/schedule.ts";
+import { KEYCHAIN_ACCOUNT, KEYCHAIN_SERVICE, keychain } from "./store/keychain.ts";
 import { persistServers, settingsView, validateServers } from "./store/mcp-servers.ts";
 import * as sessions from "./store/session.ts";
 import * as settings from "./store/settings.ts";
@@ -57,11 +58,20 @@ function decisionOf(value: unknown): Decision {
 	return value === "once" || value === "session" || value === "reject" ? value : "reject";
 }
 
-function defaultWire(apiKey: () => string): () => Wire {
+/** Check and turns use the active provider's own key; the caller's key is the fallback. */
+function defaultWire(fallback: () => string): () => Wire {
 	return () => {
 		const current = settings.read();
 		if (!current.baseUrl) throw new Error("provider base URL is not set");
-		const key = apiKey();
+		const account = current.hasList ? settings.keyAccount(current.activeProvider) : KEYCHAIN_ACCOUNT;
+		let key = "";
+		try {
+			const stored = keychain().get(KEYCHAIN_SERVICE, account);
+			if (stored.found && typeof stored.secret === "string") key = stored.secret;
+		} catch {
+			// A missing keychain leaves the caller's key in place.
+		}
+		if (!key) key = fallback();
 		if (!key) throw new Error("provider key is not set");
 		return { baseUrl: current.baseUrl, apiKey: key, model: current.model };
 	};
