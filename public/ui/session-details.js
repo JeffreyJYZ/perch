@@ -1,15 +1,26 @@
-// Session details modal. The native <dialog> gives top layer, focus containment,
-// Esc dismissal and focus return to the Details button. One stats and one branch
-// call per open; a refusal is drawn verbatim in the dialog's own line. CSS is
-// linked at runtime because index.html belongs to the app shell, not this lane.
+// Session details modal. Native <dialog> owns the top layer, focus containment,
+// Esc dismissal and focus return to the Details button; no key handlers here.
+// Metrics come from one stats call per open; a refusal shows in the dialog's
+// own line. CSS is linked at runtime: index.html belongs to the app shell, not this lane.
 
 import { copyText } from "./session-copy.js";
 
 const LINK_ID = "session-details-styles";
+const METRICS = [
+	["TURNS", "turns"],
+	["TOOLS", "tools"],
+	["FAILED", "failed"],
+	["TOKENS IN", "tokensIn"],
+	["TOKENS OUT", "tokensOut"],
+];
 
 function reason(e) {
 	if (e == null) return "request failed";
 	return typeof e === "string" ? e : e.message || String(e);
+}
+
+function stamp(t) {
+	return typeof t === "number" && Number.isFinite(t) ? new Date(t).toISOString() : "—";
 }
 
 function ensureStyles(document) {
@@ -22,7 +33,7 @@ function ensureStyles(document) {
 	document.head.appendChild(link);
 }
 
-/** One stats line: `1 turns · write×1, grep×1 · 1 failed · 150 in / 20 out`. */
+/** One-line summary kept for the header button and existing callers. */
 export function formatStats(s) {
 	if (!s) return "";
 	const names = Object.entries(s.toolCalls ?? {})
@@ -34,8 +45,21 @@ export function formatStats(s) {
 /** First and last event time, straight from the log's millisecond stamps. */
 export function formatTimes(s) {
 	if (!s) return "";
-	const stamp = (t) => (typeof t === "number" && Number.isFinite(t) ? new Date(t).toISOString() : "—");
 	return `First ${stamp(s.firstAt)} · Last ${stamp(s.lastAt)}`;
+}
+
+/** A path breaks at separators, never mid-word: <wbr> adds a soft break, not text. */
+function drawPath(document, value, raw, key, text) {
+	value.replaceChildren?.();
+	raw[key] = text;
+	const parts = text.split("/");
+	parts.forEach((part, index) => {
+		if (part) value.append(document.createTextNode(part));
+		if (index < parts.length - 1) {
+			value.append(document.createTextNode("/"));
+			value.append(document.createElement("wbr"));
+		}
+	});
 }
 
 export function mountDetails(button, ctx, parent) {
@@ -47,12 +71,14 @@ export function mountDetails(button, ctx, parent) {
 	heading.id = "session-details-title";
 	heading.className = "eyebrow";
 	heading.textContent = "Session details";
+	heading.tabIndex = -1;
 	dialog.setAttribute("aria-labelledby", heading.id);
 
 	const values = {};
-	function row(label, key, copyable) {
+	const raw = {};
+	function row(label, key, copyable, extra = "") {
 		const line = document.createElement("div");
-		line.className = "session-details-row";
+		line.className = `session-details-row ${extra}`.trim();
 		const name = document.createElement("span");
 		name.className = "session-details-label";
 		name.textContent = label;
@@ -74,12 +100,25 @@ export function mountDetails(button, ctx, parent) {
 		return line;
 	}
 
-	const totals = document.createElement("p");
-	totals.className = "session-details-line";
-	totals.dataset.detail = "totals";
-	const times = document.createElement("p");
-	times.className = "session-details-line";
-	times.dataset.detail = "times";
+	const stats = document.createElement("div");
+	stats.className = "session-details-stats";
+	stats.dataset.detail = "stats";
+	const metrics = {};
+	for (const [label, key] of METRICS) {
+		const cell = document.createElement("div");
+		cell.className = "session-details-metric";
+		const name = document.createElement("span");
+		name.className = "session-details-metric-label";
+		name.textContent = label;
+		const value = document.createElement("span");
+		value.className = "session-details-metric-value";
+		value.dataset.detail = key;
+		value.textContent = "—";
+		cell.append(name, value);
+		stats.append(cell);
+		metrics[key] = value;
+	}
+
 	const error = document.createElement("p");
 	error.className = "session-details-error";
 	error.dataset.detail = "error";
@@ -88,7 +127,6 @@ export function mountDetails(button, ctx, parent) {
 	close.type = "button";
 	close.className = "session-details-close";
 	close.textContent = "Close";
-	close.autofocus = true;
 	close.addEventListener("click", () => { if (dialog.open) dialog.close(); });
 
 	dialog.append(
@@ -98,16 +136,34 @@ export function mountDetails(button, ctx, parent) {
 		row("Worktree", "worktree", true),
 		row("Branch", "branch"),
 		row("Model", "model"),
-		totals, times, error, close,
+		stats,
+		row("First", "first", false, "session-details-time"),
+		row("Last", "last", false, "session-details-time"),
+		error, close,
 	);
 	parent.appendChild(dialog);
 
 	async function doCopy(key, btn) {
-		const text = values[key]?.textContent ?? "";
+		const text = raw[key] ?? values[key]?.textContent ?? "";
 		if (!text) return;
 		const ok = await copyText(text);
 		btn.textContent = ok ? "Copied" : "Copy failed";
 		setTimeout(() => { btn.textContent = "Copy"; }, 2000);
+	}
+
+	function drawStats(s) {
+		const tools = Object.entries(s.toolCalls ?? {})
+			.map(([name, n]) => `${name}×${n}`)
+			.join(", ") || "no calls";
+		const next = {
+			turns: s.turns, tools,
+			failed: s.failedCalls,
+			tokensIn: s.tokensIn,
+			tokensOut: s.tokensOut,
+		};
+		for (const [key, val] of Object.entries(next)) metrics[key].textContent = String(val ?? "—");
+		values.first.textContent = stamp(s.firstAt);
+		values.last.textContent = stamp(s.lastAt);
 	}
 
 	async function open() {
@@ -116,24 +172,22 @@ export function mountDetails(button, ctx, parent) {
 		const session = (ctx.state?.get("sessions") ?? []).find((s) => s.id === id) ?? {};
 		values.title.textContent = session.title ?? "";
 		values.id.textContent = id;
-		values.worktree.textContent = session.worktree ?? "";
-		values.model.textContent = session.model || "—";
 		values.branch.textContent = "—";
-		totals.textContent = "";
-		times.textContent = "";
+		values.model.textContent = session.model || "—";
+		drawPath(document, values.worktree, raw, "worktree", session.worktree ?? "");
+		for (const value of Object.values(metrics)) value.textContent = "—";
+		values.first.textContent = "—";
+		values.last.textContent = "—";
 		error.textContent = "";
-		button.focus();
 		dialog.showModal();
-		const [stats, branch] = await Promise.allSettled([
+		heading.focus({ preventScroll: true });
+		dialog.scrollTop = 0;
+		const [statsResult, branch] = await Promise.allSettled([
 			ctx.invoke("session.stats", { id }),
 			ctx.invoke("worktree.branch", { id }),
 		]);
-		if (stats.status === "fulfilled") {
-			totals.textContent = formatStats(stats.value);
-			times.textContent = formatTimes(stats.value);
-		} else {
-			error.textContent = reason(stats.reason);
-		}
+		if (statsResult.status === "fulfilled") drawStats(statsResult.value);
+		else error.textContent = reason(statsResult.reason);
 		if (branch.status === "fulfilled") {
 			values.branch.textContent = branch.value?.branch || "—";
 		} else if (!error.textContent) {
@@ -142,5 +196,5 @@ export function mountDetails(button, ctx, parent) {
 	}
 
 	button.addEventListener("click", () => void open());
-	return { open, dialog, values };
+	return { open, dialog, values, metrics, stats };
 }

@@ -1,8 +1,8 @@
-/* Session details dialog: dark-first native <dialog>. Top layer, Esc dismissal
+/* Session details modal: dark-first native <dialog>. Top layer, Esc dismissal
    and focus return to the Details button are the browser's, not a handler. */
 
 dialog.session-details-dialog {
-	width: min(520px, calc(100vw - 32px));
+	width: min(640px, calc(100vw - 48px));
 	max-block-size: calc(80vh * var(--scale, 1));
 	overflow: auto;
 	padding: 0;
@@ -22,8 +22,8 @@ dialog.session-details-dialog::backdrop {
 dialog.session-details-dialog[open] {
 	display: grid;
 	align-content: start;
-	gap: 8px;
-	padding: calc(12px * var(--scale, 1)) calc(14px * var(--scale, 1));
+	gap: calc(12px * var(--scale, 1));
+	padding: calc(24px * var(--scale, 1));
 }
 
 .session-details-dialog .eyebrow {
@@ -38,8 +38,8 @@ dialog.session-details-dialog[open] {
 
 .session-details-row {
 	display: grid;
-	grid-template-columns: 76px minmax(0, 1fr) auto;
-	gap: 0 calc(8px * var(--scale, 1));
+	grid-template-columns: 120px minmax(0, 1fr) auto;
+	gap: 0 calc(12px * var(--scale, 1));
 	align-items: baseline;
 	padding: calc(8px * var(--scale, 1)) calc(12px * var(--scale, 1));
 	background: var(--bg-base);
@@ -53,19 +53,25 @@ dialog.session-details-dialog[open] {
 	color: var(--text-faint);
 }
 .session-details-value {
-	overflow-wrap: anywhere;
-	font: calc(12px * var(--scale, 1))/1.5 var(--mono);
+	min-width: 0;
+	overflow-wrap: normal;
+	word-break: normal;
+	font: calc(13px * var(--scale, 1))/1.5 var(--mono);
+}
+.session-details-time .session-details-value {
+	font-size: calc(12px * var(--scale, 1));
 }
 .session-details-copy,
 .session-details-close {
 	justify-self: end;
-	padding: calc(4px * var(--scale, 1)) calc(10px * var(--scale, 1));
+	min-block-size: calc(30px * var(--scale, 1));
+	padding: 0 calc(10px * var(--scale, 1));
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
 	background: transparent;
 	color: var(--text-muted);
 	font: inherit;
-	font-size: calc(12px * var(--scale, 1));
+	font-size: calc(13px * var(--scale, 1));
 	cursor: pointer;
 }
 .session-details-copy:hover,
@@ -73,13 +79,33 @@ dialog.session-details-dialog[open] {
 	border-color: var(--line-strong);
 	color: var(--text-base);
 }
-.session-details-close { margin-block-start: calc(4px * var(--scale, 1)); }
-.session-details-line {
-	margin: 0;
-	padding: calc(8px * var(--scale, 1)) calc(12px * var(--scale, 1));
+
+.session-details-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+	gap: calc(12px * var(--scale, 1));
+	padding: calc(12px * var(--scale, 1));
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
-	font: calc(12px * var(--scale, 1))/1.5 var(--mono);
+	background: var(--bg-base);
+}
+.session-details-metric {
+	display: grid;
+	align-content: start;
+	gap: calc(4px * var(--scale, 1));
+	min-width: 0;
+}
+.session-details-metric-label {
+	font-size: calc(10px * var(--scale, 1));
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+.session-details-metric-value {
+	min-width: 0;
+	font: calc(13px * var(--scale, 1))/1.4 var(--mono);
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
 }
 .session-details-error {
 	margin: 0;
