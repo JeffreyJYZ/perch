@@ -78,6 +78,7 @@ function harness({ info = INFO, fail = false, clipboard = true } = {}) {
 }
 
 const flush = () => Bun.sleep(0);
+const rowText = (h, cls) => textOf(find(h.root, cls));
 
 test("About draws every backend value after the bridge is ready", async () => {
 	const h = harness();
@@ -142,5 +143,56 @@ test("a failed about.get draws the backend sentence on the pane line", async () 
 		);
 	} finally {
 		h.restore();
+	}
+});
+
+test("the contributors row is present", async () => {
+	const h = harness();
+	try {
+		await flush();
+		expect(find(h.root, "about-contributors")).not.toBeNull();
+		expect(rowText(h, "about-contributors")).toContain("JeffreyJYZ");
+	} finally {
+		h.restore();
+	}
+});
+
+test("third-party row carries the crust version about.get returned, not a literal", async () => {
+	const h = harness({ info: { ...INFO, crustVersion: "7.7.7" } });
+	try {
+		await flush();
+		const t = rowText(h, "about-third-party");
+		expect(t).toContain("7.7.7");
+		expect(t).toContain("(MIT)");
+		expect(t).toContain("Bun runtime (MIT)");
+		expect(t).not.toContain("0.2.6");
+	} finally {
+		h.restore();
+	}
+});
+
+test("the licence row renders the exact repository sentence", async () => {
+	const h = harness();
+	try {
+		await flush();
+		const value = find(find(h.root, "about-licence"), "about-value");
+		expect(textOf(value)).toBe("No licence file in this repository");
+	} finally {
+		h.restore();
+	}
+});
+
+test("a missing crust version is dropped, never printed as undefined", async () => {
+	for (const crustVersion of [undefined, null, ""]) {
+		const h = harness({ info: { ...INFO, crustVersion } });
+		try {
+			await flush();
+			const t = rowText(h, "about-third-party");
+			expect(t).not.toContain("undefined");
+			expect(t).not.toContain("null");
+			expect(t).toContain("(MIT)");
+		} finally {
+			h.restore();
+		}
 	}
 });

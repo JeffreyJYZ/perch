@@ -151,3 +151,25 @@
 .tab-menu-item:hover,
 .tab-menu-item:focus-visible { background: var(--bg-hover); }
 /* No motion to degrade: the drop marker and menu appear instantly, reduced motion needs no override. */
+
+/* Compact keeps one 30px row: active title, open count, then an icon-only menu of the rest.
+   The title stays a span, never a tab, and the menu trigger sits outside any tablist. */
+.tab-strip--compact { align-items: center; gap: calc(8px * var(--scale)); }
+.tab-compact-title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--text-base);
+  font-size: calc(13px * var(--scale));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tab-compact-count {
+  flex: none;
+  color: var(--text-muted);
+  font-size: calc(11px * var(--scale));
+  font-variant-numeric: tabular-nums;
+}
+.tab-compact-more { margin-inline-start: 0; }
+/* Hidden removes the strip from layout. Keyboard routes live on the store, not this row. */
+.tab-strip[hidden], .tab-strip--hidden { display: none; }

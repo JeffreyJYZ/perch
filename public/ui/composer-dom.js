@@ -23,11 +23,18 @@ function el(tag, id, cls, text) {
 	return node;
 }
 
+/** Spellcheck is off unless a saved setting turns it on. */
+export function setSpellcheck(ta, on) {
+	if (!ta || typeof ta.setAttribute !== "function") return;
+	ta.setAttribute("spellcheck", on === true ? "true" : "false");
+}
+
 function build() {
 	const form = el("div", "composer-form", "composer");
 	const ta = el("textarea", "prompt", "composer-input");
 	ta.rows = 2;
 	ta.setAttribute("aria-label", "Prompt");
+	setSpellcheck(ta, false);
 	const chips = el("div", "chips", "attach-chips");
 	const file = el("input", "attach-file", "attach-file");
 	file.type = "file";
@@ -57,6 +64,7 @@ export function buildComposer(root) {
 	const form = byId(root, "composer-form");
 	if (!form) return build();
 	const get = (id) => byId(form, id);
+	setSpellcheck(get("prompt"), false);
 	return {
 		form,
 		ta: get("prompt"),

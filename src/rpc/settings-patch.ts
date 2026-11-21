@@ -22,6 +22,9 @@ export function settingsPatchOf(args: Args): SettingsPatch {
 	if (theme === "dark" || theme === "light") patch.theme = theme;
 	// Present means apply ("" clears through the store); absent means leave it alone.
 	if (typeof args.fontSize !== "undefined") patch.fontSize = args.fontSize;
+	// Presence, not truthiness: Mono and off are defaults the store drops by key.
+	if ("fontFamily" in args) patch.fontFamily = args.fontFamily;
+	if ("spellcheck" in args) patch.spellcheck = args.spellcheck;
 	// The pane's checkbox is a boolean; an absent field leaves the stored flag alone.
 	if (typeof args.server === "boolean") patch.server = args.server;
 	// A chord table is an object, so presence — not truthiness — is the signal.
@@ -44,6 +47,8 @@ export function settingsPatchOf(args: Args): SettingsPatch {
 	// The rail order and the motion flag ride the same Save; defaults drop in the store.
 	if ("railTabs" in args) patch.railTabs = args.railTabs;
 	if ("reduceMotion" in args) patch.reduceMotion = args.reduceMotion;
+	// Strip is the default: presence carries it to the store, which drops the key.
+	if ("tabStrip" in args) patch.tabStrip = args.tabStrip;
 	// Absent leaves the stored key alone; "" clears it. Truthiness dropped Clear key.
 	if (typeof args.apiKey === "string") patch.apiKey = args.apiKey;
 	// Presence, not truthiness: an empty provider list must reach the store to be refused.

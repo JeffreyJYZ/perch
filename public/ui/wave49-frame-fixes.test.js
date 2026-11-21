@@ -47,7 +47,7 @@ test("rail tabs are one content-width flex row with no wrap", () => {
 	expect(text).not.toContain("@media");
 	expect(blocks(text).filter((b) => [".rail-tabs", ".rail-tabs .rail-tab"].includes(b.selector))).toHaveLength(2);
 	expect((src("../index.html").match(/class="rail-tab[\s"]/g) || []).length).toBe(3);
-	const layout = css("../style.css");
+	const layout = css("../style-layout.css");
 	expect(layout).toContain("@media (max-width: 780px)");
 	expect(layout).toContain("176px");
 });

@@ -11,6 +11,15 @@ const COPY_FIELDS = [
 	["dataDir", "Data directory", "Copy data directory"],
 	["logPath", "Log path", "Copy log path"],
 ];
+const CONTRIBUTORS = "JeffreyJYZ";
+const LICENCE = "No licence file in this repository";
+const THIRD_PARTY_TAIL = "(MIT) and the Bun runtime (MIT)";
+
+/** The crust version is the one about.get returned; a missing one is dropped, never "undefined". */
+function thirdParty(version) {
+	const suffix = version == null || version === "" ? "" : ` ${version}`;
+	return `crust${suffix} ${THIRD_PARTY_TAIL}`;
+}
 
 const timers = new WeakMap();
 let lastMessage = "";
@@ -88,6 +97,15 @@ export function mount(ctx) {
 		element.append(wrap);
 	}
 
+	const contributors = row("Contributors", "contributors", "about-row about-contributors");
+	contributors.value.textContent = CONTRIBUTORS;
+	element.append(contributors.wrap);
+	const thirdPartyRow = row("Third-party", "thirdParty", "about-row about-third-party");
+	element.append(thirdPartyRow.wrap);
+	const licence = row("Licence", "licence", "about-row about-licence");
+	licence.value.textContent = LICENCE;
+	element.append(licence.wrap);
+
 	const line = document.createElement("p");
 	line.className = "field-hint about-line";
 	line.setAttribute("aria-live", "polite");
@@ -99,6 +117,7 @@ export function mount(ctx) {
 			const next = info[key];
 			if (value) value.textContent = next == null || next === "" ? "—" : String(next);
 		}
+		thirdPartyRow.value.textContent = thirdParty(info.crustVersion);
 	}
 
 	async function refresh() {

@@ -26,11 +26,13 @@ import { patchSounds, readSounds, type SoundPatch, type SoundSettings } from "./
 import { patchDefaultWorktree, readDefaultWorktree, type DefaultWorktreePatch, type DefaultWorktreeSettings } from "./settings-default-worktree.ts";
 import { type LayoutPatch, type LayoutSettings, patchLayout, readLayout } from "./settings-layout.ts";
 import { type MotionSettings, type RailsPatch, type RailsSettings, patchMotion, patchRails, readMotion, readRails } from "./settings-rails.ts";
+import { patchType, readType, type TypePatch, type TypeSettings } from "./settings-type.ts";
+import { patchTabStrip, readTabStrip, type TabStripPatch, type TabStripSettings } from "./settings-tabs.ts";
 // index.ts re-exports this module; keep the old import paths working after the split.
 export { FONT_MAX, FONT_MIN, RECENT_MODELS_MAX, SESSION_VIEWS, modelIds, type KeybindsView, type Locale, type SavePatch } from "./settings-fields.ts";
 export { DEFAULT_PROVIDER_NAME, keyAccount, providersView, type Provider, type ProviderPatch, type ProvidersView } from "./settings-providers.ts";
 
-type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & Partial<LayoutSettings> & Partial<RailsSettings> & Partial<MotionSettings> & {
+type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & Partial<LayoutSettings> & Partial<RailsSettings> & Partial<MotionSettings> & Partial<TypeSettings> & Partial<TabStripSettings> & {
 	/** Present only once more than one provider exists; absent means the legacy single-provider file. */
 	providers?: Provider[];
 	activeProvider?: string;
@@ -58,7 +60,7 @@ type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & Partial<LayoutSett
 	soundOnAsk?: boolean;
 };
 /** The page sees fontSize only when set; `server` and `permissions` are always present, off by default. Sounds keep their defaults: done off, failure and ask on. */
-export type SettingsWithFont = Settings & SoundSettings & DefaultWorktreeSettings & LayoutSettings & RailsSettings & MotionSettings & {
+export type SettingsWithFont = Settings & SoundSettings & DefaultWorktreeSettings & LayoutSettings & RailsSettings & MotionSettings & TypeSettings & TabStripSettings & {
 	fontSize?: number;
 	/** The stored list, or one provider named Default for a legacy file. */
 	providers: Provider[];
@@ -130,19 +132,20 @@ export function read(): SettingsWithFont {
 		favoriteModels: modelIds(stored.favoriteModels),
 		enabledModels: enabledModelsOf(stored.enabledModels),
 		locale: localeOf(stored.locale),
-		...readSounds(stored), ...readDefaultWorktree(stored), ...readLayout(stored, noteFn), ...readRails(stored), ...readMotion(stored),
+		...readSounds(stored), ...readDefaultWorktree(stored), ...readLayout(stored, noteFn), ...readRails(stored), ...readMotion(stored), ...readType(stored), ...readTabStrip(stored),
 		keybinds: { chords: table.chords, refusals: table.refusals },
 		permissions: permissions.permissions,
 	};
 }
 
-export function save(patch: SavePatch & ProviderPatch & SoundPatch & DefaultWorktreePatch & LayoutPatch & RailsPatch): SettingsWithFont {
+export function save(patch: SavePatch & ProviderPatch & SoundPatch & DefaultWorktreePatch & LayoutPatch & RailsPatch & TypePatch & TabStripPatch): SettingsWithFont {
 	const current = read();
 	const stored = readStored();
 	const plan = providerPlan(patch, current.baseUrl, stored.providers, stored.activeProvider);
 	const layout = patchLayout(patch, current, noteFn);
 	const rails = patchRails(patch, current);
 	const motion = patchMotion(patch, current);
+	const tabs = patchTabStrip(patch, current);
 	const server = "server" in patch ? patch.server === true : current.server;
 	const searchEndpoint = "searchEndpoint" in patch ? searchEndpointOf(patch.searchEndpoint) : current.searchEndpoint || undefined;
 	const sessionView = "sessionView" in patch ? sessionViewOf(patch.sessionView) : current.sessionView;
@@ -183,7 +186,7 @@ export function save(patch: SavePatch & ProviderPatch & SoundPatch & DefaultWork
 		...(favoriteModels.length ? { favoriteModels } : {}),
 		...(enabledModels === null ? {} : { enabledModels }),
 		...(locale === "auto" ? {} : { locale }),
-		...sounds.stored, ...patchDefaultWorktree(patch, current), ...layout, ...rails, ...motion,
+		...sounds.stored, ...patchDefaultWorktree(patch, current), ...layout, ...rails, ...motion, ...patchType(patch, current), ...tabs,
 		...(keybinds && Object.keys(keybinds).length > 0 ? { keybinds } : {}),
 		...(plainPermissions ? {} : { permissions }),
 	};

@@ -151,5 +151,5 @@ test("fourth chip wraps in the pane; rail tabs stay the three static ones", () =
 	const labels = ["All", "Recent", "Unread", "Projects"];
 	const total = labels.reduce((sum, label) => sum + 11 * 0.6 * label.length + 14, 0);
 	expect(total).toBeGreaterThan(content);
-	expect(css("../style.css")).toContain("grid-template-columns: 176px minmax(0, 1fr)");
+	expect(css("../style-layout.css")).toContain("grid-template-columns: 176px minmax(0, 1fr)");
 });

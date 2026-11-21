@@ -4,7 +4,9 @@
 
 import { createTabStore } from "./tabs-store.js";
 import { createStrip } from "./tabs-render.js";
+import { bindTabStrip, renderCompact, tabStripOf } from "./tabs-modes.js";
 export { OPEN_KEY, RECENT_KEY, createTabStore, CLOSE_GROUPS } from "./tabs-store.js";
+export { tabStripOf, mountTabStripAppearance } from "./tabs-modes.js";
 
 /** Mount the strip into `host`; absent host keeps boot green in the small test DOM. */
 export function mount(host, ctx, { openSession, stopPoll, storage } = {}) {
@@ -33,11 +35,13 @@ export function mount(host, ctx, { openSession, stopPoll, storage } = {}) {
     running: () => ctx.state?.get("turn") === "running",
   };
   let strip;
+  const settingsOf = () => ctx.state?.settings ?? ctx.state?.get?.("settings");
+  let mode = tabStripOf(settingsOf()?.tabStrip);
 
   const commands = {
     activeId,
     add(id) {
-      if (store.add(id)) strip();
+      if (store.add(id)) redraw();
     },
     activate(id) {
       if (store.has(id)) void openSession?.(id);
@@ -48,7 +52,7 @@ export function mount(host, ctx, { openSession, stopPoll, storage } = {}) {
     async close(id = activeId()) {
       const { next, closed } = store.close(id);
       if (!closed) return;
-      strip();
+      redraw();
       if (next) {
         await openSession?.(next);
         return;
@@ -61,7 +65,7 @@ export function mount(host, ctx, { openSession, stopPoll, storage } = {}) {
       const { closed, removed, next } = store.closeGroup(id, which);
       if (!closed) return;
       state.menuOpen = false;
-      strip();
+      redraw();
       const current = activeId();
       if (!store.has(current)) {
         const target = store.has(next) ? next : store.open[0];
@@ -72,7 +76,7 @@ export function mount(host, ctx, { openSession, stopPoll, storage } = {}) {
     async reopen() {
       const id = store.reopen();
       if (!id) return;
-      strip();
+      redraw();
       await openSession?.(id);
     },
     activateAt(index) {
@@ -81,7 +85,7 @@ export function mount(host, ctx, { openSession, stopPoll, storage } = {}) {
     },
     move(from, to) {
       const ok = store.move(from, to);
-      if (ok) strip();
+      if (ok) redraw();
       return ok;
     },
     moveActive(direction = 1) {
@@ -90,13 +94,40 @@ export function mount(host, ctx, { openSession, stopPoll, storage } = {}) {
       const to = from + (direction >= 0 ? 1 : -1);
       if (from < 0 || to < 0 || to >= store.open.length) return false; // clamp at the ends
       if (!store.move(from, to)) return false;
-      strip();
+      redraw();
       announce(`Moved ${titleOf(id)} to position ${to + 1}`);
       return true;
     },
   };
 
   strip = createStrip(host, store, view, state, commands);
+  function redraw() {
+    if (mode === "hidden") {
+      host.replaceChildren();
+      host.hidden = true;
+      host.setAttribute?.("hidden", "");
+      host.classList?.add("tab-strip--hidden");
+      host.classList?.remove("tab-strip--compact");
+      return;
+    }
+    host.hidden = false;
+    host.removeAttribute?.("hidden");
+    host.classList?.remove("tab-strip--hidden");
+    if (mode === "compact") {
+      renderCompact(host, store, view, state, commands, redraw);
+      return;
+    }
+    host.classList?.remove("tab-strip--compact");
+    strip();
+  }
+  function setMode(next) {
+    const wanted = tabStripOf(next);
+    if (wanted === mode) return;
+    mode = wanted;
+    state.menuOpen = false;
+    redraw();
+  }
+  bindTabStrip({ setMode });
   const onKey = (event) => {
     if (!event?.altKey || !event.shiftKey) return false;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return false;
@@ -111,11 +142,15 @@ export function mount(host, ctx, { openSession, stopPoll, storage } = {}) {
     if (!event.__tabsHandled) onKey(event);
   });
 
-  store.subscribe(strip);
+  store.subscribe(redraw);
   ctx.subscribe((keys) => {
-    if (keys.includes("activeId") || keys.includes("sessions") || keys.includes("turn")) strip();
+    if (Array.isArray(keys) && !keys.includes("activeId") && !keys.includes("sessions") &&
+      !keys.includes("turn") && !keys.includes("settings")) return;
+    const next = tabStripOf(settingsOf()?.tabStrip);
+    if (next !== mode) { mode = next; state.menuOpen = false; }
+    redraw();
   });
-  strip();
+  redraw();
   return commands;
 }
 

@@ -3,6 +3,7 @@
 // bus. Reduce motion lives in the motion lane's sibling file, one writer per file.
 
 import { moveRailTab, normalizeRailTabs, setRailTabVisible } from "./sidebar-tabs.js";
+import { mountTabStripAppearance } from "./tabs-modes.js";
 
 const LABELS = { sessions: "Sessions", files: "Files", sources: "Sources" };
 
@@ -31,7 +32,7 @@ export function mountRailAppearance(ctx) {
 	note.className = "control-note";
 	note.setAttribute("aria-live", "polite");
 	group.append(sub, rows, note);
-	section.append(group);
+	section.append(group, mountTabStripAppearance(ctx).element);
 
 	let order = normalizeRailTabs(ctx.state?.settings?.railTabs ?? ctx.state?.get?.("settings")?.railTabs);
 

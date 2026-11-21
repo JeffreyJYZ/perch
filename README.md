@@ -76,11 +76,13 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 - Pick a model from the provider's list or type a model id, and switch theme, language, font size, keybindings and tool approvals. The picker keeps a starred list and the last three chosen models above the full list, and Settings can disable individual models.
 - Hear a turn finish with a two-note chime, a failure and a permission card each with a lower tone, all behind their own Notifications toggles; the system notification still fires only while the window is hidden, and a card head reads NEEDS YOU.
 - Set the transcript width (Narrow/Standard/Wide, or a custom 32-72rem), a Canvas or Raised background, and Comfortable/Compact density in Settings; all apply before Save.
+- Toggle the session tab strip between Strip, Compact (active title plus a menu) and Hidden, where mod+w and mod+1..9 still work.
+- Switch the UI font between Mono and System, and turn on spellcheck in the composer, from Settings.
 - Rebind a chord by recording it — Esc cancels, and a conflict names both actions — unbind one so it answers nothing, or reset every row to its default.
 - Edit MCP servers and turn the optional HTTP server on or off. While it runs, the Connect pane builds a perch://connect pairing link with Copy and Open, and keeps the token masked on screen. The palette's MCP servers row opens the same pane in a dialog, and Reload configuration re-reads the settings file, reconciles the configured servers once and reports the count; it does not restart the app.
 - Filter the worktree list and star one as the default, which the New session picker then lists first.
 - Browse discovered skills under Extensions: name, description and the folder each came from, with the three searched roots named when none exist.
-- Read the About section at the foot of the pane for app name, version, app id, crust version and model, with copy buttons for the data directory and log path.
+- Read the About section for app name, version, app id, crust version and model, contributors, third-party notices and the repository licence state, with copy buttons for the data directory and log path.
 
 ### Desktop
 
