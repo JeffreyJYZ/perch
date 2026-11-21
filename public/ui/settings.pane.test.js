@@ -154,3 +154,44 @@ test("Clear key stores an empty key only after a second press", async () => {
 		h.restore();
 	}
 });
+
+test("Web search group shows the saved endpoint, its label and its hint", () => {
+	const h = harness({ searchEndpoint: "https://saved.test/api" });
+	try {
+		const section = find(h.root, "web-search");
+		expect(textOf(section)).toContain("Web search");
+		expect(textOf(section)).toContain("Search endpoint");
+		const field = h.byAria("Search endpoint");
+		expect(field.value).toBe("https://saved.test/api");
+		expect(field.getAttribute("aria-describedby")).toBe("search-endpoint-hint");
+		expect(textOf(find(section, "field-hint"))).toBe("Leave empty to use the built-in endpoint.");
+	} finally {
+		h.restore();
+	}
+});
+
+test("Save settings sends the search endpoint trimmed", async () => {
+	const h = harness();
+	try {
+		h.byAria("Search endpoint").value = "  https://new.test/api  ";
+		h.form().fire("submit");
+		await flush();
+		const save = h.commands.find(([name]) => name === "settings.save");
+		expect(save?.[1].searchEndpoint).toBe("https://new.test/api");
+	} finally {
+		h.restore();
+	}
+});
+
+test("an empty search endpoint is sent as empty so the store clears it", async () => {
+	const h = harness({ searchEndpoint: "https://saved.test/api" });
+	try {
+		h.byAria("Search endpoint").value = "";
+		h.form().fire("submit");
+		await flush();
+		const save = h.commands.find(([name]) => name === "settings.save");
+		expect(save?.[1].searchEndpoint).toBe("");
+	} finally {
+		h.restore();
+	}
+});

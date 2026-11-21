@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { resolveTable } from "../../public/ui/keymap.js";
 import { type ApprovalPermissions, normalizePermissions } from "../agent/loop/approvals.ts";
+import { checkHttpUrl } from "../agent/tools/web/http.ts";
 import type { Settings } from "../protocol.ts";
 import { KEYCHAIN_ACCOUNT, KEYCHAIN_SERVICE, keychain, keyStored } from "./keychain.ts";
 import { fileExists, settingsPath, writeJsonAtomic } from "./paths.ts";
@@ -21,6 +22,8 @@ type Stored = Pick<Settings, "baseUrl" | "model" | "theme"> & {
 	keybinds?: Record<string, string>;
 	server?: boolean;
 	permissions?: ApprovalPermissions;
+	/** Written only when non-empty; empty means the search tool uses its built-in endpoint. */
+	searchEndpoint?: string;
 };
 /** The page sees fontSize only when set; `server` and `permissions` are always present, off by default. */
 export type SettingsWithFont = Settings & {
@@ -28,6 +31,8 @@ export type SettingsWithFont = Settings & {
 	keybinds: KeybindsView;
 	server: boolean;
 	permissions: ApprovalPermissions;
+	/** Empty means "use the built-in default"; the search tool reads this on every call. */
+	searchEndpoint: string;
 };
 
 export const FONT_MIN = 10;
@@ -52,6 +57,8 @@ export interface SavePatch {
 	server?: unknown;
 	/** Present means apply; a bad mode falls back to off with a note. */
 	permissions?: unknown;
+	/** Present means apply; "" clears. A non-empty value must be an http(s) URL. */
+	searchEndpoint?: unknown;
 }
 
 let noteFn: (text: string) => void = (text) => console.warn(`  settings  ${text}`);
@@ -70,6 +77,21 @@ function readStored(): Partial<Stored> {
 	}
 	noteFn("settings.json could not be read; defaults loaded");
 	return {};
+}
+
+/** The search endpoint from disk on every call; empty means "use the built-in default". */
+export function savedSearchEndpoint(): string {
+	const value = readStored().searchEndpoint;
+	return typeof value === "string" ? value : "";
+}
+
+/** Refuse a bad value before anything is written; "" or absent clears the key. */
+function searchEndpointOf(value: unknown): string | undefined {
+	if (value === undefined || value === null || value === "") return undefined;
+	if (typeof value !== "string" || !checkHttpUrl(value, "searchEndpoint").ok) {
+		throw new Error("searchEndpoint must be an http(s) URL");
+	}
+	return value;
 }
 
 /** Default when empty, clamped with a note when out of range, never a failed save. */
@@ -102,6 +124,7 @@ export function read(): SettingsWithFont {
 		model: typeof stored.model === "string" ? stored.model : DEFAULT_SETTINGS.model,
 		theme: stored.theme === "light" || stored.theme === "dark" ? stored.theme : DEFAULT_SETTINGS.theme,
 		keyStored: keyStored(),
+		searchEndpoint: typeof stored.searchEndpoint === "string" ? stored.searchEndpoint : "",
 		server: stored.server === true,
 		...(fontSize === undefined ? {} : { fontSize }),
 		keybinds: { chords: table.chords, refusals: table.refusals },
@@ -114,6 +137,8 @@ export function save(patch: SavePatch): SettingsWithFont {
 	const stored = readStored();
 	const fontSize = "fontSize" in patch ? fontSizeOf(patch.fontSize) : current.fontSize;
 	const server = "server" in patch ? patch.server === true : current.server;
+	const searchEndpoint =
+		"searchEndpoint" in patch ? searchEndpointOf(patch.searchEndpoint) : current.searchEndpoint || undefined;
 	const normalized = normalizePermissions(
 		"permissions" in patch ? patch.permissions : stored.permissions,
 	);
@@ -139,6 +164,7 @@ export function save(patch: SavePatch): SettingsWithFont {
 		model: typeof patch.model === "string" ? patch.model : current.model,
 		theme: patch.theme === "light" || patch.theme === "dark" ? patch.theme : current.theme,
 		...(server ? { server } : {}),
+		...(searchEndpoint ? { searchEndpoint } : {}),
 		...(fontSize === undefined ? {} : { fontSize }),
 		...(keybinds && Object.keys(keybinds).length > 0 ? { keybinds } : {}),
 		...(plainPermissions ? {} : { permissions }),

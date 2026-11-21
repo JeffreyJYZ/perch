@@ -6,7 +6,7 @@ export interface SearchResult {
 	snippet: string;
 }
 
-/** No settings field exists for this, so the default is a constant; factories may override it. */
+/** The built-in fallback; a saved searchEndpoint and an explicit argument both override it. */
 export const DEFAULT_SEARCH_ENDPOINT = "https://api.duckduckgo.com/";
 export const MAX_RESULTS = 20;
 export const DEFAULT_RESULTS = 8;

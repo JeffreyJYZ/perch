@@ -1,4 +1,5 @@
 /** search: query a search endpoint, return deduped title/url/snippet results. */
+import { savedSearchEndpoint } from "../../store/settings.ts";
 import type { ToolRegistry } from "./registry.ts";
 import { parseArgs, type ToolCall, type ToolContext, type ToolInfo, type ToolResult } from "./types.ts";
 import { checkHttpUrl, defaultFetch, errorMessage, type FetchFn, type FetchResponse } from "./web/http.ts";
@@ -19,7 +20,10 @@ export const searchParameters = {
 	properties: {
 		query: { type: "string", description: "What to look for." },
 		limit: { type: "integer", minimum: 1, maximum: MAX_RESULTS, description: `Max results (default ${DEFAULT_RESULTS}).` },
-		endpoint: { type: "string", description: `Search endpoint; defaults to ${DEFAULT_SEARCH_ENDPOINT}.` },
+		endpoint: {
+			type: "string",
+			description: `Search endpoint; overrides the saved setting, else ${DEFAULT_SEARCH_ENDPOINT}.`,
+		},
 	},
 	required: ["query"],
 	additionalProperties: false,
@@ -64,7 +68,12 @@ async function runSearch(
 		}
 		limit = args.limit;
 	}
-	const checked = checkHttpUrl(args.endpoint ?? endpointDefault, "search");
+	// Per call, never at registration: an explicit argument wins, then the saved setting,
+	// then the built-in default. An empty saved value is not a value.
+	const explicit = args.endpoint;
+	const saved = explicit === undefined ? savedSearchEndpoint() : "";
+	const chosen = explicit !== undefined ? explicit : saved || endpointDefault;
+	const checked = checkHttpUrl(chosen, "search");
 	if (!checked.ok) return refuse(checked.reason);
 
 	const url = buildSearchUrl(checked.url, args.query.trim());

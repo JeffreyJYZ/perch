@@ -1,9 +1,30 @@
-import { expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { configure, resetDataDir, resetKeychain, type KeychainDriver } from "../../store/index.ts";
+import { save } from "../../store/settings.ts";
 import { createSearchTool, SEARCH_NAME, searchParameters } from "./search.ts";
 import type { FetchFn, FetchResponse } from "./web/http.ts";
 import { DEFAULT_RESULTS, DEFAULT_SEARCH_ENDPOINT, MAX_RESULTS } from "./web/search.ts";
 
 const ENDPOINT = "https://search.test/api";
+const SAVED = "https://saved.test/api";
+let dir: string;
+const fake: KeychainDriver = {
+	get: () => ({ found: false }),
+	set: () => {},
+	delete: () => {},
+};
+beforeEach(() => {
+	dir = mkdtempSync(join(tmpdir(), "perch-search-tool-"));
+	configure({ dataDir: dir, keychain: fake, note: () => {} });
+});
+afterEach(() => {
+	resetKeychain();
+	resetDataDir();
+	rmSync(dir, { recursive: true, force: true });
+});
 
 function replyJson(value: unknown, status = 200): FetchResponse {
 	return {
@@ -136,4 +157,39 @@ test("search malformed arguments and default limit", async () => {
 	expect(answer.count).toBe(DEFAULT_RESULTS);
 	expect(answer.omitted).toBe(12 - DEFAULT_RESULTS);
 	expect(seen).toHaveLength(1);
+});
+
+test("the saved searchEndpoint is used when the argument is absent", async () => {
+	save({ searchEndpoint: SAVED });
+	const seen: string[] = [];
+	const tool = createSearchTool(async (url) => {
+		seen.push(url);
+		return replyJson({ results: [] });
+	});
+	await tool.execute!(call({ query: "cats" }), ctx());
+	expect(seen[0]).toContain(SAVED);
+});
+
+test("an explicit endpoint wins over the saved setting", async () => {
+	save({ searchEndpoint: SAVED });
+	const seen: string[] = [];
+	const tool = createSearchTool(async (url) => {
+		seen.push(url);
+		return replyJson({ results: [] });
+	});
+	await tool.execute!(call({ query: "cats", endpoint: ENDPOINT }), ctx());
+	expect(seen[0]).toContain(ENDPOINT);
+	expect(seen[0]).not.toContain("saved.test");
+});
+
+test("clearing the saved endpoint falls back to the built-in default", async () => {
+	save({ searchEndpoint: SAVED });
+	save({ searchEndpoint: "" });
+	const seen: string[] = [];
+	const tool = createSearchTool(async (url) => {
+		seen.push(url);
+		return replyJson({ results: [] });
+	});
+	await tool.execute!(call({ query: "cats" }), ctx());
+	expect(seen[0]).toContain(DEFAULT_SEARCH_ENDPOINT);
 });

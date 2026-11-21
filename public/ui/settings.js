@@ -6,6 +6,7 @@ import { serverField } from "./server-field.js";
 import { mountProvider } from "./provider-pane.js";
 import { mount as mountPermissions } from "./permissions-pane.js";
 import { mount as mountAbout } from "./about-pane.js";
+import { mountWebSearch } from "./web-search-field.js";
 
 function msg(e) {
 	if (e == null) return "request failed";
@@ -78,6 +79,7 @@ export function mount(root, ctx) {
 	fontWrap.append(fontLabel, font, fontHint);
 
 	const permissions = mountPermissions();
+	const webSearch = mountWebSearch();
 
 	const note = document.createElement("p");
 	note.className = "control-note";
@@ -89,7 +91,7 @@ export function mount(root, ctx) {
 	const keys = mountKeybinds(ctx);
 	keys.element.id = "section-keybinds";
 	const about = mountAbout(ctx);
-	form.append(title, provider.element, modelWrap, themeWrap, server.wrap, fontWrap, permissions.element, keys.element, note, save);
+	form.append(title, provider.element, modelWrap, themeWrap, server.wrap, fontWrap, permissions.element, webSearch.element, keys.element, note, save);
 	mountMcp(form, ctx);
 	form.append(about.element); // About stays the last section in the pane.
 	root.append(form);
@@ -119,6 +121,7 @@ export function mount(root, ctx) {
 		if (document.activeElement !== server.input) server.input.checked = s.server === true;
 		if (document.activeElement !== font) font.value = s.fontSize == null ? "" : String(s.fontSize);
 		permissions.render(s);
+		webSearch.render(s);
 		// A Help menu row parks a section on the state bus; scroll once, then clear it so
 		// reopening the same section still scrolls.
 		const section = ctx.state?.get?.("settingsSection");
@@ -165,6 +168,7 @@ export function mount(root, ctx) {
 			fontSize: rawFont, // "" clears; the store clamps and notes an out-of-range value
 			keybinds: keys.read(),
 			permissions: permissions.read(),
+			searchEndpoint: webSearch.read(), // "" clears; the store refuses a non-URL
 			...provider.takeKey(), // empty field means "leave the stored key alone"
 		};
 		act(patch, "Settings: save failed", () => {
