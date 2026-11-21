@@ -34,7 +34,9 @@ export function screenActions(name: string, worktree: string): ScreenAction[] {
 		case "model":
 			return [{ action: "model.pick" }];
 		case "light":
-			return [{ action: "theme.toggle" }];
+			return [{ action: "settings.save", args: { theme: "light" } }];
+		case "dark":
+			return [{ action: "settings.save", args: { theme: "dark" } }];
 		case "queue":
 			// Queue has no parked action yet; leaving it out is intentional, not an oversight.
 			return [];

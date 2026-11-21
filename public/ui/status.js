@@ -43,7 +43,7 @@ export function mountStatus(ctx) {
 			if (title) title.textContent = meta?.title ?? "No session";
 			// The onboarding panel owns the "choose a folder" sentence when there is no session;
 			// repeating it in the header put the same instruction on screen twice.
-			if (sub) sub.textContent = meta ? `${meta.model} · ${meta.worktree}` : "";
+			if (sub) sub.textContent = meta ? [meta.model, meta.worktree].filter(Boolean).join(" · ") : "";
 		}
 	});
 }

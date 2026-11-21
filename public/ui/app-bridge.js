@@ -13,6 +13,16 @@ export function refusedNote(ctx, text) {
   note(ctx, text);
 }
 
+/** The app's own sentence from a bridge error: crust wraps a handler throw in a prefix and a
+ *  parenthetical origin note, which describe the plumbing rather than the failure. */
+export function appSentence(message) {
+  const text = String(message ?? "");
+  const wrapped = text.match(
+    /^(?:.*?)plugin handler threw:\s*([\s\S]*?)\s*\(the error came from the handler, not the bridge\)$/,
+  );
+  return wrapped ? wrapped[1] : text;
+}
+
 export async function invoke(ctx, name, args = {}, options = {}) {
   try {
     // The two-argument form is the app form: `invoke(name, args)` reaches `app.invoke`, which
@@ -21,7 +31,8 @@ export async function invoke(ctx, name, args = {}, options = {}) {
     // `unknown-command` while the bridge, the grants and the handlers were all fine.
     return await window.crust.invoke(name, args);
   } catch (error) {
-    const sentence = `${name} refused: ${error?.message ? String(error.message) : String(error)}`;
+    const raw = error?.message ? String(error.message) : String(error);
+    const sentence = `${name} refused: ${appSentence(raw)}`;
     // Boot calls own their failure: one transcript note, never state.error, never #banner.
     if (options.boot) {
       refusedNote(ctx, sentence);

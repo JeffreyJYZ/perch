@@ -34,6 +34,13 @@
 	outline: none;
 }
 
+/* The UA placeholder is system-grey with its own opacity; on the light canvas it nearly
+   disappears. Pin it to a token so both themes keep the same readable contrast. */
+.composer-input::placeholder {
+	color: var(--text-muted);
+	opacity: 0.75;
+}
+
 /* One row: ghost Attach, the hint, then Send. The hint alone may shrink. */
 .composer-foot {
 	display: flex;

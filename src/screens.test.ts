@@ -16,7 +16,12 @@ test("each screen maps to exactly one parked action", () => {
 	expect(screenActions("settings", WORKTREE)).toEqual([{ action: "settings.open" }]);
 	expect(screenActions("palette", WORKTREE)).toEqual([{ action: "palette.open" }]);
 	expect(screenActions("model", WORKTREE)).toEqual([{ action: "model.pick" }]);
-	expect(screenActions("light", WORKTREE)).toEqual([{ action: "theme.toggle" }]);
+	expect(screenActions("light", WORKTREE)).toEqual([
+		{ action: "settings.save", args: { theme: "light" } },
+	]);
+	expect(screenActions("dark", WORKTREE)).toEqual([
+		{ action: "settings.save", args: { theme: "dark" } },
+	]);
 });
 
 test("queue is skipped and an unknown name parks nothing", () => {
