@@ -65,6 +65,10 @@ export function screenActions(name: string, worktree: string): ScreenAction[] {
 			];
 		case "model":
 			return [{ action: "model.pick" }];
+		// Dev pick seam: open the project picker, then drive its Choose folder control
+		// through crust's testing bridge, so the real pick → session.new path runs.
+		case "pick":
+			return [{ action: "pick.folder" }];
 		case "terminal":
 			return [{ action: "terminal.toggle" }];
 		case "browser":

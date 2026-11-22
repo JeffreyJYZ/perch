@@ -5,13 +5,13 @@
 import { app } from "crust";
 import { createKeychainPlugin } from "crust/plugin";
 import config from "./crust.config.ts";
-import { native, pickFolder, type NativeDialog, type PickResult } from "./src/dialog-pick.ts";
+import { native, resolvePick, type NativeDialog, type PickResult } from "./src/dialog-pick.ts";
 import { adoptLaunchLink } from "./src/deeplink.ts";
 import { errorLine, log } from "./src/log.ts";
 import { installDesktopMenu } from "./src/menu.ts";
 import { installNotifications } from "./src/notify.ts";
 import { registerCommands } from "./src/rpc.ts";
-import { parkDevSeams } from "./src/screens.ts";
+import { builtBundleMarker, parkDevSeams } from "./src/screens.ts";
 import { startServer, type ServerHandle } from "./src/server/api.ts";
 import { serverEnabled } from "./src/server/config.ts";
 import {
@@ -90,14 +90,21 @@ function apiKey(): string {
 let dialogSource: NativeDialog | undefined;
 
 async function pickWorktree(): Promise<PickResult> {
+  const env = {
+    value: process.env.PERCH_PICK_DIR,
+    bundleMarker: builtBundleMarker(),
+  };
   if (process.platform !== "darwin")
-    return pickFolder(() => {
-      throw new Error("folder picker needs macOS");
-    });
-  return pickFolder(async (options) => {
+    return resolvePick(
+      () => {
+        throw new Error("folder picker needs macOS");
+      },
+      env,
+    );
+  return resolvePick(async (options) => {
     if (!dialogSource) throw new Error("dialog adapter unavailable; see its native load line");
     return await dialogSource.darwinDialogAdapter().pickOpen(options);
-  });
+  }, env);
 }
 
 /** Zoom persists through settings.fontSize; reset clears the field back to scale 1. */

@@ -1,16 +1,33 @@
 import { expect, test } from "bun:test";
 import {
 	NATIVE_LOADERS,
+	PICK_ENV,
+	dirExists,
 	native,
 	nativeLoadNote,
 	pickFolder,
+	resolvePick,
 	type NativeLoaders,
 	type NativeNote,
 	type PickAdapter,
+	type PickAnswer,
 	type PickNote,
 } from "./dialog-pick.ts";
 
 const FOLDER = "/Users/jyz/dev/worktrees/perch-alpha";
+const NATIVE = "/native/picked-by-the-panel";
+const MARKER = ".app/Contents/MacOS/";
+
+function countingAdapter(answer: PickAnswer = { paths: [NATIVE] }) {
+	let count = 0;
+	return {
+		adapter: async () => {
+			count += 1;
+			return answer;
+		},
+		count: () => count,
+	};
+}
 
 function capture(): { lines: string[]; fields: Record<string, unknown>[]; note: PickNote } {
 	const lines: string[] = [];
@@ -106,4 +123,76 @@ test("one startup note per native load: loaded, or failed with the reason", asyn
 	expect(nativeLoadNote("platform/darwin/keychain.ts")).toBe(
 		"native platform/darwin/keychain.ts loaded",
 	);
+});
+
+test("PERCH_PICK_DIR returns an absolute directory with one validation line and no adapter call", async () => {
+	const lines: string[] = [];
+	const { adapter, count } = countingAdapter();
+	const result = await resolvePick(adapter, {
+		value: FOLDER,
+		checkDir: () => true,
+		logLine: (line) => lines.push(line),
+	});
+	expect(result).toEqual({ path: FOLDER });
+	expect(count()).toBe(0);
+	expect(lines).toEqual([`folder pick validation: ${FOLDER}`]);
+});
+
+test("with no env the real adapter path is unchanged", async () => {
+	const { lines, note } = capture();
+	const { adapter, count } = countingAdapter();
+	const result = await resolvePick(adapter, {}, note);
+	expect(result).toEqual({ path: NATIVE });
+	expect(count()).toBe(1);
+	expect(lines).toEqual(["folder pick picked"]);
+});
+
+test("a relative env path is refused with a reason and never reaches the adapter", async () => {
+	const lines: string[] = [];
+	const { adapter, count } = countingAdapter();
+	const result = await resolvePick(adapter, {
+		value: "relative/dir",
+		checkDir: () => true,
+		logLine: (line) => lines.push(line),
+	});
+	expect(result).toEqual({
+		path: null,
+		reason: `${PICK_ENV} must be an absolute existing directory: relative/dir`,
+	});
+	expect(count()).toBe(0);
+	expect(lines).toHaveLength(1);
+	expect(lines[0]).toContain("folder pick validation refused");
+});
+
+test("an absolute but missing directory is refused with no adapter call", async () => {
+	const { adapter, count } = countingAdapter();
+	const result = await resolvePick(adapter, {
+		value: "/definitely/not/a/real/dir",
+		checkDir: () => false,
+		logLine: () => {},
+	});
+	expect(result.path).toBeNull();
+	expect(typeof result.reason).toBe("string");
+	expect(count()).toBe(0);
+});
+
+test("a built-bundle marker ignores the env and uses the adapter", async () => {
+	const lines: string[] = [];
+	const { lines: notes, note } = capture();
+	const { adapter, count } = countingAdapter();
+	const result = await resolvePick(
+		adapter,
+		{ value: FOLDER, bundleMarker: MARKER, logLine: (line) => lines.push(line) },
+		note,
+	);
+	expect(result).toEqual({ path: NATIVE });
+	expect(count()).toBe(1);
+	expect(lines).toEqual([]);
+	expect(notes).toEqual(["folder pick picked"]);
+});
+
+test("dirExists accepts a directory and refuses a file or a missing path", () => {
+	expect(dirExists("/tmp")).toBe(true);
+	expect(dirExists("/etc/hosts")).toBe(false);
+	expect(dirExists("/definitely/not/a/real/dir")).toBe(false);
 });

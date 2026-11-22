@@ -7,8 +7,11 @@
  *
  * A panel pick is then classified here: one adapter call, one outcome line, one answer the page can
  * read. A pick is `{ paths }`, a human cancel is `{ paths: [] }`, and a failure either throws or
- * names itself in `message`. Never log the chosen folder.
+ * names itself in `message`. Never log the chosen folder — except the `PERCH_PICK_DIR` dev
+ * validation seam below, whose whole purpose is to name the folder it resolved.
  */
+import { statSync } from "node:fs";
+import { isAbsolute } from "node:path";
 import { log } from "./log.ts";
 
 export type PickAnswer = {
@@ -25,6 +28,17 @@ export type PickAdapter = (
 export type PickResult = { path: string | null; reason?: string };
 
 export type PickNote = (message: string, fields?: Record<string, unknown>) => void;
+
+/** The dev-only env override, refused the moment the process is a built bundle. */
+export const PICK_ENV = "PERCH_PICK_DIR";
+
+export type DirCheck = (path: string) => boolean;
+export type PickEnvOptions = {
+  value?: string;
+  bundleMarker?: string;
+  checkDir?: DirCheck;
+  logLine?: (line: string) => void;
+};
 
 /** crust's darwin dialog adapter, the same factory its runtime mounts for dialog.openPanel. */
 export type NativeDialog = {
@@ -126,4 +140,38 @@ export async function pickFolder(
 
 	note("folder pick cancelled", { command: "worktree.pick", status: "cancelled" });
 	return { path: null };
+}
+
+/** Real filesystem check: absolute path that names an existing directory. */
+export const dirExists: DirCheck = (path) => {
+  try {
+    return statSync(path).isDirectory();
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * The one `worktree.pick` decision. With `PERCH_PICK_DIR` set in dev, return that absolute
+ * directory through the same `{path, reason?}` contract after one log line — the native panel
+ * is never called. Any other case (env absent, or a built bundle) falls through to `pickFolder`,
+ * so the real adapter path is byte-for-byte unchanged. `checkDir`/`logLine` are injected in tests.
+ */
+export async function resolvePick(
+  adapter: PickAdapter,
+  options: PickEnvOptions = {},
+  note: PickNote = log.warn,
+): Promise<PickResult> {
+  const { value, bundleMarker, checkDir = dirExists } = options;
+  const say = options.logLine ?? ((line: string) => log.info(line));
+  if (value && !bundleMarker) {
+    if (!isAbsolute(value) || !checkDir(value)) {
+      const reason = `${PICK_ENV} must be an absolute existing directory: ${value}`;
+      say(`folder pick validation refused: ${reason}`);
+      return { path: null, reason };
+    }
+    say(`folder pick validation: ${value}`);
+    return { path: value };
+  }
+  return pickFolder(adapter, note);
 }

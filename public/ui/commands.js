@@ -154,6 +154,21 @@ export function createCommander({
 			case "model.pick":
 				controls.modelPicker?.open?.();
 				return;
+			case "pick.folder": {
+				// Dev seam for the `pick` screen: open the same picker a person opens, then press
+				// Choose folder through crust's page-testing bridge. DOM click, no OS input.
+				// The seam is parked only in dev; the bundle guard lives in screens.ts.
+				controls.projectPicker?.open?.();
+				let answer;
+				try {
+					answer = await crust?.invoke?.("testing", "click", { selector: ".project-folder" });
+				} catch {
+					// A missing control answers `not-found` from the testing namespace.
+				}
+				if (!answer?.clicked)
+					warn("pick: Choose folder control not-found or not clicked; no folder chosen");
+				return;
+			}
 			case "theme.toggle": {
 				const current = ctx.state.get("settings")?.theme;
 				await commander("settings.save", { theme: current === "light" ? "dark" : "light" });

@@ -82,6 +82,9 @@ export default {
 					"browser:close",
 				],
 			},
+			// The `pick` screen seam drives the real Choose folder control through the page bridge.
+			// The namespace still registers only with CRUST_TEST=1, so a shipped app cannot be driven.
+			{ name: "testing", actions: ["testing:click"] },
 		],
 		grants: {
 			main: [
@@ -95,6 +98,7 @@ export default {
 				"pty",
 				"preview",
 				"browser",
+				"testing",
 			],
 		},
 	},

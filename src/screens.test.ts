@@ -82,6 +82,12 @@ test("tabs parks two session.new actions with the worktree, refused in a built b
 	expect(seamActions("tabs", WORKTREE, BUNDLE_PATH)).toEqual([]);
 });
 
+test("pick maps to the folder-bridge action and refuses in a bundle", () => {
+	expect(screenActions("pick", WORKTREE)).toEqual([{ action: "pick.folder" }]);
+	expect(seamActions("pick", WORKTREE)).toEqual([{ action: "pick.folder" }]);
+	expect(seamActions("pick", WORKTREE, BUNDLE_PATH)).toEqual([]);
+});
+
 test("queue is skipped and an unknown name parks nothing", () => {
 	expect(screenActions("queue", WORKTREE)).toEqual([]);
 	expect(screenActions("nope", WORKTREE)).toEqual([]);
@@ -125,6 +131,7 @@ test("in dev the guard parks the same action the pure mapping returns", () => {
 		"notes",
 		"quick-open",
 		"model",
+		"pick",
 		"terminal",
 		"browser",
 		"light",
