@@ -2,8 +2,9 @@
  * Native adapter loading plus folder-pick truth.
  *
  * `import.meta.resolve("crust")` fails inside a compiled app (`/$bunfs/root` has no package), so a
- * URL-based loader silently returned `undefined` for every adapter. Each module below is a literal
- * require the bundler embeds, and every load writes one startup line through `log`.
+ * URL-based loader silently returned `undefined` for every adapter. Since crust v0.2.13 the
+ * documented `crust/native/darwin` entry re-exports the adapters as literal static exports, so the
+ * bundler embeds each one; every load still writes one startup line through `log`.
  *
  * A panel pick is then classified here: one adapter call, one outcome line, one answer the page can
  * read. A pick is `{ paths }`, a human cancel is `{ paths: [] }`, and a failure either throws or
@@ -12,6 +13,12 @@
  */
 import { statSync } from "node:fs";
 import { isAbsolute } from "node:path";
+import {
+	darwinDialogAdapter,
+	darwinKeychainAdapter,
+	darwinMenuAdapter,
+	darwinNotificationAdapter,
+} from "crust/native/darwin";
 import { log } from "./log.ts";
 
 export type PickAnswer = {
@@ -48,16 +55,16 @@ export type NativeDialog = {
 export type NativeLoaders = Record<string, () => unknown>;
 export type NativeNote = (level: "info" | "warn", message: string) => void;
 
-/** Literal paths, relative to this file: Bun embeds each module in the compiled binary. */
+/**
+ * crust v0.2.13's documented entry: static named exports, so `bun build --compile` embeds each
+ * adapter without resolving a package path that does not exist under `/$bunfs/root`. Keys stay the
+ * module names the callers and log lines use; each loader returns the namespace shape they expect.
+ */
 export const NATIVE_LOADERS: NativeLoaders = {
-	"platform/darwin/dialog.ts": () =>
-		require("../node_modules/crust/src/platform/darwin/dialog.ts"),
-	"platform/darwin/keychain.ts": () =>
-		require("../node_modules/crust/src/platform/darwin/keychain.ts"),
-	"platform/darwin/menu-api.ts": () =>
-		require("../node_modules/crust/src/platform/darwin/menu-api.ts"),
-	"platform/darwin/notifications.ts": () =>
-		require("../node_modules/crust/src/platform/darwin/notifications.ts"),
+	"platform/darwin/dialog.ts": () => ({ darwinDialogAdapter }),
+	"platform/darwin/keychain.ts": () => ({ darwinKeychainAdapter }),
+	"platform/darwin/menu-api.ts": () => ({ darwinMenuAdapter }),
+	"platform/darwin/notifications.ts": () => ({ darwinNotificationAdapter }),
 };
 
 /** One line per module, with the refusal reason when it did not load. */

@@ -11,7 +11,11 @@
 		"skipLibCheck": true,
 		"allowImportingTsExtensions": true,
 		"allowJs": true,
-		"paths": { "crust": ["./types/crust.d.ts"], "@/*": ["./node_modules/crust/src/*"] }
+		"paths": {
+			"crust": ["./types/crust.d.ts"],
+			"crust/native/darwin": ["./types/crust.d.ts"],
+			"@/*": ["./node_modules/crust/src/*"]
+		}
 	},
 	"include": ["src", "types", "main.ts", "crust.config.ts", "public"]
 }

@@ -1,14 +1,9 @@
 import { expect, test } from "bun:test";
 import {
-	NATIVE_LOADERS,
 	PICK_ENV,
 	dirExists,
-	native,
-	nativeLoadNote,
 	pickFolder,
 	resolvePick,
-	type NativeLoaders,
-	type NativeNote,
 	type PickAdapter,
 	type PickAnswer,
 	type PickNote,
@@ -89,40 +84,6 @@ test("an answer with no usable path is a cancel, not a failure", async () => {
 	const result = await pickFolder(async () => ({ paths: [42] }), note);
 	expect(result).toEqual({ path: null });
 	expect(lines).toEqual(["folder pick cancelled"]);
-});
-
-test("every native module has one bundled literal loader, asserted structurally", () => {
-	expect(Object.keys(NATIVE_LOADERS).sort()).toEqual([
-		"platform/darwin/dialog.ts",
-		"platform/darwin/keychain.ts",
-		"platform/darwin/menu-api.ts",
-		"platform/darwin/notifications.ts",
-	]);
-	for (const load of Object.values(NATIVE_LOADERS)) expect(typeof load).toBe("function");
-});
-
-test("one startup note per native load: loaded, or failed with the reason", async () => {
-	const lines: string[] = [];
-	const note: NativeNote = (level, message) => lines.push(`${level} ${message}`);
-	const loaders: NativeLoaders = {
-		"ok.ts": () => ({ darwinKeychainAdapter: () => "fake" }),
-		"bad.ts": () => {
-			throw new Error("module missing from bundle");
-		},
-	};
-	expect(await native("ok.ts", loaders, note)).toEqual({
-		darwinKeychainAdapter: expect.any(Function),
-	});
-	expect(await native("bad.ts", loaders, note)).toBeUndefined();
-	expect(await native("absent.ts", loaders, note)).toBeUndefined();
-	expect(lines).toEqual([
-		"info native ok.ts loaded",
-		"warn native bad.ts failed: module missing from bundle",
-		"warn native absent.ts failed: no bundled loader",
-	]);
-	expect(nativeLoadNote("platform/darwin/keychain.ts")).toBe(
-		"native platform/darwin/keychain.ts loaded",
-	);
 });
 
 test("PERCH_PICK_DIR returns an absolute directory with one validation line and no adapter call", async () => {

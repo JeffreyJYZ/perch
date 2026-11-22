@@ -63,3 +63,11 @@ declare module "crust" {
 	export const log: AppLogger;
 	export function createLog(tag?: string): AppLogger;
 }
+
+/** v0.2.13's documented bundle-safe entry. Declared here for the same reason as `crust` above. */
+declare module "crust/native/darwin" {
+	export function darwinDialogAdapter(): unknown;
+	export function darwinKeychainAdapter(): unknown;
+	export function darwinMenuAdapter(options?: { appName?: string }): unknown;
+	export function darwinNotificationAdapter(): unknown;
+}

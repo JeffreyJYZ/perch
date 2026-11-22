@@ -11,7 +11,7 @@ import { createNotificationPlugin } from "crust/plugin";
 
 export type NotifyState = "unknown" | "granted" | "denied";
 
-/** The same lazy package loader `main.ts` uses for keychain and dialog adapters. */
+/** The same native loader `main.ts` uses for keychain and dialog adapters. */
 export type NativeLoader = <T>(file: string) => Promise<T | undefined>;
 
 export interface NotifyCommands {
