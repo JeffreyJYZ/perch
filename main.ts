@@ -3,8 +3,9 @@
  * both come from crust's own adapters, loaded from its package so no frontend code sees them.
  */
 import { app } from "crust";
-import { createDialogPlugin, createKeychainPlugin } from "crust/plugin";
+import { createKeychainPlugin } from "crust/plugin";
 import config from "./crust.config.ts";
+import { native, pickFolder, type NativeDialog, type PickResult } from "./src/dialog-pick.ts";
 import { adoptLaunchLink } from "./src/deeplink.ts";
 import { errorLine, log } from "./src/log.ts";
 import { installDesktopMenu } from "./src/menu.ts";
@@ -35,20 +36,6 @@ type SecretResult =
   | { ok: false; message?: string };
 type WriteResult = { ok: boolean; message?: string };
 type KeyAdapter = NonNullable<Parameters<typeof createKeychainPlugin>[0]>;
-type DialogAdapter = NonNullable<Parameters<typeof createDialogPlugin>[0]>;
-
-/** crust exports TS, not a dist subpath; resolve from its package entry instead of a guessed path. */
-async function native<T>(file: string): Promise<T | undefined> {
-  try {
-    const root = new URL("./", import.meta.resolve("crust"));
-    return (await import(new URL(file, root).href)) as T;
-  } catch (error) {
-    console.log(
-      `  native    ${file}: ${error instanceof Error ? error.message : String(error)}`,
-    );
-    return undefined;
-  }
-}
 
 async function installKeychain(): Promise<void> {
   if (process.platform !== "darwin") return;
@@ -99,25 +86,18 @@ function apiKey(): string {
   );
 }
 
-async function pickWorktree(): Promise<{ path: string | null }> {
-  if (process.platform !== "darwin") return { path: null };
-  const source = await native<{ darwinDialogAdapter: () => DialogAdapter }>(
-    "platform/darwin/dialog.ts",
-  );
-  if (!source) return { path: null };
-  try {
-    const panel = createDialogPlugin(source.darwinDialogAdapter());
-    const answer = (await panel.commands.openPanel({ directory: true })) as {
-      paths?: unknown;
-    };
-    const first = Array.isArray(answer.paths) ? answer.paths[0] : undefined;
-    return typeof first === "string" ? { path: first } : { path: null };
-  } catch (error) {
-    console.log(
-      `  picker    ${error instanceof Error ? error.message : String(error)}`,
-    );
-    return { path: null };
-  }
+/** Loaded once at boot, so its startup line lands with the other native modules. */
+let dialogSource: NativeDialog | undefined;
+
+async function pickWorktree(): Promise<PickResult> {
+  if (process.platform !== "darwin")
+    return pickFolder(() => {
+      throw new Error("folder picker needs macOS");
+    });
+  return pickFolder(async (options) => {
+    if (!dialogSource) throw new Error("dialog adapter unavailable; see its native load line");
+    return await dialogSource.darwinDialogAdapter().pickOpen(options);
+  });
 }
 
 /** Zoom persists through settings.fontSize; reset clears the field back to scale 1. */
@@ -144,6 +124,8 @@ function registerZoomCommands(): void {
 log.info("boot start");
 try {
   await installKeychain();
+  if (process.platform === "darwin")
+    dialogSource = await native<NativeDialog>("platform/darwin/dialog.ts");
   const rpc = registerCommands({ apiKey, pick: pickWorktree });
   registerZoomCommands();
   app.command("quit", () => {

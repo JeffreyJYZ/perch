@@ -16,7 +16,7 @@ import { mount, relativeTime, wrapPickerRouter } from "./project-picker.js";
 const NOW = 1_700_000_000_000;
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-function harness(entries = [], picked = null) {
+function harness(entries = [], picked = null, reason = "", pickFn = null) {
   const commands = [];
   const invokes = [];
   const settings = {};
@@ -25,7 +25,10 @@ function harness(entries = [], picked = null) {
     invoke: async (name, args) => {
       invokes.push([name, args]);
       if (name === "worktree.recent") return { ok: true, entries };
-      if (name === "worktree.pick") return { path: picked };
+      if (name === "worktree.pick") {
+        if (pickFn) return pickFn();
+        return reason ? { path: picked, reason } : { path: picked };
+      }
       return undefined;
     },
     command: (name, payload) => commands.push([name, payload]),
@@ -120,4 +123,57 @@ test("the starred default worktree is listed first and marked DEFAULT", async ()
   expect(textOf(all(rows[0], "project-path")[0])).toBe("/b/two");
   expect(textOf(rows[0])).toContain("DEFAULT");
   expect(textOf(all(rows[1], "project-path")[0])).toBe("/a/one");
+});
+
+test("a double click issues one pick and re-enables after settle", async () => {
+  const h = harness();
+  h.picker.open();
+  await settle();
+  const folder = all(h.dialog, "project-folder")[0];
+  folder.click();
+  folder.click();
+  expect(h.invokes.filter(([name]) => name === "worktree.pick")).toHaveLength(1);
+  expect(folder.disabled).toBe(true);
+  await settle();
+  expect(folder.disabled).toBe(false);
+});
+
+test("a refusal keeps the picker open and shows the muted reason line", async () => {
+  const h = harness([], null, "panel could not open");
+  h.picker.open();
+  await settle();
+  const folder = all(h.dialog, "project-folder")[0];
+  folder.click();
+  await settle();
+  expect(h.picker.isOpen()).toBe(true);
+  expect(textOf(all(h.dialog, "project-picker-note")[0])).toBe(
+    "Folder picker failed: panel could not open",
+  );
+  expect(folder.disabled).toBe(false);
+  expect(h.commands).toEqual([]);
+});
+
+test("a cancel leaves no note and re-enables the button", async () => {
+  const h = harness();
+  h.picker.open();
+  await settle();
+  const folder = all(h.dialog, "project-folder")[0];
+  folder.click();
+  await settle();
+  expect(textOf(all(h.dialog, "project-picker-note")[0])).toBe("");
+  expect(h.picker.isOpen()).toBe(true);
+  expect(folder.disabled).toBe(false);
+});
+
+test("the button stays disabled until a slow pick settles", async () => {
+  let finish;
+  const h = harness([], null, "", () => new Promise((resolve) => { finish = resolve; }));
+  h.picker.open();
+  await settle();
+  const folder = all(h.dialog, "project-folder")[0];
+  folder.click();
+  expect(folder.disabled).toBe(true);
+  finish({ path: null });
+  await settle();
+  expect(folder.disabled).toBe(false);
 });

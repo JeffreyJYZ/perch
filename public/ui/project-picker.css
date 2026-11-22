@@ -87,6 +87,21 @@ dialog.project-dialog[open] {
 	cursor: pointer;
 }
 /* Hover strengthens the hairline; the accent is reserved for links and focus. */
-.project-folder:hover {
+.project-folder:hover:not(:disabled) {
 	border-color: var(--line-strong);
+}
+.project-folder:disabled {
+	cursor: default;
+	opacity: 0.65;
+}
+/* Empty until a refusal: :empty collapses it without hiding the live region,
+   so the text change is announced instead of a region that merely appears. */
+.project-picker-note {
+	margin: 0 calc(14px * var(--scale)) calc(12px * var(--scale));
+	color: var(--text-muted);
+	font-size: calc(13px * var(--scale));
+	line-height: 1.4;
+}
+.project-picker-note:empty {
+	display: none;
 }

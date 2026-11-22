@@ -34,7 +34,14 @@ export function mount(host, ctx, { now = () => Date.now() } = {}) {
   folder.textContent = "Choose folder…";
   folder.autofocus = true;
 
-  dialog.append(heading, list, folder);
+  // Always present and empty until a refusal, so a screen reader announces the
+  // text change rather than a region that merely becomes visible.
+  const note = document.createElement("div");
+  note.className = "project-picker-note";
+  note.setAttribute("role", "status");
+  note.setAttribute("aria-live", "polite");
+
+  dialog.append(heading, list, folder, note);
   host?.append(dialog);
   if (host) host.hidden = true;
 
@@ -114,6 +121,7 @@ export function mount(host, ctx, { now = () => Date.now() } = {}) {
 
   function open() {
     entries = [];
+    note.textContent = "";
     draw();
     if (host) host.hidden = false;
     dialog.showModal();
@@ -125,9 +133,27 @@ export function mount(host, ctx, { now = () => Date.now() } = {}) {
   dialog.addEventListener("close", () => {
     dialog.returnValue = "";
   });
+  let picking = false;
   folder.addEventListener("click", async () => {
-    const picked = await ctx.invoke("worktree.pick");
-    if (picked?.path) await start(picked.path);
+    // The native panel takes time to appear. One pick at a time: twelve clicks
+    // in two seconds were a real defect, not a rendering delay.
+    if (picking) return;
+    picking = true;
+    folder.disabled = true;
+    note.textContent = "";
+    try {
+      const picked = await ctx.invoke("worktree.pick");
+      const reason = typeof picked?.reason === "string" ? picked.reason : "";
+      if (reason) {
+        note.textContent = `Folder picker failed: ${reason}`;
+        return; // stay open: a refusal is not a choice
+      }
+      if (picked?.path) await start(picked.path);
+      // No path, no reason: a cancel. Stay quiet, stay open.
+    } finally {
+      picking = false;
+      folder.disabled = false;
+    }
   });
 
   return {
