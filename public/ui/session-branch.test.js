@@ -137,3 +137,24 @@ test("the branch control is disabled and unnamed without an active session", asy
 		expect(button.title).toBe("No active session");
 	});
 });
+
+test("a folder without git keeps the neutral Branch state with no banner or note", async () => {
+	await withDoc(async () => {
+		const h = harness({ "worktree.branch": () => ({ ok: true, branch: "", branches: [] }) });
+		await tick();
+		expect(find(h.root, "session-branch").textContent).toBe("Branch");
+		expect(textOf(find(h.root, "session-menu-note"))).toBe("");
+		expect(h.state.get("error") ?? "").toBe("");
+	});
+});
+
+test("a real branch-list failure still surfaces in the menu note", async () => {
+	await withDoc(async () => {
+		const reason = "branch list failed: fatal: Permission denied";
+		const h = harness({ "worktree.branch": () => Promise.reject(new Error(reason)) });
+		await tick();
+		find(h.root, "session-branch").click();
+		await tick();
+		expect(textOf(find(h.root, "session-menu-note"))).toBe(reason);
+	});
+});

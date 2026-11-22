@@ -2,7 +2,7 @@
  * Worktree branch reads and checkout. Every refusal is one sentence, shared by
  * the page and the backend. A dirty tree is refused before git checkout runs.
  */
-import { detail, git } from "../agent/git/git-run.ts";
+import { detail, git, type GitRun } from "../agent/git/git-run.ts";
 import { readMeta } from "../store/session-files.ts";
 
 export interface BranchAnswer {
@@ -18,6 +18,12 @@ export interface CheckoutAnswer {
 const NEEDS_ID = "worktree.branch needs a session id";
 const DIRTY = "the worktree has uncommitted changes; commit or stash first";
 const RUNNING = "a turn is running";
+const NOT_A_REPO = "not a git repository";
+
+/** Git's own stderr answer names a plain folder, not a failed command. */
+function isNotRepo(run: GitRun): boolean {
+	return run.stderr.includes(NOT_A_REPO);
+}
 
 function worktreeOf(id: string): string {
 	if (!id) throw new Error(NEEDS_ID);
@@ -39,6 +45,8 @@ function split(lines: string[]): { current: string; branches: string[] } {
 
 async function branchesIn(worktree: string): Promise<{ current: string; branches: string[] }> {
 	const run = await git(worktree, ["branch", "--format=%(HEAD)%(refname:short)"]);
+	// A picked folder without git is normal use: the page already has a no-branch state.
+	if (isNotRepo(run)) return { current: "", branches: [] };
 	if (run.reason) throw new Error(`branch list failed: ${run.reason}`);
 	if (run.code !== 0) throw new Error(`branch list failed: ${detail(run)}`);
 	return split(run.stdout.split(/\r?\n/));

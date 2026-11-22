@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { GIT_MISSING, pinGitBinary, resetGitBinary } from "../agent/git/git-binary.ts";
 import { git } from "../agent/git/git-run.ts";
 import { resetDataDir, setDataDir } from "../store/paths.ts";
 import { writeMeta } from "../store/session-files.ts";
@@ -23,6 +24,13 @@ function meta(id: string, worktree: string): void {
 	writeMeta({ id, title: id, worktree, model: "", createdAt: 1, updatedAt: 1 });
 }
 
+/** A git that answers on stderr and exits non-zero, so a named failure is data. */
+function fakeGit(message: string): string {
+	const file = join(dir, "fake-git");
+	writeFileSync(file, `#!/bin/sh\nprintf '%s\\n' "${message}" >&2\nexit 128\n`, { mode: 0o755 });
+	return file;
+}
+
 beforeEach(() => {
 	dir = mkdtempSync(join(tmpdir(), "perch-branch-"));
 	repo = join(dir, "repo");
@@ -39,6 +47,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+	resetGitBinary();
 	resetDataDir();
 	rmSync(dir, { recursive: true, force: true });
 });
@@ -93,4 +102,26 @@ test("an untracked file is an uncommitted change too", async () => {
 		"the worktree has uncommitted changes; commit or stash first",
 	);
 	expect((await git(repo, ["status", "--porcelain"])).stdout).toContain("extra.txt");
+});
+
+test("git's not-a-repository answer is a normal empty branch result", async () => {
+	pinGitBinary(fakeGit("fatal: not a git repository (or any of the parent directories): .git"));
+	expect(await worktreeBranch("s1")).toEqual({ ok: true, branch: "", branches: [] });
+});
+
+test("a picked folder without git is an empty result, not a banner", async () => {
+	const picked = join(dir, "picked-folder");
+	mkdirSync(picked);
+	meta("s2", picked);
+	expect(await worktreeBranch("s2")).toEqual({ ok: true, branch: "", branches: [] });
+});
+
+test("a real git failure still surfaces its reason", async () => {
+	pinGitBinary(fakeGit("fatal: Permission denied"));
+	await expect(worktreeBranch("s1")).rejects.toThrow("branch list failed: fatal: Permission denied");
+});
+
+test("a missing git binary still surfaces its reason", async () => {
+	pinGitBinary(null);
+	await expect(worktreeBranch("s1")).rejects.toThrow(GIT_MISSING);
 });

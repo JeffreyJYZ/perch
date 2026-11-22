@@ -5,6 +5,12 @@
 import { keysInclude } from "./state-keys.js";
 
 const RUNNING = "a turn is running";
+const NO_BRANCH = "Branch";
+
+/** One mapping from the answer to the button: an empty branch is a state, not a failure. */
+function label(answer) {
+	return answer?.branch || NO_BRANCH;
+}
 
 function reason(e) {
 	if (e == null) return "request failed";
@@ -34,7 +40,7 @@ export function mountBranch(row, ctx, note, buttons, active, before) {
 	const button = document.createElement("button");
 	button.type = "button";
 	button.className = "session-branch";
-	button.textContent = "Branch";
+	button.textContent = NO_BRANCH;
 	button.title = "Show and switch this session's worktree branch";
 	button.dataset.title = button.title;
 	buttons.push(button);
@@ -65,15 +71,15 @@ export function mountBranch(row, ctx, note, buttons, active, before) {
 	async function refresh() {
 		const id = active();
 		if (!id) {
-			button.textContent = "Branch";
+			button.textContent = NO_BRANCH;
 			return;
 		}
 		try {
 			const answer = await ctx.invoke("worktree.branch", { id });
 			current = answer?.branch ?? "";
-			button.textContent = current || "Branch";
+			button.textContent = label(answer);
 		} catch {
-			button.textContent = "Branch";
+			button.textContent = NO_BRANCH;
 		}
 	}
 
@@ -102,6 +108,7 @@ export function mountBranch(row, ctx, note, buttons, active, before) {
 		try {
 			const answer = await ctx.invoke("worktree.branch", { id });
 			current = answer?.branch ?? "";
+			button.textContent = label(answer);
 			const names = Array.isArray(answer?.branches) ? answer.branches : [];
 			options = names.map((name) => {
 				const node = option(name, current);
