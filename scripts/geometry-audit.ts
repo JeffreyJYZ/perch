@@ -1,0 +1,142 @@
+/**
+ * Measure polish instead of judging it. Boots every documented surface offscreen,
+ * reads the `PERCH_GEOMETRY=1` dump from the app log, and writes a baseline report.
+ * No focus change, no OS input: `bun scripts/geometry-audit.ts`.
+ */
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { assertNoActivation, frontmost } from "./capture-surfaces/activation.ts";
+import { bootSurface, LAUNCHER, waitForLog } from "./capture-surfaces/boot.ts";
+import { RuntimeGuard } from "./capture-surfaces/processes.ts";
+import { NATIVE_PANEL, SURFACES } from "./capture-surfaces/surfaces.ts";
+import { run } from "./capture-surfaces/util.ts";
+import { dumpCount, parseDump, type Violation } from "./geometry-audit/dump.ts";
+import { layoutRules } from "./geometry-audit/layout.ts";
+import { installPump } from "./geometry-audit/pump.ts";
+import { renderReport, type SurfaceRun } from "./geometry-audit/report.ts";
+import { typeContrastRules } from "./geometry-audit/type-contrast.ts";
+
+const REPO = resolve(import.meta.dir, "..");
+const RUN = `${Date.now()}-${process.pid}`;
+const CACHE = join(homedir(), "Library", "Caches", "perch-geometry", RUN);
+const WORKTREE = join(homedir(), "dev", "worktrees", "perch-crust", `geometry-${RUN}`);
+const REPORT = join(REPO, "docs", "design", "geometry-report.md");
+const slug = (name: string): string => name.replace(/\s+/g, "-");
+
+function finding(surface: string, theme: string, rule: string, measured: string, expected: string): Violation {
+	return { surface, theme, element: "<probe>", rule, measured, expected };
+}
+
+async function main(): Promise<number> {
+	mkdirSync(CACHE, { recursive: true });
+	mkdirSync(join(CACHE, "logs"), { recursive: true });
+	mkdirSync(dirname(WORKTREE), { recursive: true });
+	writeFileSync(join(CACHE, "launcher.ts"), LAUNCHER, { mode: 0o700 });
+	const configUrl = pathToFileURL(join(REPO, "crust.probe.config.ts")).href;
+	const config = (await import(configUrl)).default as Parameters<typeof assertNoActivation>[0];
+	assertNoActivation(config);
+	const guard = new RuntimeGuard("crust/src/runtime after geometry audit");
+	guard.install();
+	const baseline = await guard.baseline();
+	console.log(`processes crust/src/runtime: baseline ${baseline}`);
+	await run("git", ["-C", REPO, "worktree", "add", "--detach", WORKTREE, "HEAD"]);
+	symlinkSync(join(REPO, "node_modules"), join(WORKTREE, "node_modules"), "dir");
+	installPump(WORKTREE);
+	const screensUrl = pathToFileURL(join(WORKTREE, "src", "screens.ts")).href;
+	const module = (await import(screensUrl)) as {
+		screenActions: (name: string, worktree: string) => Array<{ action: string }>;
+	};
+	const focusStart = await frontmost();
+	const runs: SurfaceRun[] = [];
+	const failures: string[] = [];
+	try {
+		for (const surface of SURFACES) {
+			if (surface.nativePanel) {
+				runs.push({ surface: surface.name, theme: surface.theme, count: 0, violations: [], evidence: `${NATIVE_PANEL} ${surface.nativePanel}` });
+				continue;
+			}
+			if (surface.screen && module.screenActions(surface.screen, WORKTREE).length === 0 && !surface.seed && surface.name !== "home") {
+				runs.push({ surface: surface.name, theme: surface.theme, count: 0, violations: [], evidence: `no-seam: ${surface.screen} parks no action` });
+				continue;
+			}
+			const name = `${slug(surface.name)}-${surface.theme}`;
+			const home = join(CACHE, "home", name);
+			const frames = join(home, "Library", "Caches", "perch-capture");
+			mkdirSync(frames, { recursive: true });
+			const frame = join(frames, `${name}.png`);
+			const log = join(CACHE, "logs", `${name}.log`);
+			const captureMs = Math.max(4000, surface.captureMs);
+			const env: Record<string, string> = {
+				PERCH_THEME: surface.theme,
+				PERCH_GEOMETRY: "1",
+				PERCH_GEOMETRY_MS: String(captureMs + 1000),
+			};
+			if (surface.screen) env.PERCH_SCREEN = surface.screen;
+			if (surface.seed) env.PERCH_SEED_SESSION = surface.seed;
+			const boot = await bootSurface({
+				launcher: join(CACHE, "launcher.ts"),
+				log,
+				pidFile: join(CACHE, "logs", `${name}.launcher.pid`),
+				childFile: join(CACHE, "logs", `${name}.crust.pid`),
+				home,
+				worktree: WORKTREE,
+				frame,
+				env,
+				captureMs,
+				track: (pid) => guard.track(pid),
+				trackGroup: (pid) => guard.trackGroup(pid),
+			});
+			const dumped = await waitForLog(log, "geometry dump ", 20_000);
+			const alive = await boot.close();
+			const text = await Bun.file(log).text();
+			const rows = parseDump(text);
+			const reported = dumpCount(text);
+			const violations: Violation[] = [];
+			if (!dumped || reported === undefined)
+				violations.push(finding(surface.name, surface.theme, "harness", "no geometry dump line", "geometry dump <n> elements"));
+			if (reported !== undefined && rows.length !== reported)
+				violations.push(finding(surface.name, surface.theme, "dump-integrity", `${rows.length} parsed vs ${reported} reported`, "equal counts"));
+			if (!boot.frame) violations.push(finding(surface.name, surface.theme, "harness", "no capture frame", "window.capture png"));
+			if (alive.length) violations.push(finding(surface.name, surface.theme, "harness", `leftover pids ${alive.join(", ")}`, "no process left"));
+			violations.push(...layoutRules(surface.name, surface.theme, rows));
+			violations.push(...typeContrastRules(surface.name, surface.theme, rows));
+			runs.push({
+				surface: surface.name,
+				theme: surface.theme,
+				count: rows.length,
+				dumpCount: reported,
+				violations,
+				evidence: `capture ${boot.frame ? "ok" : "missing"}, parsed ${rows.length}/${reported ?? "—"}`,
+			});
+			console.log(`${name}: ${rows.length} elements, ${violations.length} violations`);
+		}
+	} finally {
+		await guard.cleanup();
+		await run("git", ["-C", REPO, "worktree", "remove", "--force", WORKTREE]);
+	}
+	const clean = await guard.assertClean();
+	console.log(`processes crust/src/runtime: baseline ${baseline} after ${clean.after}`);
+	if (clean.failure) failures.push(clean.failure);
+	const focusEnd = await frontmost();
+	if (focusStart !== focusEnd) failures.push(`focus changed: ${focusStart} -> ${focusEnd}`);
+	if (failures.length)
+		runs.push({
+			surface: "<probe>",
+			theme: "-",
+			count: 0,
+			violations: failures.map((line) => finding("<probe>", "-", "harness", line, "clean processes and unchanged focus")),
+			evidence: "process baseline and focus gates",
+		});
+	const commit = await run("git", ["-C", REPO, "rev-parse", "--short", "HEAD"]);
+	writeFileSync(REPORT, renderReport(runs, commit), "utf8");
+	const total = runs.reduce((sum, item) => sum + item.violations.length, 0);
+	console.log(`report docs/design/geometry-report.md: ${total} violations`);
+	console.log(`focus changed: ${focusStart === focusEnd ? "no" : `yes (${focusStart} -> ${focusEnd})`}`);
+	console.log(`exit ${total ? 1 : 0}`);
+	return total ? 1 : 0;
+}
+
+const code = await main();
+process.exit(code);

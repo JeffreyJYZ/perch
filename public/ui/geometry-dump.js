@@ -1,0 +1,87 @@
+// Dev-only geometry collector. One flat record per visible element; the parked
+// `geometry.dump` action is the only caller. No styling, no mutation, no input.
+// The computed-style keys are the ones the audit rules actually measure.
+const STYLE_KEYS = [
+	"fontSize",
+	"lineHeight",
+	"color",
+	"backgroundColor",
+	"padding",
+	"margin",
+	"gap",
+	"borderRadius",
+	"overflow",
+	"overflowX",
+	"overflowY",
+	"textOverflow",
+	"position",
+	"fontWeight",
+	"display",
+	"height",
+];
+
+const round = (value) => Math.round(value * 100) / 100;
+
+/** Text owned by this element, not text inherited from descendants. */
+function ownText(element) {
+	let text = "";
+	for (const node of element.childNodes ?? []) {
+		if (node.nodeType === 3) text += node.nodeValue ?? "";
+	}
+	return text.trim().replace(/\s+/g, " ").slice(0, 60);
+}
+
+/**
+ * Walk the visible DOM in document order. Each record carries its own index and
+ * the index of its nearest recorded ancestor, so the audit can resolve a text
+ * colour against its nearest opaque background without a second DOM pass.
+ */
+export function collectGeometry(root = globalThis.document) {
+	if (!root || typeof root.querySelectorAll !== "function") return [];
+	const collected = [];
+	const byElement = new Map();
+	for (const element of root.querySelectorAll("*")) {
+		const rect = element.getBoundingClientRect?.();
+		const style = globalThis.getComputedStyle?.(element);
+		if (!rect || !style || rect.width <= 0 || rect.height <= 0) continue;
+		if (style.visibility === "hidden" || style.display === "none" || style.opacity === "0")
+			continue;
+		const row = {
+			i: collected.length,
+			parent: -1,
+			tag: String(element.tagName ?? "").toLowerCase(),
+			id: typeof element.id === "string" ? element.id : "",
+			classes:
+				typeof element.className === "string"
+					? element.className.trim().split(/\s+/).filter(Boolean)
+					: [],
+			role: element.getAttribute?.("role") ?? "",
+			align: element.getAttribute?.("data-align") ?? "",
+			text: ownText(element),
+			rect: {
+				x: round(rect.x),
+				y: round(rect.y),
+				w: round(rect.width),
+				h: round(rect.height),
+				right: round(rect.right),
+				bottom: round(rect.bottom),
+			},
+			scroll: {
+				w: element.scrollWidth ?? 0,
+				h: element.scrollHeight ?? 0,
+				cw: element.clientWidth ?? 0,
+				ch: element.clientHeight ?? 0,
+			},
+			style: {},
+		};
+		for (const key of STYLE_KEYS) row.style[key] = style[key] ?? "";
+		collected.push({ element, row });
+		byElement.set(element, row.i);
+	}
+	for (const { element, row } of collected) {
+		let ancestor = element.parentElement;
+		while (ancestor && !byElement.has(ancestor)) ancestor = ancestor.parentElement;
+		if (ancestor) row.parent = byElement.get(ancestor);
+	}
+	return collected.map(({ row }) => row);
+}

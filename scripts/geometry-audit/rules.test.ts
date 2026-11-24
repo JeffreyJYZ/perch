@@ -1,0 +1,105 @@
+/** Pure rule checks against synthetic dumps; no app, no log, no focus. */
+import { expect, test } from "bun:test";
+import { parseColor, contrast } from "./color.ts";
+import { label, parseDump, type ElementRecord, type Violation } from "./dump.ts";
+import { layoutRules, sides } from "./layout.ts";
+import { typeContrastRules } from "./type-contrast.ts";
+
+function row(overrides: Partial<ElementRecord> = {}): ElementRecord {
+	return {
+		i: 0,
+		parent: -1,
+		tag: "div",
+		id: "",
+		classes: [],
+		role: "",
+		align: "",
+		text: "",
+		rect: { x: 0, y: 0, w: 40, h: 20, right: 40, bottom: 20 },
+		scroll: { w: 40, h: 20, cw: 40, ch: 20 },
+		style: {
+			fontSize: "13px",
+			lineHeight: "20px",
+			color: "rgb(255, 255, 255)",
+			backgroundColor: "rgb(0, 0, 0)",
+			padding: "4px",
+			margin: "0px",
+			gap: "8px",
+			borderRadius: "4px",
+			overflow: "visible",
+			overflowX: "visible",
+			overflowY: "visible",
+			textOverflow: "clip",
+			position: "static",
+			fontWeight: "400",
+			display: "block",
+			height: "20px",
+		},
+		...overrides,
+	};
+}
+
+const rules = (rows: ElementRecord[]): string[] => [
+	...layoutRules("home", "dark", rows),
+	...typeContrastRules("home", "dark", rows),
+].map((v: Violation) => v.rule);
+
+test("shorthand expansion covers one, two, three and four values", () => {
+	expect(sides("4px")).toEqual([4, 4, 4, 4]);
+	expect(sides("4px 8px")).toEqual([4, 8, 4, 8]);
+	expect(sides("4px 8px 12px")).toEqual([4, 8, 12, 8]);
+	expect(sides("1px 2px 3px 4px")).toEqual([1, 2, 3, 4]);
+	expect(sides("normal")).toEqual([0, 0, 0, 0]);
+});
+
+test("grid flags off-grid spacing and off-grid text edges", () => {
+	const bad = row({ text: "hello", rect: { x: 5, y: 0, w: 40, h: 20, right: 45, bottom: 20 }, style: { ...row().style, padding: "5px", gap: "7px" } });
+	expect(rules([bad])).toEqual(expect.arrayContaining(["grid", "grid-edge"]));
+	expect(rules([row({ text: "hello", rect: { x: 4, y: 0, w: 40, h: 20, right: 44, bottom: 20 } })])).not.toContain("grid-edge");
+});
+
+test("overflow is a finding only without scroll or ellipsis", () => {
+	const clipped = row({ scroll: { w: 80, h: 20, cw: 40, ch: 20 } });
+	expect(rules([clipped])).toContain("overflow");
+	const scrolled = row({ scroll: { w: 80, h: 20, cw: 40, ch: 20 }, style: { ...row().style, overflowX: "auto" } });
+	expect(rules([scrolled])).not.toContain("overflow");
+	const ellipsis = row({ text: "long", scroll: { w: 80, h: 20, cw: 40, ch: 20 }, style: { ...row().style, textOverflow: "ellipsis" } });
+	expect(rules([ellipsis])).not.toContain("overflow");
+});
+
+test("hit targets below 28px and clipping past a clipped parent are findings", () => {
+	const tiny = row({ tag: "button", rect: { x: 0, y: 0, w: 20, h: 20, right: 20, bottom: 20 } });
+	expect(rules([tiny])).toContain("hit-target");
+	const parent = row({ i: 0, style: { ...row().style, overflow: "hidden" } });
+	const child = row({ i: 1, parent: 0, rect: { x: 60, y: 0, w: 40, h: 20, right: 100, bottom: 20 } });
+	expect(rules([parent, child])).toContain("clipping");
+	expect(rules([parent, { ...child, style: { ...child.style, position: "absolute" } }])).not.toContain("clipping");
+});
+
+test("unequal sibling gaps break the spacing rhythm", () => {
+	const parent = row({ i: 0 });
+	const a = row({ i: 1, parent: 0, rect: { x: 0, y: 0, w: 20, h: 10, right: 20, bottom: 10 } });
+	const b = row({ i: 2, parent: 0, rect: { x: 0, y: 14, w: 20, h: 10, right: 20, bottom: 24 } });
+	const c = row({ i: 3, parent: 0, rect: { x: 0, y: 30, w: 20, h: 10, right: 20, bottom: 40 } });
+	expect(rules([parent, a, b, c])).toContain("spacing");
+});
+
+test("type ladder, prose line height and size count are measured", () => {
+	expect(rules([row({ style: { ...row().style, fontSize: "15px" } })])).toContain("type-ladder");
+	const prose = "x".repeat(50);
+	expect(rules([row({ text: prose, style: { ...row().style, fontSize: "13px", lineHeight: "16px" } })])).toContain("type-line");
+	const many = [11, 12, 13, 14, 18].map((size) => row({ style: { ...row().style, fontSize: `${size}px` } }));
+	expect(rules(many)).toContain("type-count");
+});
+
+test("contrast fails below AA and passes at AA for opaque ancestors", () => {
+	expect(rules([row({ text: "hello", style: { ...row().style, color: "rgb(40, 40, 40)", backgroundColor: "rgb(0, 0, 0)" } })])).toContain("contrast");
+	expect(rules([row({ text: "hello" })])).not.toContain("contrast");
+	expect(contrast(parseColor("#ffffff")!, parseColor("#000000")!)).toBeCloseTo(21, 1);
+});
+
+test("labels are stable and torn log lines never produce elements", () => {
+	expect(label(row({ id: "send" }))).toBe("#send");
+	expect(label(row({ classes: ["primary", "small"], text: "Go" }))).toBe("div.primary.small \"Go\"");
+	expect(parseDump('{"msg":"geometry:element {oops"}\n')).toEqual([]);
+});

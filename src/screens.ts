@@ -4,6 +4,7 @@
  * feature: `seamActions` parks nothing in a built bundle.
  */
 import { BUNDLE_PATH, builtBundleMarker } from "./bundle.ts";
+import { GEOMETRY_ENV, parkGeometry } from "./geometry-seam.ts";
 import { log } from "./log.ts";
 import { push, type Action } from "./ui-state.ts";
 
@@ -177,6 +178,12 @@ export function parkDevSeams(): void {
 	parkCapture(process.env.PERCH_CAPTURE, undefined, Number(process.env.PERCH_CAPTURE_MS ?? 1500));
 	parkCaptureOnIdle(process.env.PERCH_CAPTURE_ON_IDLE);
 	parkPrompt(process.env.PERCH_PROMPT);
+	// The dump runs after the same draw the capture waits for, never before it.
+	parkGeometry(
+		process.env[GEOMETRY_ENV],
+		undefined,
+		Number(process.env.PERCH_GEOMETRY_MS ?? process.env.PERCH_CAPTURE_MS ?? 1500),
+	);
 	if (process.env.PERCH_CAPTURE) log.info("capture parked", { path: process.env.PERCH_CAPTURE });
 	if (process.env.PERCH_CAPTURE_ON_IDLE)
 		log.info("capture on idle armed", { path: process.env.PERCH_CAPTURE_ON_IDLE });

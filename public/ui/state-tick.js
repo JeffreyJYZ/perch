@@ -4,6 +4,7 @@
 // belong to this document. A refusal is one console line, never a transcript note.
 // Capture is the other exception: every ending crosses the bridge through `logging.write`, because
 // the host's app.jsonl never sees a page `console.warn`.
+import { createGeometryAction } from "./geometry-action.js";
 import { scaleOf } from "./theme.js";
 import { createIdleCapture } from "./state-tick-idle-capture.js";
 
@@ -32,6 +33,7 @@ export function mountStateTick({
 		state: ctx.state,
 		capture: (args) => void captureAction(args),
 	});
+	const geometryAction = createGeometryAction({ crust, logLine, warn });
 
 	/** Boot already drew these; seed stops the first tick from writing the same values again. */
 	function seed(settings) {
@@ -96,6 +98,7 @@ export function mountStateTick({
 		if (action.action === "window") void windowAction(action.args);
 		else if (action.action === "capture") void captureAction(action.args);
 		else if (action.action === "capture.on.idle") idleCapture.arm(action.args);
+		else if (action.action === "geometry.dump") void geometryAction();
 		else void ctx.command(action.action, action.args ?? {});
 	}
 

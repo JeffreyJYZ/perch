@@ -1,5 +1,6 @@
 /** The capture seam: exact action mapping, unknown names, and the built-bundle refusal. */
 import { expect, mock, test } from "bun:test";
+import { GEOMETRY_ACTION, parkGeometry } from "./geometry-seam.ts";
 import {
 	BUNDLE_PATH,
 	builtBundleMarker,
@@ -121,6 +122,18 @@ test("capture-on-idle parks one path-bearing action only in dev", () => {
 	parkCaptureOnIdle("/tmp/idle.png", enqueue, `${BUNDLE_PATH}crust-app`);
 	parkCaptureOnIdle(undefined, enqueue, "/Users/jyz/.bun/bin/bun");
 	parkCaptureOnIdle("", enqueue, "/Users/jyz/.bun/bin/bun");
+	expect(enqueue.mock.calls).toEqual([]);
+});
+
+test("geometry dump arms once in dev and refuses in a bundle or without the literal flag", () => {
+	const enqueue = mock((_action: string, _args?: Record<string, unknown>) => {});
+	const timers = { setTimeout: (fn: () => void) => { fn(); return 0 as unknown as ReturnType<typeof setTimeout>; } };
+	parkGeometry("1", enqueue, 0, timers, "/Users/jyz/.bun/bin/bun");
+	expect(enqueue.mock.calls).toEqual([[GEOMETRY_ACTION]]);
+	enqueue.mockClear();
+	parkGeometry("1", enqueue, 0, timers, `${BUNDLE_PATH}crust-app`);
+	parkGeometry("true", enqueue, 0, timers, "/Users/jyz/.bun/bin/bun");
+	parkGeometry(undefined, enqueue, 0, timers, "/Users/jyz/.bun/bin/bun");
 	expect(enqueue.mock.calls).toEqual([]);
 });
 
