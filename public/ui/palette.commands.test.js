@@ -1,6 +1,6 @@
 /** The Commands section reuses palette actions; protocol names without one are reference rows. */
 import { expect, test } from "bun:test";
-import { make } from "./test-dom.js";
+import { make, find, textOf } from "./test-dom.js";
 import { mount as mountPalette } from "./palette.js";
 
 async function harness({ backend = {} } = {}) {
@@ -41,10 +41,12 @@ async function harness({ backend = {} } = {}) {
 			issued.push([name, payload]);
 		},
 	};
-	const palette = mountPalette(node("div"), ctx);
+	const host = node("div");
+	const palette = mountPalette(host, ctx);
 	palette.open();
 	return {
 		palette,
+		host,
 		calls,
 		issued,
 		type(query) {
@@ -94,15 +96,13 @@ test("a one-character query sends no commands.search", async () => {
 	}
 });
 
-test("a no-match query draws the one empty line", async () => {
+test("a no-match query draws the shared empty copy with the query", async () => {
 	const h = await harness({ backend: { "commands.search": () => ({ ok: true, commands: [] }) } });
 	try {
 		h.type("zz");
 		await Bun.sleep(5);
-		expect(h.palette.rows()).toHaveLength(1);
-		const empty = h.row("No commands found");
-		expect(empty).toBeDefined();
-		expect(empty.getAttribute("aria-disabled")).toBe("true");
+		expect(h.palette.rows()).toHaveLength(0);
+		expect(textOf(find(h.host, "pick-none-copy"))).toBe('No commands match "zz"');
 	} finally {
 		h.restore();
 	}

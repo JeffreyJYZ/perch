@@ -1,9 +1,5 @@
-/* Model rows are provider/model ids: mono, with the stored model marked in place.
-   The overlay itself is styled by palette.css, not repeated here. */
-.pick-model {
-	font-family: var(--mono);
-	font-size: calc(12px * var(--scale));
-}
+/* Model rows are provider/model ids in the mono ramp; the row box, the group heads
+   and the empty copy come from overlay-palette.css. */
 
 /* A status word, not a filled badge. */
 .pick-current-label {
@@ -52,15 +48,6 @@
 .pick-variant-btn[aria-pressed="true"] {
 	border-color: var(--accent);
 	color: var(--accent-text);
-}
-
-.pick-section-label {
-	padding: 8px 12px 4px;
-	border-bottom: 1px solid var(--line);
-	color: var(--text-faint);
-	font: calc(10px * var(--scale))/1.4 var(--mono);
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
 }
 
 .pick-star {

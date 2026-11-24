@@ -1,5 +1,8 @@
-/* Command palette and model picker share these overlay classes: a bordered panel
-   on the base canvas, never a second background or a shadow. */
+/* Structure shared by the palette and the model picker: a host that centres the panel
+   near the top, a panel column, the filter, and a scrolling list. The skin — surface,
+   rows, keybindings, group heads, empty copy — is overlay-palette.css, mounted by the
+   palette module. */
+
 .pick-host {
 	position: fixed;
 	inset: 0;
@@ -18,71 +21,8 @@
 .pick-input {
 	display: block;
 	width: 100%;
-	padding: 10px 12px;
-	background: var(--bg-deep);
 	border: 0;
-	border-bottom: 1px solid var(--line);
 	border-radius: 0;
-	font-size: calc(13px * var(--scale));
 }
 
-.pick-input::placeholder { color: var(--text-faint); }
-.pick-input:focus { border-bottom-color: var(--line-strong); }
-
-.pick-list {
-	max-height: min(420px, 60vh);
-	overflow-y: auto;
-	padding: 6px 0;
-}
-
-.pick-section {
-	margin: 0;
-	padding: 8px 12px 4px;
-	border-bottom: 1px solid var(--line);
-	font-size: calc(10px * var(--scale));
-	line-height: 1.4;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-	color: var(--text-faint);
-}
-
-.pick-row {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	min-height: 28px;
-	padding: 3px 12px;
-	border-radius: var(--radius, 4px);
-	cursor: pointer;
-	font-size: calc(13px * var(--scale));
-}
-
-.pick-row:hover { background: var(--bg-hover); }
-.pick-row[aria-selected="true"] { background: var(--bg-active); }
-
-.pick-meta {
-	margin-left: auto;
-	color: var(--text-faint);
-	font: calc(11px * var(--scale))/1.5 var(--mono);
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-
-.pick-running {
-	color: var(--text-faint);
-	font: calc(10px * var(--scale))/1.5 var(--mono);
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-}
-
-.pick-note {
-	margin: 0;
-	padding: 10px 12px;
-	font-size: calc(12px * var(--scale));
-	line-height: 1.5;
-	color: var(--text-muted);
-}
-
-.pick-note:empty { display: none; }
-.pick-error { color: var(--danger); }
+.pick-list { overflow-y: auto; }

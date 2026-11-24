@@ -14,7 +14,7 @@ function idOf(action) {
 /** Copy only the fields the palette's run() knows how to execute. */
 function executable(action) {
 	const out = {};
-	for (const key of ["action", "effect", "insert", "command", "payload"]) {
+	for (const key of ["action", "effect", "insert", "command", "payload", "description", "chord"]) {
 		if (key in action) out[key] = action[key];
 	}
 	return out;
@@ -28,12 +28,10 @@ export function actionFor(actions, name) {
 /**
  * Turn backend hits into palette rows. A hit with a palette action carries that
  * action's behaviour; a hit without one is a reference row (no click). A query
- * with no hits draws exactly one empty line.
+ * with no hits adds nothing: the palette draws its own empty copy.
  */
 export function commandEntries(hits, actions) {
-	if (!Array.isArray(hits) || hits.length === 0) {
-		return [{ section: "Commands", label: "No commands found", reference: true, raw: true }];
-	}
+	if (!Array.isArray(hits) || hits.length === 0) return [];
 	return hits.map((hit) => {
 		const base = { section: "Commands", label: hit.name, name: hit.name };
 		const action = actionFor(actions, hit.name);

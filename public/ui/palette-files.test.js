@@ -1,6 +1,6 @@
 /** The Files section: one debounced search, stale answers dropped, one open path. */
 import { expect, test } from "bun:test";
-import { make, textOf } from "./test-dom.js";
+import { make, find, textOf } from "./test-dom.js";
 import { mount as mountState } from "./state.js";
 import { mount as mountPalette } from "./palette.js";
 
@@ -64,7 +64,7 @@ async function harness({ backend = {}, sessions = [] } = {}) {
 
 const fileRows = (h) => h.palette.rows().filter((row) => row.getAttribute("aria-label")?.startsWith("src/"));
 const marksIn = (row) =>
-	(row.children[0]?.children ?? []).filter((node) => node.tagName === "mark").map(textOf);
+	(find(row, "pick-label")?.children ?? []).filter((node) => node.tagName === "mark").map(textOf);
 
 test("two paths answer one search and a chosen path opens through file.open once", async () => {
 	const h = await harness({

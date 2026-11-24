@@ -102,6 +102,6 @@ test("the ⋯ control and the tab's right-click both background", async () => {
 });
 
 test("the palette exposes a Move to background row", async () => {
-  const source = await Bun.file(new URL("./palette.js", import.meta.url)).text();
+  const source = await Bun.file(new URL("./palette-actions.js", import.meta.url)).text();
   expect(source).toContain('command: "tab.background"');
 });

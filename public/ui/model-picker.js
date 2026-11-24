@@ -2,8 +2,10 @@
 // on open; nothing is hardcoded here. Favorites and recents are short lists saved
 // through settings.save; they render above the full list, which is never hidden.
 
-import { currentLabels, mountVariant } from "./model-variant.js";
+import { groupHead, modelRow, noMatch } from "./model-picker-rows.js";
 import { statusRow, PENDING_LINE, EMPTY_LINE } from "./model-picker-status.js";
+import { currentLabels, mountVariant } from "./model-variant.js";
+import { ensurePaletteStyles } from "./palette-sheet.js";
 export { PENDING_LINE, EMPTY_LINE };
 
 export const FAVORITE_LABEL = "Favorites";
@@ -18,6 +20,8 @@ function el(tag, cls, text) {
 }
 
 export function mount(host, ctx) {
+	// One overlay sheet for the palette and this picker; the link is idempotent.
+	ensurePaletteStyles(globalThis.document);
 	const dialog = el("div", "pick-dialog");
 	dialog.setAttribute("role", "dialog");
 	dialog.setAttribute("aria-modal", "true");
@@ -48,34 +52,28 @@ export function mount(host, ctx) {
 	function mark() {
 		rowEls.forEach((row, index) => {
 			const on = index === selected;
-			row.className = on ? "pick-row pick-model pick-active" : "pick-row pick-model";
+			// Same left-edge bar the palette uses, so both overlays state the same thing.
+			row.className = on
+				? "pick-row pick-model pick-active pick-accent-bar"
+				: "pick-row pick-model";
 			row.setAttribute("aria-selected", String(on));
 		});
 		input.setAttribute("aria-activedescendant", rowEls[selected]?.id ?? "");
 	}
-	function row(entry, nodes) {
-		const on = favorites.includes(entry.id);
-		// Glyph plus aria-pressed: favorite state is never carried by colour alone.
-		const star = el("button", "pick-star", on ? "★" : "☆");
-		star.type = "button";
-		star.setAttribute("aria-pressed", String(on));
-		star.setAttribute("aria-label", `${on ? "Unstar" : "Star"} ${entry.id}`);
-		star.addEventListener("click", (event) => {
-			event.stopPropagation?.();
-			toggleFavorite(entry.id);
+	function push(entry, nodes) {
+		if (!entry) return;
+		const node = modelRow(entry, {
+			starred: favorites.includes(entry.id),
+			labels: entry.current ? currentLabels(variant.variant()) : [],
+			onStar: () => toggleFavorite(entry.id),
+			onPick: () => {
+				selected = rowEls.indexOf(node);
+				mark();
+				save();
+			},
+			onEscape,
 		});
-		const node = el("div", "pick-row pick-model");
 		node.id = `model-row-${rowEls.length}`;
-		node.setAttribute("role", "option");
-		node.setAttribute("aria-selected", "false");
-		node.append(star, el("span", "", entry.id));
-		if (entry.current) node.append(...currentLabels(variant.variant()));
-		node.addEventListener("click", () => {
-			selected = rowEls.indexOf(node);
-			mark();
-			save();
-		});
-		node.addEventListener("keydown", onEscape);
 		rowEls.push(node);
 		entryOf.push(entry);
 		nodes.push(node);
@@ -83,11 +81,8 @@ export function mount(host, ctx) {
 	function section(label, wanted, nodes) {
 		const here = wanted.filter((id) => shown.some((entry) => entry.id === id));
 		if (!here.length) return;
-		nodes.push(el("div", "pick-section-label", label));
-		for (const id of here) {
-			const entry = entries.find((candidate) => candidate.id === id);
-			if (entry) row(entry, nodes);
-		}
+		nodes.push(groupHead(label));
+		for (const id of here) push(entries.find((candidate) => candidate.id === id), nodes);
 	}
 	function draw() {
 		// Status rows live in the list but never in rowEls: they are not options.
@@ -99,15 +94,20 @@ export function mount(host, ctx) {
 		else if (phase === "empty") nodes.push(statusRow("pick-empty", EMPTY_LINE));
 		else if (phase === "error") nodes.push(statusRow("pick-error", failure, () => void load()));
 		else {
-			const query = input.value.toLowerCase();
+			const query = input.value;
+			const needle = query.toLowerCase();
 			// With an empty query the picker lists only enabled models. Typing an id
 			// deliberately widens the search, so a disabled id is never unreachable.
 			shown = entries.filter(
-				(entry) => entry.id.toLowerCase().includes(query) && (query !== "" || enabled === null || enabled.includes(entry.id)),
+				(entry) => entry.id.toLowerCase().includes(needle) && (needle !== "" || enabled === null || enabled.includes(entry.id)),
 			);
 			section(FAVORITE_LABEL, favorites, nodes);
 			section(RECENT_LABEL, recents.filter((id) => !favorites.includes(id)), nodes);
-			for (const entry of shown) row(entry, nodes);
+			for (const entry of shown) push(entry, nodes);
+			// An unmatched filter says so; with no filter there is nothing enabled to show.
+			if (!shown.length) {
+				nodes.push(query.trim() ? noMatch(query) : statusRow("pick-empty", EMPTY_LINE));
+			}
 		}
 		list.replaceChildren(...nodes);
 		mark();

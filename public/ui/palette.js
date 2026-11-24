@@ -4,38 +4,16 @@
 
 import { insertReference } from "./composer-reference.js";
 import { mount as mountFileQuickOpen } from "./file-quick-open.js";
-import { nextProject } from "./cycle.js";
 import { mount as mountMcpDialog } from "./mcp-dialog.js";
+import { ACTIONS, chordFor } from "./palette-actions.js";
 import { createCommandSearch } from "./palette-commands.js";
 import { runEffect } from "./palette-effect.js";
-import { createFileSearch, drawRows, fileEntries } from "./palette-files.js";
+import { createFileSearch, fileEntries } from "./palette-files.js";
+import { drawRows } from "./palette-rows.js";
+import { ensurePaletteStyles } from "./palette-sheet.js";
 import { mount as mountSessionSearch } from "./session-search.js";
 
-export const ACTIONS = Object.freeze([
-	{ label: "New session", command: "session.new" },
-	{ label: "Next project", action: nextProject },
-	{ label: "Move to background", command: "tab.background" },
-	{ label: "Settings", command: "settings.open" },
-	{ label: "Search", command: "search.open" },
-	{ label: "Search all sessions", action: (ctx) => ctx.sessionSearch?.open?.() },
-	// Same native dialog the Files rail uses; palette mounts it and publishes on ctx.
-	{ label: "Go to file…", action: (ctx) => ctx.fileQuickOpen?.open?.() },
-	// The same toggle the chord calls; app.js publishes it on ctx at mount time.
-	{ label: "Terminal", action: (ctx) => ctx.terminal?.toggle?.() },
-	// The View → Review pane row and this row park the same page action on the commander.
-	{ label: "Review pane", command: "review.toggle" },
-	{ label: "Compact", command: "command.run", payload: { text: "/compact" } },
-	{ label: "Undo", command: "command.run", payload: { text: "/undo" } },
-	{ label: "Diff", command: "command.run", payload: { text: "/diff" } },
-	{ label: "Toggle theme", command: "theme.toggle" },
-	{ label: "Reference session", insert: "reference" },
-	{ label: "Model", command: "model.pick" },
-	// Same command the mod+. chord calls; one settings view feeds the composer control.
-	{ label: "Cycle agent (Build / Plan)", command: "mode.cycle" },
-	{ label: "MCP servers", command: "mcp.open" },
-	{ label: "About", command: "settings.open", payload: { section: "about" } },
-	{ label: "Reload configuration", effect: "config.reload" },
-]);
+export { ACTIONS };
 
 function entriesOf(ctx) {
 	const actions = ACTIONS.map((action) => ({ section: "Actions", ...action }));
@@ -44,6 +22,7 @@ function entriesOf(ctx) {
 	const sessions = (ctx.state.get("sessions") ?? []).map((session) => ({
 		section: "Sessions",
 		label: `${session.title} · ${session.worktree}`,
+		description: "Open this session",
 		command: "session.open",
 		payload: { id: session.id },
 		running: running && session.id === active,
@@ -52,6 +31,8 @@ function entriesOf(ctx) {
 }
 
 export function mount(host, ctx) {
+	// The sheet mounts from here, not index.html: one id'd link for the whole overlay.
+	ensurePaletteStyles(globalThis.document);
 	// Native top-layer dialog: publish it on ctx so the commander's mcp.open case
 	// needs no app.js wiring. The palette stays open and is its focus return.
 	const mcpHost = globalThis.document?.body ?? host.parentNode ?? host;
@@ -96,7 +77,8 @@ export function mount(host, ctx) {
 	function mark() {
 		rowEls.forEach((row, index) => {
 			const on = index === selected;
-			row.className = on ? "pick-row pick-active" : "pick-row";
+			// The bar is the same left-edge cue the rail puts on the active row.
+			row.className = on ? "pick-row pick-active pick-accent-bar" : "pick-row";
 			row.setAttribute("aria-selected", String(on));
 			if (shown[index]?.reference) {
 				row.classList.add("pick-reference");
@@ -108,7 +90,12 @@ export function mount(host, ctx) {
 
 	function draw() {
 		const query = input.value;
-		const all = entries.concat(commandSearch.entries(), fileEntries(search.paths()));
+		const all = entries
+			.concat(commandSearch.entries(), fileEntries(search.paths()))
+			.map((entry) => {
+				const key = entry.key ?? chordFor(ctx, entry.chord);
+				return key ? { ...entry, key } : entry;
+			});
 		shown = all.filter(
 			(entry) => entry.raw || entry.label.toLowerCase().includes(query.toLowerCase()),
 		);

@@ -27,7 +27,7 @@ test("View → Review pane parks review.toggle on the ui-state channel", () => {
 
 test("the palette carries the same toggle by name", () => {
 	const row = PALETTE_ACTIONS.find((action) => action.label === "Review pane");
-	expect(row).toEqual({ label: "Review pane", command: "review.toggle" });
+	expect(row).toMatchObject({ label: "Review pane", command: "review.toggle" });
 });
 
 test("menu-nav toggles one self-mounted pane for both entry points", async () => {

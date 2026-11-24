@@ -93,44 +93,8 @@ export function fileEntries(paths) {
 	return paths.map((path) => ({
 		section: "Files",
 		label: path,
+		description: "Open in the Files rail",
 		command: "file.open",
 		payload: { path },
 	}));
-}
-
-/** Row rendering for all sections; aria-label keeps the full text for screen readers. */
-export function drawRows(list, entries, query, onChoose) {
-	const rowEls = [];
-	const nodes = [];
-	let section = "";
-	entries.forEach((entry, index) => {
-		if (entry.section !== section) {
-			section = entry.section;
-			const head = document.createElement("div");
-			head.className = "pick-section eyebrow";
-			head.textContent = section;
-			nodes.push(head);
-		}
-		const row = document.createElement("div");
-		row.className = "pick-row";
-		row.id = `palette-row-${index}`;
-		row.setAttribute("role", "option");
-		row.setAttribute("aria-selected", "false");
-		row.setAttribute("aria-label", entry.label);
-		const label = document.createElement("span");
-		label.setAttribute("aria-hidden", "true");
-		highlight(label, entry.label, query);
-		row.append(label);
-		if (entry.running) {
-			const running = document.createElement("span");
-			running.className = "pick-running";
-			running.textContent = "RUNNING";
-			row.append(running);
-		}
-		row.addEventListener("click", () => onChoose(index));
-		rowEls.push(row);
-		nodes.push(row);
-	});
-	list.replaceChildren(...nodes);
-	return rowEls;
 }
