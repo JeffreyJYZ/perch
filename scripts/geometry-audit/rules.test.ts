@@ -1,7 +1,7 @@
 /** Pure rule checks against synthetic dumps; no app, no log, no focus. */
 import { expect, test } from "bun:test";
 import { parseColor, contrast } from "./color.ts";
-import { a11yHidden, label, parseDump, partitionRows, type ElementRecord, type Violation } from "./dump.ts";
+import { a11yHidden, hiddenSubtree, label, notATarget, parseDump, partitionRows, type ElementRecord, type Violation } from "./dump.ts";
 import { layoutRules, sides } from "./layout.ts";
 import { typeContrastRules } from "./type-contrast.ts";
 
@@ -14,6 +14,10 @@ function row(overrides: Partial<ElementRecord> = {}): ElementRecord {
 		classes: [],
 		role: "",
 		align: "",
+		hidden: false,
+		ariaHidden: "",
+		tabindex: "",
+		disabled: false,
 		text: "",
 		rect: { x: 0, y: 0, w: 40, h: 20, right: 40, bottom: 20 },
 		scroll: { w: 40, h: 20, cw: 40, ch: 20 },
@@ -118,6 +122,17 @@ test("the a11y hiding idiom is partitioned out of every rule", () => {
 	expect(ignored).toBe(3);
 	expect(kept.map((item) => item.i)).toEqual([3]);
 	expect(rules([sr, tiny, clipped])).toEqual([]);
+});
+
+test("hidden subtrees and non-targets are identified from dumped attributes", () => {
+	const parent = row({ i: 0, hidden: true });
+	const child = row({ i: 1, parent: 0 });
+	expect(hiddenSubtree([parent, child], 1)).toBe(true);
+	expect(hiddenSubtree([parent, child], 0)).toBe(true);
+	expect(hiddenSubtree([row({ i: 0 }), row({ i: 1, parent: 0 })], 1)).toBe(false);
+	expect(notATarget(row({ disabled: true }))).toBe(true);
+	expect(notATarget(row({ tabindex: "-1" }))).toBe(true);
+	expect(notATarget(row())).toBe(false);
 });
 
 test("terminal log write rows parse, the truncated page echo does not", () => {

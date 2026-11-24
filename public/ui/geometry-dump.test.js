@@ -12,6 +12,8 @@ function element(tag, options = {}) {
 		childNodes: options.text ? [{ nodeType: 3, nodeValue: options.text }] : [],
 		parentElement: options.parent ?? null,
 		getAttribute: (name) => options.attrs?.[name] ?? null,
+		hasAttribute: (name) => Object.hasOwn(options.attrs ?? {}, name),
+		disabled: options.disabled === true,
 		getBoundingClientRect: () =>
 			options.rect ?? { x: 0, y: 0, width: 100, height: 20, right: 100, bottom: 20 },
 		scrollWidth: options.scrollWidth ?? 100,
@@ -51,7 +53,7 @@ function fixture() {
 		className: "primary small",
 		text: "  Send  now ",
 		parent,
-		attrs: { role: "button", "data-align": "baseline" },
+		attrs: { role: "button", "data-align": "baseline", "aria-hidden": "true", tabindex: "-1", disabled: "" },
 		rect: { x: 4, y: 4, width: 28, height: 28, right: 32, bottom: 32 },
 	});
 	const hidden = element("p", {
@@ -87,6 +89,9 @@ test("collector keeps visible elements, links parent indices, and owns only its 
 	expect(rows[1].classes).toEqual(["primary", "small"]);
 	expect(rows[1].role).toBe("button");
 	expect(rows[1].align).toBe("baseline");
+	expect(rows[1].ariaHidden).toBe("true");
+	expect(rows[1].tabindex).toBe("-1");
+	expect(rows[1].disabled).toBe(true);
 	expect(rows[1].rect.w).toBe(28);
 	expect(rows[1].style.fontSize).toBe("13px");
 });

@@ -13,6 +13,10 @@ export type ElementRecord = {
 	classes: string[];
 	role: string;
 	align: string;
+	hidden: boolean;
+	ariaHidden: string;
+	tabindex: string;
+	disabled: boolean;
 	text: string;
 	rect: Rect;
 	scroll: Scroll;
@@ -34,6 +38,25 @@ export function a11yHidden(row: ElementRecord): boolean {
 		masked(row.style.clipPath) ||
 		row.classes.some((name) => name === "sr-only" || name === "visually-hidden")
 	);
+}
+
+/** A hidden attribute or aria-hidden on the element or any ancestor hides its whole subtree. */
+export function hiddenSubtree(rows: ElementRecord[], index: number): boolean {
+	let cursor = index;
+	const seen = new Set<number>();
+	while (cursor >= 0 && !seen.has(cursor)) {
+		seen.add(cursor);
+		const row = rows[cursor];
+		if (!row) return false;
+		if (row.hidden || row.ariaHidden.trim().toLowerCase() === "true") return true;
+		cursor = row.parent;
+	}
+	return false;
+}
+
+/** Focusable on purpose: `tabindex="-1"` and platform-disabled controls are not targets. */
+export function notATarget(row: ElementRecord): boolean {
+	return row.disabled || row.tabindex.trim() === "-1";
 }
 
 export function partitionRows(rows: ElementRecord[]): { kept: ElementRecord[]; ignored: number } {
