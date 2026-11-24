@@ -6,6 +6,7 @@ export type SurfaceRun = {
 	theme: string;
 	count: number;
 	dumpCount?: number;
+	ignoredA11y?: number;
 	violations: Violation[];
 	evidence: string;
 };
@@ -29,19 +30,21 @@ function row(violation: Violation): string {
 
 export function renderReport(runs: SurfaceRun[], commit: string): string {
 	const total = runs.reduce((sum, run) => sum + run.violations.length, 0);
+	const ignored = runs.reduce((sum, run) => sum + (run.ignoredA11y ?? 0), 0);
 	const lines = [
 		"# Geometry baseline",
 		"",
-		`Commit \`${commit}\` · \`PERCH_GEOMETRY=1\` seam · \`scripts/geometry-audit.ts\` · ${runs.length} surfaces · **${total} violations**. Lower is better.`,
+		`Commit \`${commit}\` · \`PERCH_GEOMETRY=1\` seam · \`scripts/geometry-audit.ts\` · ${runs.length} surfaces · **${total} violations** · ignored:a11y-hidden **${ignored}**. Lower is better.`,
 		"",
 		"Method: offscreen boot via `crust.probe.config.ts` (`activation: \"none\"`, `window.capture`, unchanged focus, process baseline gate scoped to this run's paths); page walks its own DOM and logs one JSON line per element, then `geometry dump <n>`.",
+		"Exclusion `ignored:a11y-hidden`: a <=1px box in both axes, a `clip`/`clip-path` mask, or `sr-only`/`visually-hidden` is the standard a11y hiding idiom. It renders no visual geometry, so its offscreen box and -1px margin cannot break grid, spacing, hit-target, overflow, clipping, contrast or type rules. Counted separately, never as a violation or a measured element.",
 		"Proxies: grid-edge against a 4px viewport column; prose is an element owning 40+ characters; contrast composites text colour over nearest opaque ancestor. Counts are complete; tables show up to two examples per surface.",
 		"",
 	];
 	for (const run of runs) {
 		lines.push(`## ${run.surface} (${run.theme})`, "");
 		const detail = run.violations.length ? ` · ${breakdown(run.violations)}` : "";
-		lines.push(`Elements ${run.count}${run.dumpCount === undefined ? " / no count line" : ` / reported ${run.dumpCount}`} · violations **${run.violations.length}**${detail}. ${run.evidence}`, "");
+		lines.push(`Elements ${run.count}${run.dumpCount === undefined ? " / no count line" : ` / reported ${run.dumpCount}`} · ignored:a11y-hidden ${run.ignoredA11y ?? 0} · violations **${run.violations.length}**${detail}. ${run.evidence}`, "");
 		if (!run.violations.length) {
 			lines.push("No violations.", "");
 			continue;

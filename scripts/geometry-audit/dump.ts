@@ -19,6 +19,28 @@ export type ElementRecord = {
 	style: Record<string, string>;
 };
 
+/**
+ * The standard a11y hiding idiom: a <=1px box in both axes, a `clip`/`clip-path`
+ * mask, or an `sr-only`/`visually-hidden` class. Such an element has no visual
+ * geometry to measure — its offscreen box and -1px margin are deliberate — so it
+ * is classified once here and withheld from every rule.
+ */
+export function a11yHidden(row: ElementRecord): boolean {
+	const masked = (value: string | undefined): boolean =>
+		typeof value === "string" && !["auto", "none"].includes(value.trim().toLowerCase());
+	return (
+		(row.rect.w <= 1 && row.rect.h <= 1) ||
+		masked(row.style.clip) ||
+		masked(row.style.clipPath) ||
+		row.classes.some((name) => name === "sr-only" || name === "visually-hidden")
+	);
+}
+
+export function partitionRows(rows: ElementRecord[]): { kept: ElementRecord[]; ignored: number } {
+	const kept = rows.filter((row) => !a11yHidden(row));
+	return { kept, ignored: rows.length - kept.length };
+}
+
 export type Violation = {
 	surface: string;
 	theme: string;

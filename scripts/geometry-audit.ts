@@ -12,7 +12,7 @@ import { bootSurface, LAUNCHER, waitForLog } from "./capture-surfaces/boot.ts";
 import { RuntimeGuard, systemProcesses } from "./capture-surfaces/processes.ts";
 import { NATIVE_PANEL, SURFACES } from "./capture-surfaces/surfaces.ts";
 import { run } from "./capture-surfaces/util.ts";
-import { dumpCount, parseDump, type Violation } from "./geometry-audit/dump.ts";
+import { dumpCount, parseDump, partitionRows, type Violation } from "./geometry-audit/dump.ts";
 import { layoutRules } from "./geometry-audit/layout.ts";
 import { installPump } from "./geometry-audit/pump.ts";
 import { renderReport, type SurfaceRun } from "./geometry-audit/report.ts";
@@ -100,6 +100,7 @@ async function main(): Promise<number> {
 			const text = await Bun.file(log).text();
 			const rows = parseDump(text);
 			const reported = dumpCount(text);
+			const { kept, ignored } = partitionRows(rows);
 			const violations: Violation[] = [];
 			if (!dumped || reported === undefined)
 				violations.push(finding(surface.name, surface.theme, "harness", "no geometry dump line", "geometry dump <n> elements"));
@@ -107,13 +108,14 @@ async function main(): Promise<number> {
 				violations.push(finding(surface.name, surface.theme, "dump-integrity", `${rows.length} parsed vs ${reported} reported`, "equal counts"));
 			if (!boot.frame) violations.push(finding(surface.name, surface.theme, "harness", "no capture frame", "window.capture png"));
 			if (alive.length) violations.push(finding(surface.name, surface.theme, "harness", `leftover pids ${alive.join(", ")}`, "no process left"));
-			violations.push(...layoutRules(surface.name, surface.theme, rows));
-			violations.push(...typeContrastRules(surface.name, surface.theme, rows));
+			violations.push(...layoutRules(surface.name, surface.theme, kept));
+			violations.push(...typeContrastRules(surface.name, surface.theme, kept));
 			runs.push({
 				surface: surface.name,
 				theme: surface.theme,
-				count: rows.length,
+				count: kept.length,
 				dumpCount: reported,
+				ignoredA11y: ignored,
 				violations,
 				evidence: `capture ${boot.frame ? "ok" : "missing"}, parsed ${rows.length}/${reported ?? "—"}`,
 			});

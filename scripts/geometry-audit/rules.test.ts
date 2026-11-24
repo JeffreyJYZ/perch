@@ -1,7 +1,7 @@
 /** Pure rule checks against synthetic dumps; no app, no log, no focus. */
 import { expect, test } from "bun:test";
 import { parseColor, contrast } from "./color.ts";
-import { label, parseDump, type ElementRecord, type Violation } from "./dump.ts";
+import { a11yHidden, label, parseDump, partitionRows, type ElementRecord, type Violation } from "./dump.ts";
 import { layoutRules, sides } from "./layout.ts";
 import { typeContrastRules } from "./type-contrast.ts";
 
@@ -39,10 +39,13 @@ function row(overrides: Partial<ElementRecord> = {}): ElementRecord {
 	};
 }
 
-const rules = (rows: ElementRecord[]): string[] => [
-	...layoutRules("home", "dark", rows),
-	...typeContrastRules("home", "dark", rows),
-].map((v: Violation) => v.rule);
+const rules = (rows: ElementRecord[]): string[] => {
+	const { kept } = partitionRows(rows);
+	return [
+		...layoutRules("home", "dark", kept),
+		...typeContrastRules("home", "dark", kept),
+	].map((v: Violation) => v.rule);
+};
 
 test("shorthand expansion covers one, two, three and four values", () => {
 	expect(sides("4px")).toEqual([4, 4, 4, 4]);
@@ -102,6 +105,19 @@ test("labels are stable and torn log lines never produce elements", () => {
 	expect(label(row({ id: "send" }))).toBe("#send");
 	expect(label(row({ classes: ["primary", "small"], text: "Go" }))).toBe("div.primary.small \"Go\"");
 	expect(parseDump('{"msg":"geometry:element {oops"}\n')).toEqual([]);
+});
+
+test("the a11y hiding idiom is partitioned out of every rule", () => {
+	const sr = row({ text: "hidden", classes: ["sr-only"], style: { ...row().style, margin: "-1px" } });
+	const tiny = row({ i: 1, rect: { x: 0, y: 0, w: 1, h: 1, right: 1, bottom: 1 } });
+	const clipped = row({ i: 2, style: { ...row().style, clipPath: "inset(50%)" } });
+	const visible = row({ i: 3, text: "visible" });
+	expect([sr, tiny, clipped].every(a11yHidden)).toBe(true);
+	expect(a11yHidden(visible)).toBe(false);
+	const { kept, ignored } = partitionRows([sr, tiny, clipped, visible]);
+	expect(ignored).toBe(3);
+	expect(kept.map((item) => item.i)).toEqual([3]);
+	expect(rules([sr, tiny, clipped])).toEqual([]);
 });
 
 test("terminal log write rows parse, the truncated page echo does not", () => {

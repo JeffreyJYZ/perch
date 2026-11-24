@@ -14,6 +14,8 @@ const STYLE_KEYS = [
 	"overflowX",
 	"overflowY",
 	"textOverflow",
+	"clip",
+	"clipPath",
 	"position",
 	"fontWeight",
 	"display",
