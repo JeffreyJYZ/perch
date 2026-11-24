@@ -5,7 +5,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { all, find, has, make, textOf } from "./test-dom.js";
-import { DEFAULT_CHORDS } from "./keymap-catalog.js";
 import { mount as mountPalette } from "./palette.js";
 import { drawRows, EMPTY_HINT } from "./palette-rows.js";
 import { PALETTE_LINK, ensurePaletteStyles } from "./palette-sheet.js";
@@ -62,16 +61,19 @@ test("a row states its label, its sentence, and the chord in force", () => {
 		const row = h.palette.rows()[0];
 		expect(textOf(find(row, "pick-label"))).toBe("New session");
 		expect(textOf(find(row, "pick-desc"))).toBe("Start a session in this folder");
-		expect(textOf(find(row, "pick-key"))).toBe(DEFAULT_CHORDS.newSession);
+		expect(textOf(find(row, "pick-key"))).toBe("⌘T");
+		expect(textOf(find(row, "pick-key"))).not.toContain("+");
+		const settings = h.palette.rows().find((node) => node.getAttribute("aria-label") === "Settings");
+		expect(textOf(find(settings, "pick-key"))).toBe("⌘,");
 	} finally {
 		h.restore();
 	}
 });
 
-test("a saved rebind is the chord the row shows on the next open", () => {
+test("a saved rebind keeps its letters and takes the keycap presentation", () => {
 	const h = harness({ settings: { keybinds: { chords: { newSession: "mod+y" } } } });
 	try {
-		expect(textOf(find(h.palette.rows()[0], "pick-key"))).toBe("mod+y");
+		expect(textOf(find(h.palette.rows()[0], "pick-key"))).toBe("⌘Y");
 	} finally {
 		h.restore();
 	}

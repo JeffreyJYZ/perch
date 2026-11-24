@@ -3,6 +3,7 @@
 // resolved keybind table actually holds — never a guessed symbol or a stale default.
 
 import { CATEGORIES, DEFAULT_CHORDS, chordText } from "./keymap-catalog.js";
+import { formatChord } from "./keymap-glyphs.js";
 
 const STYLE_ID = "shortcuts-dialog-styles";
 export const DIALOG_ID = "shortcuts-dialog";
@@ -104,14 +105,16 @@ export function mountShortcuts(ctx) {
 			const rows = [];
 			for (const action of category.actions) {
 				// A saved unbound entry is an empty string: the sheet says "unbound".
-				const chord = chordText(chords[action] ?? DEFAULT_CHORDS[action]) || "unbound";
+				const bound = chordText(chords[action] ?? DEFAULT_CHORDS[action]);
+				const chord = formatChord(bound) || "unbound";
 				const text = humanLabel(action);
-				if (query && !`${action} ${text} ${chord}`.toLowerCase().includes(query)) continue;
+				// Both spellings stay searchable: the stored grammar and the keycaps.
+				if (query && !`${action} ${text} ${bound} ${chord}`.toLowerCase().includes(query)) continue;
 				const row = part(doc, "div", "shortcuts-row");
 				const label = part(doc, "span", "shortcuts-action");
 				label.textContent = text;
 				const value = part(doc, "span", "shortcuts-chord");
-				value.textContent = chord; // exactly as bound, no modifier guessing
+				value.textContent = chord; // the binding in keycaps, from the one formatter
 				row.append(label, value);
 				rows.push(row);
 			}

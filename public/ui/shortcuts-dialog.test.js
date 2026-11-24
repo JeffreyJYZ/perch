@@ -2,7 +2,7 @@
 // Esc and focus return to the native dialog. No key handler is installed here.
 import { expect, test } from "bun:test";
 import { all, find, make, textOf } from "./test-dom.js";
-import { BINDABLE, DEFAULT_CHORDS } from "./keymap-catalog.js";
+import { BINDABLE } from "./keymap-catalog.js";
 import { DIALOG_ID, humanLabel, mountShortcuts } from "./shortcuts-dialog.js";
 
 function rig({ chords } = {}) {
@@ -61,8 +61,10 @@ test("every bindable action appears with the chord from the catalog", () => {
 		expect(r.sheet.dialog.id).toBe(DIALOG_ID);
 		expect(r.labels().sort()).toEqual(BINDABLE.map(humanLabel).sort());
 		expect(r.labels()).not.toContain("focusInput");
-		expect(chordFor(r, "search")).toBe(DEFAULT_CHORDS.search);
-		expect(chordFor(r, "shortcuts")).toBe("shift+?");
+		expect(chordFor(r, "search")).toBe("⌘F");
+		expect(chordFor(r, "toggleReview")).toBe("⌘⇧R");
+		expect(chordFor(r, "shortcuts")).toBe("⇧?");
+		expect(textOf(r.sheet.body)).not.toContain("mod+");
 		expect(all(r.sheet.body, "shortcuts-group").map((g) => find(g, "shortcuts-group-title").textContent)).toEqual([
 			"General", "Sessions", "Tabs", "Navigation", "Panes", "View",
 		]);
@@ -73,12 +75,12 @@ test("every bindable action appears with the chord from the catalog", () => {
 test("a saved chord is shown as bound and an unbound action says unbound", () => {
 	const r = rig({ chords: { search: "mod+y", palette: "" } });
 	try {
-		expect(chordFor(r, "search")).toBe("mod+y");
+		expect(chordFor(r, "search")).toBe("⌘Y");
 		expect(chordFor(r, "palette")).toBe("unbound");
 		expect(textOf(r.sheet.body)).not.toContain("mod+f");
 		r.ctx.state.data.settings.keybinds.chords = { shortcuts: "mod+?" };
 		r.ctx.emit();
-		expect(chordFor(r, "shortcuts")).toBe("mod+?");
+		expect(chordFor(r, "shortcuts")).toBe("⌘?");
 	} finally { r.restore(); }
 });
 

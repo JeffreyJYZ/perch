@@ -3,7 +3,8 @@
 // appears on the next open and no chord text is copied into this table.
 
 import { nextProject } from "./cycle.js";
-import { DEFAULT_CHORDS, chordText } from "./keymap-catalog.js";
+import { DEFAULT_CHORDS } from "./keymap-catalog.js";
+import { formatChord } from "./keymap-glyphs.js";
 
 function act(label, description, extra = {}) {
 	return { label, description, ...extra };
@@ -43,10 +44,10 @@ export const ACTIONS = Object.freeze([
 	act("Reload configuration", "Re-read settings and keys", { effect: "config.reload" }),
 ]);
 
-/** The chord in force for a keymap action: a saved rebind wins, the catalog default next. */
+/** The chord in force for a keymap action, as macOS keycaps: a saved rebind wins. */
 export function chordFor(ctx, action) {
 	if (!action) return "";
 	const saved = ctx?.state?.get?.("settings")?.keybinds?.chords;
 	const value = saved && Object.hasOwn(saved, action) ? saved[action] : DEFAULT_CHORDS[action];
-	return chordText(value);
+	return formatChord(value);
 }
