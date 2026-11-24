@@ -2,6 +2,7 @@
 // app.js so the boot list stays under the line cap; the only state here is what ctx carries.
 
 import { trackOpenedSession } from "./open-set.js";
+import { refusalFor } from "./refusal-notice.js";
 
 export function note(ctx, text) {
   const items = [...(ctx.state?.get("items") ?? []), { kind: "note", text }];
@@ -9,10 +10,11 @@ export function note(ctx, text) {
 }
 
 export function refusedNote(ctx, text) {
-  const items = ctx.state?.get("items") ?? [];
-  const last = items[items.length - 1];
-  if (last?.kind === "note" && last.text === text) return;
-  note(ctx, text);
+  const notice = refusalFor(text);
+  if (ctx.state?.get("notice")?.raw === notice.raw) return;
+  // Raw text stays in the page log, never in the transcript or the banner.
+  console.warn?.(text);
+  ctx.state?.set?.("notice", notice);
 }
 
 /** The app's own sentence from a bridge error: crust wraps a handler throw in a prefix and a
