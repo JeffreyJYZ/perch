@@ -8,14 +8,10 @@
 	align-items: flex-start;
 	justify-content: center;
 	padding-top: 12vh;
-	background: rgba(0, 0, 0, 0.6);
 }
 
 .pick-dialog {
 	width: min(560px, calc(100% - 32px));
-	background: var(--bg-base);
-	border: 1px solid var(--line);
-	border-radius: var(--radius, 4px);
 	overflow: hidden;
 }
 
@@ -31,7 +27,7 @@
 }
 
 .pick-input::placeholder { color: var(--text-faint); }
-.pick-input:focus { outline: none; border-bottom-color: var(--line-strong); }
+.pick-input:focus { border-bottom-color: var(--line-strong); }
 
 .pick-list {
 	max-height: min(420px, 60vh);

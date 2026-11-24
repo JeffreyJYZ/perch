@@ -27,10 +27,7 @@
 	font: calc(13px * var(--scale))/1.5 var(--mono);
 	color: var(--text-base);
 }
-.composer-input:focus {
-	outline: none;
-	border-color: var(--line-strong);
-}
+.composer-input:focus { border-color: var(--line-strong); }
 .composer-input::placeholder {
 	color: var(--text-faint);
 	opacity: 1;

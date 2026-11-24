@@ -5,6 +5,7 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="color-scheme" content="dark light" />
 		<title>perch-crust</title>
+		<link rel="stylesheet" href="/ui/tokens.css" />
 		<link rel="stylesheet" href="/style.css" />
 		<link rel="stylesheet" href="/style-layout.css" />
 		<link rel="stylesheet" href="/ui/sidebar.css" />
@@ -26,6 +27,10 @@
 		<link rel="stylesheet" href="/ui/debug-bar.css" />
 		<link rel="stylesheet" href="/ui/tabs.css" />
 		<link rel="stylesheet" href="/ui/sources.css" />
+		<link rel="stylesheet" href="/ui/chrome-tokens.css" />
+		<link rel="stylesheet" href="/ui/chrome.css" />
+		<link rel="stylesheet" href="/ui/chrome-rail.css" />
+		<link rel="stylesheet" href="/ui/chrome-composer.css" />
 	</head>
 	<body>
 		<div id="app" class="app" data-poll="idle">
@@ -68,6 +73,7 @@
 						<div id="chips" class="attach-chips"></div>
 						<input id="attach-file" class="attach-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden />
 						<div class="composer-foot">
+							<span id="composer-model" class="composer-model is-empty" aria-label="Current model">no model</span>
 							<button id="attach" class="composer-attach" type="button" title="Attach an image">Attach</button>
 							<span id="hint" class="composer-hint" title="Drop images here · Esc clears the draft · Esc again cancels a running turn">Enter send · Shift+Enter newline · / commands</span>
 							<button id="send" class="composer-send primary" type="button">Send</button>

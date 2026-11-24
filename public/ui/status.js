@@ -3,6 +3,7 @@
 // is drawn. Turn and stream failures still set state.error and land in #banner.
 
 import { keysInclude } from "./state-keys.js";
+import { mountFocusClass } from "./chrome-focus.js";
 
 const byId = (id) => document.getElementById(id);
 
@@ -15,6 +16,17 @@ export function setBanner(text) {
 }
 
 export function mountStatus(ctx) {
+	mountFocusClass();
+
+	// The model chip is a read-only label of the same settings the composer uses.
+	function drawModel() {
+		const chip = byId("composer-model");
+		if (!chip) return;
+		const model = ctx.state.get?.("settings")?.model;
+		chip.textContent = model || "no model";
+		chip.classList.toggle("is-empty", !model);
+	}
+
 	// Home is a real state, not a styling guess: no active session means the
 	// "No session / IDLE" strip is an announcement of absence. Hide it there.
 	function drawHome() {
@@ -22,6 +34,7 @@ export function mountStatus(ctx) {
 		if (app) app.dataset.home = String((ctx.state?.get?.("activeId") ?? null) == null);
 	}
 	ctx.subscribe((keys) => {
+		if (keysInclude(keys, "settings") || keysInclude(keys, "model")) drawModel();
 		if (keysInclude(keys, "streamLine")) {
 			const line = byId("stream-line");
 			if (line) line.textContent = ctx.state.get("streamLine");
@@ -33,6 +46,8 @@ export function mountStatus(ctx) {
 			if (label) {
 				label.textContent = running ? "RUNNING" : "IDLE";
 				label.dataset.running = String(running);
+				label.classList.toggle("is-running", running);
+				label.classList.toggle("is-idle", !running);
 			}
 		}
 		if (keysInclude(keys, "activeId")) {
@@ -56,4 +71,5 @@ export function mountStatus(ctx) {
 		}
 	});
 	drawHome();
+	drawModel();
 }

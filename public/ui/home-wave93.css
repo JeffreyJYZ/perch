@@ -1,0 +1,195 @@
+/* Wave 93k home skin. Imported once at the top of home.css. A parent hook on
+   every rule keeps it ahead of the legacy sheet and the runtime-injected goal
+   and snippet sheets. Tokens only: no literal colour, size or shadow. */
+
+/* Landing column. */
+.app .home-host { padding: var(--p-space-6); background: var(--p-bg-canvas); color: var(--p-fg-2); }
+.app .home { max-inline-size: var(--tr-column, 100%); color: var(--p-fg-2); }
+
+/* Welcome: one headline, one accented action, a mono context and steps. */
+.onboarding.home-empty .onboarding-title {
+	font: var(--p-type-lg-size)/var(--p-type-lg-line) var(--p-font-sans);
+	color: var(--p-fg-1);
+}
+.onboarding.home-empty .home-empty-context {
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+	color: var(--p-fg-3);
+}
+.onboarding.home-empty .home-empty-steps { gap: var(--p-space-2); margin-block: var(--p-space-5) var(--p-space-4); }
+.onboarding.home-empty .home-empty-step {
+	grid-template-columns: var(--p-space-5) minmax(0, 1fr);
+	gap: var(--p-space-3);
+}
+.onboarding.home-empty .home-empty-index,
+.onboarding.home-empty .home-empty-heading {
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--p-fg-3);
+}
+.onboarding.home-empty .home-empty-text {
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-sans);
+	color: var(--p-fg-2);
+}
+.onboarding.home-empty .home-empty-actions { align-items: center; gap: var(--p-space-4); }
+.onboarding.home-empty .home-empty-primary {
+	padding: var(--p-space-2) var(--p-space-3);
+	border: 0;
+	background: var(--p-accent);
+	color: var(--p-on-accent);
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-sans);
+}
+.onboarding.home-empty .home-empty-primary:hover {
+	background: var(--p-accent-soft);
+	color: var(--p-accent);
+}
+.onboarding.home-empty .home-empty-draft {
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-sans);
+	color: var(--p-fg-2);
+}
+.onboarding.home-empty .home-empty-draft:hover { color: var(--p-fg-1); }
+
+/* Second empty state: one copy line, in the same mono ramp. */
+.app .home .home-empty {
+	padding: var(--p-space-2) 0;
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
+	color: var(--p-fg-3);
+}
+
+/* Recent sessions: labels, project groups and tabular metadata. */
+.app .home .home-label {
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--p-fg-3);
+}
+.app .home .home-search {
+	margin-block-end: var(--p-space-3);
+	padding: var(--p-space-2) var(--p-space-3);
+	background: var(--p-bg-panel);
+	border: var(--p-hairline) solid var(--p-line);
+	color: var(--p-fg-1);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+}
+.app .home .home-list,
+.app .home .home-closed-list {
+	gap: var(--p-space-1);
+	margin-block-end: var(--p-space-5);
+}
+.app .home .home-time {
+	padding: var(--p-space-2) 0 var(--p-space-1);
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+	letter-spacing: 0.08em;
+	color: var(--p-fg-3);
+}
+.app .home .home-project {
+	padding: var(--p-space-1) 0;
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
+	color: var(--p-fg-2);
+}
+.app .home .home-session {
+	gap: var(--p-space-3);
+	padding: var(--p-space-2) var(--p-space-3);
+	background: var(--p-bg-panel);
+	border: var(--p-hairline) solid transparent;
+}
+.app .home .home-session:hover:not(:disabled) {
+	background: var(--p-bg-raised);
+	border-color: var(--p-line-strong);
+}
+.app .home .home-title {
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-sans);
+	color: var(--p-fg-1);
+}
+.app .home .home-where,
+.app .home .home-when {
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+	font-variant-numeric: tabular-nums;
+}
+.app .home .home-where { color: var(--p-fg-2); }
+.app .home .home-when { color: var(--p-fg-3); }
+.app .home .home-closed-row .home-session { background: var(--p-bg-canvas); }
+.app .home .home-closed-row .home-title { color: var(--p-fg-2); }
+
+/* Quick actions: filled by default, hairline only on hover. */
+.app .home .home-actions {
+	gap: var(--p-space-2);
+	padding-block-start: var(--p-space-3);
+}
+.app .home .home-ghost {
+	padding: var(--p-space-2) var(--p-space-3);
+	background: var(--p-bg-panel);
+	border: var(--p-hairline) solid transparent;
+	color: var(--p-fg-2);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+}
+.app .home .home-ghost:hover:not(:disabled) {
+	border-color: var(--p-line-strong);
+	color: var(--p-fg-1);
+}
+
+/* Goal line: the same density as the rail label, one paused colour. */
+.app .goal-line {
+	padding-block-end: var(--p-space-1);
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+	color: var(--p-fg-3);
+}
+.app .goal-line-text { color: var(--p-fg-1); }
+.app .goal-line-paused { color: var(--p-warning); }
+.app .goal-line-btn {
+	padding: 0 var(--p-space-2);
+	background: var(--p-bg-panel);
+	border: var(--p-hairline) solid transparent;
+	color: var(--p-fg-2);
+	font: inherit;
+}
+.app .goal-line-btn:hover {
+	border-color: var(--p-line-strong);
+	color: var(--p-fg-1);
+}
+.app .goal-line-edit {
+	padding: 0 var(--p-space-2);
+	background: var(--p-bg-canvas);
+	border: var(--p-hairline) solid var(--p-line);
+	color: var(--p-fg-1);
+	font: inherit;
+}
+.app .goal-line-edit:focus { border-color: var(--p-accent); }
+
+/* Snippets picker: the dialog shell and its two mono text tiers. */
+body dialog.snippets-dialog {
+	inline-size: min(30rem, calc(100vw - var(--p-space-6)));
+	max-inline-size: calc(30rem * var(--scale));
+	padding: var(--p-space-4);
+	background: var(--p-bg-panel);
+	border: var(--p-hairline) solid var(--p-line);
+	color: var(--p-fg-2);
+}
+body .snippets-dialog .eyebrow {
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+	letter-spacing: 0.08em;
+	color: var(--p-fg-3);
+}
+body .snippets-row { padding: var(--p-space-2); }
+body .snippets-row-name {
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-sans);
+	color: var(--p-fg-1);
+}
+body .snippets-row-text {
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+	color: var(--p-fg-3);
+}
+body .snippets-empty {
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-mono);
+	color: var(--p-fg-3);
+}
+body .snippets-save {
+	background: var(--p-bg-raised);
+	border: var(--p-hairline) solid var(--p-line);
+	color: var(--p-fg-1);
+}
+body .composer-snippets {
+	background: var(--p-bg-panel);
+	color: var(--p-fg-2);
+}
+body .composer-snippets:hover { color: var(--p-fg-1); }

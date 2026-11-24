@@ -43,4 +43,4 @@
 	font: inherit;
 	color: var(--text-base);
 }
-.goal-line-edit:focus { outline: none; border-color: var(--line-strong); }
+.goal-line-edit:focus { border-color: var(--line-strong); }

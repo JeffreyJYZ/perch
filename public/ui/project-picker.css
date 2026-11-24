@@ -4,10 +4,6 @@ dialog.project-dialog {
 	width: min(320px, calc(100vw - 32px));
 	max-inline-size: calc(320px * var(--scale));
 	padding: 0;
-	border: 1px solid var(--line);
-	border-radius: var(--radius, 4px);
-	background: var(--bg-base);
-	color: var(--text-base);
 	font: inherit;
 }
 dialog.project-dialog:modal {
@@ -16,7 +12,6 @@ dialog.project-dialog:modal {
 dialog.project-dialog::backdrop {
 	overflow: hidden;
 	overscroll-behavior: contain;
-	background: rgba(0, 0, 0, 0.6);
 }
 dialog.project-dialog[open] {
 	display: block;

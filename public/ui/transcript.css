@@ -2,6 +2,8 @@
 @import url("./transcript-tools.css");
 @import url("./transcript-nav.css");
 @import url("./transcript-activity.css");
+/* Wave 93e transcript skin: token-only design layer, additive to the rules below. */
+@import url("./transcript-wave93.css");
 /* Transcript: a centred 760px column of hairline cards on one 24px gutter. Mono, 14px/1.5.
    The composer shares the column tokens. index.html loads composer.css after this file,
    so the parent selector keeps the override ahead of `.composer` in the cascade. */

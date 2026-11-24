@@ -4,14 +4,9 @@ dialog.snippets-dialog {
     width: min(360px, calc(100vw - 32px));
     max-inline-size: calc(360px * var(--scale));
     padding: 0;
-    border: 1px solid var(--line);
-    border-radius: var(--radius, 4px);
-    background: var(--bg-base);
-    color: var(--text-base);
     font: inherit;
 }
 dialog.snippets-dialog:modal { overscroll-behavior: contain; }
-dialog.snippets-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
 dialog.snippets-dialog[open] { display: block; }
 
 .snippets-dialog .eyebrow {

@@ -1,0 +1,94 @@
+/* Wave 93c — additive token layer, one prefix and one shape: --p-<group>-<name>.
+   Custom properties only: no rendering declarations here, so this file changes zero pixels.
+   Later sheets may consume these names; no existing name is redefined. */
+:root {
+	/* raw colour ramp — exact values from the approved still */
+	--p-color-canvas: #0b0f16;
+	--p-color-panel: #121821;
+	--p-color-raised: #18212d;
+	--p-color-hairline: #26303d;
+	--p-color-hairline-strong: #3a4655;
+	--p-color-text: #e8edf5;
+	--p-color-text-2: #afbacb;
+	--p-color-text-3: #8592a3;
+	--p-color-accent: #5e9eff;
+	--p-color-accent-soft: rgba(94,158,255,.13);
+	--p-color-on-accent: #07101c;
+	--p-color-success: #6fd39b;
+	--p-color-success-soft: rgba(111,211,155,.10);
+	--p-color-warning: #e6b45c;
+	--p-color-warning-soft: rgba(230,180,92,.10);
+	--p-color-danger: #f0736a;
+	--p-color-danger-soft: rgba(240,115,106,.10);
+	--p-color-syntax-keyword: #e5a96b;
+	--p-color-syntax-function: #79b8ff;
+	--p-color-syntax-type: #67c7c1;
+	--p-color-syntax-string: #9ece82;
+	--p-color-syntax-number: #e8c27a;
+	--p-color-syntax-comment: #6e7b8b;
+	--p-color-syntax-punctuation: #c2cad6;
+
+	/* semantic aliases — stable names for later sheets */
+	--p-bg-canvas: var(--p-color-canvas);
+	--p-bg-panel: var(--p-color-panel);
+	--p-bg-raised: var(--p-color-raised);
+	--p-fg-1: var(--p-color-text);
+	--p-fg-2: var(--p-color-text-2);
+	--p-fg-3: var(--p-color-text-3);
+	--p-line: var(--p-color-hairline);
+	--p-line-strong: var(--p-color-hairline-strong);
+	--p-accent: var(--p-color-accent);
+	--p-accent-soft: var(--p-color-accent-soft);
+	--p-on-accent: var(--p-color-on-accent);
+	--p-success: var(--p-color-success);
+	--p-success-soft: var(--p-color-success-soft);
+	--p-warning: var(--p-color-warning);
+	--p-warning-soft: var(--p-color-warning-soft);
+	--p-danger: var(--p-color-danger);
+	--p-danger-soft: var(--p-color-danger-soft);
+	--p-syntax-keyword: var(--p-color-syntax-keyword);
+	--p-syntax-function: var(--p-color-syntax-function);
+	--p-syntax-type: var(--p-color-syntax-type);
+	--p-syntax-string: var(--p-color-syntax-string);
+	--p-syntax-number: var(--p-color-syntax-number);
+	--p-syntax-comment: var(--p-color-syntax-comment);
+	--p-syntax-punctuation: var(--p-color-syntax-punctuation);
+
+	/* type stacks and steps — size / line-height pairs, plus prose and code families */
+	--p-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+	--p-font-sans: ui-sans-serif, -apple-system, system-ui, "Segoe UI", sans-serif;
+	--p-type-micro-size: 11px;
+	--p-type-micro-line: 16px;
+	--p-type-xs-size: 12px;
+	--p-type-xs-line: 16px;
+	--p-type-sm-size: 13px;
+	--p-type-sm-line: 20px;
+	--p-type-md-size: 14px;
+	--p-type-md-line: 20px;
+	--p-type-lg-size: 16px;
+	--p-type-lg-line: 24px;
+	--p-type-prose-size: 13px;
+	--p-type-prose-line: 20px;
+	--p-type-prose-family: var(--p-font-sans);
+	--p-type-code-size: 12px;
+	--p-type-code-line: 20px;
+	--p-type-code-family: var(--p-font-mono);
+
+	/* space on a 4px grid, rows, radius, hairline */
+	--p-space-1: 4px;
+	--p-space-2: 8px;
+	--p-space-3: 12px;
+	--p-space-4: 16px;
+	--p-space-5: 20px;
+	--p-space-6: 24px;
+	--p-space-8: 32px;
+	--p-row-sm: 28px;
+	--p-row-md: 32px;
+	--p-radius: 4px;
+	--p-hairline: 1px;
+
+	/* motion scale and the one modal veil */
+	--p-motion-fast: 120ms;
+	--p-motion-slow: 180ms;
+	--p-scrim: rgb(0 0 0 / 55%);
+}

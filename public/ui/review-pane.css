@@ -148,6 +148,6 @@
 .rp-git-init[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 
 @media (prefers-reduced-motion: no-preference) {
-	.rp-close { transition: background-color .12s, color .12s; }
+	.rp-close { transition: background-color var(--p-motion-fast), color var(--p-motion-fast); }
 }
 [data-motion="reduce"] .rp-close { transition: none; }

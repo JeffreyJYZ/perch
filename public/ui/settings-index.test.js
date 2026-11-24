@@ -163,11 +163,20 @@ test("rebuilding the pane still leaves exactly one index", () => {
 	}
 });
 
-test("CSS truncates labels and keeps a fitting rail scrollbar-free", () => {
+test("CSS fits every nav label in the rail without truncation", () => {
 	const css = readFileSync(CSS, "utf8");
-	expect(css).toContain("grid-template-columns: 180px minmax(0, 1fr)");
-	expect(css).toContain("text-overflow: ellipsis");
-	expect(css).toContain("white-space: nowrap");
+	const width = Number(css.match(/--index-width:\s*(\d+)px/)?.[1]);
+	expect(width).toBeGreaterThan(0);
+	expect(css).toContain("grid-template-columns: var(--index-width) minmax(0, 1fr)");
+	const link = css.slice(css.indexOf(".settings-index-link {"), css.indexOf("@media (max-width: 719px)"));
+	expect(link).not.toContain("text-overflow: ellipsis");
+	expect(link).not.toContain("white-space: nowrap");
+	const size = Number(css.match(/\.settings-index-link\s*\{[^}]*font-size:\s*calc\((\d+)px/)?.[1]);
+	const tracking = Number(css.match(/\.settings-index-link\s*\{[^}]*letter-spacing:\s*0\.(\d+)em/)?.[1]) / 100;
+	const paddingAndBorder = 8 + 8 + 2;
+	const longest = Math.max(...TITLES.map((title) => title.length));
+	const needed = Math.ceil(longest * (size * 0.7 + size * tracking) + paddingAndBorder);
+	expect(width, `rail ${width}px must fit the longest label (${needed}px)`).toBeGreaterThanOrEqual(needed);
 	expect(css).toContain("@media (max-width: 719px)");
 	expect(css).toContain(".settings-index.is-overflowing");
 	expect(css).toContain('[aria-current="true"]');

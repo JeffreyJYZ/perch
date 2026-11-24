@@ -5,7 +5,7 @@ import { find, make, textOf } from "./test-dom.js";
 
 const CSS = readFileSync(new URL("./notes.css", import.meta.url), "utf8");
 function rule(selector) {
-	const clean = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
+	const clean = CSS.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@import[^;]*;/g, "");
 	const blocks = [...clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
 		selector: m[1].trim().replace(/\s+/g, " "),
 		body: m[2].trim(),

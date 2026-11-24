@@ -1,3 +1,4 @@
+@import url("./onboarding-wave93.css");
 @import url("./home-empty.css");
 /* First-launch panel: a short, non-modal block in the transcript area.
    No overlay, no focus grab; content moves only when a session exists. The

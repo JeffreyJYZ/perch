@@ -76,6 +76,8 @@ export function mountNotes(row, ctx, keyOf) {
 
 	const dialog = document.createElement("dialog");
 	dialog.className = "project-dialog notes-dialog";
+	// Idle has no field chrome; focus switches to the edit frame. Wave 93k skin.
+	dialog.classList.add("notes-idle");
 	const heading = document.createElement("h2");
 	heading.id = "notes-title";
 	heading.className = "eyebrow";
@@ -112,6 +114,8 @@ export function mountNotes(row, ctx, keyOf) {
 
 	function close() {
 		flush();
+		dialog.classList.add("notes-idle");
+		dialog.classList.remove("notes-edit");
 		openKey = "";
 		if (!dialog.open) return;
 		if (typeof dialog.close === "function") dialog.close();
@@ -140,6 +144,14 @@ export function mountNotes(row, ctx, keyOf) {
 			timer = null;
 			if (openKey) writeNote(openKey, textarea.value ?? "");
 		}, NOTE_SAVE_MS);
+	});
+	textarea.addEventListener?.("focus", () => {
+		dialog.classList.remove("notes-idle");
+		dialog.classList.add("notes-edit");
+	});
+	textarea.addEventListener?.("blur", () => {
+		dialog.classList.add("notes-idle");
+		dialog.classList.remove("notes-edit");
 	});
 	done.addEventListener?.("click", close);
 	dialog.addEventListener?.("cancel", (ev) => {

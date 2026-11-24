@@ -126,7 +126,7 @@
 	}
 	.browser-url,
 	.browser-go,
-	.browser-close { transition: background-color .12s, color .12s; }
+	.browser-close { transition: background-color var(--p-motion-fast), color var(--p-motion-fast); }
 }
 [data-motion="reduce"] :is(.browser-url, .browser-go, .browser-close) { transition: none; }
 /* The placeholder's animation class is omitted in JS when the app setting opts out. */

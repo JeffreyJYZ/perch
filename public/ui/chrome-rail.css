@@ -1,0 +1,159 @@
+/* Wave 93d — rail chips, rows, footer identity and the keyboard focus ring.
+   Loads after chrome.css; all values come from --p- tokens. */
+
+/* ── rail chips and rows ────────────────────────────────────────────────── */
+.app .session-view {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--p-space-1);
+	margin: 0 var(--p-space-3) var(--p-space-2);
+	padding: 0;
+	border: 0;
+}
+
+.app .session-view-segment,
+.app .session-archive-chip,
+.app .session-pin-chip {
+	display: inline-flex;
+	align-items: center;
+	height: var(--p-chip-height);
+	padding: 0 var(--p-space-2);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: transparent;
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-micro-size);
+	line-height: var(--p-type-micro-line);
+	color: var(--p-fg-3);
+}
+
+.app .session-view-segment.is-selected,
+.app .session-archive-chip.is-selected,
+.app .session-pin-chip.is-selected {
+	border-color: var(--p-accent);
+	background: var(--p-accent-soft);
+	color: var(--p-accent);
+}
+
+.app .session-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--p-space-1);
+	padding: 0 var(--p-space-2);
+}
+
+.app .session-list li.session-row {
+	height: var(--p-row-md);
+	min-height: var(--p-row-md);
+	gap: var(--p-space-2);
+	margin: 0;
+	padding: 0 var(--p-space-2);
+	background: transparent;
+	border-color: transparent;
+}
+
+.app .session-list li.session-row:hover { background: var(--p-bg-raised); }
+
+.app .session-list li.session-row.is-active {
+	background: var(--p-accent-soft);
+	color: var(--p-fg-1);
+}
+
+.app .session-list li.session-row.is-active::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: var(--p-space-1);
+	bottom: var(--p-space-1);
+	width: var(--p-marker-width);
+	background: var(--p-accent);
+	border-radius: var(--p-radius);
+}
+
+.app .session-title {
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-sm-size);
+	line-height: var(--p-type-sm-line);
+	color: var(--p-fg-2);
+}
+
+.app .session-list li.session-row.is-active .session-title { color: var(--p-fg-1); }
+
+/* Archived view: the selected chip is the state hook, the row is struck through. */
+.app:has(.session-archive-chip.is-selected) .session-list .session-title {
+	color: var(--p-fg-3);
+	text-decoration: line-through;
+	text-decoration-color: var(--p-line-strong);
+}
+
+.app .session-empty {
+	padding: var(--p-space-2) var(--p-space-3);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-micro-size);
+	line-height: var(--p-type-micro-line);
+	color: var(--p-fg-3);
+}
+
+/* ── rail footer identity ───────────────────────────────────────────────── */
+.app .sidebar-foot {
+	display: flex;
+	align-items: center;
+	gap: var(--p-space-2);
+	padding: var(--p-space-3);
+}
+
+.app .sidebar-foot::before {
+	content: "P";
+	display: grid;
+	place-items: center;
+	width: var(--p-avatar-size);
+	height: var(--p-avatar-size);
+	border: var(--p-hairline) solid var(--p-accent);
+	border-radius: var(--p-radius);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	color: var(--p-accent);
+}
+
+.app .sidebar-foot::after {
+	content: "PERCH";
+	margin-right: auto;
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-micro-size);
+	letter-spacing: var(--p-tracking-label);
+	color: var(--p-fg-3);
+}
+
+.app .sidebar-foot button {
+	height: var(--p-row-sm);
+	border: var(--p-hairline) solid var(--p-line);
+	background: transparent;
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	color: var(--p-fg-2);
+}
+
+.app .sidebar-foot button:hover {
+	border-color: var(--p-accent);
+	color: var(--p-accent);
+}
+
+/* ── keyboard-only focus ring, strengthened while keys drive navigation ─── */
+.app .rail-tab:focus-visible,
+.app .session-filter:focus-visible,
+.app .session-view-segment:focus-visible,
+.app .session-archive-chip:focus-visible,
+.app .session-pin-chip:focus-visible,
+.app .session-title:focus-visible,
+.app .session-action:focus-visible,
+.app .sidebar-foot button:focus-visible,
+.app .sidebar-tools button:focus-visible {
+	outline: var(--p-hairline) solid var(--p-accent);
+	outline-offset: var(--p-space-1);
+}
+
+.app.is-focus-visible .rail-tab:focus-visible,
+.app.is-focus-visible .session-filter:focus-visible,
+.app.is-focus-visible .session-title:focus-visible {
+	outline-width: var(--p-marker-width);
+}

@@ -81,7 +81,7 @@
 	font-size: calc(11px * var(--scale));
 }
 .session-filter::placeholder { color: var(--text-faint); }
-.session-filter:focus { border-bottom-color: var(--line-strong); outline: none; }
+.session-filter:focus { border-bottom-color: var(--line-strong); }
 .session-empty { padding: 6px 8px; font-size: calc(11px * var(--scale)); color: var(--text-faint); }
 
 .session-list {

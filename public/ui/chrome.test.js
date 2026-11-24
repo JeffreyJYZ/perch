@@ -1,0 +1,107 @@
+// Wave 93d — chrome contract: header chip semantics, rail states, token-only styling.
+import { readFileSync } from "node:fs";
+import { expect, test } from "bun:test";
+import { make, has } from "./test-dom.js";
+import { archivedOnly, visibleArchive } from "./sidebar-archive.js";
+import { emptyMessage } from "./sidebar-view.js";
+import { mountStatus } from "./status.js";
+
+const css = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
+const CHROME = css("./chrome.css");
+const RAIL = css("./chrome-rail.css");
+const PAGE = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+
+function rule(text, selector) {
+	const clean = text.replace(/\/\*[\s\S]*?\*\//g, "");
+	const hit = [...clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+		.map((m) => ({ selector: m[1].trim().replace(/\s+/g, " "), body: m[2].trim() }))
+		.find((b) => b.selector === selector);
+	expect(hit, `missing rule ${selector}`).toBeDefined();
+	return hit.body;
+}
+
+test("header strip is a tokenized bar and the turn chip carries semantic classes", () => {
+	const head = rule(CHROME, ".app .main-head");
+	expect(head).toContain("height: var(--p-head-height)");
+	expect(head).toContain("background: var(--p-bg-panel)");
+	expect(head).toContain("border-bottom: var(--p-hairline) solid var(--p-line)");
+	expect(rule(CHROME, ".app .turn.is-idle")).toContain("color: var(--p-success)");
+	expect(rule(CHROME, ".app .turn.is-running")).toContain("color: var(--p-warning)");
+	expect(PAGE).toContain('<span id="turn-state" class="turn" data-running="false">IDLE</span>');
+});
+
+test("rail draws selected, archived, empty and searching states with tokens", () => {
+	expect(rule(RAIL, ".app .session-list li.session-row.is-active")).toContain(
+		"background: var(--p-accent-soft)",
+	);
+	expect(rule(RAIL, ".app .session-list li.session-row.is-active::before")).toContain(
+		"background: var(--p-accent)",
+	);
+	expect(
+		rule(RAIL, ".app:has(.session-archive-chip.is-selected) .session-list .session-title"),
+	).toContain("text-decoration: line-through");
+	expect(rule(RAIL, ".app .session-empty")).toContain("color: var(--p-fg-3)");
+	expect(
+		rule(CHROME, ".app .session-filter:focus, .app .session-filter:not(:placeholder-shown)"),
+	).toContain("border-color: var(--p-accent)");
+	expect(
+		rule(
+			RAIL,
+			".app .session-view-segment.is-selected, .app .session-archive-chip.is-selected, .app .session-pin-chip.is-selected",
+		),
+	).toContain("color: var(--p-accent)");
+});
+
+test("rail state helpers produce one selected list, an archived list and an empty line", () => {
+	const sessions = [{ id: "a", title: "Alpha" }, { id: "b", title: "Beta" }];
+	expect(visibleArchive(sessions, ["b"]).map((s) => s.id)).toEqual(["a"]);
+	expect(archivedOnly(sessions, ["b"]).map((s) => s.id)).toEqual(["b"]);
+	expect(emptyMessage("unread")).toBe("No unread sessions.");
+	expect(emptyMessage("all")).toBe(null);
+	const row = make("li");
+	row.className = "session-row is-active";
+	expect(has(row, "is-active")).toBe(true);
+	expect(has(row, "is-archived")).toBe(false);
+});
+
+test("the turn chip toggles its semantic class on keyboard-visible state changes", () => {
+	const saved = globalThis.document;
+	const nodes = {
+		app: make("div"),
+		"turn-state": make("span"),
+		"session-title": make("h1"),
+		"session-meta": make("p"),
+		"stream-line": make("p"),
+		banner: make("p"),
+	};
+	globalThis.document = {
+		getElementById: (id) => nodes[id] ?? null,
+		addEventListener() {},
+		removeEventListener() {},
+	};
+	let listener;
+	const state = { turn: "running", get(key) { return key === "turn" ? state.turn : undefined; } };
+	const ctx = { state, subscribe(fn) { listener = fn; } };
+	try {
+		mountStatus(ctx);
+		listener(["turn"]);
+		expect(has(nodes["turn-state"], "is-running")).toBe(true);
+		expect(has(nodes["turn-state"], "is-idle")).toBe(false);
+		expect(nodes["turn-state"].dataset.running).toBe("true");
+		state.turn = "idle";
+		listener(["turn"]);
+		expect(has(nodes["turn-state"], "is-idle")).toBe(true);
+		expect(has(nodes["turn-state"], "is-running")).toBe(false);
+	} finally {
+		globalThis.document = saved;
+	}
+});
+
+test("chrome styles use only --p- tokens for colour, size and radius", () => {
+	for (const name of ["./chrome.css", "./chrome-rail.css", "./chrome-composer.css"]) {
+		const text = css(name);
+		expect(text, `${name} has a colour literal`).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+		expect(text, `${name} has a rgb literal`).not.toMatch(/rgba?\(/);
+		expect(text, `${name} has a size literal`).not.toMatch(/[:\s]\d+px\b/);
+	}
+});

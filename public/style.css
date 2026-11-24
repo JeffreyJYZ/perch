@@ -109,7 +109,13 @@ textarea {
 input:focus,
 textarea:focus { border-color: var(--line-strong); }
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* One ring for every focusable control. !important keeps it visible even when a
+   later sheet suppresses the outline on :focus; the shape follows each element's radius. */
+:focus-visible {
+	outline: 2px solid var(--p-accent, var(--accent)) !important;
+	outline-offset: 2px;
+}
+:focus:not(:focus-visible) { outline: none !important; }
 a { color: var(--accent-text); }
 
 .sr-only {
@@ -132,18 +138,36 @@ a { color: var(--accent-text); }
 	color: var(--text-faint);
 }
 
-/* Reduce motion is written by motion.js from the `reduceMotion` setting. With no attribute the
-   page keeps today's motion exactly. Only three things are switched off here: transitions, the
-   running pulse and the streaming caret. Every other animation is untouched. */
-[data-motion="reduce"] *,
-[data-motion="reduce"] *::before,
-[data-motion="reduce"] *::after {
-	transition: none !important;
+/* OS reduced motion wins for every element, including sheets linked later. The attribute
+   stays as the independent in-app setting written by motion.js. */
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after {
+		transition-duration: 0.01ms !important;
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		scroll-behavior: auto !important;
+	}
 }
 
-[data-motion="reduce"] .tab-running,
-[data-motion="reduce"] [data-running="true"]::after,
-[data-motion="reduce"] [data-streaming]::after,
-[data-motion="reduce"] .tr-stream-caret {
-	animation: none !important;
+[data-motion="reduce"] *, [data-motion="reduce"] *::before, [data-motion="reduce"] *::after {
+	transition-duration: 0.01ms !important;
+	animation-duration: 0.01ms !important;
+	animation-iteration-count: 1 !important;
+}
+
+/* One veil and one flat frame for every dialog; dialogs keep only their content styles. */
+dialog::backdrop,
+.pick-host,
+.p-backdrop {
+	background: var(--p-scrim) !important;
+	opacity: 1 !important;
+}
+
+dialog,
+.pick-dialog {
+	background: var(--bg-base);
+	color: var(--text-base);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	box-shadow: none;
 }

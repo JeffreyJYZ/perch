@@ -1,3 +1,4 @@
+@import url("./settings-wave93.css");
 /* Settings is a full-window overlay: a sticky head over a centred content column.
    Grouped row surfaces live in settings-rows.css, imported from index.html beside
    this file; connect-pane stays its own surface. */
@@ -95,10 +96,7 @@
 	font-size: calc(13px * var(--scale));
 }
 
-.field-input:focus {
-	border-color: var(--line-strong);
-	outline: none;
-}
+.field-input:focus { border-color: var(--line-strong); }
 
 select.field-input {
 	cursor: pointer;

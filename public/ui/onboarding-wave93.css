@@ -1,0 +1,130 @@
+/* Wave 93j — additive onboarding skin. Pulled in by one @import at the top of
+   onboarding.css. Tokens only: no hex, no shadows, no radius beyond the
+   radius token. Steps keep their one-idea-per-row copy; styling invents no copy. */
+
+/* One step per row, numbered in tabular mono, hairline between. */
+.app .onboarding .home-empty-steps {
+	display: grid;
+	gap: var(--p-space-2);
+	margin: var(--p-space-4) 0;
+	padding: 0;
+	list-style: none;
+}
+
+.app .onboarding .home-empty-step {
+	display: flex;
+	align-items: baseline;
+	gap: var(--p-space-3);
+	min-height: calc(var(--p-row-md) + var(--p-space-1));
+	padding: var(--p-space-2) var(--p-space-3);
+	border-bottom: var(--p-hairline) solid var(--p-line);
+}
+
+.app .onboarding .home-empty-index {
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-micro-size);
+	line-height: var(--p-type-micro-line);
+	font-variant-numeric: tabular-nums;
+	color: var(--p-fg-3);
+}
+
+.app .onboarding .home-empty-heading {
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-sm-size);
+	line-height: var(--p-type-sm-line);
+	color: var(--p-fg-1);
+}
+
+.app .onboarding .home-empty-text {
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+	color: var(--p-fg-3);
+}
+
+/* The active step is carried by aria-current, never colour alone. */
+.app .onboarding .home-empty-step[aria-current="true"] {
+	border-inline-start: var(--p-space-1) solid var(--p-accent);
+}
+
+.app .onboarding .home-empty-step[aria-current="true"] .home-empty-index {
+	color: var(--p-accent);
+}
+
+/* A real progress affordance: a hairline track filled by one custom-property
+   fraction, so no step count is hardcoded in the sheet. */
+.sw93-progress {
+	height: var(--p-hairline);
+	background: var(--p-line);
+}
+
+.sw93-progress > .sw93-progress-fill {
+	display: block;
+	width: var(--sw93-progress, 0%);
+	height: var(--p-hairline);
+	background: var(--p-accent);
+}
+
+/* Step controls: Back is quiet, Next is the one accented action. */
+.sw93-step-back,
+.sw93-step-next {
+	min-height: var(--p-row-md);
+	padding: var(--p-space-2) var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: transparent;
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+}
+
+.sw93-step-back {
+	color: var(--p-fg-2);
+}
+
+.sw93-step-next {
+	border-color: var(--p-accent);
+	color: var(--p-accent);
+}
+
+.sw93-step-back:hover,
+.sw93-step-next:hover {
+	border-color: var(--p-accent);
+}
+
+/* Refused key: the reason reads danger, Retry reads accent and stays a native
+   button. No raw backend string is styled as a success. */
+.app .onboarding .onboarding-line,
+.sw93-refusal-reason {
+	padding: var(--p-space-2) var(--p-space-3);
+	border-inline-start: var(--p-space-1) solid var(--p-danger);
+	background: var(--p-danger-soft);
+	color: var(--p-danger);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+}
+
+.app .onboarding .pick-retry,
+.sw93-retry {
+	min-height: var(--p-row-md);
+	padding: var(--p-space-2) var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-accent);
+	border-radius: var(--p-radius);
+	background: transparent;
+	color: var(--p-accent);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+}
+
+/* Finish: success token on a hairline, no banner, no filled band. */
+.sw93-finish {
+	padding: var(--p-space-2) var(--p-space-3);
+	border-inline-start: var(--p-space-1) solid var(--p-success);
+	color: var(--p-success);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+}
+
+.sw93-finish[hidden] {
+	display: none;
+}

@@ -6,10 +6,6 @@ dialog.session-details-dialog {
 	max-block-size: calc(80vh * var(--scale, 1));
 	overflow: auto;
 	padding: 0;
-	border: 1px solid var(--line);
-	border-radius: var(--radius, 4px);
-	background: var(--bg-base);
-	color: var(--text-base);
 	font: inherit;
 }
 
@@ -17,7 +13,6 @@ dialog.session-details-dialog:modal { overscroll-behavior: contain; }
 dialog.session-details-dialog::backdrop {
 	overflow: hidden;
 	overscroll-behavior: contain;
-	background: rgba(0, 0, 0, 0.6);
 }
 dialog.session-details-dialog[open] {
 	display: grid;

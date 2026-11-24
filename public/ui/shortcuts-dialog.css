@@ -1,19 +1,13 @@
 /* Cheat sheet: a native dialog in the app's neutral dark canvas. */
 .shortcuts-dialog {
-	border: 1px solid #2c313a;
-	border-radius: 12px;
-	background: #14171c;
-	color: #d7dce3;
 	width: min(720px, 90vw);
 	max-height: 82vh;
 	padding: 20px 24px 24px;
-	box-shadow: 0 24px 64px rgb(0 0 0 / 55%);
 }
 .shortcuts-dialog:modal { overscroll-behavior: contain; }
 .shortcuts-dialog::backdrop {
 	overflow: hidden;
 	overscroll-behavior: contain;
-	background: rgb(0 0 0 / 62%);
 }
 .shortcuts-dialog-head {
 	display: flex;

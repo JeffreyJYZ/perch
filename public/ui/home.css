@@ -1,3 +1,4 @@
+@import url("./home-wave93.css");
 /* Home: a non-modal landing in the transcript area. No overlay, no focus grab.
    Onboarding owns the empty case; the transcript owns the active-session case. */
 .home-host {
@@ -36,7 +37,7 @@
 	font-size: calc(12px * var(--scale));
 }
 .home-search::placeholder { color: var(--text-faint); }
-.home-search:focus { border-color: var(--line-strong); outline: none; }
+.home-search:focus { border-color: var(--line-strong); }
 
 .home-empty {
 	padding: 6px 0;

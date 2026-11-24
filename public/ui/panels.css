@@ -4,12 +4,8 @@
 	padding: 12px 24px 0;
 }
 
-.approval {
-	outline: none;
-}
-
 .approval:focus-visible {
-	outline: 2px solid var(--accent);
+	outline: 2px solid var(--p-accent, var(--accent));
 	outline-offset: 2px;
 }
 

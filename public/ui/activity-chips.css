@@ -19,10 +19,14 @@
 	font: calc(11px * var(--scale))/1.5 var(--mono);
 	color: var(--text-faint);
 	cursor: pointer;
-	transition: background-color 120ms ease-out, color 120ms ease-out;
 }
 .activity-chip:hover { background: var(--bg-hover); color: var(--text-base); }
 .activity-chip:active { background: var(--bg-active); }
 /* Keyboard focus keeps a clear ring; mouse clicks do not draw it. */
-.activity-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.activity-chip:focus-visible { outline: 2px solid var(--p-accent, var(--accent)); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+	.activity-chip {
+		transition: background-color var(--p-motion-fast) ease-out, color var(--p-motion-fast) ease-out;
+	}
+}
 [data-motion="reduce"] .activity-chip { transition: none; }

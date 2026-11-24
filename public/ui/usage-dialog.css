@@ -7,10 +7,6 @@ dialog.usage-dialog {
 	max-block-size: calc(80vh * var(--scale, 1));
 	overflow: auto;
 	padding: 0;
-	border: 1px solid var(--line);
-	border-radius: var(--radius, 4px);
-	background: var(--bg-base);
-	color: var(--text-base);
 	font: inherit;
 }
 
@@ -18,7 +14,6 @@ dialog.usage-dialog:modal { overscroll-behavior: contain; }
 dialog.usage-dialog::backdrop {
 	overflow: hidden;
 	overscroll-behavior: contain;
-	background: rgba(0, 0, 0, 0.6);
 }
 dialog.usage-dialog[open] {
 	display: grid;

@@ -1,0 +1,129 @@
+/* Wave 93i preview/browser skin and its tab strip. Loaded by preview-skin.js
+   under id perch-preview-css. Token-only: no literal colour or size, no shadows.
+   Frames are hairline rectangles; a refusal is a designed state with one action. */
+.pv-root {
+	display: flex;
+	flex-direction: column;
+	gap: var(--p-space-2);
+	min-width: 0;
+	padding: var(--p-space-3);
+	background: var(--p-bg-canvas);
+}
+
+.pv-frame {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-panel);
+}
+
+.pv-frame-head {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--p-space-2);
+	min-height: var(--p-row-md);
+	padding: 0 var(--p-space-3);
+	border-bottom: var(--p-hairline) solid var(--p-line);
+}
+
+.pv-title {
+	color: var(--p-fg-3);
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+	letter-spacing: 0.1em;
+}
+
+.pv-url {
+	min-width: 0;
+	overflow: hidden;
+	color: var(--p-fg-2);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.pv-empty,
+.pv-loading,
+.pv-ready,
+.pv-refusal {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+	gap: var(--p-space-2);
+	min-height: var(--p-row-md);
+	padding: var(--p-space-4) var(--p-space-3);
+}
+
+.pv-line,
+.pv-refusal-reason {
+	margin: 0;
+	color: var(--p-fg-1);
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-sans);
+	overflow-wrap: anywhere;
+}
+
+.pv-hint,
+.pv-refusal-next {
+	margin: 0;
+	color: var(--p-fg-3);
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-sans);
+}
+
+.pv-loading {
+	flex-direction: row;
+	color: var(--p-fg-2);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+}
+
+.pv-ready {
+	color: var(--p-fg-3);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+}
+
+.pv-refusal {
+	border: var(--p-hairline) solid var(--p-danger);
+	background: var(--p-danger-soft);
+}
+
+.pv-refusal-reason { color: var(--p-danger); }
+
+.pv-refusal-action {
+	min-height: var(--p-row-sm);
+	padding: 0 var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-line-strong);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-raised);
+	color: var(--p-accent);
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-sans);
+	cursor: pointer;
+}
+
+.pv-refusal-action:hover { background: var(--p-accent-soft); }
+
+/* The tabs strip hosts review, terminal, preview and browser. Selected is an
+   accent underline; the rest of the strip keeps its existing geometry. */
+.pv-tabs {
+	align-items: stretch;
+	border-bottom: var(--p-hairline) solid var(--p-line);
+}
+
+.pv-tabs .pv-tab {
+	gap: var(--p-space-2);
+	padding-inline: var(--p-space-3);
+	color: var(--p-fg-3);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+}
+
+.pv-tabs .pv-tab[aria-selected="true"] { color: var(--p-fg-1); }
+
+.pv-tabs .pv-tab[aria-selected="true"]::after {
+	content: "";
+	position: absolute;
+	inset: auto 0 0;
+	border-bottom: var(--p-hairline) solid var(--p-accent);
+}

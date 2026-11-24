@@ -2,6 +2,7 @@
 // wiring stays under the line cap and the byte/key/ANSI rules stay independently testable.
 
 export const STYLE_HREF = "/ui/terminal.css";
+export const STYLE_ID = "perch-terminal-css";
 export const DEFAULT_COLS = 80;
 export const DEFAULT_ROWS = 10;
 export const RESIZE_MS = 120;
@@ -16,8 +17,11 @@ export function linkStyles(doc) {
 	if (!head?.appendChild) return;
 	if (Array.from(head.children ?? []).some((node) => node.href === STYLE_HREF)) return;
 	const link = doc.createElement("link");
+	link.id = STYLE_ID;
 	link.rel = "stylesheet";
 	link.href = STYLE_HREF;
+	link.setAttribute?.("id", STYLE_ID);
+	link.setAttribute?.("href", STYLE_HREF);
 	head.appendChild(link);
 }
 

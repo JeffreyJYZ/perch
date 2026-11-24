@@ -11,6 +11,7 @@ import { errorLine, log } from "./src/log.ts";
 import { installDesktopMenu } from "./src/menu.ts";
 import { installNotifications } from "./src/notify.ts";
 import { registerCommands } from "./src/rpc.ts";
+import { parkSeedSession } from "./src/seed.ts";
 import { builtBundleMarker, parkDevSeams } from "./src/screens.ts";
 import { startServer, type ServerHandle } from "./src/server/api.ts";
 import { serverEnabled } from "./src/server/config.ts";
@@ -130,6 +131,7 @@ function registerZoomCommands(): void {
 
 log.info("boot start");
 try {
+  parkSeedSession();
   await installKeychain();
   if (process.platform === "darwin")
     dialogSource = await native<NativeDialog>("platform/darwin/dialog.ts");

@@ -59,11 +59,13 @@
 	font-size: calc(10px * var(--scale));
 	color: var(--text-muted);
 	opacity: 0;
-	transition: opacity 0.15s;
 }
 
 .about-copy-button[data-copied] + .copy-tip,
 .about-copy-button[data-failed] + .copy-tip { display: block; opacity: 1; }
 
+@media (prefers-reduced-motion: no-preference) {
+	.copy-tip { transition: opacity var(--p-motion-slow); }
+}
 @media (prefers-reduced-motion: reduce) { .copy-tip { transition: none; } }
 [data-motion="reduce"] .copy-tip { transition: none; }

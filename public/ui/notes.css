@@ -1,3 +1,4 @@
+@import url("./notes-wave93.css");
 /* Notes scratchpad: the settings shell's rhythm on a native <dialog>.
    Top layer, Esc dismissal and focus return belong to the dialog. */
 
@@ -5,17 +6,12 @@ dialog.project-dialog.notes-dialog {
 	width: min(560px, calc(100vw - 48px));
 	max-inline-size: calc(560px * var(--scale));
 	padding: calc(24px * var(--scale));
-	border: 1px solid var(--line);
-	border-radius: var(--radius, 4px);
-	background: var(--bg-base);
-	color: var(--text-base);
 	font: inherit;
 }
 dialog.notes-dialog:modal { overscroll-behavior: contain; }
 dialog.notes-dialog::backdrop {
 	overflow: hidden;
 	overscroll-behavior: contain;
-	background: rgba(0, 0, 0, 0.6);
 }
 
 .project-dialog.notes-dialog .eyebrow {
@@ -42,10 +38,7 @@ dialog.notes-dialog::backdrop {
 	font-size: calc(13px * var(--scale));
 	resize: vertical;
 }
-.notes-input:focus {
-	outline: none;
-	border-color: var(--line-strong);
-}
+.notes-input:focus { border-color: var(--line-strong); }
 .notes-footer {
 	display: flex;
 	align-items: center;

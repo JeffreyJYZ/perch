@@ -1,0 +1,189 @@
+/* Wave 93d — composer block and its activity chips. Loads after every base sheet;
+   only --p- tokens are used for colour, size and radius. */
+
+.app .composer-root {
+	min-height: var(--p-composer-height);
+	padding: var(--p-space-4) var(--p-space-6);
+	border-top: var(--p-hairline) solid var(--p-line);
+	background: var(--p-bg-panel);
+}
+
+.app .composer {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: none;
+	min-height: var(--p-composer-box-height);
+	margin: 0;
+	padding: 0;
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-canvas);
+}
+
+.app .composer:focus-within {
+	border-color: var(--p-accent);
+	outline: var(--p-hairline) solid var(--p-accent);
+	outline-offset: var(--p-space-1);
+}
+
+.app .composer-input {
+	flex: 1 1 auto;
+	width: 100%;
+	min-height: 0;
+	padding: var(--p-space-3) var(--p-space-3) 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-sm-size);
+	line-height: var(--p-type-sm-line);
+	color: var(--p-fg-1);
+}
+
+.app .composer-input:focus {
+	outline: 0;
+	border-color: transparent;
+}
+
+.app .composer-input::placeholder {
+	color: var(--p-fg-3);
+	opacity: 1;
+}
+
+.app .attach-chips { padding: 0 var(--p-space-3); }
+
+.app .composer-foot {
+	display: flex;
+	align-items: center;
+	gap: var(--p-space-2);
+	flex: 0 0 var(--p-composer-meta-height);
+	height: var(--p-composer-meta-height);
+	padding: 0 var(--p-space-2);
+	border-top: var(--p-hairline) solid var(--p-line);
+}
+
+/* Model chip: read-only label of the active model, muted when none is known. */
+.app .composer-model {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--p-space-1);
+	flex-shrink: 0;
+	height: var(--p-chip-height);
+	padding: 0 var(--p-space-2);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-panel);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+	color: var(--p-accent);
+}
+
+.app .composer-model.is-empty { color: var(--p-fg-3); }
+
+.app .composer-attach {
+	height: var(--p-chip-height);
+	flex-shrink: 0;
+	padding: 0 var(--p-space-2);
+	border: var(--p-hairline) solid var(--p-line);
+	background: transparent;
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+	color: var(--p-fg-3);
+}
+
+.app .composer-attach:hover {
+	background: var(--p-bg-raised);
+	color: var(--p-accent);
+}
+
+.app .composer-hint {
+	flex: 1 1 auto;
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+	color: var(--p-fg-3);
+}
+
+.app button.composer-send.primary {
+	height: var(--p-row-sm);
+	flex-shrink: 0;
+	padding: 0 var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-accent);
+	border-radius: var(--p-radius);
+	background: var(--p-accent);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+	font-weight: 600;
+	color: var(--p-on-accent);
+}
+
+.app button.composer-send.primary:hover:not(:disabled),
+.app button.composer-send.primary:active:not(:disabled) {
+	background: var(--p-accent);
+	border-color: var(--p-accent);
+}
+
+/* Disabled is a colour and an opacity token, never a bare literal. */
+.app .composer-send.is-disabled,
+.app .composer-send:disabled {
+	border-color: var(--p-line);
+	background: var(--p-bg-raised);
+	box-shadow: none;
+	color: var(--p-fg-3);
+	opacity: var(--p-disabled-opacity);
+	cursor: not-allowed;
+}
+
+.app .composer.composer-off .composer-input {
+	border-style: solid;
+	color: var(--p-fg-3);
+}
+
+.app .composer.composer-off .composer-input::placeholder { color: var(--p-fg-3); }
+
+.app .composer.dragging {
+	outline: var(--p-hairline) dashed var(--p-accent);
+	outline-offset: 0;
+}
+
+/* Background activity chips: a warning-tinted chip, never a second accent. */
+.app .activity-chips {
+	max-width: none;
+	padding: 0 var(--p-space-6) var(--p-space-2);
+	gap: var(--p-space-2);
+}
+
+.app .activity-chip {
+	height: var(--p-chip-height);
+	padding: 0 var(--p-space-2);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-warning-soft);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-micro-size);
+	line-height: var(--p-type-micro-line);
+	color: var(--p-warning);
+}
+
+.app .activity-chip:hover {
+	background: var(--p-bg-raised);
+	color: var(--p-accent);
+}
+
+.app .composer-input:focus-visible,
+.app .composer-model:focus-visible,
+.app .composer-attach:focus-visible,
+.app .composer-send:focus-visible,
+.app .activity-chip:focus-visible {
+	outline: var(--p-hairline) solid var(--p-accent);
+	outline-offset: var(--p-space-1);
+}
+
+.app.is-focus-visible .composer-input:focus-visible,
+.app.is-focus-visible .composer-send:focus-visible {
+	outline-width: var(--p-marker-width);
+}

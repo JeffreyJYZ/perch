@@ -1,0 +1,108 @@
+/* Wave 93i terminal skin. Imported once at the top of terminal.css so the old
+   dock rules stay byte-identical and this token-only layer wins by order.
+   No literal colour or size, no shadows. */
+.tm-root {
+	display: flex;
+	flex-direction: column;
+	gap: var(--p-space-2);
+	min-width: 0;
+	padding: var(--p-space-2) var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-panel);
+	color: var(--p-fg-2);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+}
+
+.tm-head {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--p-space-2);
+	min-height: var(--p-row-sm);
+	border-bottom: var(--p-hairline) solid var(--p-line);
+}
+
+.tm-title {
+	color: var(--p-fg-3);
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+	letter-spacing: 0.1em;
+}
+
+.tm-exit {
+	color: var(--p-fg-3);
+	font-variant-numeric: tabular-nums;
+}
+
+.tm-exit--failed { color: var(--p-danger); }
+
+.tm-sessions {
+	display: flex;
+	flex: 0 0 auto;
+	flex-direction: column;
+	gap: 0;
+	min-width: 0;
+}
+
+.tm-session {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--p-space-2);
+	min-height: var(--p-row-sm);
+	border-bottom: var(--p-hairline) solid var(--p-line);
+}
+
+.tm-session:last-child { border-bottom: 0; }
+
+.tm-session-name {
+	min-width: 0;
+	overflow: hidden;
+	color: var(--p-fg-1);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tm-session-meta {
+	flex: 0 0 auto;
+	color: var(--p-fg-3);
+	font-variant-numeric: tabular-nums;
+}
+
+.tm-empty {
+	margin: 0;
+	padding: var(--p-space-2) 0;
+	color: var(--p-fg-3);
+}
+
+.tm-command {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: var(--p-space-2);
+	min-height: var(--p-row-md);
+	padding: 0 var(--p-space-2);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-canvas);
+}
+
+.tm-prompt { color: var(--p-accent); }
+.tm-command-text { min-width: 0; color: var(--p-fg-1); }
+.tm-caret { color: var(--p-accent); }
+
+.tm-output {
+	flex: 1 1 auto;
+	min-height: var(--p-row-md);
+	margin: 0;
+	padding: var(--p-space-2);
+	overflow: auto;
+	background: var(--p-bg-canvas);
+	color: var(--p-fg-3);
+	white-space: pre;
+	tab-size: 8;
+}
+
+.tm-output-line { display: block; min-height: var(--p-row-sm); }
+.tm-output-error { color: var(--p-danger); }

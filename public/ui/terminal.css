@@ -1,3 +1,4 @@
+@import url("./terminal-wave93.css");
 /* Terminal dock: an in-flow strip before the composer, so the transcript is the only
    surface that shrinks. A body fallback opts back into fixed positioning. */
 

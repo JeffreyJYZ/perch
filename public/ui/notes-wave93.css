@@ -1,0 +1,80 @@
+/* Wave 93k notes skin. Imported once at the top of notes.css. Idle has no field
+   chrome; the edit state reveals a bordered field at a readable measure. Every
+   value is a token — no literal colour, size or shadow. */
+
+.project-dialog.notes-dialog {
+	inline-size: min(35rem, calc(100vw - var(--p-space-6)));
+	max-inline-size: calc(35rem * var(--scale));
+	padding: var(--p-space-6);
+	background: var(--p-bg-panel);
+	border: var(--p-hairline) solid var(--p-line);
+	color: var(--p-fg-2);
+}
+.project-dialog.notes-dialog .eyebrow {
+	padding-block-end: var(--p-space-3);
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--p-fg-3);
+}
+
+/* Readable prose column. Idle is plain text; the field border appears on edit. */
+.notes-dialog .notes-input {
+	max-inline-size: 64ch;
+	min-block-size: calc(var(--p-row-md) * 6);
+	font: var(--p-type-prose-size)/var(--p-type-prose-line) var(--p-type-prose-family);
+	color: var(--p-fg-1);
+	resize: vertical;
+}
+.notes-dialog.notes-idle .notes-input {
+	padding: 0;
+	background: transparent;
+	border: var(--p-hairline) solid transparent;
+}
+.notes-dialog.notes-edit .notes-input,
+.notes-dialog:focus-within .notes-input {
+	padding: var(--p-space-2);
+	background: var(--p-bg-canvas);
+	border: var(--p-hairline) solid var(--p-line);
+}
+.notes-dialog .notes-input:focus,
+.notes-dialog .notes-input:focus-visible {
+	border-color: var(--p-accent);
+}
+
+/* One affordance line: the idle hint and the editing marker share a slot. */
+.notes-dialog .notes-footer::before {
+	content: "Click the note to edit";
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+	color: var(--p-fg-3);
+}
+.notes-dialog.notes-edit .notes-footer::before {
+	content: "Editing";
+	color: var(--p-accent);
+}
+
+/* Footer: count left of one accented action. */
+.notes-dialog .notes-footer {
+	align-items: center;
+	gap: var(--p-space-3);
+	margin-block-start: var(--p-space-3);
+}
+.notes-dialog .notes-count {
+	margin: 0;
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+	color: var(--p-fg-3);
+}
+.notes-dialog.notes-edit .notes-count { margin-inline-start: auto; }
+.notes-dialog .notes-done {
+	min-block-size: var(--p-row-md);
+	padding: 0 var(--p-space-3);
+	background: var(--p-accent);
+	border: 0;
+	color: var(--p-on-accent);
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-sans);
+}
+.notes-dialog .notes-done:hover,
+.notes-dialog .notes-done:focus-visible {
+	background: var(--p-accent-soft);
+	color: var(--p-accent);
+}

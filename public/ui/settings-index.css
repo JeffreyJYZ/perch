@@ -1,14 +1,18 @@
-/* Settings section index. Desktop: a sticky 180px rail beside the unchanged
+/* Settings section index. Desktop: a sticky 208px rail beside the unchanged
    720px content column. Under 720px it becomes a horizontal chip strip.
    The rail spans every content row so `position: sticky` has room to travel. */
 /* Outweigh the pane's own `.settings` max-width so the content column keeps
    its 720px box (656px inside padding) once the rail is added. */
+.settings-root {
+	--index-width: 208px; /* fits the longest label: KEYBOARD SHORTCUTS */
+}
+
 .settings-root .settings {
 	display: grid;
-	grid-template-columns: 180px minmax(0, 1fr);
+	grid-template-columns: var(--index-width) minmax(0, 1fr);
 	column-gap: 24px;
 	align-items: start;
-	max-width: 924px; /* 720 content + 180 rail + 24 gap */
+	max-width: 952px; /* 720 content + 208 rail + 24 gap */
 }
 
 .settings > :not(.settings-index) {
@@ -55,12 +59,10 @@
 	color: var(--text-faint);
 	font-size: calc(11px * var(--scale));
 	line-height: 1.4;
-	letter-spacing: 0.08em;
+	letter-spacing: 0.04em;
 	text-align: start;
 	text-transform: uppercase;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	overflow-wrap: anywhere;
 	cursor: pointer;
 }
 
