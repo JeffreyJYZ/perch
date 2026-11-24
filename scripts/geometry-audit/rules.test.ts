@@ -103,3 +103,13 @@ test("labels are stable and torn log lines never produce elements", () => {
 	expect(label(row({ classes: ["primary", "small"], text: "Go" }))).toBe("div.primary.small \"Go\"");
 	expect(parseDump('{"msg":"geometry:element {oops"}\n')).toEqual([]);
 });
+
+test("terminal log write rows parse, the truncated page echo does not", () => {
+	const record = JSON.stringify(row({ id: "send" }));
+	const text = [
+		`2026-11-24T00:00:00.000Z INFO plugin log.write geometry:element ${record}`,
+		"2026-11-24T00:00:00.000Z WARN page page.console geometry:element {\"i\":0,\"id\":\"sen",
+		"2026-11-24T00:00:00.000Z INFO plugin log.write geometry dump 1 elements",
+	].join("\n");
+	expect(parseDump(text).map((item) => item.id)).toEqual(["send"]);
+});

@@ -30,20 +30,34 @@ export type Violation = {
 
 type LogLine = { source?: string; event?: string; msg?: string };
 
-/** Only `log.write` rows from the plugin carry our message; the page.console echo is a duplicate. */
+/**
+ * `bootSurface` reads the `crust dev` terminal log, whose lines are
+ * `<stamp> INFO plugin log.write <message>`, not JSON. The page.console echo carries
+ * the same message but is truncated, so only `log.write` rows are parsed. A JSON
+ * `app.jsonl` line is accepted too, for a reader pointed at that file instead.
+ */
 export function parseDump(logText: string): ElementRecord[] {
 	const byIndex = new Map<number, ElementRecord>();
 	for (const line of logText.split("\n")) {
 		if (!line.includes(ELEMENT_PREFIX)) continue;
+		let message = "";
+		if (line.trimStart().startsWith("{")) {
+			try {
+				const entry = JSON.parse(line) as LogLine;
+				if (entry.source === "plugin" && entry.event === "log.write") message = entry.msg ?? "";
+			} catch {
+				continue;
+			}
+		} else if (line.includes(" log.write ")) {
+			message = line.slice(line.indexOf(ELEMENT_PREFIX) + ELEMENT_PREFIX.length);
+		}
+		if (message.startsWith(ELEMENT_PREFIX)) message = message.slice(ELEMENT_PREFIX.length);
+		if (!message.startsWith("{")) continue;
 		try {
-			const entry = JSON.parse(line) as LogLine;
-			if (entry.source !== "plugin" || entry.event !== "log.write") continue;
-			const message = entry.msg ?? "";
-			if (!message.startsWith(ELEMENT_PREFIX)) continue;
-			const row = JSON.parse(message.slice(ELEMENT_PREFIX.length)) as ElementRecord;
+			const row = JSON.parse(message) as ElementRecord;
 			if (Number.isInteger(row.i) && !byIndex.has(row.i)) byIndex.set(row.i, row);
 		} catch {
-			// A torn log line is not an element. The count line still reports the total.
+			// A torn line is not an element; the count line still reports the total.
 		}
 	}
 	return [...byIndex.values()].sort((a, b) => a.i - b.i);
