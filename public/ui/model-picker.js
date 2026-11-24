@@ -1,8 +1,8 @@
-// Model picker. The list is always the backend's own `model.list` answer, fetched
-// on open; nothing is hardcoded here. Favorites and recents are short lists saved
-// through settings.save; they render above the full list, which is never hidden.
+// Model picker. The list is always the backend's `model.list` answer; favorites and
+// recents are short lists saved through settings.save and render above the full list.
 
 import { groupHead, modelRow, noMatch } from "./model-picker-rows.js";
+import { createFocusReturn } from "./model-picker-focus.js";
 import { statusRow, PENDING_LINE, EMPTY_LINE } from "./model-picker-status.js";
 import { currentLabels, mountVariant } from "./model-variant.js";
 import { ensurePaletteStyles } from "./palette-sheet.js";
@@ -22,6 +22,7 @@ function el(tag, cls, text) {
 export function mount(host, ctx) {
 	// One overlay sheet for the palette and this picker; the link is idempotent.
 	ensurePaletteStyles(globalThis.document);
+	const focusReturn = createFocusReturn(globalThis.document);
 	const dialog = el("div", "pick-dialog");
 	dialog.setAttribute("role", "dialog");
 	dialog.setAttribute("aria-modal", "true");
@@ -96,8 +97,7 @@ export function mount(host, ctx) {
 		else {
 			const query = input.value;
 			const needle = query.toLowerCase();
-			// With an empty query the picker lists only enabled models. Typing an id
-			// deliberately widens the search, so a disabled id is never unreachable.
+			// An empty query lists only enabled models; typing widens it so a disabled id stays reachable.
 			shown = entries.filter(
 				(entry) => entry.id.toLowerCase().includes(needle) && (needle !== "" || enabled === null || enabled.includes(entry.id)),
 			);
@@ -147,10 +147,9 @@ export function mount(host, ctx) {
 		host.hidden = true;
 		input.setAttribute("aria-expanded", "false");
 		input.value = "";
-		document.getElementById("prompt")?.focus?.();
+		focusReturn.restore();
 	}
-	// Escape is a dialog-level close request, not an input shortcut: after arrowing
-	// focus may sit on a row or its star, so the container catches every bubble.
+	// Escape is a dialog-level close: focus may sit on a row or its star.
 	function onEscape(event) {
 		if (host.hidden || event.key !== "Escape") return;
 		event.preventDefault?.();
@@ -189,6 +188,7 @@ export function mount(host, ctx) {
 		}
 	});
 	function open() {
+		if (host.hidden) focusReturn.capture();
 		input.value = "";
 		host.hidden = false;
 		input.setAttribute("aria-expanded", "true");

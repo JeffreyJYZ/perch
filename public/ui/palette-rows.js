@@ -89,3 +89,16 @@ export function drawRows(list, entries, query, onChoose) {
 	list.replaceChildren(...nodes);
 	return rowEls;
 }
+
+/**
+ * The first or last selectable index, for Home and End. Reference rows carry no
+ * action, so the walk steps over them exactly as the arrow keys do; an all-reference
+ * list answers -1 and the selection stays put.
+ */
+export function extremeIndex(entries, last) {
+	let index = last ? entries.length - 1 : 0;
+	while (index >= 0 && index < entries.length && entries[index]?.reference) {
+		index += last ? -1 : 1;
+	}
+	return index >= 0 && index < entries.length ? index : -1;
+}

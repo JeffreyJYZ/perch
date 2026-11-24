@@ -30,7 +30,7 @@ test("the current model is marked and Enter saves the chosen id exactly once", a
 		h.picker.input.fire("keydown", { key: "Enter" });
 		expect(h.commands).toEqual([["settings.save", { model: "openai/gpt", recentModels: ["openai/gpt"] }]]);
 		expect(h.picker.isOpen()).toBe(false);
-		expect(h.doc.activeElement).toBe(h.prompt);
+		expect(h.doc.activeElement).toBe(h.modelButton);
 	} finally {
 		h.restore();
 	}
@@ -74,13 +74,15 @@ test("an empty answer draws exactly the one empty-list line", async () => {
 	}
 });
 
-test("Esc closes without saving", async () => {
+test("Esc closes without saving and returns focus to the opener", async () => {
 	const h = await harness([{ id: "acme/only", name: "Only" }]);
 	try {
+		h.doc.activeElement = h.modelButton;
 		await h.open();
-		expect(h.picker.isOpen()).toBe(true);
+		expect(h.doc.activeElement).toBe(h.picker.input);
 		h.picker.input.fire("keydown", { key: "Escape" });
 		expect(h.picker.isOpen()).toBe(false);
+		expect(h.doc.activeElement).toBe(h.modelButton);
 		expect(h.commands).toHaveLength(0);
 	} finally {
 		h.restore();

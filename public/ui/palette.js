@@ -9,7 +9,7 @@ import { ACTIONS, chordFor } from "./palette-actions.js";
 import { createCommandSearch } from "./palette-commands.js";
 import { runEffect } from "./palette-effect.js";
 import { createFileSearch, fileEntries } from "./palette-files.js";
-import { drawRows } from "./palette-rows.js";
+import { drawRows, extremeIndex } from "./palette-rows.js";
 import { ensurePaletteStyles } from "./palette-sheet.js";
 import { mount as mountSessionSearch } from "./session-search.js";
 
@@ -163,6 +163,14 @@ export function mount(host, ctx) {
 		} else if (event.key === "Enter") {
 			event.preventDefault?.();
 			run();
+		} else if (event.key === "Home" || event.key === "End") {
+			// Home and End take the extremes; the caret stays put because the list moves.
+			event.preventDefault?.();
+			const next = extremeIndex(shown, event.key === "End");
+			if (next >= 0 && next !== selected) {
+				selected = next;
+				mark();
+			}
 		} else if (event.key === "Escape") {
 			event.preventDefault?.();
 			close();

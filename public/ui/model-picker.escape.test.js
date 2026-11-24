@@ -3,7 +3,7 @@ import { harness } from "./model-picker.harness.js";
 
 const MODELS = [{ id: "a/model" }, { id: "b/model" }];
 
-test("Escape from a focused row closes the picker and returns focus to the composer", async () => {
+test("Escape from a focused row closes the picker and returns focus to the model control", async () => {
 	const h = await harness(MODELS);
 	try {
 		await h.open();
@@ -12,7 +12,7 @@ test("Escape from a focused row closes the picker and returns focus to the compo
 		expect(h.doc.activeElement).toBe(row);
 		row.fire("keydown", { key: "Escape" });
 		expect(h.picker.isOpen()).toBe(false);
-		expect(h.doc.activeElement).toBe(h.prompt);
+		expect(h.doc.activeElement).toBe(h.modelButton);
 		expect(h.commands).toHaveLength(0);
 	} finally {
 		h.restore();
@@ -27,7 +27,7 @@ test("Escape after arrowing to a row closes without saving", async () => {
 		expect(h.picker.rows()[1].getAttribute("aria-selected")).toBe("true");
 		h.picker.rows()[1].fire("keydown", { key: "Escape" });
 		expect(h.picker.isOpen()).toBe(false);
-		expect(h.doc.activeElement).toBe(h.prompt);
+		expect(h.doc.activeElement).toBe(h.modelButton);
 		expect(h.commands).toHaveLength(0);
 	} finally {
 		h.restore();

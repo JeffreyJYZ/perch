@@ -104,6 +104,22 @@ test("each section opens with exactly one head, in first-seen order", () => {
 	}
 });
 
+test("End selects the last row and Home selects the first", () => {
+	const h = harness();
+	try {
+		const last = h.palette.rows().length - 1;
+		h.palette.input.fire("keydown", { key: "End" });
+		expect(h.palette.rows()[last].getAttribute("aria-selected")).toBe("true");
+		expect(h.palette.rows()[0].getAttribute("aria-selected")).toBe("false");
+		expect(h.palette.input.getAttribute("aria-activedescendant")).toBe(`palette-row-${last}`);
+		h.palette.input.fire("keydown", { key: "Home" });
+		expect(h.palette.rows()[0].getAttribute("aria-selected")).toBe("true");
+		expect(h.palette.input.getAttribute("aria-activedescendant")).toBe("palette-row-0");
+	} finally {
+		h.restore();
+	}
+});
+
 test("the selected row carries the accent bar and the one before it does not", () => {
 	const h = harness();
 	try {

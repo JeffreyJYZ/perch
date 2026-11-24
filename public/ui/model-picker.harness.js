@@ -23,11 +23,14 @@ export async function harness(models, settings = { model: "z-ai/glm" }) {
 		return n;
 	};
 	const prompt = node("textarea");
+	const modelButton = node("button");
+	modelButton.id = "composer-model";
 	doc = {
 		documentElement: node("html"),
 		activeElement: null,
 		createElement: node,
-		getElementById: (id) => (id === "prompt" ? prompt : null),
+		getElementById: (id) =>
+			id === "prompt" ? prompt : id === "composer-model" ? modelButton : null,
 	};
 	globalThis.document = doc;
 	const wire = [];
@@ -61,6 +64,7 @@ export async function harness(models, settings = { model: "z-ai/glm" }) {
 		host,
 		picker,
 		prompt,
+		modelButton,
 		wire,
 		commands,
 		ctx,
