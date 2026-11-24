@@ -86,7 +86,7 @@ test("Send disabled with a one-line reason when no model is configured", () => {
 		mountComposer(root, ctx);
 		expect(modelValue(ctx)).toBe("");
 		expect(find(root, "composer-send").disabled).toBe(true);
-		expect(textOf(find(root, "composer-hint"))).toBe(NO_MODEL);
+		expect(textOf(find(root, "composer-reason"))).toBe(NO_MODEL);
 		expect(find(root, "composer-input").disabled).toBe(true);
 	} finally {
 		globalThis.document = savedDoc;

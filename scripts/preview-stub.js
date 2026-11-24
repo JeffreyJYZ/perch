@@ -175,6 +175,7 @@
 		baseUrl: "https://openrouter.ai/api/v1",
 		model: "openrouter/stealth/crouton-alpha",
 		theme: "dark",
+		accent: "green",
 		keyStored: true,
 		fontSize: 13,
 		server: false,
@@ -292,7 +293,7 @@
 			firstAt: Date.now() - 86_400_000,
 			lastAt: Date.now(),
 		}),
-		"ui.state": () => ({ fontSize: settings.fontSize, theme: settings.theme, pending: [] }),
+		"ui.state": () => ({ fontSize: settings.fontSize, theme: settings.theme, accent: settings.accent, pending: [] }),
 		"file.list": (args) => {
 			const at = text(args, "path") || ".";
 			if (at !== ".") {
@@ -369,6 +370,8 @@
 			if (text(args, "baseUrl")) settings.baseUrl = text(args, "baseUrl");
 			if (text(args, "model")) settings.model = text(args, "model");
 			if (args?.theme === "dark" || args?.theme === "light") settings.theme = args.theme;
+			if (["indigo", "teal", "amber", "green", "violet", "system"].includes(args?.accent))
+				settings.accent = args.accent;
 			if (typeof args?.fontSize === "number") settings.fontSize = args.fontSize;
 			if (typeof args?.server === "boolean") settings.server = args.server;
 			// The store treats an empty save as the tab strip's explicit reset; the stub did not,

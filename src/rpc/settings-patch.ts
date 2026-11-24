@@ -20,6 +20,8 @@ export function settingsPatchOf(args: Args): SettingsPatch {
 	}
 	const theme = args.theme;
 	if (theme === "dark" || theme === "light") patch.theme = theme;
+	// Presence means apply; an unknown hue clears the key and restores the CSS default.
+	if ("accent" in args) patch.accent = args.accent;
 	// Present means apply ("" clears through the store); absent means leave it alone.
 	if (typeof args.fontSize !== "undefined") patch.fontSize = args.fontSize;
 	// Presence, not truthiness: Mono and off are defaults the store drops by key.

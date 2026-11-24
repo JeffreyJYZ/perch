@@ -10,6 +10,8 @@ export type Theme = "light" | "dark";
 export type Surface = {
 	name: string;
 	theme: Theme;
+	/** PERCH_ACCENT for this frame; every shot uses the default green accent. */
+	accent?: string;
 	screen?: string;
 	seed?: string;
 	out: string;
@@ -53,11 +55,12 @@ const BASE: Base[] = [
 
 export const THEMES: Theme[] = ["dark", "light"];
 
-/** One row per surface per theme; the theme is also the PERCH_THEME env value. */
+/** One row per surface per theme; the theme and accent are the two dev env values. */
 export const SURFACES: Surface[] = THEMES.flatMap((theme) =>
 	BASE.map((base) => ({
 		...base,
 		theme,
+		accent: base.accent ?? "green",
 		out: `${base.out}-${theme}-real.png`,
 	})),
 );

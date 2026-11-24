@@ -61,6 +61,19 @@ export function stepList() {
 	return list;
 }
 
+/** Key/model refusal, attached to the step that can fix it. No action button:
+    the welcome already owns the one primary on this view. */
+export function stepNotice(notice) {
+	const box = element("p", "home-step-notice");
+	box.setAttribute("role", "status");
+	const title = element("span", "home-step-notice-title");
+	title.textContent = String(notice?.title ?? "Couldn't finish that request");
+	const reason = element("span", "home-step-notice-reason");
+	reason.textContent = String(notice?.reason ?? "");
+	box.append(title, reason);
+	return box;
+}
+
 export function emptyProjects(text = NO_PROJECTS) {
 	const line = element("p", "onboarding-none home-empty-none");
 	line.textContent = text;
@@ -92,7 +105,8 @@ export function welcome(settings, actionLabel = "New session") {
 	section.append(heading);
 	const context = contextLine(settings);
 	if (context) section.append(context);
-	section.append(stepList());
+	const steps = stepList();
+	section.append(steps);
 	const actions = element("div", "home-empty-actions");
 	const action = button("onboarding-action primary home-empty-primary", actionLabel);
 	const draft = button("onboarding-draft home-empty-draft", "Draft a session");
@@ -103,5 +117,5 @@ export function welcome(settings, actionLabel = "New session") {
 	const line = element("p", "onboarding-line");
 	line.setAttribute("role", "status");
 	line.hidden = true;
-	return { section, action, draft, line };
+	return { section, action, draft, line, steps };
 }

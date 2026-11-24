@@ -3,6 +3,7 @@
 // bus. Reduce motion lives in the motion lane's sibling file, one writer per file.
 
 import { moveRailTab, normalizeRailTabs, setRailTabVisible } from "./sidebar-tabs.js";
+import { mountAccentPicker } from "./settings-appearance-accent.js";
 import { mountTabStripAppearance } from "./tabs-modes.js";
 
 const LABELS = { sessions: "Sessions", files: "Files", sources: "Sources" };
@@ -32,7 +33,8 @@ export function mountRailAppearance(ctx) {
 	note.className = "control-note";
 	note.setAttribute("aria-live", "polite");
 	group.append(sub, rows, note);
-	section.append(group, mountTabStripAppearance(ctx).element);
+	const accent = mountAccentPicker(ctx);
+	section.append(group, mountTabStripAppearance(ctx).element, accent.element);
 
 	let order = normalizeRailTabs(ctx.state?.settings?.railTabs ?? ctx.state?.get?.("settings")?.railTabs);
 
@@ -106,7 +108,7 @@ export function mountRailAppearance(ctx) {
 	return {
 		element: section,
 		railGroup: group,
-		read: () => ({ railTabs: [...order] }),
+		read: () => ({ railTabs: [...order], ...accent.read() }),
 		order: () => [...order],
 		render(settings) {
 			const next = normalizeRailTabs(settings?.railTabs);
@@ -114,6 +116,7 @@ export function mountRailAppearance(ctx) {
 				order = next;
 				draw();
 			}
+			accent.render(settings);
 		},
 	};
 }

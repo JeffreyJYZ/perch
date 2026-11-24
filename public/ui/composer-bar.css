@@ -1,0 +1,68 @@
+/* Wave 104 — the three controls that remain in the composer bar, plus the
+   once-only shortcut line below it. Tokens only. */
+
+/* Model as text plus a caret; no border, no fill. */
+.app .composer-model {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--p-space-1);
+	flex-shrink: 0;
+	max-inline-size: var(--p-model-chip-max);
+	padding: 0;
+	border: 0;
+	background: var(--p-none);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+	color: var(--p-fg-2);
+	cursor: pointer;
+}
+.app .composer-model-label {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.app .composer-model.is-empty { color: var(--p-fg-3); }
+.app .composer-caret { flex-shrink: 0; color: var(--p-fg-3); }
+
+.app .composer-actions {
+	display: flex;
+	align-items: center;
+	gap: var(--p-space-2);
+	flex-shrink: 0;
+	min-width: 0;
+}
+.app .composer-overflow {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: var(--p-row-sm);
+	height: var(--p-row-sm);
+	padding: 0;
+	border: 0;
+	background: var(--p-none);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-md-size);
+	line-height: var(--p-type-md-line);
+	color: var(--p-fg-3);
+	cursor: pointer;
+}
+.app .composer-overflow:hover { color: var(--p-fg-2); }
+
+/* The shortcut hint is outside the bar and fades once. */
+.app .composer-tip {
+	margin: var(--p-space-1) var(--p-space-3) 0;
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-micro-size);
+	line-height: var(--p-type-micro-line);
+	color: var(--p-fg-3);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.app .composer-tip { animation: composer-tip-fade var(--p-motion-slow) ease-out forwards; }
+}
+[data-motion="reduce"] .composer-tip { animation: none; }
+@keyframes composer-tip-fade {
+	from { opacity: 1; }
+	to { opacity: 0; }
+}

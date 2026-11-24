@@ -12,8 +12,12 @@
 	--p-composer-meta-height: 40px;
 	--p-tracking-label: 0.1em;
 	--p-tracking-chip: 0.06em;
+	--p-tracking-tab: 0.02em;
+	--p-weight-medium: 500;
 	--p-disabled-opacity: 0.4;
 	--p-radius-round: 50%;
 	--p-model-chip-max: 24ch;
+	--p-mode-prefix-width: 5ch;
+	--p-z-composer-menu: 30;
 	--p-pane-width: 288px;
 }

@@ -1,5 +1,5 @@
-/* Build/Plan segmented control: 11px mono uppercase, 24px tall, the current mode
-   inverted. Sits at the head of the composer foot with the Plan hint beside it. */
+/* Build/Plan segmented control: 11px mono uppercase, 24px tall. The current mode
+   is a quiet accent chip, never an inverted slab. The .app sheet owns the recipe. */
 .composer-mode-row {
 	display: flex;
 	flex-shrink: 0;
@@ -25,19 +25,10 @@
 	text-transform: uppercase;
 	cursor: pointer;
 }
-.composer-mode-btn + .composer-mode-btn { border-left: 1px solid var(--line); }
-.composer-mode-btn:hover {
-	background: var(--bg-hover);
-	color: var(--text-base);
-}
+.composer-mode-btn:hover { background: var(--bg-hover); }
 .composer-mode-btn:focus-visible {
 	outline: 1px solid var(--accent);
 	outline-offset: -2px;
-}
-.composer-mode-btn.is-active,
-.composer-mode-btn[aria-pressed="true"] {
-	background: var(--text-base);
-	color: var(--bg-base);
 }
 .composer-plan-hint {
 	min-width: 0;

@@ -35,28 +35,14 @@ export function byId(node, id) {
 	return null;
 }
 
-function insertBefore(parent, node, ref) {
-	if (typeof parent.insertBefore === "function") {
-		parent.insertBefore(node, ref);
-		return;
-	}
-	const kids = parent.children ?? [];
-	const at = kids.indexOf(ref);
-	kids.splice(at < 0 ? kids.length : at, 0, node);
-	parent.children = kids;
-}
-
-/** The button and native dialog, built once; behaviour lives in snippets.js. */
+/** The dialog and a detached state button; the bar's overflow row calls open(). */
 export function build(document, root) {
 	ensureStyles(document);
-	const foot = byId(root, "attach")?.parentNode ?? null;
 	const button = el(document, "button", "composer-attach composer-snippets", "Snippets");
 	button.type = "button";
 	button.title = "Insert a saved prompt snippet";
 	button.setAttribute?.("aria-haspopup", "dialog");
 	button.setAttribute?.("aria-expanded", "false");
-	if (foot) insertBefore(foot, button, byId(root, "hint"));
-	else root?.append?.(button);
 
 	const dialog = el(document, "dialog", "snippets-dialog");
 	const heading = el(document, "h2", "eyebrow", "Snippets");

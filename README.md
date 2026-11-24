@@ -13,7 +13,7 @@ bun run dev          # crust dev — bridge serves public/ directly, no bundler 
 
 `crust dev` watches the backend and keeps the page's own dev server out of the picture. The bridge serves `public/`, so there is no Vite step and no `dev.url`.
 
-For deterministic frames, `PERCH_THEME=light|dark bun run dev` forces a theme before first paint; anything else is refused. Without the env the stored preference decides. The dev-only seam writes `public/theme-boot.js`, and `crust build` restores the inert stub before embedding assets.
+For deterministic frames, `PERCH_THEME=light|dark` and `PERCH_ACCENT=indigo|teal|amber|green|violet` force both attributes before first paint; anything else is refused, and both seams are refused in a built bundle. Without the env the stored preferences decide. The dev-only seam writes `public/theme-boot.js`, and `crust build` restores the inert stub before embedding assets.
 
 ```sh
 bun run build        # crust build — on macOS assembles dist/perch-crust.app
@@ -77,7 +77,7 @@ The debug bar in the window can save its log and tail crust's own `app.jsonl` th
 - Tail the run's own log in the debug bar, filtered by level and source, and use Save… to write the visible lines to a path through the native save panel.
 - Zoom the whole page from 50% to 200% with Cmd+=/-, Cmd+0 or Ctrl+wheel; font size stays a separate setting.
 - Watch provider rate-limit headers in a LIMITS tray beside the cost meter, with a low-remaining warning at 10%.
-- Toggle dark/light theme, change font size, turn on Reduce motion, and choose which rail tabs are shown and in what order from settings or the View menu; a Language select switches between Auto, English, 中文 and العربية, with right-to-left layout for Arabic.
+- Toggle dark/light theme, pick one of five accents (indigo, teal, amber, green, violet) or System default, change font size, turn on Reduce motion, and choose which rail tabs are shown and in what order from settings or the View menu; a Language select switches between Auto, English, 中文 and العربية, with right-to-left layout for Arabic. Accent is used sparingly — selection, focus, the primary action and live state — with every preset meeting AA in both themes.
 
 ### Settings
 

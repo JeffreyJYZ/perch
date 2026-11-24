@@ -19,14 +19,14 @@ export function mountRailTabs(parts, onSwitch) {
 	function select(which) {
 		const files = which === "files";
 		const sources = which === "sources";
-		sessionsTab.className = files || sources ? "rail-tab" : "rail-tab is-active";
-		filesTab.className = files ? "rail-tab is-active" : "rail-tab";
+		sessionsTab.className = files || sources ? "rail-tab" : "rail-tab is-active is-underlined";
+		filesTab.className = files ? "rail-tab is-active is-underlined" : "rail-tab";
 		sessionsTab.setAttribute("aria-selected", String(!files && !sources));
 		filesTab.setAttribute("aria-selected", String(files));
 		sessionPane.hidden = files || sources;
 		filePane.hidden = !files;
 		if (sourcesTab) {
-			sourcesTab.className = sources ? "rail-tab is-active" : "rail-tab";
+			sourcesTab.className = sources ? "rail-tab is-active is-underlined" : "rail-tab";
 			sourcesTab.setAttribute("aria-selected", String(sources));
 		}
 		if (sourcesPane) sourcesPane.hidden = !sources;

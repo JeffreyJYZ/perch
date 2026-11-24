@@ -54,7 +54,9 @@ test("no model anywhere disables Send with one reason and a matching placeholder
 		expect(find(h.root, "composer-input").disabled).toBe(true);
 		expect(find(h.root, "composer-input").placeholder).toBe(NO_MODEL_PLACEHOLDER);
 		expect(find(h.root, "composer-send").disabled).toBe(true);
-		expect(textOf(find(h.root, "composer-hint"))).toBe("No model selected — choose one in Settings.");
+		expect(find(h.root, "composer-hint")).toBeNull(); // the bar carries no hint node
+		expect(textOf(find(h.root, "composer-reason"))).toBe("No model selected — choose one in Settings.");
+		expect(find(h.root, "composer-send").getAttribute("aria-describedby")).toBe("composer-reason");
 	} finally { h.restore(); }
 });
 

@@ -5,22 +5,27 @@
 import { acceptFiles, visionRefusal, drawChips as drawChipsInto } from "./attach.js";
 import { mount as mountActivityChips } from "./activity-chips.js";
 import { mountCommandList } from "./command-list.js";
-import { DISABLED_PLACEHOLDER, NO_MODEL_PLACEHOLDER, buildComposer, setDisabled, setSendReason } from "./composer-dom.js";
-import { QUEUE_HINT, SEND_HINT, sendReason } from "./composer-reasons.js";
-import { mount as mountMode } from "./composer-mode.js";
+import { DISABLED_PLACEHOLDER, NO_MODEL_PLACEHOLDER, PLACEHOLDER, buildComposer, setDisabled, setSendReason } from "./composer-dom.js";
+import { sendReason } from "./composer-reasons.js";
+import { mountMode } from "./composer-mode.js";
+import { mount as mountMenu } from "./composer-menu.js";
+import { mount as mountTip } from "./composer-tip.js";
 import { grow } from "./composer-height.js";
 import { mountAddons } from "./composer-addons.js";
+import { invoke } from "./composer-invoke.js";
 import { activeKey, mountHistory } from "./prompt-history.js";
 import { modelValue } from "./header-facts.js";
 
-const msg = (e) => (e == null ? "request failed" : typeof e === "string" ? e : e.message || String(e));
-
 export function mount(root, ctx) {
-	const { form, ta, chips, file, pick, send, stop, note, hint, foot } = buildComposer(root);
+	const parts = buildComposer(root);
+	const { form, ta, chips, file, pick, send, stop, note, reason } = parts;
 	if (!form.parentNode && !form.parent) root.append(form);
 	mountActivityChips(root, ctx, form);
-	// Build/Plan is the composer's own control; the backend refuses mutating calls in Plan.
-	if (foot) mountMode(foot, ctx);
+	const doc = root?.ownerDocument ?? globalThis.document;
+	// Mode paints a prefix; the overflow owns every other control in the bar.
+	const mode = mountMode(ctx, parts.prefix, parts.inputWrap);
+	const menu = mountMenu(doc, ctx, { menu: parts.menu, overflow: parts.overflow, pick, mode });
+	const tip = mountTip(parts.tip);
 
 	const pending = { attachments: [], loading: 0 };
 	const setNote = (text) => { note.textContent = text; };
@@ -29,34 +34,7 @@ export function mount(root, ctx) {
 
 	const running = () => ctx.state.turn === "running";
 	const waiting = () => !!ctx.state.approval;
-	function act(name, args, fail) {
-		setNote("");
-		try {
-			Promise.resolve(ctx.command(name, args)).catch((e) => {
-				setNote(fail + " — " + msg(e));
-			});
-		} catch (e) {
-			setNote(fail + " — " + msg(e));
-		}
-	}
-
-	// The answer's position draws the new chip now; the queue event that follows only redraws.
-	function sendPrompt(args) {
-		setNote("");
-		try {
-			Promise.resolve(ctx.command("prompt.send", args))
-				.then((answer) => {
-					const at = answer?.queued ? answer.position : undefined;
-					if (!Number.isInteger(at) || !ctx.state.set) return;
-					const items = (ctx.state.get("queue") ?? []).slice();
-					items[at - 1] = { text: args.text };
-					ctx.state.set("queue", items);
-				})
-				.catch((e) => setNote("Prompt: not sent — " + msg(e)));
-		} catch (e) {
-			setNote("Prompt: not sent — " + msg(e));
-		}
-	}
+	const { act, sendPrompt } = invoke(ctx, setNote);
 
 	// The command list owns its own DOM and keys; it reads the textarea and calls
 	// back into `update`/`run`. It only opens while the value is a bare `/name`.
@@ -79,18 +57,27 @@ export function mount(root, ctx) {
 		const noSession = sessionId() == null;
 		const noModel = !noSession && !modelValue(ctx);
 		const off = noSession || noModel;
-		setDisabled({ form, ta, pick, send, hint }, off, noModel ? NO_MODEL_PLACEHOLDER : DISABLED_PLACEHOLDER);
-		if (off || waiting()) commands.close();
-		// Running is not a refusal: the button stays Send and queues the next prompt.
+		const waitingNow = waiting();
 		const empty = ta.value.trim().length === 0 && pending.attachments.length === 0;
-		send.disabled = off || empty || waiting() || pending.loading > 0;
-		send.textContent = waiting() ? "Waiting for approval" : "Send";
-		const reason = sendReason({
-			noSession, noModel, waiting: waiting(), loading: pending.loading > 0, empty,
+		const blocked = sendReason({
+			noSession, noModel, waiting: waitingNow, loading: pending.loading > 0, empty,
 		});
-		hint.textContent = reason ?? (running() ? QUEUE_HINT : SEND_HINT);
-		setSendReason(send, hint, send.disabled ? reason : null);
-		stop.hidden = off || !running() || waiting();
+		// A blocking reason is the placeholder; the sr-only node carries the same
+		// explanation for aria-describedby. No hint node sits in the bar.
+		// Empty draft keeps the inviting placeholder; real blockers take it over.
+		const placeholder = noSession
+			? DISABLED_PLACEHOLDER
+			: noModel ? NO_MODEL_PLACEHOLDER : waitingNow || pending.loading > 0 ? blocked : PLACEHOLDER;
+		setDisabled({ form, ta, pick, send, reason }, off, placeholder);
+		if (off || waitingNow) {
+			commands.close();
+			menu.hide();
+		}
+		// Running is not a refusal: the button stays Send and queues the next prompt.
+		send.disabled = off || empty || waitingNow || pending.loading > 0;
+		send.textContent = waitingNow ? "Waiting for approval" : "Send";
+		setSendReason(send, reason, send.disabled ? blocked : null);
+		stop.hidden = off || !running() || waitingNow;
 	}
 	const takeFiles = (files) => {
 		if (sessionId() == null || !modelValue(ctx)) return;
@@ -116,6 +103,7 @@ export function mount(root, ctx) {
 			}
 		}
 		history.record(text);
+		tip.once();
 		const args = { id, text };
 		if (pending.attachments.length) args.attachments = pending.attachments.slice();
 		if (running()) args.delivery = "queue";
@@ -163,11 +151,11 @@ export function mount(root, ctx) {
 		commands.onInput();
 	});
 	ta.addEventListener("keydown", onKey);
-	pick.addEventListener("click", () => {
+	pick?.addEventListener?.("click", () => {
 		if (sessionId() == null || !modelValue(ctx)) return;
 		file.click();
 	});
-	file.addEventListener("change", () => {
+	file?.addEventListener?.("change", () => {
 		takeFiles(file.files);
 		file.value = "";
 	});
@@ -185,10 +173,11 @@ export function mount(root, ctx) {
 		ev.preventDefault();
 		submit();
 	});
-	send.addEventListener("click", submit);
-	stop.addEventListener("click", cancel);
+	send?.addEventListener?.("click", submit);
+	stop?.addEventListener?.("click", cancel);
 
 	ctx.subscribe(update);
 	update();
 	mountAddons(root, ctx, ta);
+	return { ...parts, mode, menuController: menu, tipController: tip };
 }

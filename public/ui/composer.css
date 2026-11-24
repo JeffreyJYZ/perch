@@ -101,3 +101,22 @@ button.composer-send {
 	outline: 1px dashed var(--accent);
 	outline-offset: 0;
 }
+
+/* The input line owns a prefix slot for a non-default mode; no chip in the bar. */
+.composer-input-wrap {
+	display: flex;
+	position: relative;
+	min-width: 0;
+	flex: 1 1 auto;
+}
+.composer-mode-prefix {
+	position: absolute;
+	inset-block-start: var(--p-space-3);
+	inset-inline-start: var(--p-space-3);
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
+	color: var(--p-fg-3);
+	pointer-events: none;
+}
+.composer-input-wrap.has-prefix .composer-input {
+	padding-inline-start: calc(var(--p-space-3) + var(--p-mode-prefix-width));
+}

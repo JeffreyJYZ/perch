@@ -30,17 +30,25 @@ export function mountKeyboardSheet(ctx, chip = globalThis.document?.getElementBy
 		observer.observe(transcript, { childList: true, subtree: true });
 	}
 	if (!chip) return () => {};
-	chip.setAttribute("tabindex", "0");
-	chip.setAttribute("role", "button");
-	chip.setAttribute("aria-label", "Choose model");
+	// The model is a real button now. status.js names it with the full model id;
+	// only a legacy span needs a tab stop and an action name added here.
+	const isButton = chip.tagName === "BUTTON";
+	if (!isButton) {
+		chip.setAttribute("tabindex", "0");
+		chip.setAttribute("role", "button");
+	}
+	if (!chip.getAttribute("aria-label")) chip.setAttribute("aria-label", "Choose model");
 	if (!chip.title) chip.title = "Choose model";
-	const activate = (event) => {
+	const open = () => void ctx?.command?.("model.pick");
+	const onKey = (event) => {
 		if (event.key !== "Enter" && event.key !== " ") return;
 		event.preventDefault?.();
-		void ctx?.command?.("model.pick");
+		open();
 	};
-	chip.addEventListener("keydown", activate);
+	if (isButton) chip.addEventListener("click", open);
+	else chip.addEventListener("keydown", onKey);
 	return () => {
-		chip.removeEventListener?.("keydown", activate);
+		if (isButton) chip.removeEventListener?.("click", open);
+		else chip.removeEventListener?.("keydown", onKey);
 	};
 }

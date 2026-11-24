@@ -1,3 +1,4 @@
+@import url("./terminal-frame.css");
 /* Wave 93i terminal skin. Imported once at the top of terminal.css so the old
    dock rules stay byte-identical and this token-only layer wins by order.
    No literal colour or size, no shadows. */
@@ -106,3 +107,4 @@
 
 .tm-output-line { display: block; min-height: var(--p-row-sm); }
 .tm-output-error { color: var(--p-danger); }
+

@@ -19,6 +19,11 @@ test("preview is a native panel in both themes, never a no-seam row or a fake fr
 	expect(DISTINCT).not.toContain("preview");
 });
 
+test("every frame carries the default green accent into the capture seam", () => {
+	expect(SURFACES).toHaveLength(20);
+	for (const surface of SURFACES) expect(surface.accent).toBe("green");
+});
+
 test("home has a real action seam, not the old welcome-by-default workaround", () => {
 	expect(screenActions("home", WORKTREE)).toEqual([{ action: "home.toggle" }]);
 	for (const row of SURFACES.filter((surface) => surface.name === "home")) {

@@ -46,7 +46,10 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 	const frames = join(home, "Library", "Caches", "perch-capture");
 	mkdirSync(frames, { recursive: true });
 	const frame = join(frames, `${name}.png`);
-	const env: Record<string, string> = { PERCH_THEME: surface.theme };
+	const env: Record<string, string> = {
+		PERCH_THEME: surface.theme,
+		PERCH_ACCENT: surface.accent ?? "green",
+	};
 	if (surface.screen) env.PERCH_SCREEN = surface.screen;
 	if (surface.seed) env.PERCH_SEED_SESSION = surface.seed;
 	const boot: Boot = await bootSurface({
@@ -90,6 +93,7 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 	return {
 		surface: surface.name,
 		theme: surface.theme,
+		accent: surface.accent ?? "green",
 		path: `docs/design/preview/${surface.out}`,
 		bytes: String(Bun.file(frame).size),
 		dims: `${shot.width}x${shot.height}`,
@@ -104,6 +108,7 @@ function row(surface: Surface, evidence: string): Row {
 	return {
 		surface: surface.name,
 		theme: surface.theme,
+		accent: surface.accent ?? "green",
 		path: "—",
 		bytes: "—",
 		dims: "—",

@@ -3,6 +3,8 @@
 // Pure byte/key/grid rules live in terminal-core.js and are re-exported for tests.
 
 import { createScreen, debounce, decodeFrame, gridSize, keyBytes, linkStyles, RESIZE_MS } from "./terminal-core.js";
+import { paintOutput } from "./terminal-lines.js";
+import { buildDock } from "./terminal-dock-dom.js";
 
 export { DEFAULT_COLS, DEFAULT_ROWS, RESIZE_MS, STYLE_HREF } from "./terminal-core.js";
 export { createScreen, decodeFrame, gridSize, keyBytes, debounce } from "./terminal-core.js";
@@ -26,38 +28,7 @@ export function mount(ctx = {}, options = {}) {
 	const crust = ctx.crust ?? globalThis.window?.crust ?? options.crust;
 	linkStyles(doc);
 
-	const host = doc.createElement("div");
-	host.id = "terminal-dock";
-	host.className = "terminal-dock";
-	host.hidden = true;
-	const bar = doc.createElement("div");
-	bar.className = "terminal-bar";
-	const title = doc.createElement("span");
-	title.className = "terminal-title";
-	title.textContent = "Terminal";
-	const closeButton = doc.createElement("button");
-	closeButton.type = "button";
-	closeButton.className = "terminal-close";
-	closeButton.textContent = "Close";
-	closeButton.setAttribute("aria-label", "Close terminal");
-	bar.append(title, closeButton);
-	const log = doc.createElement("pre");
-	log.id = "terminal-log";
-	log.className = "terminal-log";
-	log.setAttribute("role", "log");
-	log.setAttribute("aria-label", "Terminal output");
-	const line = doc.createElement("p");
-	line.className = "terminal-error";
-	line.setAttribute("role", "status");
-	line.setAttribute("aria-live", "polite");
-	const input = doc.createElement("input");
-	input.type = "text";
-	input.className = "terminal-input";
-	input.setAttribute("aria-label", "Terminal input");
-	input.autocomplete = "off";
-	input.setAttribute("autocapitalize", "off");
-	input.setAttribute("spellcheck", "false");
-	host.append(bar, log, line, input);
+	const { host, frame, log, empty, prompt, input, line, closeButton } = buildDock(doc);
 	const spot = dockParent(doc);
 	if (spot.overlay) host.classList.add("terminal-dock--overlay");
 	if (spot.before) spot.parent.insertBefore(host, spot.before);
@@ -66,6 +37,7 @@ export function mount(ctx = {}, options = {}) {
 	let id = null;
 	let decoder = null;
 	let screen = null;
+	let submitted = "";
 	let offData = null;
 	let offExit = null;
 	let observer = null;
@@ -118,7 +90,9 @@ export function mount(ctx = {}, options = {}) {
 		if (text) {
 			if (!screen) screen = createScreen();
 			screen.write(text);
-			log.textContent = screen.text();
+			const screenText = screen.text();
+			paintOutput(log, screenText, doc, submitted);
+			empty.hidden = Boolean(screenText);
 		}
 		log.scrollTop = log.scrollHeight;
 	}
@@ -136,6 +110,9 @@ export function mount(ctx = {}, options = {}) {
 		host.hidden = false;
 		decoder = new TextDecoder();
 		screen = createScreen();
+		submitted = "";
+		log.replaceChildren();
+		empty.hidden = false;
 		const answer = await call("open", gridSize(log.getBoundingClientRect?.()));
 		if (!answer || answer.ok === false || !answer.id) return; // refusal stays on this line
 		id = answer.id;
@@ -161,7 +138,9 @@ export function mount(ctx = {}, options = {}) {
 		id = null;
 		decoder = null;
 		screen = null;
+		submitted = "";
 		log.textContent = "";
+		empty.hidden = false;
 		if (closing && !(await call("close", { id: closing }))) return; // refusal stays visible
 		line.textContent = "";
 		host.hidden = true;
@@ -172,13 +151,14 @@ export function mount(ctx = {}, options = {}) {
 		if (bytes === null) return;
 		event.preventDefault?.();
 		event.stopPropagation?.();
+		if (event.key === "Enter") submitted = String(input.value ?? "").trim();
 		input.value = "";
 		void call("write", { id, data: bytes });
 	});
 	closeButton.addEventListener("click", () => void close());
 
 	const api = {
-		host, log, line, input, open, close,
+		host, frame, log, empty, prompt, line, input, open, close,
 		toggle: () => (id ? close() : open()),
 		isOpen: () => id !== null,
 		resize: () => scheduleResize(),

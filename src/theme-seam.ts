@@ -3,7 +3,9 @@
  * generated boot script, written before the window loads so `data-theme` is set
  * before first paint. Built bundles refuse the env entirely and never write.
  */
+import { accentBootScript, resolveAccent } from "./accent-seam.ts";
 import { builtBundleMarker } from "./bundle.ts";
+import type { Accent } from "./protocol.ts";
 
 export const THEME_ENV = "PERCH_THEME";
 export type Theme = "light" | "dark";
@@ -19,9 +21,10 @@ export function themeFromEnv(value: string | undefined, bundleMarker?: string): 
 	return { theme: value };
 }
 
-/** One blocking classic script: the attribute is set while the head parses, before CSS paints. */
-export function themeBootScript(theme: Theme): string {
-	return `document.documentElement.setAttribute("data-theme", ${JSON.stringify(theme)});\n`;
+/** One blocking classic script: both attributes are set while the head parses, before CSS paints. */
+export function themeBootScript(theme: Theme, accent?: Accent): string {
+	const themeLine = `document.documentElement.setAttribute("data-theme", ${JSON.stringify(theme)});\n`;
+	return accent ? themeLine + accentBootScript(accent) : themeLine;
 }
 
 export type ThemeWrite = (path: string, contents: string) => void;
@@ -30,13 +33,21 @@ export type ThemeBootOptions = {
 	env?: string;
 	bundleMarker?: string;
 	stored?: string;
+	/** The accent seam rides in the same blocking script, so first paint sees both. */
+	accentEnv?: string;
+	storedAccent?: string;
 	path: string;
 	write: ThemeWrite;
 	note: ThemeNote;
 	execPath?: string;
 };
 
-export type ThemeBootResult = ThemeDecision & { applied?: Theme };
+export type ThemeBootResult = ThemeDecision & {
+	applied?: Theme;
+	accent?: Accent;
+	appliedAccent?: Accent;
+	accentRefusal?: string;
+};
 
 /**
  * Resolve once and write the boot script. No override falls back to the stored
@@ -52,7 +63,25 @@ export function installThemeBoot(options: ThemeBootOptions): ThemeBootResult {
 	}
 	const stored = options.stored === "light" || options.stored === "dark" ? options.stored : "dark";
 	const applied: Theme = decision.theme ?? stored;
-	options.write(options.path, themeBootScript(applied));
+	const accentDecision = resolveAccent({
+		env: options.accentEnv,
+		stored: options.storedAccent,
+		bundleMarker: marker,
+	});
+	if (accentDecision.refusal) options.note("warn", `accent seam refused: ${accentDecision.refusal}`);
+	const appliedAccent = accentDecision.applied;
+	options.write(options.path, themeBootScript(applied, appliedAccent));
 	options.note("info", `theme boot ${applied} (${decision.theme ? "env" : "stored"})`);
-	return { ...decision, applied };
+	if (appliedAccent)
+		options.note(
+			"info",
+			`accent boot ${appliedAccent} (${accentDecision.accent ? "env" : "stored"})`,
+		);
+	return {
+		...decision,
+		applied,
+		...(accentDecision.accent ? { accent: accentDecision.accent } : {}),
+		...(appliedAccent ? { appliedAccent } : {}),
+		...(accentDecision.refusal ? { accentRefusal: accentDecision.refusal } : {}),
+	};
 }

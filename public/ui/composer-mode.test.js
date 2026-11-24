@@ -1,21 +1,15 @@
-// The control is a healthy page module: no app launch, no bridge. It states the mode
-// and saves it; the refusal itself is proven in src/agent/tools/mode.test.ts.
+// Mode is no longer a control in the bar: it owns the input-line prefix and hands
+// the overflow menu two rows. The refusal itself is proven in src/agent/tools/mode.test.ts.
 
-import { afterEach, beforeEach, expect, test } from "bun:test";
-import { find, make } from "./test-dom.js";
-import { PLAN_HINT, mount, modeOf } from "./composer-mode.js";
+import { expect, test } from "bun:test";
+import { make } from "./test-dom.js";
+import { PLAN_HINT, mountMode, modeOf } from "./composer-mode.js";
 
-let savedDocument;
-beforeEach(() => {
-	savedDocument = globalThis.document;
-	globalThis.document = { createElement: make };
-});
-afterEach(() => {
-	globalThis.document = savedDocument;
-});
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 function harness(settings = { mode: "build" }) {
-	const foot = make("div");
+	const prefix = make("span");
+	const inputWrap = make("div");
 	const saved = [];
 	const listeners = new Set();
 	const state = { settings };
@@ -27,98 +21,91 @@ function harness(settings = { mode: "build" }) {
 		},
 		command(name, args) {
 			saved.push([name, args]);
-			// What commands.js does with a settings.save answer.
 			state.settings = { ...state.settings, ...args };
 			for (const fn of listeners) fn(["settings"]);
 			return Promise.resolve(state.settings);
 		},
 	};
-	const ui = mount(foot, ctx);
+	const ui = mountMode(ctx, prefix, inputWrap);
 	return {
-		ui, foot, saved, state,
+		ui, prefix, inputWrap, saved, state,
 		emit() { for (const fn of listeners) fn(["settings"]); },
 	};
 }
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
-
-test("build is the default: Build pressed, Plan not, no hint", () => {
-	const { ui } = harness();
-	expect(ui.buttons.map((button) => button.textContent)).toEqual(["Build", "Plan"]);
-	expect(ui.buttons[0].getAttribute("aria-pressed")).toBe("true");
-	expect(ui.buttons[1].getAttribute("aria-pressed")).toBe("false");
-	expect(ui.hint.hidden).toBe(true);
-	expect(ui.group.getAttribute("role")).toBe("group");
+test("build is the default: no prefix, two quiet rows, Plan not pressed", () => {
+	const { ui, prefix, inputWrap } = harness();
+	const rows = ui.rows();
+	expect(rows.map((row) => row.label)).toEqual(["Build", "Plan"]);
+	expect(rows[0].pressed()).toBe(true);
+	expect(rows[1].pressed()).toBe(false);
+	expect(prefix.textContent).toBe("");
+	expect(prefix.hidden).toBe(true);
+	expect(inputWrap.className).not.toContain("has-prefix");
 });
 
-test("a saved plan paints Plan active and shows the read-only hint", () => {
-	const { ui } = harness({ mode: "plan" });
-	expect(ui.buttons[0].getAttribute("aria-pressed")).toBe("false");
-	expect(ui.buttons[1].getAttribute("aria-pressed")).toBe("true");
-	expect(ui.hint.hidden).toBe(false);
-	expect(ui.hint.textContent).toBe(PLAN_HINT);
+test("a saved plan shows one muted prefix inside the input line", () => {
+	const { ui, prefix, inputWrap } = harness({ mode: "plan" });
+	expect(ui.rows()[1].pressed()).toBe(true);
+	expect(prefix.textContent).toBe("plan");
+	expect(prefix.hidden).toBe(false);
+	expect(inputWrap.className).toContain("has-prefix");
+	expect(ui.rows()[1].detail).toBe(PLAN_HINT);
 	expect(PLAN_HINT).toBe("PLAN — read-only");
 });
 
-test("clicking Plan persists through settings.save and paints the hint", async () => {
-	const { ui, saved } = harness();
-	ui.buttons[1].click();
+test("choosing Plan from the menu persists and paints the prefix", async () => {
+	const { ui, saved, prefix } = harness();
+	ui.rows()[1].choose();
 	await settle();
 	expect(saved).toEqual([["settings.save", { mode: "plan" }]]);
-	expect(ui.buttons[1].getAttribute("aria-pressed")).toBe("true");
-	expect(ui.hint.hidden).toBe(false);
+	expect(ui.rows()[1].pressed()).toBe(true);
+	expect(prefix.textContent).toBe("plan");
 	expect(ui.mode()).toBe("plan");
 });
 
-test("clicking Build clears it again through the same save path", async () => {
-	const { ui, saved } = harness({ mode: "plan" });
-	ui.buttons[0].click();
+test("choosing Build clears the prefix through the same save path", async () => {
+	const { ui, saved, prefix } = harness({ mode: "plan" });
+	ui.rows()[0].choose();
 	await settle();
 	expect(saved).toEqual([["settings.save", { mode: "build" }]]);
-	expect(ui.buttons[0].getAttribute("aria-pressed")).toBe("true");
-	expect(ui.hint.hidden).toBe(true);
+	expect(prefix.hidden).toBe(true);
+	expect(prefix.textContent).toBe("");
 });
 
-test("clicking the mode already active saves nothing", async () => {
+test("choosing the mode already active saves nothing", async () => {
 	const { ui, saved } = harness({ mode: "plan" });
-	ui.buttons[1].click();
+	ui.rows()[1].choose();
 	await settle();
 	expect(saved).toEqual([]);
 });
 
 test("a refused save goes back to the mode still on disk", async () => {
-	const foot = make("div");
+	const prefix = make("span");
+	const inputWrap = make("div");
 	const ctx = {
 		state: { get: () => ({ mode: "build" }) },
 		subscribe() {},
 		command: () => Promise.reject(new Error("settings.save refused")),
 	};
-	const ui = mount(foot, ctx);
-	ui.buttons[1].click();
-	expect(ui.buttons[1].getAttribute("aria-pressed")).toBe("true"); // optimistic
+	const ui = mountMode(ctx, prefix, inputWrap);
+	ui.rows()[1].choose();
+	expect(prefix.textContent).toBe("plan"); // optimistic
 	await settle();
-	expect(ui.buttons[0].getAttribute("aria-pressed")).toBe("true"); // reverted
-	expect(ui.hint.hidden).toBe(true);
+	expect(prefix.textContent).toBe(""); // reverted
+	expect(ui.mode()).toBe("build");
 });
 
-test("the control follows a settings view applied by the palette or chord", () => {
-	const { ui, saved, state, emit } = harness();
+test("the prefix follows a settings view applied by the palette or chord", () => {
+	const { ui, saved, state, emit, prefix } = harness();
 	state.settings = { ...state.settings, mode: "plan" };
 	emit();
-	expect(ui.buttons[1].getAttribute("aria-pressed")).toBe("true");
-	expect(ui.hint.hidden).toBe(false);
+	expect(prefix.textContent).toBe("plan");
 	expect(ui.mode()).toBe("plan");
-	expect(saved).toEqual([]); // the cycle saved once; the control saved nothing twice
+	expect(saved).toEqual([]);
 	state.settings = { ...state.settings, mode: "build" };
 	emit();
-	expect(ui.buttons[0].getAttribute("aria-pressed")).toBe("true");
-	expect(ui.hint.hidden).toBe(true);
-});
-
-test("mount puts the control at the head of the composer foot", () => {
-	const { foot } = harness();
-	expect(find(foot, "composer-mode")).not.toBeNull();
-	expect(foot.children[0].className).toBe("composer-mode-row");
+	expect(prefix.hidden).toBe(true);
 });
 
 test("modeOf never throws on a missing or bad settings object", () => {

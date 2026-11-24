@@ -89,32 +89,40 @@
 	align-items: center;
 	height: var(--p-head-height);
 	padding: 0 var(--p-space-3);
-	border-bottom: var(--p-hairline) solid var(--p-line);
+	border-bottom: var(--p-hairline) solid var(--p-accent-line, var(--p-accent));
 }
 
 .app .rail-tabs {
 	display: flex;
 	align-items: center;
 	gap: var(--p-space-3);
+	height: var(--p-row-md);
 }
 
 .app .rail-tab {
-	padding: 0 0 var(--p-space-1);
+	display: inline-flex;
+	align-items: center;
+	height: var(--p-row-md);
+	padding: 0;
 	border: 0;
+	border-bottom: var(--p-marker-width) solid var(--p-none);
 	border-radius: 0;
 	background: var(--p-none);
+	box-shadow: none;
 	font-family: var(--p-font-mono);
 	font-size: var(--p-type-micro-size);
 	line-height: var(--p-type-micro-line);
-	letter-spacing: var(--p-tracking-label);
-	text-transform: uppercase;
+	font-weight: var(--p-weight-medium);
+	letter-spacing: var(--p-tracking-tab);
+	text-transform: none;
 	color: var(--p-fg-3);
 }
 
-.app .rail-tab.is-active {
-	color: var(--p-fg-1);
-	box-shadow: inset 0 calc(var(--p-hairline) * -1) var(--p-marker-width) var(--p-accent);
-}
+.app .rail-tab:hover:not(.is-active) { color: var(--p-fg-2); }
+
+.app .rail-tab.is-active { color: var(--p-fg-1); }
+
+.app .rail-tab.is-underlined { border-bottom-color: var(--p-accent); }
 
 .app .sidebar-tools {
 	gap: var(--p-space-2);

@@ -18,6 +18,7 @@ const modules = [
 	"boot",
 	"evidence",
 	"luminance",
+	"lock",
 	"metrics",
 	"processes",
 	"shoot",

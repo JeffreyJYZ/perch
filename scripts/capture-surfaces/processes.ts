@@ -108,10 +108,14 @@ export class RuntimeGuard {
 		}
 	}
 
-	install(): void {
+	/** Release the capture lock from the same handlers that kill recorded PIDs. */
+	install(onExit?: () => void): void {
 		if (this.installed) return;
 		this.installed = true;
-		const stop = (code: number) => void this.cleanup().then(() => process.exit(code));
+		const stop = (code: number) =>
+			void this.cleanup()
+				.then(() => onExit?.())
+				.then(() => process.exit(code));
 		process.once("SIGINT", () => stop(130));
 		process.once("SIGTERM", () => stop(143));
 		process.on("uncaughtException", (error) => {
@@ -154,7 +158,11 @@ export class RuntimeGuard {
 	/** After-count gate. Returns one failure line, or empty when no runtime survived. */
 	async assertClean(source?: ProcessSource): Promise<{ after: number; failure: string }> {
 		const after = await runtimeProcesses(source);
-		const leaked = survivors(this.baselinePids, after);
+		// Attribute by parent: a sibling's runtime has neither our PID nor our parent,
+		// so it can never fail this run. Our own child is recorded directly.
+		const leaked = survivors(this.baselinePids, after).filter(
+			(entry) => this.recorded.has(entry.pid) || this.recorded.has(entry.ppid),
+		);
 		if (!leaked.length) return { after: after.length, failure: "" };
 		return {
 			after: after.length,

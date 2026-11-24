@@ -162,9 +162,7 @@ test("Send during a running turn queues, keeps its label, and draws the chip fro
 		find(root, "composer-input").fire("input");
 		expect(find(root, "composer-send").disabled).toBe(false);
 		expect(find(root, "composer-send").textContent).toBe("Send");
-		expect(find(root, "composer-hint").textContent).toBe(
-			"Enter queues · Shift+Enter newline · / commands",
-		);
+		expect(find(root, "composer-hint")).toBeNull(); // no hint node in the bar
 		find(root, "composer").fire("submit");
 		await settle();
 		expect(sent[0].name).toBe("prompt.send");
@@ -175,16 +173,18 @@ test("Send during a running turn queues, keeps its label, and draws the chip fro
 	}
 });
 
-test("the shipped composer markup carries the exact seam classes and a one-line hint", async () => {
+test("the shipped markup has the model, overflow and send seam classes", async () => {
 	const page = await Bun.file(new URL("../index.html", import.meta.url)).text();
 	for (const marker of [
 		'id="prompt" class="composer-input"',
-		'id="attach" class="composer-attach"',
-		'id="hint" class="composer-hint"',
+		'id="composer-model" class="composer-model is-empty"',
+		'id="composer-menu-open" class="composer-overflow"',
 		'id="send" class="composer-send primary"',
-		'Enter send · Shift+Enter newline · / commands',
-		'title="Drop images here · Esc clears the draft · Esc again cancels a running turn"',
+		'id="composer-menu" class="composer-menu"',
+		'id="composer-reason" class="sr-only composer-reason"',
+		'id="composer-tip" class="composer-tip"',
 	]) {
 		expect(page).toContain(marker);
 	}
+	expect(page).not.toContain('id="hint"');
 });

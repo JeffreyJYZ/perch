@@ -1,4 +1,5 @@
 @import url("./home-wave93.css");
+@import url("./home-setup.css");
 /* Home: a non-modal landing in the transcript area. No overlay, no focus grab.
    Onboarding owns the empty case; the transcript owns the active-session case. */
 .home-host {

@@ -1,0 +1,55 @@
+/* Wave 101 — the accent picker. Every paint comes from a token; the swatches show
+   a preset's hue without writing a colour of their own. */
+.settings-appearance-accent {
+	margin-top: var(--p-space-3);
+}
+
+.appearance-accent-swatches {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--p-space-2);
+}
+
+.appearance-accent-swatch {
+	width: var(--p-space-5);
+	height: var(--p-space-5);
+	padding: var(--p-none);
+	border: var(--p-hairline) solid var(--p-line-strong);
+	border-radius: var(--p-radius-round);
+	background: var(--p-none);
+	cursor: pointer;
+}
+
+.appearance-accent-swatch[data-accent="system"] {
+	background: var(--p-line);
+}
+
+.appearance-accent-swatch[data-accent="indigo"] {
+	background: var(--p-swatch-indigo);
+}
+
+.appearance-accent-swatch[data-accent="teal"] {
+	background: var(--p-swatch-teal);
+}
+
+.appearance-accent-swatch[data-accent="amber"] {
+	background: var(--p-swatch-amber);
+}
+
+.appearance-accent-swatch[data-accent="green"] {
+	background: var(--p-swatch-green);
+}
+
+.appearance-accent-swatch[data-accent="violet"] {
+	background: var(--p-swatch-violet);
+}
+
+.appearance-accent-swatch[aria-checked="true"] {
+	outline: 2px solid var(--p-accent-line);
+	outline-offset: var(--p-hairline);
+}
+
+.appearance-accent-label {
+	font-size: var(--p-type-xs-size);
+	color: var(--p-fg-2);
+}

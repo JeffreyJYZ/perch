@@ -20,9 +20,10 @@ function withDoc(fn) {
 	try { fn(doc); } finally { globalThis.document = saved; }
 }
 
-test("the shipped markup keeps the composer order and exposes the model chip", () => {
-	const chip = HTML.match(/<span id="composer-model"[^>]*>/)?.[0] ?? "";
-	expect(chip).toContain('aria-label="Current model"'); // the sheet promotes this span to a tab stop
+test("the shipped markup keeps the composer order and exposes the model button", () => {
+	const chip = HTML.match(/<button id="composer-model"[^>]*>/)?.[0] ?? "";
+	expect(chip).toContain('aria-label="Current model"');
+	expect(chip).toContain('aria-haspopup="dialog"');
 	const prompt = HTML.indexOf('id="prompt"');
 	expect(HTML.indexOf('id="composer-model"')).toBeGreaterThan(prompt);
 	expect(HTML.indexOf('id="send"')).toBeGreaterThan(HTML.indexOf('id="composer-model"'));
@@ -33,17 +34,18 @@ test("disabled Send is skipped consistently and its reason is announced", () => 
 	withDoc(() => {
 		const root = make("div");
 		const parts = buildComposer(root);
-		setDisabled(parts, true);
+		setDisabled(parts, true, "Choose a model to write…");
 		expect(parts.ta.disabled).toBe(true);
-		expect(parts.ta.getAttribute("aria-describedby")).toBe("hint");
-		expect(parts.hint.getAttribute("tabindex")).toBe("0"); // reason stays reachable
+		expect(parts.ta.placeholder).toBe("Choose a model to write…");
+		expect(parts.ta.getAttribute("aria-describedby")).toBe("composer-reason");
+		expect(parts.reason.textContent).toBe("Choose a model to write…");
 		expect(parts.send.classList.contains("is-disabled")).toBe(true);
-		expect(parts.send.getAttribute("aria-describedby")).toBe("hint");
+		expect(parts.send.getAttribute("aria-describedby")).toBe("composer-reason");
 		setDisabled(parts, false);
 		expect(parts.ta.disabled).toBe(false);
 		expect(parts.ta.getAttribute("aria-describedby")).toBeUndefined();
 		expect(parts.send.getAttribute("aria-describedby")).toBeUndefined();
-		expect(parts.hint.getAttribute("tabindex")).toBeUndefined();
+		expect(parts.reason.textContent).toBe("");
 	});
 });
 

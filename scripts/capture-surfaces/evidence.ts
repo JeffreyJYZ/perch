@@ -21,6 +21,7 @@ export function seamEvidence(
 		if (line) found.push(line.trim());
 	};
 	take("app.ready ready with");
+	take("accent boot");
 	if (seed) take("transcript seed:");
 	take("app.log capture parked");
 	if (seed) take("dispatch session.open ok");

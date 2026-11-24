@@ -30,7 +30,7 @@ test("chrome links load after tokens and after every base sheet", () => {
 		"/ui/chrome-layout.css",
 		"/ui/chrome-refusal.css",
 	]);
-	expect(PAGE).toContain('<span id="composer-model" class="composer-model is-empty"');
+	expect(PAGE).toContain('<button id="composer-model" class="composer-model is-empty"');
 });
 
 test("composer box, meta row and primary action all come from tokens", () => {
@@ -70,9 +70,10 @@ test("disabled composer carries the classes the override targets", () => {
 
 test("model chip follows settings and marks the unknown state", () => {
 	const saved = globalThis.document;
-	const chip = make("span");
+	const chip = make("button");
 	chip.className = "composer-model is-empty";
-	const nodes = { app: make("div"), "composer-model": chip };
+	const label = make("span");
+	const nodes = { app: make("div"), "composer-model": chip, "composer-model-label": label };
 	globalThis.document = {
 		getElementById: (id) => nodes[id] ?? null,
 		addEventListener() {},
@@ -86,11 +87,13 @@ test("model chip follows settings and marks the unknown state", () => {
 	};
 	try {
 		mountStatus(ctx);
-		expect(chip.textContent).toBe("acme/v4");
+		expect(label.textContent).toBe("v4");
+		expect(chip.title).toBe("acme/v4");
+		expect(chip.getAttribute("aria-label")).toBe("Current model: acme/v4");
 		expect(has(chip, "is-empty")).toBe(false);
 		settings.model = "";
 		listener(["settings"]);
-		expect(chip.textContent).toBe("no model");
+		expect(label.textContent).toBe("no model");
 		expect(has(chip, "is-empty")).toBe(true);
 	} finally {
 		globalThis.document = saved;

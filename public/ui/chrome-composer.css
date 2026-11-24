@@ -9,6 +9,7 @@
 }
 
 .app .composer {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	width: 100%;
@@ -53,6 +54,18 @@
 
 .app .attach-chips { padding: 0 var(--p-space-3); }
 
+/* The input line owns its prefix slot; the textarea keeps the single sunken surface. */
+.app .composer-input-wrap {
+	display: flex;
+	min-width: 0;
+	flex: 1 1 auto;
+}
+.app .composer-mode-prefix {
+	inset-block-start: var(--p-space-3);
+	inset-inline-start: var(--p-space-3);
+}
+.app .composer.composer-off .composer-mode-prefix { color: var(--p-fg-3); }
+
 .app .composer-foot {
 	display: flex;
 	align-items: center;
@@ -61,50 +74,6 @@
 	height: var(--p-composer-meta-height);
 	padding: 0 var(--p-space-2);
 	border-top: var(--p-hairline) solid var(--p-line);
-}
-
-/* Model chip: read-only label of the active model, muted when none is known. */
-.app .composer-model {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--p-space-1);
-	flex-shrink: 0;
-	height: var(--p-chip-height);
-	padding: 0 var(--p-space-2);
-	border: var(--p-hairline) solid var(--p-line);
-	border-radius: var(--p-radius);
-	background: var(--p-bg-panel);
-	font-family: var(--p-font-mono);
-	font-size: var(--p-type-xs-size);
-	line-height: var(--p-type-xs-line);
-	color: var(--p-accent);
-}
-
-.app .composer-model.is-empty { color: var(--p-fg-3); }
-
-.app .composer-attach {
-	height: var(--p-chip-height);
-	flex-shrink: 0;
-	padding: 0 var(--p-space-2);
-	border: var(--p-hairline) solid var(--p-line);
-	background: var(--p-none);
-	font-family: var(--p-font-mono);
-	font-size: var(--p-type-xs-size);
-	line-height: var(--p-type-xs-line);
-	color: var(--p-fg-3);
-}
-
-.app .composer-attach:hover {
-	background: var(--p-bg-raised);
-	color: var(--p-accent);
-}
-
-.app .composer-hint {
-	flex: 1 1 auto;
-	font-family: var(--p-font-mono);
-	font-size: var(--p-type-xs-size);
-	line-height: var(--p-type-xs-line);
-	color: var(--p-fg-3);
 }
 
 .app button.composer-send.primary {
@@ -176,6 +145,8 @@
 
 .app .composer-input:focus-visible,
 .app .composer-model:focus-visible,
+.app .composer-overflow:focus-visible,
+.app .composer-menu-row:focus-visible,
 .app .composer-attach:focus-visible,
 .app .composer-send:focus-visible,
 .app .activity-chip:focus-visible {

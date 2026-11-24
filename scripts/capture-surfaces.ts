@@ -11,6 +11,7 @@ import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { assertNoActivation, frontmost } from "./capture-surfaces/activation.ts";
 import { LAUNCHER } from "./capture-surfaces/boot.ts";
+import { CaptureLock } from "./capture-surfaces/lock.ts";
 import { installMetrics } from "./capture-surfaces/metrics.ts";
 import { shoot } from "./capture-surfaces/shoot.ts";
 import { RuntimeGuard } from "./capture-surfaces/processes.ts";
@@ -22,6 +23,7 @@ const RUN = `${Date.now()}-${process.pid}`;
 const CACHE = join(homedir(), "Library", "Caches", "perch-capture", RUN);
 const WORKTREE = join(homedir(), "dev", "worktrees", "perch-crust", `capture-${RUN}`);
 const PREVIEW = join(REPO, "docs", "design", "preview");
+const LOCK_PATH = join(homedir(), "Library", "Caches", "perch-capture", ".lock");
 
 /** The theme seam is uncommitted; every run must frame it, not HEAD's dark-only page. */
 const SEAM_FILES = [
@@ -32,6 +34,18 @@ const SEAM_FILES = [
 	"public/style.css",
 	"public/ui/theme.js",
 	"public/ui/tokens.css",
+	// Wave 101 accent presets, picker and the two backend reads that re-apply them.
+	"public/ui/settings-appearance.js",
+	"public/ui/settings-appearance-accent.js",
+	"public/ui/settings-appearance.css",
+	"src/accent-effective.ts",
+	"src/accent-seam.ts",
+	"src/protocol.ts",
+	"src/rpc/settings-patch.ts",
+	"src/store/mcp-servers.ts",
+	"src/store/settings-accent.ts",
+	"src/store/settings.ts",
+	"src/ui-state.ts",
 	// Sibling-owned sheets already carry the light dialog ramp; frame them as-is.
 	"public/ui/tokens-extra.css",
 	"public/ui/shortcuts-dialog.css",
@@ -70,6 +84,21 @@ function overlayWorktree(): number {
 }
 
 async function main(): Promise<number> {
+	// Lock before touching the worktree, cache or app port. A sibling's runtime is
+	// never ours to kill; waiting here is what keeps the two runs from clobbering.
+	mkdirSync(dirname(LOCK_PATH), { recursive: true });
+	const lock = new CaptureLock({
+		path: LOCK_PATH,
+		label: `capture-${RUN}`,
+		pid: process.pid,
+		onMessage: (message) => console.log(message),
+	});
+	try {
+		await lock.acquire();
+	} catch (error) {
+		console.error(String(error));
+		return 1;
+	}
 	mkdirSync(CACHE, { recursive: true });
 	mkdirSync(join(CACHE, "logs"), { recursive: true });
 	mkdirSync(dirname(WORKTREE), { recursive: true });
@@ -80,7 +109,7 @@ async function main(): Promise<number> {
 	// Every launch below — each theme HOME and each seam overlay — goes through one
 	// guard, so the baseline/after pair covers all of them, not just the first frame.
 	const guard = new RuntimeGuard("crust/src/runtime after capture matrix");
-	guard.install();
+	guard.install(() => lock.release());
 	const baselineCount = await guard.baseline();
 	console.log(`processes crust/src/runtime: baseline ${baselineCount}`);
 	await run("git", ["-C", REPO, "worktree", "add", "--detach", WORKTREE, "HEAD"]);
@@ -117,9 +146,13 @@ async function main(): Promise<number> {
 		}
 	} finally {
 		// Kill only the PIDs this run recorded. No name-pattern sweep: that reached a
-		// live sibling lane. The after-count below is the leak verdict.
-		await guard.cleanup();
-		await run("git", ["-C", REPO, "worktree", "remove", "--force", WORKTREE]);
+		// live sibling lane. The lock frees only after the worktree is gone.
+		try {
+			await guard.cleanup();
+			await run("git", ["-C", REPO, "worktree", "remove", "--force", WORKTREE]);
+		} finally {
+			lock.release();
+		}
 	}
 	const { after: afterCount, failure: leak } = await guard.assertClean();
 	console.log(`processes crust/src/runtime: baseline ${baselineCount} after ${afterCount}`);

@@ -4,6 +4,7 @@ import type { Metrics } from "./metrics.ts";
 export type Row = {
 	surface: string;
 	theme: string;
+	accent: string;
 	path: string;
 	bytes: string;
 	dims: string;
@@ -28,6 +29,7 @@ export function printTable(rows: Row[]): void {
 	const header =
 		"surface".padEnd(18) +
 		"theme".padEnd(7) +
+		"accent".padEnd(9) +
 		"path".padEnd(46) +
 		"bytes".padEnd(8) +
 		"dimensions".padEnd(12) +
@@ -39,6 +41,7 @@ export function printTable(rows: Row[]): void {
 		console.log(
 			row.surface.padEnd(18) +
 				row.theme.padEnd(7) +
+				row.accent.padEnd(9) +
 				row.path.padEnd(46) +
 				row.bytes.padEnd(8) +
 				row.dims.padEnd(12) +

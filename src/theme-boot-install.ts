@@ -4,6 +4,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { setForcedAccent } from "./accent-effective.ts";
 import { builtBundleMarker } from "./bundle.ts";
 import { log } from "./log.ts";
 import { setForcedTheme } from "./theme-effective.ts";
@@ -21,6 +22,8 @@ export function installAppThemeBoot(): void {
 		env: process.env.PERCH_THEME,
 		bundleMarker: builtBundleMarker(),
 		stored: readSettings().theme,
+		accentEnv: process.env.PERCH_ACCENT,
+		storedAccent: readSettings().accent,
 		path,
 		write: (target, contents) => writeFileSync(target, contents),
 		note: (level, line) => log[level](line),
@@ -37,4 +40,5 @@ export function installAppThemeBoot(): void {
 		process.once("SIGINT", restore);
 	}
 	setForcedTheme(decision.theme);
+	setForcedAccent(decision.accent);
 }

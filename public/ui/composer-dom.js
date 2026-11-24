@@ -1,16 +1,15 @@
 // Composer markup has one home: public/index.html. mount() adopts those nodes by
 // id; a bare test root gets the same shape so page tests need no browser.
 
-const HINT = "Enter send · Shift+Enter newline · / commands";
-const HINT_TITLE = "Drop images here · Esc clears the draft · Esc again cancels a running turn";
 const ACCEPT = "image/png,image/jpeg,image/gif,image/webp";
 export const PLACEHOLDER = "Send a message…";
 export const DISABLED_PLACEHOLDER = "Start a session to write…";
-export const DISABLED_HINT = "No session open — use New session to start one.";
+export const DISABLED_HINT = "Choose a folder above before sending.";
 export const NO_MODEL_PLACEHOLDER = "Choose a model to write…";
 export const EMPTY_HINT = "Write something or attach an image before sending.";
 export const WAIT_HINT = "Waiting for approval — answer the question above to continue.";
 export const LOADING_HINT = "Attaching images — wait for them to finish.";
+export const REASON_ID = "composer-reason";
 
 function byId(node, id) {
 	if (!node) return null;
@@ -31,15 +30,16 @@ function el(tag, id, cls, text) {
 }
 
 /**
- * The dead-control path: no session means no prompt. The field and its buttons
- * refuse, the placeholder says why, and the hint stays tabbable so the reason
- * is reachable and names the action that opens a session.
+ * The dead-control path: no session or no model replaces the placeholder with the
+ * reason and points both the field and Send at one sr-only explanation. No hint
+ * node lives in the bar any more; the placeholder is the visible announcement.
  */
-export function setDisabled(parts, disabled, placeholder = DISABLED_PLACEHOLDER) {
-	const { form, ta, pick, send, hint } = parts;
+export function setDisabled(parts, disabled, reason = DISABLED_PLACEHOLDER) {
+	const { form, ta, pick, send, reason: reasonNode } = parts;
 	if (!ta) return;
 	ta.disabled = disabled;
-	ta.placeholder = disabled ? placeholder : PLACEHOLDER;
+	// The caller passes the blocking reason (or the normal placeholder) verbatim.
+	ta.placeholder = reason;
 	if (form?.classList) {
 		if (disabled) form.classList.add("composer-off");
 		else form.classList.remove("composer-off");
@@ -49,31 +49,20 @@ export function setDisabled(parts, disabled, placeholder = DISABLED_PLACEHOLDER)
 		if (disabled) send.classList.add("is-disabled");
 		else send.classList.remove("is-disabled");
 	}
-	if (!hint) return;
-	if (disabled) {
-		hint.setAttribute("tabindex", "0");
-		ta.setAttribute("aria-describedby", hint.id || "hint");
-		setSendReason(send, hint, hint.textContent);
-	} else {
-		hint.removeAttribute?.("tabindex");
-		ta.removeAttribute?.("aria-describedby");
-		setSendReason(send, hint, null);
-	}
+	setSendReason(send, reasonNode, disabled ? reason : null);
+	if (!ta.removeAttribute) return;
+	if (disabled) ta.setAttribute("aria-describedby", REASON_ID);
+	else ta.removeAttribute("aria-describedby");
 }
 
-/**
- * Every disabled Send carries the same announcement as the dead-composer path:
- * the button points at the focusable hint that says why it cannot send.
- */
-export function setSendReason(send, hint, reason) {
-	if (!send || !hint) return;
-	if (reason) {
-		hint.textContent = reason;
-		hint.setAttribute("tabindex", "0");
-		send.setAttribute("aria-describedby", hint.id || "hint");
-	} else {
-		hint.removeAttribute?.("tabindex");
-		send.removeAttribute?.("aria-describedby");
+/** One sr-only explanation serves both the disabled field and the disabled Send. */
+export function setSendReason(send, reasonNode, reason) {
+	if (!send) return;
+	if (reasonNode && reason) reasonNode.textContent = reason;
+	if (reason) send.setAttribute("aria-describedby", REASON_ID);
+	else {
+		if (reasonNode) reasonNode.textContent = "";
+		if (send.removeAttribute) send.removeAttribute("aria-describedby");
 	}
 }
 
@@ -85,32 +74,62 @@ export function setSpellcheck(ta, on) {
 
 function build() {
 	const form = el("div", "composer-form", "composer");
+	const inputWrap = el("div", null, "composer-input-wrap");
+	const prefix = el("span", "composer-mode-prefix", "composer-mode-prefix");
+	prefix.setAttribute("aria-hidden", "true");
+	prefix.hidden = true;
 	const ta = el("textarea", "prompt", "composer-input");
 	ta.rows = 2;
 	ta.setAttribute("aria-label", "Prompt");
 	setSpellcheck(ta, false);
+	inputWrap.append(prefix, ta);
 	const chips = el("div", "chips", "attach-chips");
 	const file = el("input", "attach-file", "attach-file");
 	file.type = "file";
 	file.accept = ACCEPT;
 	file.multiple = true;
 	file.hidden = true;
-	const foot = el("div", null, "composer-foot");
 	const pick = el("button", "attach", "composer-attach", "Attach");
 	pick.type = "button";
 	pick.title = "Attach an image";
-	const hint = el("span", "hint", "composer-hint", HINT);
-	hint.title = HINT_TITLE;
+	pick.hidden = true;
+	const foot = el("div", null, "composer-foot");
+	const model = el("button", "composer-model", "composer-model is-empty");
+	model.type = "button";
+	model.setAttribute("aria-label", "Current model");
+	model.setAttribute("aria-haspopup", "dialog");
+	const label = el("span", "composer-model-label", "composer-model-label", "no model");
+	const caret = el("span", null, "composer-caret", "▾");
+	caret.setAttribute("aria-hidden", "true");
+	model.append(label, caret);
+	const actions = el("div", "composer-actions", "composer-actions");
+	const overflow = el("button", "composer-menu-open", "composer-overflow", "⋯");
+	overflow.type = "button";
+	overflow.setAttribute("aria-label", "More composer actions");
+	overflow.setAttribute("aria-haspopup", "menu");
+	overflow.setAttribute("aria-expanded", "false");
 	const send = el("button", "send", "composer-send primary", "Send");
 	send.type = "button";
-	const stop = el("button", "stop", "composer-attach", "Stop");
+	const stop = el("button", "stop", "composer-attach composer-stop", "Stop");
 	stop.type = "button";
 	stop.hidden = true;
+	actions.append(overflow, send, stop);
+	foot.append(model, actions);
+	const menu = el("div", "composer-menu", "composer-menu");
+	menu.setAttribute("role", "menu");
+	menu.setAttribute("aria-label", "Composer actions");
+	menu.hidden = true;
+	const reason = el("span", REASON_ID, "sr-only composer-reason");
+	reason.setAttribute("aria-live", "polite");
+	const tip = el("p", "composer-tip", "composer-tip");
+	tip.hidden = true;
 	const note = el("p", "composer-note", "sr-only control-note");
 	note.setAttribute("aria-live", "polite");
-	foot.append(pick, hint, send, stop);
-	form.append(ta, chips, file, foot, note);
-	return { form, ta, chips, file, pick, hint, send, stop, note, foot };
+	form.append(inputWrap, chips, file, pick, foot, menu, reason, tip, note);
+	return {
+		form, ta, chips, file, pick, send, stop, note, foot, model, label, caret,
+		overflow, actions, menu, reason, tip, prefix, inputWrap,
+	};
 }
 
 /** Adopt the shipped composer, or build an identical one for a bare root. */
@@ -118,18 +137,27 @@ export function buildComposer(root) {
 	const form = byId(root, "composer-form");
 	if (!form) return build();
 	const get = (id) => byId(form, id);
-	setSpellcheck(get("prompt"), false);
-	const hint = get("hint");
+	const ta = get("prompt");
+	setSpellcheck(ta, false);
+	const prefix = get("composer-mode-prefix");
 	return {
 		form,
-		ta: get("prompt"),
+		ta,
 		chips: get("chips"),
 		file: get("attach-file"),
 		pick: get("attach"),
-		hint,
+		model: get("composer-model"),
+		label: get("composer-model-label"),
+		overflow: get("composer-menu-open"),
+		actions: get("composer-actions"),
+		menu: get("composer-menu"),
+		reason: get(REASON_ID),
+		tip: get("composer-tip"),
+		prefix,
+		inputWrap: prefix?.parentNode ?? null,
 		send: get("send"),
 		stop: get("stop"),
 		note: get("composer-note"),
-		foot: hint?.parentNode ?? null,
+		foot: get("composer-model")?.parentNode ?? null,
 	};
 }

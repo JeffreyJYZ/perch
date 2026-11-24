@@ -1,0 +1,129 @@
+/* Wave 103 — one rhythm, one control height, real insets. Additive only: this
+   sheet is imported once by settings-pane.css and changes no existing rule.
+   Every value below is a token or arithmetic on tokens; no literal colour or
+   pixel measure appears. */
+
+#settings .settings {
+	/* label → field, field → field, group → group, section → section:
+	   one scale, all built from the space ramp. */
+	--sw103-label-gap: calc(var(--p-space-2) - var(--p-space-1) / 2);
+	--sw103-field-gap: var(--p-space-3);
+	--sw103-group-gap: calc(var(--p-space-6) + var(--p-space-1));
+	--sw103-section-gap: calc(var(--p-space-8) + var(--p-space-1));
+	--sw103-control-height: calc(var(--p-row-md) + var(--p-space-1));
+	--sw103-inset: var(--p-space-6);
+	padding: var(--sw103-inset);
+}
+
+/* One inset per section, not a full-bleed hairline. */
+#settings .settings > :not(.settings-index):not(.control-note):not(button) {
+	margin: var(--sw103-section-gap) 0 0;
+	padding: var(--sw103-inset);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-panel);
+}
+
+/* A section head owns its band; the first control never touches it. */
+#settings .settings > :not(.settings-index) > .field-label,
+#settings .settings > :not(.settings-index) > .label,
+#settings .settings > :not(.settings-index) > h3.field-label {
+	margin: 0 0 var(--sw103-group-gap);
+	padding: 0 0 var(--p-space-3);
+	border-bottom: var(--p-hairline) solid var(--p-line);
+	color: var(--p-fg-2);
+}
+
+/* One field recipe: one label gap, one field gap, an inset group. */
+#settings .settings .field {
+	margin: 0 0 var(--sw103-field-gap);
+	padding: var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-canvas);
+}
+
+#settings .settings .field-label,
+#settings .settings .label {
+	margin: 0 0 var(--sw103-label-gap);
+}
+
+/* Nested groups get their own inset instead of sharing the section's edge. */
+#settings .settings .provider-accounts,
+#settings .settings .field-presets,
+#settings .settings .field-check-row,
+#settings .settings .model-enabled-list:not(:empty),
+#settings .settings .worktree-list:not(:empty),
+#settings .settings .mcp-list:not(:empty),
+#settings .settings .skills-rows,
+#settings .settings .appearance-rail-rows {
+	padding: var(--p-space-3);
+	margin: 0 0 var(--sw103-group-gap);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+}
+
+/* Label paired with a control: one control-height row, vertically centred. */
+#settings .settings .keybind-row,
+#settings .settings .appearance-rail-row,
+#settings .settings .settings-notifications > .field,
+#settings .settings .provider-accounts {
+	display: flex;
+	align-items: center;
+	gap: var(--p-space-3);
+	min-height: var(--sw103-control-height);
+}
+
+/* One control height for every interactive class in the pane. */
+#settings .settings button:not(.settings-index-link),
+#settings .settings select,
+#settings .settings input:not([type="checkbox"]):not([type="radio"]),
+#settings .settings .field-input,
+#settings .settings .field-pick,
+#settings .settings .preset-chip,
+#settings .settings .provider-select,
+#settings .settings .provider-add,
+#settings .settings .provider-remove,
+#settings .settings .field-check,
+#settings .settings .field-clear-key,
+#settings .settings .keybind-record,
+#settings .settings .keybind-unbind,
+#settings .settings .mcp-add > button,
+#settings .settings .mcp-row > button,
+#settings .settings .appearance-rail-move {
+	box-sizing: border-box;
+	min-height: var(--sw103-control-height);
+	padding: var(--p-space-2) var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+}
+
+/* Nothing renders an empty bordered box or a blank status line. */
+#settings .settings .model-enabled-list:empty,
+#settings .settings .worktree-list:empty,
+#settings .settings .mcp-list:empty,
+#settings .settings .skills-note:empty,
+#settings .settings .about-line:empty,
+#settings .settings .connect-line:empty,
+#settings .settings .check-line:empty,
+#settings .settings .control-note:empty {
+	display: none;
+}
+
+/* The mcp note only carries copy when its list is empty; an empty list with a
+   note alone is not a group. */
+#settings .settings .mcp-list > .field-hint:only-child {
+	display: none;
+}
+
+/* Placeholder values are quiet, never a fake value that reads as data. */
+#settings .settings .about-value,
+#settings .settings .connect-token-path {
+	font-family: var(--p-font-mono);
+	color: var(--p-fg-3);
+}
+
+/* Section heads are not adjacent to a control: the group gap holds them apart. */
+#settings .settings > :not(.settings-index) > .field:first-of-type {
+	margin-top: var(--sw103-group-gap);
+}

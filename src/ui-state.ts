@@ -3,6 +3,7 @@
  * parks an action here and the page's slow tick drains it through `ui.state`. `take` clears the
  * queue, so a duplicate tick cannot run the same action twice.
  */
+import { effectiveAccent } from "./accent-effective.ts";
 import { log } from "./log.ts";
 import { effectiveTheme } from "./theme-effective.ts";
 import * as settings from "./store/settings.ts";
@@ -55,7 +56,17 @@ export function peek(): readonly Action[] {
 }
 
 /** The one page command for the channel plus the two values the tick would otherwise re-fetch. */
-export function uiState(): { fontSize?: number; theme: string; pending: Action[] } {
+export function uiState(): {
+	fontSize?: number;
+	theme: string;
+	accent: string;
+	pending: Action[];
+} {
 	const view = settings.read();
-	return { fontSize: view.fontSize, theme: effectiveTheme(view.theme), pending: take() };
+	return {
+		fontSize: view.fontSize,
+		theme: effectiveTheme(view.theme),
+		accent: effectiveAccent(view.accent),
+		pending: take(),
+	};
 }

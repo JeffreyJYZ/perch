@@ -1,0 +1,48 @@
+/* Setup surface. Imported once at the top of home.css. The welcome becomes one
+   centred, self-contained column; the page-foot refusal is hidden on home and
+   reattached to the model step in the DOM. Tokens only, no shadows. */
+
+.app .onboarding-host {
+	display: grid;
+	align-content: center;
+	justify-items: center;
+	max-inline-size: 100%;
+}
+.app .onboarding.home-empty {
+	inline-size: 100%;
+	max-inline-size: var(--tr-column, 48rem);
+	padding-inline: var(--p-space-2);
+}
+.app .onboarding .home-empty-steps,
+.app .onboarding .home-empty-step {
+	inline-size: 100%;
+	max-inline-size: 100%;
+}
+.app:has(.onboarding) .refusal-host { display: none; }
+
+/* One primary on this view: the inline notice carries words only, never a button. */
+.app .onboarding .home-step-notice {
+	display: flex;
+	flex-direction: column;
+	gap: var(--p-space-1);
+	margin-block-start: var(--p-space-2);
+	padding: var(--p-space-2) var(--p-space-3);
+	border-inline-start: var(--p-space-1) solid var(--p-danger);
+	background: var(--p-danger-soft);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+}
+.app .onboarding .home-step-notice-title { color: var(--p-danger); }
+.app .onboarding .home-step-notice-reason { color: var(--p-fg-2); }
+
+/* Projects, when present, sit below the steps under their own head. */
+.app .onboarding .onboarding-projects {
+	inline-size: 100%;
+	max-inline-size: 100%;
+	margin-block-start: var(--p-space-5);
+}
+.app .onboarding .onboarding-projects-title {
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--p-fg-3);
+}

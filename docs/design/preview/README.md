@@ -61,7 +61,9 @@ after capture — nothing listens on port 4317.
 ## Native preview in the capture matrix
 
 `bun scripts/capture-surfaces.ts` shoots the documented surfaces through `window.capture` with
-`testing.activation: "none"`, so no window takes focus. The `preview` row is reported as
+`testing.activation: "none"`, so no window takes focus. Every row carries an `accent` column:
+`PERCH_ACCENT=green` sets the default hue before first paint, so both themes are shot with the same
+restrained accent. The `preview` row is reported as
 `native-panel`: the panel crust's `preview` plugin shows is a native sibling view, absent from the
 app's own webview render, so an offscreen webview capture cannot see it. No frame is fabricated for
 that row. The webview refusal skin in `public/ui/preview-skin.js` is not mounted by the running app,

@@ -16,6 +16,7 @@ export function harness({
 	recentRefusal = false,
 	aboutCwd = "",
 	aboutRefusal = false,
+	notice = null,
 } = {}) {
 	const root = make("div");
 	const listeners = new Set();
@@ -29,6 +30,7 @@ export function harness({
 			if (key === "activeId") return activeId;
 			if (key === "settings") return settings;
 			if (key === "items") return notes;
+			if (key === "notice") return notice;
 			return undefined;
 		},
 	};
@@ -76,6 +78,10 @@ export function harness({
 		setItems(value) {
 			notes.splice(0, notes.length, ...(Array.isArray(value) ? value : []));
 			for (const fn of [...listeners]) fn(["items"]);
+		},
+		setNotice(value) {
+			notice = value;
+			for (const fn of [...listeners]) fn(["notice"]);
 		},
 	};
 }

@@ -4,7 +4,7 @@
 
 import { keysInclude } from "./state-keys.js";
 import { mountFocusClass } from "./chrome-focus.js";
-import { drawMeta, modelValue } from "./header-facts.js";
+import { drawMeta, modelValue, shortModelName } from "./header-facts.js";
 
 const byId = (id) => document.getElementById(id);
 
@@ -23,8 +23,14 @@ export function mountStatus(ctx) {
 	function drawModel() {
 		const chip = byId("composer-model");
 		if (!chip) return;
+		const label = byId("composer-model-label");
 		const model = modelValue(ctx);
-		chip.textContent = model || "no model";
+		// The caret lives on the button; only the inner label may carry model text.
+		if (label) label.textContent = shortModelName(model) || "no model";
+		// The full id stays on the hover title and the accessible name; the visible
+		// chip only carries the short label, so a long id can never clip mid-word.
+		chip.title = model || "no model";
+		chip.setAttribute("aria-label", model ? `Current model: ${model}` : "Current model: no model");
 		chip.classList.toggle("is-empty", !model);
 	}
 

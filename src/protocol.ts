@@ -112,6 +112,10 @@ export type ToolMode = "build" | "plan";
 /** Reasoning effort a variant row selects. Absent means the provider's own default. */
 export type ModelVariant = "low" | "medium" | "high";
 
+/** The five presets; "system" leaves the CSS default (green) in charge. */
+export const ACCENTS = ["indigo", "teal", "amber", "green", "violet"] as const;
+export type Accent = (typeof ACCENTS)[number]; export type AccentChoice = Accent | "system";
+
 /** The settings the pane edits. The key is never sent to the page. */
 export interface Settings {
 	/** The provider's base URL, without a trailing slash: `https://openrouter.ai/api/v1`. */
@@ -120,6 +124,8 @@ export interface Settings {
 	model: string;
 	/** Which palette the page draws with. */
 	theme: "dark" | "light";
+	/** Which accent hue the page draws with; "system" leaves the CSS default in charge. */
+	accent: AccentChoice;
 	/** Whether a key is stored, never the key itself. */
 	keyStored: boolean;
 	/** Which view the sessions pane filters by. Defaults to all. */

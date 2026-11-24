@@ -1,11 +1,7 @@
 // First launch. Shown from real state only: a stored provider key and the session
 // list. No dismiss flag, no storage — once a session exists this never renders.
 // The draft button and the project rows share one opener: ctx.command("session.new", { worktree }).
-import {
-	emptyProjects,
-	projectsBlock,
-	welcome,
-} from "./home-empty.js";
+import { projectsBlock, stepNotice, welcome } from "./home-empty.js";
 import { isFullRedraw, keysInclude } from "./state-keys.js";
 import {
 	ABOUT_REFUSAL,
@@ -37,11 +33,7 @@ export function mount(root, ctx, { launchFolder } = {}) {
 	}
 
 	function drawProjects(view) {
-		if (entries.length === 0) {
-			// A refusal is not "no projects": the status line tells that truth instead.
-			view.rowsHost.replaceChildren(...(lineMessage ? [] : [emptyProjects()]));
-			return;
-		}
+		if (!view.rowsHost) return;
 		view.rowsHost.replaceChildren(
 			...entries
 				.slice(0, RECENT_LIMIT)
@@ -120,11 +112,23 @@ export function mount(root, ctx, { launchFolder } = {}) {
 		root.replaceChildren();
 		const settings = ctx.state?.get?.("settings") ?? null;
 		const keyed = Boolean(settings?.keyStored);
+		// Projects belong under their own head, and only when there are any.
+		const hasProjects = entries.length > 0;
 		const view = Object.assign(
 			welcome(settings, keyed ? "New session" : "Open settings"),
-			projectsBlock(),
+			hasProjects ? projectsBlock() : {},
 		);
-		view.section.append(view.projects, view.line);
+		if (hasProjects) view.section.append(view.projects);
+		view.section.append(view.line);
+		// A key/model refusal belongs to the step that fixes it, not to the page foot.
+		const notice = ctx.state?.get?.("notice");
+		if (
+			notice &&
+			(notice.command === "model.list" ||
+				/key is not set|no key stored/i.test(String(notice.reason ?? "")))
+		) {
+			view.steps?.children?.[1]?.append(stepNotice(notice));
+		}
 		view.action.addEventListener("click", () =>
 			ctx.command?.(keyed ? "session.new" : "settings.open"),
 		);
@@ -149,7 +153,8 @@ export function mount(root, ctx, { launchFolder } = {}) {
 			keysInclude(keys, "settings") ||
 			keysInclude(keys, "sessions") ||
 			keysInclude(keys, "activeId") ||
-			keysInclude(keys, "items")
+			keysInclude(keys, "items") ||
+			keysInclude(keys, "notice")
 		)
 			render();
 	});

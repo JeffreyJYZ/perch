@@ -71,7 +71,7 @@ export function mountRailTabs(ctx, byId) {
 		for (const id of RAIL_TAB_IDS) {
 			const shown = id === which;
 			if (tabs[id]) {
-				tabs[id].className = shown ? "rail-tab is-active" : "rail-tab";
+				tabs[id].className = shown ? "rail-tab is-active is-underlined" : "rail-tab";
 				tabs[id].setAttribute?.("aria-selected", String(shown));
 			}
 			if (panes[id]) panes[id].hidden = !shown;

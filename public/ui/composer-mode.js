@@ -1,60 +1,37 @@
-// Build/Plan segmented control in the composer. This control only states the choice:
-// the backend tool loop is where Plan refuses a mutating call, so it cannot be talked
-// around. Mode is app-wide and saved through settings.save, never per session.
+// Build/Plan lives in the overflow menu now. This module owns the saved choice and
+// paints a non-default mode once as a muted prefix inside the input line. The
+// backend tool loop, not the control, refuses mutating calls in Plan.
 
 export const MODES = ["build", "plan"];
 export const PLAN_HINT = "PLAN — read-only";
 const LABELS = { build: "Build", plan: "Plan" };
-
-function el(tag, cls, text) {
-	const node = document.createElement(tag);
-	if (cls) node.className = cls;
-	if (text != null) node.textContent = text;
-	return node;
-}
 
 /** The stored mode, or build for a page that has not read settings yet. */
 export function modeOf(settings) {
 	return settings?.mode === "plan" ? "plan" : "build";
 }
 
-export function mount(foot, ctx) {
-	const row = el("div", "composer-mode-row");
-	const group = el("div", "composer-mode");
-	group.setAttribute("role", "group");
-	group.setAttribute("aria-label", "Composer mode");
-	const hint = el("span", "composer-plan-hint", PLAN_HINT);
-	hint.hidden = true;
-
-	// Mirrors the last painted mode so a failed save can go back to what is on disk.
+/**
+ * `prefix` and `inputWrap` are the visual seam; no control is added to the bar.
+ * `rows()` gives the overflow menu its two menu items without a second owner.
+ */
+export function mountMode(ctx, prefix, inputWrap) {
 	let mode = modeOf(ctx.state?.get?.("settings"));
-	const choices = MODES.map((id) => {
-		const button = el("button", "composer-mode-btn", LABELS[id]);
-		button.type = "button";
-		button.setAttribute("aria-pressed", "false");
-		button.addEventListener("click", () => choose(id));
-		return { id, button };
-	});
-	group.append(...choices.map((choice) => choice.button));
-	row.append(group, hint);
-	if (typeof foot.insertBefore === "function") foot.insertBefore(row, foot.children?.[0] ?? null);
-	else foot.append(row);
 
 	function draw(next) {
 		mode = next;
-		for (const { id, button } of choices) {
-			const on = id === mode;
-			button.className = on ? "composer-mode-btn is-active" : "composer-mode-btn";
-			button.setAttribute("aria-pressed", String(on));
+		if (prefix) {
+			prefix.textContent = next === "build" ? "" : next;
+			prefix.hidden = next === "build";
 		}
-		hint.hidden = mode !== "plan";
-		row.setAttribute("data-mode", mode);
+		if (typeof inputWrap?.classList?.toggle === "function") {
+			inputWrap.classList.toggle("has-prefix", next !== "build");
+		}
 	}
 
 	function choose(next) {
 		if (next === mode) return;
 		const previous = mode;
-		// Paint first: the click answers now, the save confirms it.
 		draw(next);
 		let answer;
 		try {
@@ -70,7 +47,17 @@ export function mount(foot, ctx) {
 			.catch(() => draw(previous));
 	}
 
+	function rows() {
+		return MODES.map((id) => ({
+			id: `mode-${id}`,
+			label: LABELS[id],
+			detail: id === "plan" ? PLAN_HINT : "",
+			pressed: () => mode === id,
+			choose: () => choose(id),
+		}));
+	}
+
 	draw(mode);
 	ctx.subscribe?.(() => draw(modeOf(ctx.state?.get?.("settings"))));
-	return { row, group, hint, buttons: choices.map((choice) => choice.button), mode: () => mode, choose };
+	return { rows, mode: () => mode, choose, draw };
 }

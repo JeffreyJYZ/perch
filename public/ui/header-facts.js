@@ -34,6 +34,23 @@ export function modelValue(ctx) {
 	return usable(activeMeta(ctx)?.model) || usable(ctx?.state?.get?.("settings")?.model);
 }
 
+/** Chip width in characters; kept equal to --p-model-chip-max in chrome-tokens.css. */
+export const MODEL_LABEL_MAX = 24;
+const QUALIFIER = /(?:[:/-](?:free|preview|latest|exp))+$/i;
+
+/** Full model id -> short chip label. Drops the vendor path and trailing qualifiers,
+    spaces hyphens into words, and ends in a real ellipsis at a word boundary. */
+export function shortModelName(id, max = MODEL_LABEL_MAX) {
+	const full = typeof id === "string" ? id.trim() : "";
+	if (!full) return "";
+	const tail = full.split("/").pop() || full;
+	const base = tail.replace(QUALIFIER, "").replace(/-/g, " ");
+	if (!base || base.length <= max) return base;
+	const head = base.slice(0, Math.max(1, max - 1));
+	const space = head.lastIndexOf(" ");
+	return (space > 0 ? head.slice(0, space) : head) + "…";
+}
+
 /** Two quiet spans: the project reads first, the path is secondary. */
 export function drawMeta(node, meta) {
 	if (!node) return;

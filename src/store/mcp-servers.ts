@@ -2,6 +2,7 @@
 // validation and persistence out of rpc.ts, which is only the page-command registry.
 
 import { readFileSync } from "node:fs";
+import { effectiveAccent } from "../accent-effective.ts";
 import { effectiveTheme } from "../theme-effective.ts";
 import { readMcpServers, type McpServerConfig } from "../agent/mcp/config.ts";
 import { fileExists, settingsPath, writeJsonAtomic } from "./paths.ts";
@@ -10,7 +11,12 @@ import * as settings from "./settings.ts";
 /** What the settings pane reads: the stored settings plus the live MCP server list. */
 export function settingsView(): Record<string, unknown> {
 	const view = settings.read();
-	return { ...view, theme: effectiveTheme(view.theme), mcpServers: readMcpServers() };
+	return {
+		...view,
+		theme: effectiveTheme(view.theme),
+		accent: effectiveAccent(view.accent),
+		mcpServers: readMcpServers(),
+	};
 }
 
 /** Re-add the server list after settings.save rewrote the file; it drops unknown fields. */

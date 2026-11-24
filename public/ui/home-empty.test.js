@@ -101,12 +101,19 @@ test("one primary action and one quieter text action", () => {
 	);
 });
 
-test("projects with none states No projects yet, not an empty heading", () => {
+test("an empty project list is omitted, never announced inline", async () => {
 	const h = harness();
-	const none = all(h.root, "home-empty-none");
-	expect(none).toHaveLength(1);
-	expect(textOf(none[0])).toBe(NO_PROJECTS);
+	await flush();
+	expect(all(h.root, "home-empty-none")).toHaveLength(0);
+	expect(find(h.root, "onboarding-projects")).toBeNull();
+	expect(find(h.root, "onboarding-projects-title")).toBeNull();
+});
+
+test("projects get their own head only when there are entries", async () => {
+	const h = harness({ entries: [{ worktree: "/repo/a" }] });
+	await flush();
 	expect(find(h.root, "onboarding-projects-title").textContent).toBe("Projects");
+	expect(all(h.root, "onboarding-project")).toHaveLength(1);
 });
 
 test("a refusal keeps the status line and never claims there are no projects", async () => {

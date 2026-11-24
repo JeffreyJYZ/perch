@@ -13,9 +13,9 @@
 	--p-color-text: #e8edf5;
 	--p-color-text-2: #afbacb;
 	--p-color-text-3: #8592a3;
-	--p-color-accent: #5e9eff;
-	--p-color-accent-soft: rgba(94,158,255,.13);
-	--p-color-on-accent: #07101c;
+	--p-color-accent: #2f8f6b;
+	--p-color-accent-soft: rgba(47,143,107,.13);
+	--p-color-on-accent: #04120c;
 	--p-color-success: #6fd39b;
 	--p-color-success-soft: rgba(111,211,155,.10);
 	--p-color-warning: #e6b45c;
@@ -107,8 +107,8 @@
 	--p-color-text: #101521;
 	--p-color-text-2: #3d4757;
 	--p-color-text-3: #515c6e;
-	--p-color-accent: #1357c5;
-	--p-color-accent-soft: rgba(19, 87, 197, .10);
+	--p-color-accent: #0f7a58;
+	--p-color-accent-soft: rgba(15, 122, 88, .10);
 	--p-color-on-accent: #ffffff;
 	--p-color-success: #0f7047;
 	--p-color-success-soft: rgba(15, 112, 71, .10);

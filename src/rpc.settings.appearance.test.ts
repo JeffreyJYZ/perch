@@ -70,3 +70,25 @@ test("a default save writes neither key but still renders the defaults", async (
 	expect("railTabs" in stored()).toBe(false);
 	expect("reduceMotion" in stored()).toBe(false);
 });
+
+test("settings.save forwards accent and settings.get returns it after a reload", async () => {
+	const view = await save({ accent: "indigo" });
+	expect(view.accent).toBe("indigo");
+	expect((await get()).accent).toBe("indigo");
+	expect(stored().accent).toBe("indigo");
+});
+
+test("system and unknown accents clear the stored key", async () => {
+	await save({ accent: "violet" });
+	expect((await save({ accent: "system" })).accent).toBe("system");
+	expect("accent" in stored()).toBe(false);
+	await save({ accent: "green" });
+	expect((await save({ accent: "blue" })).accent).toBe("system");
+	expect((await get()).accent).toBe("system");
+});
+
+test("an unrelated save carries the stored accent forward", async () => {
+	await save({ accent: "amber" });
+	expect((await save({ model: "m2" })).accent).toBe("amber");
+	expect(stored().accent).toBe("amber");
+});

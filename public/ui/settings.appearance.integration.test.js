@@ -36,6 +36,7 @@ test("rail tabs and Reduce motion mount under one Appearance heading", () => {
 		expect(appearance).not.toBeNull();
 		expect(find(appearance, "section-appearance-motion")).not.toBeNull();
 		expect(find(appearance, "section-appearance-rail")).not.toBeNull();
+		expect(find(appearance, "section-appearance-accent")).not.toBeNull();
 	} finally {
 		globalThis.document = savedDocument;
 		globalThis.window = savedWindow;

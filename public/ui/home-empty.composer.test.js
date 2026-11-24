@@ -3,7 +3,7 @@
 
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { mount } from "./composer.js";
-import { DISABLED_HINT, DISABLED_PLACEHOLDER, EMPTY_HINT, PLACEHOLDER } from "./composer-dom.js";
+import { DISABLED_HINT, DISABLED_PLACEHOLDER, PLACEHOLDER } from "./composer-dom.js";
 import { find, make, textOf } from "./test-dom.js";
 
 let savedDocument;
@@ -63,28 +63,29 @@ test("no session: the field says so and Send is disabled", () => {
 	expect(find(h.root, "composer").classList.contains("composer-off")).toBe(true);
 });
 
-test("the hint is focusable and points at the primary action", () => {
+test("the blocking reason is the placeholder, with no hint node in the bar", () => {
 	const h = harness(null);
-	const hint = find(h.root, "composer-hint");
-	expect(textOf(hint)).toBe(DISABLED_HINT);
-	expect(hint.getAttribute("tabindex")).toBe("0");
-	expect(hint.getAttribute("tabindex")).not.toBe("-1");
+	const reason = find(h.root, "composer-reason");
+	expect(textOf(reason)).toBe(DISABLED_HINT);
+	expect(find(h.root, "composer-input").placeholder).toBe(DISABLED_PLACEHOLDER);
+	expect(find(h.root, "composer-input").placeholder).toMatch(/write|session/i);
+	expect(find(h.root, "composer-hint")).toBeNull();
 });
 
-test("empty draft: disabled Send announces the reason through a focusable hint", () => {
+test("empty draft: disabled Send keeps an aria-describedby reason", () => {
 	const h = harness("s1");
 	const send = find(h.root, "composer-send");
-	const hint = find(h.root, "composer-hint");
+	const reason = find(h.root, "composer-reason");
 	expect(send.disabled).toBe(true);
-	expect(send.getAttribute("aria-describedby")).toBe("hint");
-	expect(hint.getAttribute("tabindex")).toBe("0");
-	expect(textOf(hint)).toMatch(/write something|attach/i);
+	expect(send.getAttribute("aria-describedby")).toBe("composer-reason");
+	expect(textOf(reason)).toMatch(/write something|attach/i);
 	const input = find(h.root, "composer-input");
+	expect(input.placeholder).toBe(PLACEHOLDER);
 	input.value = "hello";
 	input.fire("input");
 	expect(send.disabled).toBe(false);
 	expect(send.getAttribute("aria-describedby")).toBeUndefined();
-	expect(hint.getAttribute("tabindex")).toBeUndefined();
+	expect(textOf(reason)).toBe("");
 });
 
 test("a submit with no session sends nothing and writes no error note", () => {
@@ -128,7 +129,7 @@ test("opening a session enables the composer and restores its normal copy", () =
 	expect(input.disabled).toBe(false);
 	expect(input.placeholder).toBe(PLACEHOLDER);
 	expect(find(h.root, "composer-send").classList.contains("is-disabled")).toBe(false);
-	expect(find(h.root, "composer-hint").textContent).toBe(EMPTY_HINT);
+	expect(textOf(find(h.root, "composer-reason"))).toMatch(/write something|attach/i);
 	expect(find(h.root, "composer").classList.contains("composer-off")).toBe(false);
 	input.value = "hello";
 	input.fire("input");

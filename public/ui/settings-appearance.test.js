@@ -65,7 +65,7 @@ test("Up/Down reorder persists [sources, sessions, files] and the rows follow", 
 		byLabel(view.element, "Move Sources up").fire("click");
 		expect(railPatch(h.calls)).toEqual(["sources", "sessions", "files"]);
 		expect(rowIds(view.element)).toEqual(["sources", "sessions", "files"]);
-		expect(view.read()).toEqual({ railTabs: ["sources", "sessions", "files"] });
+		expect(view.read()).toEqual({ railTabs: ["sources", "sessions", "files"], accent: "system" });
 	} finally {
 		globalThis.document = h.previous;
 	}
