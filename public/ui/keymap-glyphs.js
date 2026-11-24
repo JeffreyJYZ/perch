@@ -2,8 +2,8 @@
 // between them. The stored grammar stays in keymap-catalog; only the glyphs live here,
 // so the palette and the cheat sheet can never disagree about how one binding reads.
 
-/** The drawing order the palette frame pins: command first, then ⌃⌥⇧. */
-export const MODIFIER_ORDER = Object.freeze(["mod", "ctrl", "alt", "shift"]);
+/** Apple's canonical drawing order: ⌃⌥⇧⌘, whatever order the chord was saved in. */
+export const MODIFIER_ORDER = Object.freeze(["ctrl", "alt", "shift", "mod"]);
 
 const GLYPH = Object.freeze({
 	ctrl: "⌃",

@@ -5,11 +5,11 @@ import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { formatChord, MODIFIER_ORDER } from "./keymap-glyphs.js";
 
-test("a two-modifier binding renders the keycaps a macOS user reads", () => {
-	expect(formatChord("mod+shift+r")).toBe("⌘⇧R");
+test("a two-modifier binding renders Apple's modifier order, then the key", () => {
+	expect(formatChord("mod+shift+r")).toBe("⇧⌘R");
 	expect(formatChord("mod+t")).toBe("⌘T");
 	expect(formatChord("mod+,")).toBe("⌘,");
-	expect(formatChord("mod+shift+`")).toBe("⌘⇧`");
+	expect(formatChord("mod+shift+`")).toBe("⇧⌘`");
 });
 
 test("a rebind decides the letters; only the presentation changes", () => {
@@ -18,10 +18,10 @@ test("a rebind decides the letters; only the presentation changes", () => {
 });
 
 test("several modifiers keep one order whatever order they were saved in", () => {
-	expect(MODIFIER_ORDER.join("+")).toBe("mod+ctrl+alt+shift");
-	expect(formatChord("shift+mod+alt+ctrl+x")).toBe("⌘⌃⌥⇧X");
-	expect(formatChord("mod+alt+shift+ctrl+x")).toBe("⌘⌃⌥⇧X");
-	expect(formatChord("alt+mod+x")).toBe("⌘⌥X");
+	expect(MODIFIER_ORDER.join("+")).toBe("ctrl+alt+shift+mod");
+	expect(formatChord("shift+mod+alt+ctrl+x")).toBe("⌃⌥⇧⌘X");
+	expect(formatChord("mod+alt+shift+ctrl+x")).toBe("⌃⌥⇧⌘X");
+	expect(formatChord("alt+mod+x")).toBe("⌥⌘X");
 });
 
 test("an unbound chord is the empty string, never a glyph or the word unbound", () => {

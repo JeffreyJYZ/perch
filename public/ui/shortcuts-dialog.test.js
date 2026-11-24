@@ -62,7 +62,7 @@ test("every bindable action appears with the chord from the catalog", () => {
 		expect(r.labels().sort()).toEqual(BINDABLE.map(humanLabel).sort());
 		expect(r.labels()).not.toContain("focusInput");
 		expect(chordFor(r, "search")).toBe("⌘F");
-		expect(chordFor(r, "toggleReview")).toBe("⌘⇧R");
+		expect(chordFor(r, "toggleReview")).toBe("⇧⌘R");
 		expect(chordFor(r, "shortcuts")).toBe("⇧?");
 		expect(textOf(r.sheet.body)).not.toContain("mod+");
 		expect(all(r.sheet.body, "shortcuts-group").map((g) => find(g, "shortcuts-group-title").textContent)).toEqual([
