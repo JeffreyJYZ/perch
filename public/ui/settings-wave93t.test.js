@@ -53,7 +53,9 @@ test("one axis: readable measure centred beside the rail, not a half-dead page",
 	const measure = block(".settings-root .settings > :not(.settings-index)");
 	expect(measure).toContain("max-width: 46rem");
 	expect(measure).toContain("margin-inline: auto");
-	expect(block(".settings-root .settings")).toContain("max-width: none");
+	// Imported first, so the override needs two class selectors to outrank the
+	// later settings-index.css rule that re-caps `.settings` at 952px.
+	expect(block(".settings-root .settings.settings")).toContain("max-width: none");
 });
 
 test("the empty model list is hidden, not an accent-bordered empty field", () => {

@@ -111,7 +111,7 @@
 /* ── Wave 93t — additive corrections. No earlier declaration is rewritten. ── */
 
 /* One axis: a readable content measure centred in the area beside the rail. */
-.settings-root .settings {
+.settings-root .settings.settings {
 	max-width: none;
 }
 
