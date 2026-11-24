@@ -7,6 +7,7 @@ const read = (name) => readFileSync(new URL(name, ROOT), "utf8");
 const SHEETS = ["transcript-wave93.css", "transcript-wave93-blocks.css", "transcript-wave93-states.css"];
 const MODULES = [
 	"transcript-syntax.js", "transcript-skin-rows.js", "transcript-skin.js", "transcript-skin.harness.js",
+	"transcript-items.js", "transcript-items-extra.js", "transcript-row-content.test.js",
 	"transcript-skin.link.test.js", "transcript-skin.turns.test.js", "transcript-skin.blocks.test.js",
 	"transcript-skin.states.test.js",
 ];

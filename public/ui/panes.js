@@ -10,7 +10,9 @@ export const DANGER_AT = 100;
 function linkStyles(doc) {
 	const head = doc?.head;
 	if (!head) return;
-	const found = (head.children || []).some((node) => node.id === PANES_LINK || node.attributes?.id === PANES_LINK);
+	const found = Array.from(head.children || []).some(
+		(node) => node.id === PANES_LINK || node.attributes?.id === PANES_LINK,
+	);
 	if (found) return;
 	const link = doc.createElement("link");
 	link.setAttribute("id", PANES_LINK);

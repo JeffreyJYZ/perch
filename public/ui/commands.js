@@ -5,6 +5,7 @@ import { runSlash } from "./command-slash.js";
 import { createMenuNav } from "./menu-nav.js";
 import { mountShortcuts } from "./shortcuts-dialog.js";
 import { mountDigest } from "./digest-dialog.js";
+import { scrollTranscriptBottom } from "./transcript-bottom.js";
 
 /** Mount an overlay on first use; no app.js change, no work until the command runs. */
 function overlay(ctx, key, mount) {
@@ -125,6 +126,9 @@ export function createCommander({
 				ctx.state.set("settingsSection", payload.section ?? "");
 				return;
 			case "settings.close": controls.settings?.close?.(); return;
+			case "transcript.bottom":
+				scrollTranscriptBottom(undefined, warn);
+				return;
 			case "search.open": controls.search?.open?.(); return;
 			case "view.zoomIn": controls.pageZoom?.step(1); return;
 			case "view.zoomOut": controls.pageZoom?.step(-1); return;

@@ -1,5 +1,6 @@
 import { homedir } from "node:os";
 import type { CrustConfig } from "crust";
+import { WINDOW_DEFAULT, WINDOW_MIN } from "./src/window-size.ts";
 
 // The local type shim predates `fs`; keep the config honest at runtime, where crust validates
 // fs.scope itself. homedir() is absolute on every host, never the root the brief forbids.
@@ -9,7 +10,17 @@ export default {
 	app: { id: "app.crust.perch-crust", name: "perch-crust", version: "0.1.0" },
 	// No dev.url: the bridge serves public/ itself, so `crust dev` works with no
 	// Vite, no bundler, and no frontend build step.
-	windows: [{ label: "main", url: "/", width: 900, height: 640, title: "perch-crust" }],
+	windows: [
+		{
+			label: "main",
+			url: "/",
+			width: WINDOW_DEFAULT.width,
+			height: WINDOW_DEFAULT.height,
+			minWidth: WINDOW_MIN.width,
+			minHeight: WINDOW_MIN.height,
+			title: "perch-crust",
+		},
+	],
 	build: {
 		// Writes CFBundleURLTypes into Info.plist at build time. Registration is bundle-only:
 		// `crust dev` has no Info.plist, so macOS never routes a perch:// URL to an unbundled run.

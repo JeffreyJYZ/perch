@@ -15,6 +15,7 @@ import { parkSeedSession } from "./src/seed.ts";
 import { builtBundleMarker, parkDevSeams } from "./src/screens.ts";
 import { startServer, type ServerHandle } from "./src/server/api.ts";
 import { serverEnabled } from "./src/server/config.ts";
+import { WINDOW_DEFAULT, WINDOW_MIN } from "./src/window-size.ts";
 import {
   KEYCHAIN_ACCOUNT,
   KEYCHAIN_SERVICE,
@@ -130,6 +131,12 @@ function registerZoomCommands(): void {
 }
 
 log.info("boot start");
+log.info("window options", {
+  width: WINDOW_DEFAULT.width,
+  height: WINDOW_DEFAULT.height,
+  minWidth: WINDOW_MIN.width,
+  minHeight: WINDOW_MIN.height,
+});
 try {
   parkSeedSession();
   await installKeychain();

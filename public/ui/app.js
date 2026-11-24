@@ -26,6 +26,7 @@ import { mountStatus, ACTIVE_KEY } from "./status.js";
 import { mountStateTick } from "./state-tick.js";
 import { mountFilesRail } from "./file-tree.js";
 import { mount as mountSources } from "./sources.js";
+import { mountInspector } from "./panes-mount.js";
 import { applyBoot, wrapRouter } from "./deeplink.js";
 import { mount as mountTabs, wrapTabsRouter } from "./tabs.js";
 import { mount as mountNotify } from "./notify-ui.js";
@@ -38,7 +39,6 @@ import { createSessionBoot } from "./session-boot.js";
 // One session-history recorder for the whole window. Rail, tab, home and palette
 // all funnel through openSession; travel reopens without feeding the recorder.
 export const sessionHistory = createHistory();
-
 const byId = (id) => document.getElementById(id);
 const listeners = new Set();
 export const controls = {};
@@ -116,6 +116,7 @@ export async function boot() {
 	mountHome(byId("home-host"), ctx);
 	mountQueueStrip(byId("queue-strip"), ctx);
 	mountComposer(byId("composer"), ctx);
+	controls.panes = mountInspector(byId("pane-host"), ctx);
 	controls.jobs = mountJobs(byId("jobs-host"), ctx);
 	controls.schedule = mountSchedule(byId("schedule-host"), ctx);
 	mountApproval(byId("approval-host"), ctx);

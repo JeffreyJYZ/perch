@@ -14,4 +14,6 @@
 	--p-tracking-chip: 0.06em;
 	--p-disabled-opacity: 0.4;
 	--p-radius-round: 50%;
+	--p-model-chip-max: 24ch;
+	--p-pane-width: 288px;
 }

@@ -3,6 +3,8 @@
 import { renderMarkdown } from "./markdown.js";
 import { buildCommandNote } from "./command-note.js";
 import { tintCommandDiffs } from "./transcript-diff.js";
+import { highlightBlock } from "./transcript-syntax.js";
+import { EXTRA_KINDS, fixtureRow } from "./transcript-items-extra.js";
 
 const COLLAPSED = "4.5em"; // three whole lines at the 1.5 line-height, so a preview never clips mid-glyph
 let detailSeq = 0;
@@ -31,13 +33,15 @@ function fillTool(rec, item) {
 	rec.statusEl.textContent = (item.status ?? "").toLowerCase();
 	rec.targetEl.textContent = item.target ?? "";
 	rec.node.dataset.status = item.status ?? "";
+	// Keep output as plain text: copy/truncation reads `.textContent` directly.
+	// The preview carries the code line, so that is where syntax spans belong.
 	rec.output.textContent = item.output ?? "";
 	if (item.preview && !rec.preview) {
 		rec.preview = document.createElement("pre");
 		rec.preview.className = "tr-tool-preview";
 		rec.detail.insertBefore(rec.preview, rec.output);
 	}
-	if (rec.preview) rec.preview.textContent = item.preview ?? "";
+	if (rec.preview) rec.preview.replaceChildren(...highlightBlock(item.preview ?? "", document));
 	rec.status = item.status;
 	rec.outputText = item.output;
 	rec.target = item.target;
@@ -87,6 +91,11 @@ function toolCard(item) {
 
 export function buildItem(item) {
 	const rec = { item, node: null, body: null, kind: item.kind };
+	const extra = fixtureRow(item, document);
+	if (extra) {
+		Object.assign(rec, extra, { body: extra.node });
+		return rec;
+	}
 	switch (item.kind) {
 		case "user":
 			rec.node = make("tr-item tr-user");
@@ -143,6 +152,15 @@ export function buildItem(item) {
 }
 
 export function updateItem(rec, item) {
+	// Read/diff/thinking/error payloads live outside `text`; rebuild those rows in
+	// place so a later delta on the same object cannot leave a stale empty body.
+	if (EXTRA_KINDS.includes(item.kind)) {
+		const fresh = buildItem(item);
+		rec.node.replaceChildren(...fresh.node.children);
+		if (fresh.node.dataset) Object.assign(rec.node.dataset, fresh.node.dataset);
+		rec.body = rec.node;
+		return;
+	}
 	if (item.kind === "tool") {
 		if (item.status !== rec.status || item.output !== rec.outputText || item.target !== rec.target || item.preview !== rec.previewText) {
 			fillTool(rec, item);

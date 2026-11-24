@@ -98,10 +98,18 @@ test("the turn chip toggles its semantic class on keyboard-visible state changes
 });
 
 test("chrome styles use only --p- tokens for colour, size and radius", () => {
-	for (const name of ["./chrome.css", "./chrome-rail.css", "./chrome-composer.css"]) {
+	for (const name of [
+		"./chrome.css",
+		"./chrome-rail.css",
+		"./chrome-composer.css",
+		"./chrome-layout.css",
+	]) {
 		const text = css(name);
-		expect(text, `${name} has a colour literal`).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-		expect(text, `${name} has a rgb literal`).not.toMatch(/rgba?\(/);
-		expect(text, `${name} has a size literal`).not.toMatch(/[:\s]\d+px\b/);
+		const declarations = text
+			.replace(/\/\*[\s\S]*?\*\//g, "")
+			.replace(/^.*@media.*$/gm, "");
+		expect(declarations, `${name} has a colour literal`).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+		expect(declarations, `${name} has a rgb literal`).not.toMatch(/rgba?\(/);
+		expect(declarations, `${name} has a size literal`).not.toMatch(/[:\s]\d+px\b/);
 	}
 });

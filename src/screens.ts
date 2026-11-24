@@ -3,22 +3,15 @@
  * agent can open an overlay in `crust dev` without synthesizing OS input. NOT a product
  * feature: `seamActions` parks nothing in a built bundle.
  */
+import { BUNDLE_PATH, builtBundleMarker } from "./bundle.ts";
 import { log } from "./log.ts";
 import { push, type Action } from "./ui-state.ts";
 
+// Re-exported so every existing seam keeps one marker source and one import path.
+export { BUNDLE_PATH, builtBundleMarker };
+
 /** What `push` wants: an action plus optional args; the mailbox assigns the id. */
 export type ScreenAction = Pick<Action, "action" | "args">;
-
-/** A built crust bundle's executable sits under `<App>.app/Contents/MacOS/`; dev's bun path does not. */
-export const BUNDLE_PATH = ".app/Contents/MacOS/";
-
-/**
- * Return the marker when this process is a built bundle, `undefined` in dev.
- * Injectable so the guard is testable without launching anything.
- */
-export function builtBundleMarker(execPath: string = process.execPath): string | undefined {
-	return execPath.includes(BUNDLE_PATH) ? BUNDLE_PATH : undefined;
-}
 
 /**
  * Pure mapping: screen name → ui-state actions. Most screens park one action; an
@@ -76,6 +69,9 @@ export function screenActions(name: string, worktree: string): ScreenAction[] {
 		// The View menu's pane, so a capture of `review` shows the opened pane.
 		case "review":
 			return [{ action: "review.toggle" }];
+		// Capture seam: pin the transcript to its last row before the frame is taken.
+		case "transcript-bottom":
+			return [{ action: "transcript.bottom" }];
 		// Two new sessions in the parked worktree leave a two-tab strip; the second switch
 		// claims the newest stamp, so it is the active tab once both opens resolve.
 		case "tabs":
