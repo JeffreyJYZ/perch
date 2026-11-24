@@ -101,12 +101,11 @@
 .pick-accent-bar::before {
 	content: "";
 	position: absolute;
-	inset-block: 0;
+	inset-block: var(--p-space-1);
 	inset-inline-start: 0;
 	inline-size: calc(var(--p-hairline) * 2);
 	background: var(--p-accent);
-	border-start-start-radius: var(--p-radius);
-	border-end-start-radius: var(--p-radius);
+	border-radius: var(--p-radius);
 }
 
 /* Model rows stay one line: star, id, then the current and effort labels. */

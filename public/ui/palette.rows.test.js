@@ -127,9 +127,11 @@ test('an unmatched query draws the copy with the query and one hint', () => {
 	}
 });
 
-test("two mounts leave one palette sheet link", () => {
+test("two mounts leave one palette sheet link even when children has no .some", () => {
 	const saved = globalThis.document;
 	const head = make("head");
+	// The page's head.children is an HTMLCollection: array-like, no .some method.
+	head.children.some = undefined;
 	globalThis.document = { head, createElement: make };
 	try {
 		ensurePaletteStyles(globalThis.document);

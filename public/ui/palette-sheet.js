@@ -7,7 +7,8 @@ export const PALETTE_LINK = "perch-overlay-palette-css";
 export function ensurePaletteStyles(doc = globalThis.document) {
 	const head = doc?.head;
 	if (!head) return;
-	const found = (head.children || []).some((node) => node.id === PALETTE_LINK);
+	// head.children is an HTMLCollection in the page: it has no .some, unlike the test stub.
+	const found = Array.from(head.children || []).some((node) => node.id === PALETTE_LINK);
 	if (found) return;
 	const link = doc.createElement("link");
 	link.id = PALETTE_LINK;
