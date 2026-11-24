@@ -1,16 +1,23 @@
-/* Refusals are a designed notice: title, muted reason, one fixing action. Tokens only. */
+/* Refusals are a compact inline banner: title + reason on one line, action right.
+   It takes its own place in the main column flow; never absolute, never overlapping. Tokens only. */
 .app .refusal-host:not([hidden]) {
 	display: flex;
 	flex: 0 0 auto;
-	padding: 0 var(--p-space-6) var(--p-space-3);
+	min-height: 0;
+	padding: var(--p-space-2) var(--tr-gutter, var(--p-space-6));
 }
 
 .app .notice-refusal {
 	display: grid;
-	gap: var(--p-space-1);
-	justify-items: start;
-	width: 100%;
-	padding: var(--p-space-3) var(--p-space-4);
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	column-gap: var(--p-space-3);
+	row-gap: 0;
+	height: auto;
+	min-height: 0;
+	margin: 0 auto;
+	padding: var(--p-space-2) var(--p-space-3);
+	max-inline-size: calc(var(--tr-column, 48rem) + 2 * var(--tr-gutter, var(--p-space-6)));
 	border: var(--p-hairline) solid var(--p-line);
 	border-left: var(--p-marker-width) solid var(--p-warning);
 	border-radius: var(--p-radius);
@@ -19,15 +26,20 @@
 
 .app .notice-title {
 	margin: 0;
+	white-space: nowrap;
 	font-family: var(--p-font-mono);
-	font-size: var(--p-type-sm-size);
-	line-height: var(--p-type-sm-line);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
 	font-weight: 600;
 	color: var(--p-warning);
 }
 
 .app .notice-reason {
 	margin: 0;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 	font-family: var(--p-font-mono);
 	font-size: var(--p-type-xs-size);
 	line-height: var(--p-type-xs-line);
@@ -35,6 +47,8 @@
 }
 
 .app .notice-action {
+	grid-column: 3;
+	grid-row: 1;
 	height: var(--p-row-sm);
 	padding: 0 var(--p-space-3);
 	border: var(--p-hairline) solid var(--p-accent);
@@ -43,4 +57,15 @@
 	font-family: var(--p-font-mono);
 	font-size: var(--p-type-xs-size);
 	color: var(--p-on-accent);
+}
+
+/* Below the window minimum the banner stacks; still in flow, still auto height. */
+@media (max-width: 1023px) {
+	.app .notice-refusal {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: var(--p-space-1);
+	}
+
+	.app .notice-reason { white-space: normal; }
+	.app .notice-action { grid-column: 1; grid-row: auto; justify-self: start; }
 }
