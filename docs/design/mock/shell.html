@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=1440,initial-scale=1" />
+		<title>Perch — shell mock</title>
+		<link rel="stylesheet" href="shell.css" />
+		<link rel="stylesheet" href="shell-rail.css" />
+		<link rel="stylesheet" href="shell-transcript.css" />
+		<link rel="stylesheet" href="shell-states.css" />
+		<link rel="stylesheet" href="shell-composer.css" />
+		<link rel="stylesheet" href="shell-inspector.css" />
+		<link rel="stylesheet" href="shell-frame.css" />
+	</head>
+	<body>
+		<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+			<defs>
+				<symbol id="i-search" viewBox="0 0 16 16">
+					<circle cx="7" cy="7" r="4.5" />
+					<path d="M10.5 10.5 14 14" />
+				</symbol>
+				<symbol id="i-folder" viewBox="0 0 16 16">
+					<path d="M2 4.5h4l1.5 2H14v6H2z" />
+				</symbol>
+				<symbol id="i-msg" viewBox="0 0 16 16">
+					<path d="M2.5 3.5h11v8h-7L3.5 14v-2.5h-1z" />
+				</symbol>
+				<symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></symbol>
+				<symbol id="i-term" viewBox="0 0 16 16">
+					<rect x="2" y="3" width="12" height="10" rx="1" />
+					<path d="m5 6 2 2-2 2M9 10h3" />
+				</symbol>
+				<symbol id="i-clip" viewBox="0 0 16 16">
+					<path d="M6 3.5v7a2 2 0 0 0 4 0v-6a1.2 1.2 0 0 1 2.4 0v6" />
+				</symbol>
+				<symbol id="i-send" viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4" /></symbol>
+				<symbol id="i-check" viewBox="0 0 16 16"><path d="m4 8 3 3 5-6" /></symbol>
+				<symbol id="i-file" viewBox="0 0 16 16">
+					<path d="M4 2.5h5l3 3v8H4z" />
+					<path d="M9 2.5v3h3" />
+				</symbol>
+				<symbol id="i-down" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" /></symbol>
+			</defs>
+		</svg>
+
+		<div class="frame">
+			<header class="menubar">
+				<div class="brand">
+					<span class="brand-mark"><i></i></span>perch
+				</div>
+				<div class="session-title">context-meter-drift</div>
+				<span class="chip ok"><span class="dot"></span>connected</span>
+				<span class="chip warn">1 warning</span>
+				<span class="chip">main*</span>
+				<span class="spacer"></span>
+				<span class="clock">14:32</span>
+			</header>
+
+			<div class="workspace">
+				<aside class="rail" aria-label="Projects and sessions">
+					<div class="search">
+						<svg class="icon"><use href="#i-search" /></svg>
+						<input
+							aria-label="Search sessions"
+							placeholder="Search sessions"
+							value=""
+						/>
+						<span class="kbd">⌘K</span>
+					</div>
+
+					<section>
+						<h2 class="micro section-label">Projects</h2>
+						<div class="rows">
+							<button class="row active">
+								<svg class="icon"><use href="#i-folder" /></svg
+								><span class="label">perch-crust</span
+								><span class="stamp">14:32</span>
+							</button>
+							<button class="row">
+								<svg class="icon"><use href="#i-folder" /></svg
+								><span class="label">cmdcode-tools</span
+								><span class="stamp">09:18</span>
+							</button>
+							<button class="row">
+								<svg class="icon"><use href="#i-folder" /></svg
+								><span class="label">jyz-land</span><span class="stamp">Tue</span>
+							</button>
+						</div>
+					</section>
+
+					<section>
+						<h2 class="micro section-label">Sessions</h2>
+						<div class="rows">
+							<button class="row session-row active">
+								<svg class="icon"><use href="#i-msg" /></svg
+								><span class="label">context-meter-drift</span
+								><span class="stamp">now</span>
+							</button>
+							<button class="row session-row">
+								<svg class="icon"><use href="#i-msg" /></svg
+								><span class="label">composer-focus-ring</span
+								><span class="stamp">1h</span>
+							</button>
+							<button class="row session-row">
+								<svg class="icon"><use href="#i-msg" /></svg
+								><span class="label">diff-row-density</span
+								><span class="stamp">3h</span>
+							</button>
+							<button class="row session-row archived">
+								<svg class="icon"><use href="#i-msg" /></svg
+								><span class="label">legacy-shell-cleanup</span
+								><span class="tag">Archived</span>
+							</button>
+							<button class="row session-row">
+								<svg class="icon"><use href="#i-msg" /></svg
+								><span class="label">token-meter-copy</span
+								><span class="stamp">Mon</span>
+							</button>
+							<button class="row session-row">
+								<svg class="icon"><use href="#i-msg" /></svg
+								><span class="label">pinned-file-empty</span
+								><span class="stamp">Sun</span>
+							</button>
+						</div>
+					</section>
+
+					<div class="rail-footer">
+						<span class="avatar">JY</span>
+						<span>yizhoujiang</span>
+						<span class="spacer"></span>
+						<svg class="icon"><use href="#i-plus" /></svg>
+					</div>
+				</aside>
+
+				<iframe
+					class="workspace-rest"
+					src="shell-workspace.html"
+					title="Transcript and inspector"
+				></iframe>
+			</div>
+		</div>
+	</body>
+</html>

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=1440,initial-scale=1" />
+		<title>Perch — shell mock workspace</title>
+		<link rel="stylesheet" href="shell.css" />
+		<link rel="stylesheet" href="shell-rail.css" />
+		<link rel="stylesheet" href="shell-transcript.css" />
+		<link rel="stylesheet" href="shell-states.css" />
+		<link rel="stylesheet" href="shell-composer.css" />
+		<link rel="stylesheet" href="shell-inspector.css" />
+		<link rel="stylesheet" href="shell-frame.css" />
+	</head>
+	<body class="workspace-rest-body">
+		<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+			<defs>
+				<symbol id="i-search" viewBox="0 0 16 16">
+					<circle cx="7" cy="7" r="4.5" />
+					<path d="M10.5 10.5 14 14" />
+				</symbol>
+				<symbol id="i-folder" viewBox="0 0 16 16">
+					<path d="M2 4.5h4l1.5 2H14v6H2z" />
+				</symbol>
+				<symbol id="i-msg" viewBox="0 0 16 16">
+					<path d="M2.5 3.5h11v8h-7L3.5 14v-2.5h-1z" />
+				</symbol>
+				<symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></symbol>
+				<symbol id="i-term" viewBox="0 0 16 16">
+					<rect x="2" y="3" width="12" height="10" rx="1" />
+					<path d="m5 6 2 2-2 2M9 10h3" />
+				</symbol>
+				<symbol id="i-clip" viewBox="0 0 16 16">
+					<path d="M6 3.5v7a2 2 0 0 0 4 0v-6a1.2 1.2 0 0 1 2.4 0v6" />
+				</symbol>
+				<symbol id="i-send" viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4" /></symbol>
+				<symbol id="i-check" viewBox="0 0 16 16"><path d="m4 8 3 3 5-6" /></symbol>
+				<symbol id="i-file" viewBox="0 0 16 16">
+					<path d="M4 2.5h5l3 3v8H4z" />
+					<path d="M9 2.5v3h3" />
+				</symbol>
+				<symbol id="i-down" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" /></symbol>
+			</defs>
+		</svg>
+		<main class="main">
+			<div class="transcript">
+				<article class="turn user">
+					<div class="turn-head">
+						<span class="micro">you</span><span class="num">14:28</span>
+					</div>
+					<div class="prose">
+						The context meter keeps flapping between turns. Can you trace where the
+						count comes from and tighten the transcript rows while you're in there?
+					</div>
+				</article>
+
+				<article class="turn">
+					<div class="turn-head">
+						<span class="micro">perch</span><span class="num">14:29</span>
+					</div>
+					<div class="prose">
+						Traced it. The meter reads cached tokens from the last response, so the
+						number lags one turn behind. I switched it to the current turn's accumulator
+						and tightened rows to 32px.
+					</div>
+
+					<div class="tool-row">
+						<svg class="icon"><use href="#i-term" /></svg>
+						<code>rg -n "cacheRead" src/ui/ContextMeter.tsx</code>
+						<span class="ok">done · 12ms</span>
+					</div>
+
+					<div class="code">
+						<div class="code-head">
+							<span class="path">src/ui/ContextMeter.tsx:18</span
+							><span class="micro">read</span>
+						</div>
+						<pre><code><span class="kw">export function</span> <span class="fn">ContextMeter</span><span class="pu">({</span> turn<span class="pu">,</span> last <span class="pu">}) {</span>
+  <span class="kw">const</span> total <span class="pu">=</span> last<span class="pu">.</span>tokens<span class="pu">.</span>input <span class="pu">+</span> last<span class="pu">.</span>tokens<span class="pu">.</span>output<span class="pu">;</span></code></pre>
+					</div>
+
+					<div class="diff">
+						<div class="diff-head">
+							<span class="path">src/ui/ContextMeter.tsx</span
+							><span class="stat">+2 −2</span>
+						</div>
+						<pre><code><span class="hunk">@@ -18,7 +18,7 @@ export function ContextMeter() {</span>
+<span class="del">-  const total = last.tokens.input + last.tokens.output;</span>
+<span class="add">+  const total = turn.tokens.input + turn.tokens.cacheRead + turn.tokens.output;</span>
+<span class="pu">   return &lt;</span><span class="ty">Meter</span> value<span class="pu">={</span>total<span class="pu">} /&gt;;</span></code></pre>
+					</div>
+				</article>
+
+				<div class="thinking" aria-label="Thinking">
+					<span class="micro">thinking</span>
+					<span class="think-dots"><i></i><i></i><i></i></span>
+					<span class="think-text"
+						>Rechecking the accumulator against the response payload…</span
+					>
+				</div>
+
+				<div class="error-box" role="alert">
+					<div class="error-head">
+						<span class="error-mark" aria-hidden="true">!</span
+						><span class="micro">error · tool result</span>
+					</div>
+					<div class="error-msg">
+						bun test exited 1 —
+						<span class="inline-code">context-meter.test.ts:57</span> expected
+						<span class="num">42</span>, received <span class="num">41</span>. Verifying
+						before the next edit.
+					</div>
+				</div>
+			</div>
+
+			<div class="composer">
+				<div class="composer-box">
+					<div class="composer-text">
+						Keep the fix scoped to the accumulator. Don't touch the renderer.
+					</div>
+					<div class="composer-meta">
+						<button class="model-chip">
+							ds-v4.1-flash <svg class="icon"><use href="#i-down" /></svg>
+						</button>
+						<button class="icon-btn" aria-label="Attach file">
+							<svg class="icon"><use href="#i-clip" /></svg>
+						</button>
+						<span class="hint">queue hint: 1 pending · Enter to send</span>
+						<span class="spacer"></span>
+						<button class="btn ghost" disabled>Queue</button>
+						<button class="btn primary">
+							Send <svg class="icon"><use href="#i-send" /></svg>
+						</button>
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<aside class="inspector" aria-label="Context and task details">
+			<section>
+				<h2 class="micro">Context</h2>
+				<div
+					class="meter"
+					role="progressbar"
+					aria-valuenow="66"
+					aria-valuemin="0"
+					aria-valuemax="100"
+				>
+					<i></i>
+				</div>
+				<div class="figures">
+					<div class="figure"><span>used</span><span class="num">118.4k</span></div>
+					<div class="figure"><span>limit</span><span class="num">180.0k</span></div>
+					<div class="figure"><span>cost</span><span class="num">$0.42</span></div>
+				</div>
+			</section>
+
+			<section>
+				<h2 class="micro">Branch</h2>
+				<div class="branch-line">
+					<svg class="icon"><use href="#i-folder" /></svg><span>main*</span>
+				</div>
+				<div class="branch-meta">
+					<span class="mono-xs">b50583d</span><span class="num">↑1 ↓0</span>
+				</div>
+			</section>
+
+			<section>
+				<h2 class="micro">Files in context</h2>
+				<div class="empty">
+					<svg class="icon"><use href="#i-file" /></svg>No files pinned
+				</div>
+			</section>
+
+			<section>
+				<h2 class="micro">Todo</h2>
+				<div class="todos">
+					<div class="todo done">
+						<span class="box"
+							><svg class="icon" style="width: 10px; height: 10px; flex-basis: 10px">
+								<use href="#i-check" /></svg></span
+						><span class="label">trace meter source</span>
+					</div>
+					<div class="todo">
+						<span class="box"></span><span class="label">fix accumulator</span>
+					</div>
+					<div class="todo">
+						<span class="box"></span><span class="label">tighten transcript rows</span>
+					</div>
+				</div>
+			</section>
+
+			<div class="inspector-footer">
+				<span class="micro">session</span>
+				<span class="num">01 / 24</span>
+			</div>
+		</aside>
+	</body>
+</html>

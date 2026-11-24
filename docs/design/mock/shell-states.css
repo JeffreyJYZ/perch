@@ -1,0 +1,74 @@
+.thinking {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	height: 32px;
+	padding: 0 12px;
+	border: 1px solid var(--line);
+	border-left: 2px solid var(--accent);
+	border-radius: 4px;
+	max-width: 760px;
+}
+.think-dots {
+	display: flex;
+	gap: 4px;
+}
+.think-dots i {
+	width: 4px;
+	height: 4px;
+	border-radius: 50%;
+	background: var(--accent);
+	animation: pulse 1.2s ease-in-out infinite;
+}
+.think-dots i:nth-child(2) {
+	animation-delay: 0.2s;
+}
+.think-dots i:nth-child(3) {
+	animation-delay: 0.4s;
+}
+@keyframes pulse {
+	0%,
+	100% {
+		opacity: 0.25;
+	}
+	50% {
+		opacity: 1;
+	}
+}
+.think-text {
+	font: var(--xs);
+	color: var(--fg-2);
+}
+.error-box {
+	border: 1px solid rgba(240, 115, 106, 0.35);
+	border-left: 2px solid var(--danger);
+	border-radius: 4px;
+	background: var(--danger-soft);
+	padding: 8px 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	max-width: 760px;
+}
+.error-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.error-mark {
+	width: 16px;
+	height: 16px;
+	border: 1px solid var(--danger);
+	border-radius: 4px;
+	display: grid;
+	place-items: center;
+	font: 600 11px/1 var(--sans);
+	color: var(--danger);
+}
+.error-box .micro {
+	color: var(--danger);
+}
+.error-msg {
+	font: var(--xs);
+	color: var(--fg-2);
+}

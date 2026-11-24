@@ -1,0 +1,137 @@
+/* transcript */
+.transcript {
+	flex: 1;
+	min-height: 0;
+	padding: 20px 32px;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+.turn {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.turn-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.turn-head .num {
+	margin-left: auto;
+	font-size: 11px;
+}
+.prose {
+	font: var(--prose);
+	color: var(--fg-2);
+	max-width: 760px;
+}
+.user .prose {
+	font: var(--prose-lead);
+	color: var(--fg);
+	max-width: 720px;
+}
+.inline-code {
+	font: var(--xs);
+	color: var(--syn-fn);
+	background: var(--raised);
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	padding: 1px 4px;
+}
+.tool-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 32px;
+	padding: 0 10px;
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	background: var(--panel);
+	color: var(--fg-3);
+}
+.tool-row code {
+	font: var(--xs);
+	color: var(--fg-2);
+	flex: 1;
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.tool-row .ok {
+	font: var(--xs);
+	color: var(--success);
+}
+.code,
+.diff {
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	background: var(--panel);
+	overflow: hidden;
+	max-width: 760px;
+}
+.code-head,
+.diff-head {
+	display: flex;
+	align-items: center;
+	height: 28px;
+	padding: 0 10px;
+	border-bottom: 1px solid var(--line);
+	gap: 12px;
+}
+.code-head .path,
+.diff-head .path {
+	font: var(--xs);
+	color: var(--fg-2);
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.diff-head .stat {
+	font: var(--xs);
+	font-variant-numeric: tabular-nums;
+	color: var(--fg-3);
+}
+.code pre,
+.diff pre {
+	margin: 0;
+	padding: 6px 10px;
+	font: var(--code);
+	white-space: pre;
+	overflow: hidden;
+	color: var(--fg-2);
+}
+.kw {
+	color: var(--syn-key);
+}
+.fn {
+	color: var(--syn-fn);
+}
+.ty {
+	color: var(--syn-type);
+}
+.str {
+	color: var(--syn-str);
+}
+.nm {
+	color: var(--syn-num);
+}
+.cm {
+	color: var(--syn-com);
+}
+.pu {
+	color: var(--syn-punc);
+}
+.add {
+	color: var(--syn-str);
+}
+.del {
+	color: var(--danger);
+}
+.hunk {
+	color: var(--syn-fn);
+}
