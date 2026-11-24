@@ -1,0 +1,48 @@
+/* Wave 93w — row-scoped actions. One placement rule for message, tool and code
+   copies: direct child of the row, hidden at rest, revealed by row hover or
+   keyboard focus. Tokens only; no literal colour or px. */
+.tr-item { position: relative; }
+
+.tr-item > .tr-actions {
+	position: absolute;
+	top: var(--p-space-1);
+	right: var(--p-space-2);
+	display: inline-flex;
+	gap: var(--p-space-1);
+	margin: 0;
+	visibility: hidden;
+	opacity: 0;
+	z-index: 1;
+}
+
+.tr-item:hover > .tr-actions,
+.tr-item:focus-within > .tr-actions {
+	visibility: visible;
+	opacity: 1;
+}
+
+.tr-action {
+	min-width: var(--p-row-sm);
+	min-height: var(--p-row-sm);
+	padding: 0 var(--p-space-2);
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+	color: var(--p-fg-3);
+	background: var(--p-bg-raised);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	cursor: pointer;
+}
+
+.tr-action:hover {
+	color: var(--p-fg-1);
+	background: var(--p-bg-panel);
+}
+
+.tr-action:focus-visible {
+	visibility: visible;
+	opacity: 1;
+	outline: var(--p-hairline) solid var(--p-accent);
+	outline-offset: var(--p-space-1);
+}
+
+.tr-action[data-copied] { color: var(--p-accent); }

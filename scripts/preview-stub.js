@@ -259,7 +259,12 @@
 		"session.open": (args) => {
 			const id = text(args, "id") || sessions[0].id;
 			const meta = sessions.find((session) => session.id === id) ?? sessions[0];
-			return { meta: { ...meta }, items: stateFor(meta.id).items.map((item) => ({ ...item })) };
+			const usage = stateFor(meta.id).events.find((event) => event.type === "usage")?.usage;
+			return {
+				meta: { ...meta },
+				items: stateFor(meta.id).items.map((item) => ({ ...item })),
+				...(usage ? { usage } : {}),
+			};
 		},
 		"session.rename": (args) => {
 			const meta = sessions.find((session) => session.id === text(args, "id"));

@@ -92,18 +92,19 @@ test("an empty session shows the welcome", () => {
 	expect(textOf(find(h.host, "onboarding-title"))).toBe("Welcome to perch.");
 });
 
-test("the first item hides the welcome and the transcript follows it", () => {
+test("the first item hides the welcome and the transcript opens at its first row", () => {
 	const h = harness({ activeId: "s1" });
 	h.item({ kind: "user", text: "hello" });
 	// The welcome is gone the moment the journal has one item.
 	expect(h.welcome()).toBeNull();
 	h.item({ kind: "assistant", text: "the answer" });
 	expect(textOf(find(h.root, "tr-assistant"))).toContain("the answer");
-	// The pane was hidden under the welcome; its size change re-pins the tail.
+	// A session opens at its first row. The pane appearing from under the welcome
+	// is not a bottom-pin: that is earned only by an explicit jump to the tail.
 	h.root.clientHeight = 500;
 	h.root.scrollHeight = 3000;
 	h.resize();
-	expect(h.root.scrollTop).toBe(h.root.scrollHeight);
+	expect(h.root.scrollTop).toBe(0);
 });
 
 test("a session with items never shows the welcome", () => {

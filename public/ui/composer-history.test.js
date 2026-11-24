@@ -23,7 +23,7 @@ function harness() {
 				({
 					activeId: "s1",
 					sessions: [{ id: "s1", worktree: "/work" }],
-					settings: {},
+					settings: { model: "acme/vision" },
 					models: [],
 					queue: [],
 				})[k],

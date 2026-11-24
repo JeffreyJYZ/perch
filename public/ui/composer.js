@@ -1,7 +1,6 @@
-// Prompt box. Enter sends, Shift+Enter newline, Esc clears the draft then cancels a running turn.
-// Images ride below the textarea: file button or drag-drop, a chip per image with a remove control,
-// then base64 attachments on the prompt.send payload. A leading `/` opens the command list.
-// Markup lives in index.html; composer-dom.js adopts it (or builds the same shape for a test root).
+// Prompt box. Enter sends, Shift+Enter newline, Esc clears then cancels a running turn.
+// Images ride below the textarea; a leading `/` opens the command list. Markup lives in
+// index.html; composer-dom.js adopts it (or builds the same shape for a test root).
 
 import { acceptFiles, visionRefusal, drawChips as drawChipsInto } from "./attach.js";
 import { mount as mountActivityChips } from "./activity-chips.js";
@@ -11,6 +10,7 @@ import { mount as mountMode } from "./composer-mode.js";
 import { grow } from "./composer-height.js";
 import { mountAddons } from "./composer-addons.js";
 import { activeKey, mountHistory } from "./prompt-history.js";
+import { modelValue, NO_MODEL } from "./header-facts.js";
 
 const msg = (e) => (e == null ? "request failed" : typeof e === "string" ? e : e.message || String(e));
 
@@ -22,17 +22,12 @@ export function mount(root, ctx) {
 	if (foot) mountMode(foot, ctx);
 
 	const pending = { attachments: [], loading: 0 };
-	const setNote = (text) => {
-		note.textContent = text;
-	};
+	const setNote = (text) => { note.textContent = text; };
 	const sessionId = () => ctx.state.get?.("activeId") ?? ctx.state.activeId ?? null;
 	const history = mountHistory(ta, ctx, () => activeKey(ctx));
-	function running() {
-		return ctx.state.turn === "running";
-	}
-	function waiting() {
-		return !!ctx.state.approval;
-	}
+
+	const running = () => ctx.state.turn === "running";
+	const waiting = () => !!ctx.state.approval;
 	function act(name, args, fail) {
 		setNote("");
 		try {
@@ -80,7 +75,9 @@ export function mount(root, ctx) {
 	function update() {
 		drawChips();
 		grow(ta);
-		const off = sessionId() == null;
+		const noSession = sessionId() == null;
+		const noModel = !noSession && !modelValue(ctx);
+		const off = noSession || noModel;
 		setDisabled({ form, ta, pick, send, hint }, off);
 		if (off || waiting()) commands.close();
 		// Running is not a refusal: the button stays Send and queues the next prompt.
@@ -90,23 +87,25 @@ export function mount(root, ctx) {
 			waiting() ||
 			pending.loading > 0;
 		send.textContent = waiting() ? "Waiting for approval" : "Send";
-		hint.textContent = off
+		hint.textContent = noSession
 			? DISABLED_HINT
-			: running()
-				? "Enter queues · Shift+Enter newline · / commands"
-				: "Enter send · Shift+Enter newline · / commands";
+			: noModel
+				? NO_MODEL
+				: running()
+					? "Enter queues · Shift+Enter newline · / commands"
+					: "Enter send · Shift+Enter newline · / commands";
 		stop.hidden = off || !running() || waiting();
 	}
 	const takeFiles = (files) => {
-		if (sessionId() == null) return;
+		if (sessionId() == null || !modelValue(ctx)) return;
 		acceptFiles(files, pending, setNote, update);
 	};
 
 	function submit() {
 		commands.close();
 		const id = sessionId();
-		// No session: no note, no send. The disabled field already said why.
-		if (id == null) return;
+		// No session or no model: no note, no send. The disabled field already said why.
+		if (id == null || !modelValue(ctx)) return;
 		if (waiting()) return;
 		const text = ta.value.trim();
 		if (!text && pending.attachments.length === 0) {
@@ -140,7 +139,7 @@ export function mount(root, ctx) {
 
 	function onKey(ev) {
 		// Disabled: Escape and `/` do nothing at all, not even clear a draft.
-		if (sessionId() == null) return;
+		if (sessionId() == null || !modelValue(ctx)) return;
 		if (commands.onKey(ev)) return;
 		if (waiting()) return;
 		if (history.onKey(ev)) return;
@@ -169,7 +168,7 @@ export function mount(root, ctx) {
 	});
 	ta.addEventListener("keydown", onKey);
 	pick.addEventListener("click", () => {
-		if (sessionId() == null) return;
+		if (sessionId() == null || !modelValue(ctx)) return;
 		file.click();
 	});
 	file.addEventListener("change", () => {

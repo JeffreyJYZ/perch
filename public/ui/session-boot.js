@@ -123,6 +123,11 @@ export function createSessionBoot({
 			// poll loop does not draw that history a second time; the stored cursor is a floor.
 			const at = Math.max(controls.poll.cursorFor(id), tail?.cursor ?? 0);
 			ctx.state.reset(opened.items ?? [], at);
+			// The stored usage comes from the same log read as the items. Live usage from a
+			// running turn (already in state) wins until the turn ends and writes a new report.
+			if (ctx.state.get("turn") !== "running" && opened.usage) {
+				ctx.state.set("usage", opened.usage);
+			}
 			ctx.state.set("queue", opened.queue ?? []);
 			ctx.state.set("activeId", id);
 			controls.poll.start(id, at);

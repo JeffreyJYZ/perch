@@ -146,7 +146,7 @@ test("Send during a running turn queues, keeps its label, and draws the chip fro
 				turn: "running",
 				approval: null,
 				activeId: "s1",
-				get: (key) => ({ settings: {}, models: [], queue })[key],
+				get: (key) => ({ settings: { model: "acme/vision" }, models: [], queue })[key],
 				set(key, value) {
 					if (key === "queue") queue = value;
 				},

@@ -2,7 +2,7 @@
 // source's raw lines up to that message; the source file is only ever read.
 
 import { readFileSync, writeFileSync } from "node:fs";
-import type { AgentEvent, Item, SessionMeta } from "../protocol.ts";
+import type { AgentEvent, Item, SessionMeta, UsageReport } from "../protocol.ts";
 import { sessionLogPath } from "./paths.ts";
 import { readEvents, readMeta, writeMeta } from "./session-files.ts";
 import { create } from "./session.ts";
@@ -21,8 +21,12 @@ function isMessage(event: AgentEvent): boolean {
  * The same shape as `sessions.open`, with each item event's `seq` attached to the
  * item. The page needs that number to ask for a fork at exactly that message.
  */
-export function openWithSeq(id: string): { meta: SessionMeta; items: Item[] } {
+export function openWithSeq(id: string): { meta: SessionMeta; items: Item[]; usage?: UsageReport } {
 	const { events, torn } = readEvents(id);
+	// The stored usage is the one the transcript reads; carry it once so the inspector
+	// never parses the log a second time or invents a live figure before the first turn.
+	let usage: UsageReport | undefined;
+	for (const event of events) if (event.type === "usage") usage = event.usage;
 	const tagged = events.map((event) =>
 		event.type === "item" ? { ...event, item: { ...event.item, seq: event.seq } } : event,
 	);
@@ -33,7 +37,7 @@ export function openWithSeq(id: string): { meta: SessionMeta; items: Item[] } {
 			text: `${torn} incomplete line${torn === 1 ? "" : "s"} skipped while reading the session log`,
 		});
 	}
-	return { meta: readMeta(id), items };
+	return { meta: readMeta(id), items, ...(usage ? { usage } : {}) };
 }
 
 /**

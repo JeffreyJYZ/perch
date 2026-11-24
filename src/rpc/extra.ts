@@ -131,7 +131,11 @@ export function extraCommands(
 		// The queue rides along, so a reopened session draws the strip without a poll.
 		"session.open": (args) => {
 			const id = text(args, "id");
-			return { ...openWithSeq(id), queue: loop.queueItems(id) };
+			// usage and meta ride in the one log read; the inspector consumes the same
+			// answer the transcript does, so no parse or second source of truth exists.
+			const opened = openWithSeq(id);
+			const { usage, ...rest } = opened;
+			return { ...rest, ...(usage ? { usage } : {}), queue: loop.queueItems(id) };
 		},
 		"session.fork": (args) =>
 			forkSession(text(args, "id"), args.seq, (id) => loop.running(id)),

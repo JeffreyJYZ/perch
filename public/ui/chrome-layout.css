@@ -107,6 +107,16 @@
 
 .app .composer-send { margin-inline-start: auto; }
 
+/* ── 93v: header facts agree with one another ───────────────────────────── */
+.app #session-meta .meta-project { color: var(--p-fg-2); }
+.app #session-meta .meta-path { color: var(--p-fg-3); }
+
+/* A selected tab is colour-only. The old ::after was a rule that stopped part-way
+   across the row, and the hidden h1 kept a half-width border of its own. */
+.app .main-head h1 { display: none; border-left: 0; }
+.app .tab-strip .tab[aria-selected="true"] { color: var(--p-fg-1); }
+.app .tab-strip .tab[aria-selected="true"]::after { display: none; }
+
 /* ── 93n: one title, no stray divider, one radius ────────────────────────── */
 /* The tab strip owns the session title. The meta h1 repeated it and was the
    only thing truncating at 1440, so it is hidden in favour of the full tab. */

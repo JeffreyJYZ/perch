@@ -4,13 +4,9 @@
 import { buildItem, updateItem } from "./transcript-items.js";
 import { decorate } from "./transcript-actions.js";
 import { changedPaths, buildReviewRow, drawReview } from "./transcript-diff.js";
-import { move } from "./transcript-nav.js";
 import { mountSelection } from "./transcript-selection.js";
-import { followOnShow } from "./transcript-pin.js";
 import { syncActivity } from "./transcript-activity.js";
-
-const JUMP_LABEL = "Jump to latest";
-const TAIL_EPSILON = 2; // px; inside this the view counts as following the tail
+import { createScroller } from "./transcript-scroll.js";
 
 function readState(ctx) {
 	const s = ctx.state;
@@ -34,56 +30,11 @@ export function mount(root, ctx) {
 	empty.textContent = "No messages yet. Send a prompt to start this session.";
 	root.appendChild(empty);
 
-	// The control sits in a zero-height sticky anchor at the end of the scroll
-	// content. It stays out of normal flow, so showing it moves no transcript item.
-	const anchor = document.createElement("div");
-	anchor.className = "tr-follow-anchor";
-	const button = document.createElement("button");
-	button.type = "button";
-	button.className = "tr-follow";
-	button.setAttribute("aria-label", JUMP_LABEL);
-	button.textContent = JUMP_LABEL;
-	button.hidden = true;
-	anchor.appendChild(button);
-	root.appendChild(anchor);
-
-	let following = true;
+	const scroller = createScroller(root, () => readState(ctx));
+	const anchor = scroller.anchor;
 	let lastSession = null;
 	const selection = mountSelection(root, ctx);
 	globalThis.document?.addEventListener?.("selectionchange", () => selection.show(globalThis.document?.getSelection?.()));
-	// Message keys scroll only. No focus() call, so the composer keeps the caret.
-	function stepMessage(direction) { if (move(root, direction)) following = false; }
-	function streaming() { return readState(ctx).turn === "running"; }
-	// All three numbers come from the scroll container itself; no window listener.
-	function tailGap() {
-		const height = typeof root.scrollHeight === "number" ? root.scrollHeight : 0;
-		const view = typeof root.clientHeight === "number" ? root.clientHeight : 0;
-		const top = typeof root.scrollTop === "number" ? root.scrollTop : 0;
-		return Math.max(0, height - view - top);
-	}
-	function toTail() {
-		if (typeof root.scrollHeight === "number") root.scrollTop = root.scrollHeight;
-	}
-	function sync() {
-		const viewport = typeof root.clientHeight === "number" ? root.clientHeight : 0;
-		const gap = tailGap();
-		if (gap <= TAIL_EPSILON) following = true;
-		else if (gap > viewport) following = false;
-		button.hidden = !streaming() || following || gap <= viewport;
-		// A hairline fade only when there is content above the fold, so the first line of a
-		// fresh transcript is never dimmed.
-		if (typeof root.scrollTop === "number") root.classList.toggle("is-scrolled", root.scrollTop > 2);
-		if (following) toTail();
-	}
-	root.addEventListener("scroll", sync);
-	button.addEventListener("click", () => {
-		following = true;
-		toTail();
-		sync();
-		root.focus?.(); // the button hides; move focus back to the scroll region
-	});
-	// A hidden pane resizing back into view is not a render; re-pin the tail.
-	followOnShow(root, () => following, () => { toTail(); sync(); });
 	let recs = []; // records parallel to the rendered items, keyed by identity
 
 	// Review: one row per finished turn that wrote files. The row asks `diff`
@@ -149,12 +100,12 @@ export function mount(root, ctx) {
 
 	function render() {
 		const state = readState(ctx);
-		// A session switch is not a scroll: open the new conversation at its tail, even if the
-		// previous one was left scrolled up. Without this the transcript can open mid-history.
+		// A session switch opens at its first row. Tail-pinning is earned by an
+		// explicit jump to the end, not assumed from a past session's scroll.
 		const session = state.activeId ?? null;
 		if (session !== lastSession) {
 			lastSession = session;
-			following = true;
+			scroller.markOpenAtTop();
 		}
 		const items = Array.isArray(state.items) ? state.items : [];
 		empty.hidden = items.length > 0;
@@ -188,13 +139,13 @@ export function mount(root, ctx) {
 			else rec.body.removeAttribute("aria-live");
 		}
 		syncActivity(root, anchor, state, items);
-		sync();
+		scroller.settleOpen();
 	}
 
 	render();
 	if (ctx.subscribe) ctx.subscribe(render);
-	const view = { render, following: () => following, selection };
-	view.previousMessage = () => stepMessage(-1);
-	view.nextMessage = () => stepMessage(1);
+	const view = { render, following: () => scroller.following(), selection };
+	view.previousMessage = () => scroller.stepMessage(-1);
+	view.nextMessage = () => scroller.stepMessage(1);
 	return view;
 }

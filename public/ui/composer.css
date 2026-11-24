@@ -1,4 +1,5 @@
 @import url("./composer-parts.css");
+@import url("./composer-send-fit.css");
 /* Composer: a bar with a top hairline and a centred 48rem column, not a floating card. */
 .composer-root {
 	border-top: 1px solid var(--line);

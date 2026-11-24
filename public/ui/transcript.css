@@ -4,6 +4,8 @@
 @import url("./transcript-activity.css");
 /* Wave 93e transcript skin: token-only design layer, additive to the rules below. */
 @import url("./transcript-wave93.css");
+/* Wave 93w — row-scoped actions. Must precede every rule: late @imports are ignored. */
+@import url("./transcript-actions.css");
 /* Transcript: a centred 760px column of hairline cards on one 24px gutter. Mono, 14px/1.5.
    The composer shares the column tokens. index.html loads composer.css after this file,
    so the parent selector keeps the override ahead of `.composer` in the cascade. */
@@ -163,15 +165,4 @@
 }
 .tr-follow:hover { background: var(--bg-hover); color: var(--text-base); }
 .tr-follow:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
-/* Copy/quote actions: opacity-only reveal on hover AND focus-within so Tab reaches them. */
-.tr-item { position: relative; }
-/* Out of flow: the action row must not push the body away from its label by its own height. */
-.tr-actions { position: absolute; top: 0; right: 0; display: inline-flex; gap: 4px; margin: 0; opacity: 0; z-index: 1; }
-.tr-item:hover > .tr-actions, .tr-item:focus-within > .tr-actions,
-.tr-actions:focus-within, .tr-actions .tr-action:focus-visible { opacity: 1; }
-.tr-action { min-width: 24px; min-height: 24px; padding: 1px 6px; font: calc(11px * var(--scale))/1.5 var(--mono); color: var(--text-faint); background: var(--bg-layer); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
-.tr-action:hover { color: var(--text-base); background: var(--bg-hover); }
-.tr-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.tr-action[data-copied] { color: var(--accent); }
-.tr-code-copy { position: absolute; top: 4px; right: 4px; }
-@media (hover: none) { .tr-actions { opacity: 1; } }
+

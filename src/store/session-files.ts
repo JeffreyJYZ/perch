@@ -16,7 +16,16 @@ import {
 import type { AgentEvent, SessionMeta } from "../protocol.ts";
 import { fileExists, sessionLogPath, sessionMetaPath, sessionsDir, writeJsonAtomic } from "./paths.ts";
 
-const EVENT_TYPES = new Set(["item", "delta", "status", "permission", "permission-resolved", "note"]);
+// `usage` rides in the log too: the inspector reads meter values from a restored session.
+const EVENT_TYPES = new Set([
+	"item",
+	"delta",
+	"status",
+	"permission",
+	"permission-resolved",
+	"note",
+	"usage",
+]);
 
 function isEvent(value: unknown): value is AgentEvent {
 	if (value === null || typeof value !== "object") return false;

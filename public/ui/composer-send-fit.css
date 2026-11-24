@@ -1,0 +1,17 @@
+/* Wave 93p — the meta row reserves room for Send at every supported width.
+   Higher specificity than chrome-layout.css so the fixed meta height wins. */
+.app .composer-root .composer .composer-foot {
+	box-sizing: border-box;
+	height: var(--p-composer-meta-height);
+	min-height: var(--p-composer-meta-height);
+	flex-wrap: nowrap;
+	overflow: visible;
+}
+
+.app .composer-root .composer button.composer-send.primary {
+	box-sizing: border-box;
+	align-self: center;
+	height: var(--p-row-sm);
+	min-height: var(--p-row-sm);
+	max-height: var(--p-composer-meta-height);
+}

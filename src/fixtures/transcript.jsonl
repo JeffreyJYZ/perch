@@ -7,3 +7,4 @@
 {"seq":7,"at":1795488000006,"type":"item","item":{"kind":"error","exit":1,"message":"bun test exited 1 at src/ui/ContextMeter.test.ts:57","target":"bun test"}}
 {"seq":8,"at":1795488000007,"type":"delta","id":"seed-stream","text":"Folding `cacheRead` into `prompt` keeps the meter honest; the last piece is the"}
 {"seq":9,"at":1795488000008,"type":"item","item":{"kind":"assistant","text":"Folding `cacheRead` into `prompt` keeps the meter honest; the last piece is the","streaming":true}}
+{"seq":10,"at":1795488000009,"type":"usage","usage":{"input":23800,"cacheRead":94600,"output":2400,"prompt":118400,"contextWindow":180000,"cost":0.42}}

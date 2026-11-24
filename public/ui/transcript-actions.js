@@ -124,11 +124,8 @@ function messageActions(rec, ctx) {
 	const fork = actionButton("Fork", "Fork from here", () => {
 		void forkAt(rec, ctx);
 	});
-	const row = globalThis.document.createElement("div");
-	row.className = "tr-actions";
+	const row = rowActions(rec);
 	row.append(copy, quote, fork);
-	rec.node.insertBefore(row, rec.body);
-	rec.actionsEl = row;
 }
 
 function codeCopies(rec) {
@@ -143,8 +140,21 @@ function codeCopies(rec) {
 			flash(button, "Copied");
 		});
 		button.classList.add("tr-code-copy");
-		pre.appendChild(button);
+		// Same holder as message/tool actions: one placement rule, one offset
+		// parent (the row). A fenced block never owns a floating copy button.
+		const holder = rowActions(rec);
+		holder.appendChild(button);
 	}
+}
+
+/** The single `.tr-actions` holder a row owns, created on first use. */
+function rowActions(rec) {
+	if (rec.actionsEl) return rec.actionsEl;
+	const holder = globalThis.document.createElement("div");
+	holder.className = "tr-actions";
+	rec.node.appendChild(holder);
+	rec.actionsEl = holder;
+	return holder;
 }
 
 // The head owns the real expansion flag in aria-expanded (the built rec only
@@ -165,11 +175,7 @@ function toolCopy(rec) {
 		flash(button, truncated ? "Copied (truncated)" : "Copied");
 	});
 	button.classList.add("tr-tool-copy");
-	const row = globalThis.document.createElement("div");
-	row.className = "tr-actions";
-	row.appendChild(button);
-	rec.node.appendChild(row);
-	rec.actionsEl = row;
+	rowActions(rec).appendChild(button);
 }
 
 // Idempotent: re-run after every render because a streaming delta replaces the

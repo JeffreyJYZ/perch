@@ -4,6 +4,7 @@
 
 import { keysInclude } from "./state-keys.js";
 import { mountFocusClass } from "./chrome-focus.js";
+import { drawMeta, modelValue } from "./header-facts.js";
 
 const byId = (id) => document.getElementById(id);
 
@@ -22,7 +23,7 @@ export function mountStatus(ctx) {
 	function drawModel() {
 		const chip = byId("composer-model");
 		if (!chip) return;
-		const model = ctx.state.get?.("settings")?.model;
+		const model = modelValue(ctx);
 		chip.textContent = model || "no model";
 		chip.classList.toggle("is-empty", !model);
 	}
@@ -65,9 +66,9 @@ export function mountStatus(ctx) {
 			const title = byId("session-title");
 			const sub = byId("session-meta");
 			if (title) title.textContent = meta?.title ?? "No session";
-			// The onboarding panel owns the "choose a folder" sentence when there is no session;
-			// repeating it in the header put the same instruction on screen twice.
-			if (sub) sub.textContent = meta ? [meta.model, meta.worktree].filter(Boolean).join(" · ") : "";
+			// The project reads first; the path is the quiet second half. The session's
+			// model field is seed metadata, not a project name.
+			drawMeta(sub, meta);
 		}
 	});
 	drawHome();

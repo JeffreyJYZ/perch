@@ -30,7 +30,26 @@ function el(doc, tag, cls, text) {
 
 export function compact(n) {
 	if (!Number.isFinite(n)) return "—";
-	return Math.abs(n) >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n);
+	return Math.abs(n) >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n);
+}
+
+export function formatCost(cost) {
+	if (!Number.isFinite(cost)) return "—";
+	if (cost === 0) return "$0.00";
+	return `$${cost >= 0.01 ? cost.toFixed(2) : cost.toFixed(4)}`;
+}
+
+/** The one meter derivation: prompt first, then input + cache read. */
+export function meterValues(usage) {
+	if (!usage || typeof usage !== "object") return null;
+	const input = Number.isFinite(usage.input) ? usage.input : 0;
+	const cacheRead = Number.isFinite(usage.cacheRead) ? usage.cacheRead : 0;
+	const used = Number.isFinite(usage.prompt) ? usage.prompt : input + cacheRead;
+	const limit = Number.isFinite(usage.contextWindow) ? usage.contextWindow : 0;
+	const percent = Number.isFinite(usage.percent)
+		? usage.percent
+		: limit > 0 ? (used / limit) * 100 : 0;
+	return { percent, used, limit, cost: Number.isFinite(usage.cost) ? usage.cost : undefined };
 }
 
 export function meterClass(percent) {
@@ -62,17 +81,29 @@ export function buildMeter(doc, data = {}) {
 	figures.append(used.root, limit.root, cost.root);
 	root.append(head, track, figures);
 
-	function render(value = {}) {
+	function render(value) {
+		const has = value && typeof value === "object" && (
+			Number.isFinite(value.percent) || Number.isFinite(value.used) ||
+			Number.isFinite(value.limit) || Number.isFinite(value.cost)
+		);
+		if (!has) {
+			fill.style.width = "0%";
+			fill.className = "p-meter-fill";
+			pct.textContent = "—";
+			used.value.textContent = "—";
+			limit.value.textContent = "—";
+			cost.value.textContent = "—";
+			return;
+		}
 		const percent = Number.isFinite(value.percent) ? value.percent : 0;
 		const width = Math.max(0, Math.min(100, percent));
 		fill.style.width = `${width}%`;
 		const state = meterClass(percent);
 		fill.className = state ? `p-meter-fill ${state}` : "p-meter-fill";
-		pct.textContent = `${Math.round(percent)}%`;
+		pct.textContent = `${percent.toFixed(1)}%`;
 		used.value.textContent = compact(value.used);
 		limit.value.textContent = compact(value.limit);
-		cost.value.textContent =
-			typeof value.cost === "number" && Number.isFinite(value.cost) ? `$${value.cost.toFixed(4)}` : "—";
+		cost.value.textContent = formatCost(value.cost);
 	}
 	render(data);
 	return { root, fill, pct, used, limit, cost, render };
@@ -85,7 +116,14 @@ export function buildBranch(doc, data = {}) {
 	root.append(el(doc, "span", "p-label", "BRANCH"), name, status);
 	function render(value = {}) {
 		name.textContent = typeof value.name === "string" && value.name ? value.name : "—";
-		status.textContent = value.dirty ? "modified" : "";
+		const parts = [];
+		if (typeof value.sha === "string" && value.sha) parts.push(value.sha);
+		if (Number.isFinite(value.ahead) || Number.isFinite(value.behind)) {
+			parts.push(`↑${Number.isFinite(value.ahead) ? value.ahead : 0} ↓${
+				Number.isFinite(value.behind) ? value.behind : 0}`);
+		}
+		if (value.dirty) parts.push("modified");
+		status.textContent = parts.join("  ");
 	}
 	render(data);
 	return { root, name, status, render };

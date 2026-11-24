@@ -1,30 +1,46 @@
-// Wave 93n — wire the right inspector into the app shell. Data stays derived from
-// view state; this module owns neither the pane's skin nor its row internals.
-import { mount } from "./panes.js";
+// Wave 93s — the inspector reads the session it is showing, not a constant.
+// Stored usage arrives with session.open; pins/todos/branch come from that session's
+// meta in shared state. Live turn state is the fallback while a turn is running.
+import { meterValues, mount } from "./panes.js";
+import { branchValue } from "./header-facts.js";
+
+function active(ctx) {
+	const sessions = ctx.state?.get?.("sessions") ?? [];
+	const id = ctx.state?.get?.("activeId");
+	const at = sessions.findIndex((session) => session?.id === id);
+	return { meta: at >= 0 ? sessions[at] : {}, current: at + 1, total: sessions.length };
+}
+
+function pins(meta) {
+	return Array.isArray(meta?.pinned)
+		? meta.pinned.map((pin) => ({
+			name: typeof pin === "string" ? pin : pin?.path ?? "",
+			meta: typeof pin === "string" ? "" : `${pin?.lines ?? 0} lines`,
+		}))
+		: [];
+}
+
+function todos(meta) {
+	return Array.isArray(meta?.todos)
+		? meta.todos.map((todo) => ({ text: todo?.text ?? "", done: Boolean(todo?.done) }))
+		: [];
+}
 
 export function inspectorData(ctx) {
-	const sessions = ctx.state?.get?.("sessions") ?? [];
-	const activeId = ctx.state?.get?.("activeId") ?? null;
-	const at = sessions.findIndex((s) => s.id === activeId);
-	const active = at >= 0 ? sessions[at] : {};
-	const usage = ctx.state?.get?.("usage") ?? {};
-	const prompt = Number.isFinite(usage.prompt)
-		? usage.prompt
-		: (usage.input ?? 0) + (usage.cacheRead ?? 0);
-	const percent = Number.isFinite(usage.percent)
-		? usage.percent
-		: usage.contextWindow > 0 ? (prompt / usage.contextWindow) * 100 : 0;
+	const { meta, current, total } = active(ctx);
+	// meterValues is the single derivation shared with the fixtures and the pane.
+	const meter = meterValues(ctx.state?.get?.("usage"));
 	return {
-		meter: {
-			percent,
-			used: prompt,
-			limit: usage.contextWindow ?? 0,
-			cost: usage.cost,
+		meter,
+		branch: {
+			name: branchValue(ctx),
+			sha: meta.sha,
+			ahead: meta.ahead,
+			behind: meta.behind,
 		},
-		branch: { name: active.branch || active.worktree?.split("/").pop() || "—" },
-		files: [],
-		todo: [],
-		session: { current: at + 1, total: sessions.length },
+		files: pins(meta),
+		todo: todos(meta),
+		session: { current, total },
 	};
 }
 
