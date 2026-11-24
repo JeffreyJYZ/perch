@@ -24,6 +24,8 @@ const CACHE = join(homedir(), "Library", "Caches", "perch-geometry", RUN);
 const WORKTREE = join(homedir(), "dev", "worktrees", "perch-crust", `geometry-${RUN}`);
 const REPORT = join(REPO, "docs", "design", "geometry-report.md");
 const slug = (name: string): string => name.replace(/\s+/g, "-");
+/** Pin the audited commit at launch: HEAD can move while a sibling lane commits. */
+const COMMIT = process.env.PERCH_AUDIT_COMMIT ?? (await run("git", ["-C", REPO, "rev-parse", "--short", "HEAD"]));
 
 function finding(surface: string, theme: string, rule: string, measured: string, expected: string): Violation {
 	return { surface, theme, element: "<probe>", rule, measured, expected };
@@ -48,7 +50,7 @@ async function main(): Promise<number> {
 	guard.install();
 	const baseline = await guard.baseline(ownProcesses);
 	console.log(`processes in this run: baseline ${baseline}`);
-	await run("git", ["-C", REPO, "worktree", "add", "--detach", WORKTREE, "HEAD"]);
+	await run("git", ["-C", REPO, "worktree", "add", "--detach", WORKTREE, COMMIT]);
 	symlinkSync(join(REPO, "node_modules"), join(WORKTREE, "node_modules"), "dir");
 	installPump(WORKTREE);
 	const screensUrl = pathToFileURL(join(WORKTREE, "src", "screens.ts")).href;
@@ -95,7 +97,8 @@ async function main(): Promise<number> {
 				track: (pid) => guard.track(pid),
 				trackGroup: (pid) => guard.trackGroup(pid),
 			});
-			const dumped = await waitForLog(log, "geometry dump ", 20_000);
+			// A 500-element dump can take longer than 20s under sibling load.
+			const dumped = await waitForLog(log, "geometry dump ", 60_000);
 			const alive = await boot.close();
 			const text = await Bun.file(log).text();
 			const rows = parseDump(text);
@@ -143,8 +146,7 @@ async function main(): Promise<number> {
 			violations: failures.map((line) => finding("<probe>", "-", "harness", line, "clean processes and unchanged focus")),
 			evidence: "process baseline and focus gates",
 		});
-	const commit = await run("git", ["-C", REPO, "rev-parse", "--short", "HEAD"]);
-	writeFileSync(REPORT, renderReport(runs, commit), "utf8");
+	writeFileSync(REPORT, renderReport(runs, COMMIT), "utf8");
 	const total = runs.reduce((sum, item) => sum + item.violations.length, 0);
 	console.log(`report docs/design/geometry-report.md: ${total} violations`);
 	console.log(`focus changed: ${focusStart === focusEnd ? "no" : `yes (${focusStart} -> ${focusEnd})`}`);
