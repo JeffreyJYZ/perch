@@ -106,7 +106,7 @@
 
 .p-todo-row {
 	display: flex;
-	align-items: baseline;
+	align-items: flex-start;
 	gap: var(--p-space-2);
 	min-block-size: var(--p-row-sm);
 }
@@ -124,11 +124,15 @@
 }
 .p-todo-check.is-checked { background: var(--p-accent); border-color: var(--p-accent); }
 .p-todo-label {
+	min-inline-size: 0;
 	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-mono);
 	color: var(--p-fg-2);
 	overflow-wrap: anywhere;
 }
-.p-todo-row.is-done .p-todo-label { color: var(--p-fg-3); text-decoration: line-through; }
+.p-todo-line { display: inline; line-height: inherit; }
+/* The wrapper carries no rule: the inline line box draws one decoration per wrapped line. */
+.p-todo-row.is-done .p-todo-label { color: var(--p-fg-3); }
+.p-todo-row.is-done .p-todo-line { text-decoration: line-through; }
 
 .p-session-count {
 	margin-block-start: auto;

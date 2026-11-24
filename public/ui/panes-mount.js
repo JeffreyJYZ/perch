@@ -2,7 +2,6 @@
 // Stored usage arrives with session.open; pins/todos/branch come from that session's
 // meta in shared state. Live turn state is the fallback while a turn is running.
 import { meterValues, mount } from "./panes.js";
-import { branchValue } from "./header-facts.js";
 
 function active(ctx) {
 	const sessions = ctx.state?.get?.("sessions") ?? [];
@@ -26,6 +25,15 @@ function todos(meta) {
 		: [];
 }
 
+function branchName(ctx, meta) {
+	const shared = ctx.state?.get?.("branch");
+	const raw = typeof shared === "string" && shared.trim()
+		? shared.trim()
+		: meta.branch || meta.worktree?.split(/[\\/]/).pop() || "";
+	// The header's no-git sentinel is its button label; never reuse it as pane data.
+	return raw && !/^branch$/i.test(raw) ? raw : "—";
+}
+
 export function inspectorData(ctx) {
 	const { meta, current, total } = active(ctx);
 	// meterValues is the single derivation shared with the fixtures and the pane.
@@ -33,7 +41,7 @@ export function inspectorData(ctx) {
 	return {
 		meter,
 		branch: {
-			name: branchValue(ctx),
+			name: branchName(ctx, meta),
 			sha: meta.sha,
 			ahead: meta.ahead,
 			behind: meta.behind,

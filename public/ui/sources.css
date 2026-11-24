@@ -29,7 +29,7 @@
 	padding: 0;
 	border: 0;
 	border-radius: 0;
-	background: transparent;
+	background: var(--p-none);
 	color: var(--text-muted);
 	text-align: left;
 	font: calc(11px * var(--scale))/1.5 var(--mono);

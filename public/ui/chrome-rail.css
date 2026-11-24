@@ -20,7 +20,7 @@
 	padding: 0 var(--p-space-2);
 	border: var(--p-hairline) solid var(--p-line);
 	border-radius: var(--p-radius);
-	background: transparent;
+	background: var(--p-none);
 	font-family: var(--p-font-mono);
 	font-size: var(--p-type-micro-size);
 	line-height: var(--p-type-micro-line);
@@ -48,8 +48,8 @@
 	gap: var(--p-space-2);
 	margin: 0;
 	padding: 0 var(--p-space-2);
-	background: transparent;
-	border-color: transparent;
+	background: var(--p-none);
+	border-color: var(--p-none);
 }
 
 .app .session-list li.session-row:hover { background: var(--p-bg-raised); }
@@ -127,7 +127,7 @@
 .app .sidebar-foot button {
 	height: var(--p-row-sm);
 	border: var(--p-hairline) solid var(--p-line);
-	background: transparent;
+	background: var(--p-none);
 	font-family: var(--p-font-mono);
 	font-size: var(--p-type-xs-size);
 	color: var(--p-fg-2);

@@ -13,6 +13,7 @@ import { installNotifications } from "./src/notify.ts";
 import { registerCommands } from "./src/rpc.ts";
 import { parkSeedSession } from "./src/seed.ts";
 import { builtBundleMarker, parkDevSeams } from "./src/screens.ts";
+import { installAppThemeBoot } from "./src/theme-boot-install.ts";
 import { startServer, type ServerHandle } from "./src/server/api.ts";
 import { serverEnabled } from "./src/server/config.ts";
 import { WINDOW_DEFAULT, WINDOW_MIN } from "./src/window-size.ts";
@@ -139,6 +140,7 @@ log.info("window options", {
 });
 try {
   parkSeedSession();
+  installAppThemeBoot();
   await installKeychain();
   if (process.platform === "darwin")
     dialogSource = await native<NativeDialog>("platform/darwin/dialog.ts");

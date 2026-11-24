@@ -24,8 +24,8 @@ dialog.file-quick-open-dialog::backdrop {
 	box-sizing: border-box;
 	padding: 9px 11px;
 	color: inherit;
-	background: var(--canvas, #141416);
-	border: 1px solid var(--line-strong, #444);
+	background: var(--canvas);
+	border: 1px solid var(--line-strong);
 	border-radius: 6px;
 	font: 13px var(--mono, ui-monospace, monospace);
 }
@@ -33,12 +33,12 @@ dialog.file-quick-open-dialog::backdrop {
 .file-quick-open-status,
 .file-quick-open-more {
 	margin: 10px 0 4px;
-	color: var(--muted, #999);
+	color: var(--muted);
 	font: 11px var(--mono, ui-monospace, monospace);
 }
 
 .file-quick-open-more {
-	color: var(--accent, #d99b55);
+	color: var(--accent);
 }
 
 .file-quick-open-results {
@@ -55,8 +55,8 @@ dialog.file-quick-open-dialog::backdrop {
 	padding: 7px 10px;
 	text-align: left;
 	color: inherit;
-	background: transparent;
-	border: 1px solid transparent;
+	background: var(--p-none);
+	border: 1px solid var(--p-none);
 	border-radius: 5px;
 	font: 12px var(--mono, ui-monospace, monospace);
 	cursor: pointer;
@@ -64,20 +64,20 @@ dialog.file-quick-open-dialog::backdrop {
 
 .file-quick-open-row:hover,
 .file-quick-open-row.file-quick-open-active {
-	background: var(--surface-raised, #262629);
-	border-color: var(--line-strong, #444);
+	background: var(--p-surface-raised);
+	border-color: var(--line-strong);
 }
 
 .file-quick-open-hit {
-	background: rgb(217 155 85 / 28%);
-	border-bottom: 1px solid var(--accent, #d99b55);
+	background: var(--p-accent-tint);
+	border-bottom: 1px solid var(--accent);
 }
 
 .file-quick-open-close {
 	padding: 6px 12px;
 	color: inherit;
-	background: var(--canvas, #141416);
-	border: 1px solid var(--line-strong, #444);
+	background: var(--canvas);
+	border: 1px solid var(--line-strong);
 	border-radius: 5px;
 	cursor: pointer;
 }

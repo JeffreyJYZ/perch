@@ -9,21 +9,21 @@
 	--ui: var(--mono);
 	--sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-	--bg-base: #0a0a0a;
-	--bg-deep: #171717;
-	--bg-layer: #262626;
-	--bg-hover: #303030;
-	--bg-active: #3a3a3a;
-	--text-base: #f5f5f5;
-	--text-muted: #a3a3a3;
-	--text-faint: #737373;
-	--line: #404040;
-	--line-strong: #525252;
-	--accent: #60a5fa;
-	--accent-text: #93c5fd;
-	--danger: #fca5a5;
-	--user-fill: rgba(37, 99, 235, 0.20);
-	--code-fill: rgba(255, 255, 255, 0.08);
+	--bg-base: var(--p-base-canvas);
+	--bg-deep: var(--p-base-deep);
+	--bg-layer: var(--p-base-layer);
+	--bg-hover: var(--p-base-hover);
+	--bg-active: var(--p-base-active);
+	--text-base: var(--p-base-text);
+	--text-muted: var(--p-base-text-muted);
+	--text-faint: var(--p-base-text-faint);
+	--line: var(--p-base-line);
+	--line-strong: var(--p-base-line-strong);
+	--accent: var(--p-base-accent);
+	--accent-text: var(--p-base-accent-text);
+	--danger: var(--p-base-danger);
+	--user-fill: var(--p-base-user-fill);
+	--code-fill: var(--p-base-code-fill);
 	--radius: 4px;
 
 	/* old names kept as aliases so every other stylesheet keeps working */
@@ -44,21 +44,21 @@
 
 [data-theme="light"] {
 	color-scheme: light;
-	--bg-base: #fafafa;
-	--bg-deep: #f0f0f0;
-	--bg-layer: #f5f5f5;
-	--bg-hover: #e8e8e8;
-	--bg-active: #dedede;
-	--text-base: #0a0a0a;
-	--text-muted: #525252;
-	--text-faint: #737373;
-	--line: #e5e5e5;
-	--line-strong: #d4d4d4;
-	--accent: #2563eb;
-	--accent-text: #2563eb;
-	--danger: #b91c1c;
-	--user-fill: rgba(37, 99, 235, 0.10);
-	--code-fill: rgba(10, 10, 10, 0.06);
+	--bg-base: var(--p-base-canvas);
+	--bg-deep: var(--p-base-deep);
+	--bg-layer: var(--p-base-layer);
+	--bg-hover: var(--p-base-hover);
+	--bg-active: var(--p-base-active);
+	--text-base: var(--p-base-text);
+	--text-muted: var(--p-base-text-muted);
+	--text-faint: var(--p-base-text-faint);
+	--line: var(--p-base-line);
+	--line-strong: var(--p-base-line-strong);
+	--accent: var(--p-base-accent);
+	--accent-text: var(--p-base-accent-text);
+	--danger: var(--p-base-danger);
+	--user-fill: var(--p-base-user-fill);
+	--code-fill: var(--p-base-code-fill);
 }
 
 * { box-sizing: border-box; }
@@ -82,7 +82,7 @@ textarea {
 }
 
 button {
-	background: transparent;
+	background: var(--p-none);
 	border: 1px solid var(--line);
 	border-radius: var(--radius);
 	padding: 4px 10px;

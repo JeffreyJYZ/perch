@@ -28,8 +28,8 @@
 }
 .notes-dialog.notes-idle .notes-input {
 	padding: 0;
-	background: transparent;
-	border: var(--p-hairline) solid transparent;
+	background: var(--p-none);
+	border: var(--p-hairline) solid var(--p-none);
 }
 .notes-dialog.notes-edit .notes-input,
 .notes-dialog:focus-within .notes-input {

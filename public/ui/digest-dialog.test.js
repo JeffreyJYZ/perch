@@ -141,7 +141,7 @@ test("the dialog is 600px and the zero-state line is 13px muted", () => {
 	expect(rule(".digest-dialog")).toContain("width: min(600px, calc(100vw - 48px))");
 	const empty = rule(".digest-empty");
 	expect(empty).toContain("font-size: 13px");
-	expect(empty).toContain("color: #8b95a5");
+	expect(empty).toContain("color: var(--p-dialog-muted)");
 });
 
 test("a refusal is the dialog's own line and a reopen retries", async () => {

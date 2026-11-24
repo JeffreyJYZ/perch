@@ -57,7 +57,12 @@ export function todoList(doc, todos = []) {
 			const check = el(doc, "span", done ? "p-todo-check is-checked" : "p-todo-check", done ? "✓" : "");
 			check.setAttribute?.("role", "checkbox");
 			check.setAttribute?.("aria-checked", String(done));
-			row.append(check, el(doc, "span", "p-todo-label", item?.text ?? ""));
+			// One inline line box: WebKit draws the decoration per wrapped line, never
+			// one centred rule across the whole label block. Both states share this shape.
+			const label = el(doc, "span", "p-todo-label");
+			const line = el(doc, "span", "p-todo-line", item?.text ?? "");
+			label.appendChild(line);
+			row.append(check, label);
 			return row;
 		});
 		list.replaceChildren(...rows);

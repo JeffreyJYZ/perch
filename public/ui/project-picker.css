@@ -37,7 +37,7 @@ dialog.project-dialog[open] {
 	padding: calc(7px * var(--scale)) calc(8px * var(--scale));
 	border: 0;
 	border-radius: var(--radius, 4px);
-	background: transparent;
+	background: var(--p-none);
 	color: inherit;
 	font: inherit;
 	text-align: start;

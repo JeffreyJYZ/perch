@@ -95,6 +95,9 @@ export function createMenuNav({
 		// The terminal dock is mounted once in app.js as controls.terminal; this is that same
 		// toggle the chord and palette row use, reached by name for the dev capture seam.
 		"terminal.toggle": () => controls?.terminal?.toggle?.(),
+		// The home chord's own toggle, reached by name for the dev capture seam. It clears the
+		// active session so the welcome draws from an action, not from an empty boot state.
+		"home.toggle": () => dispatch("home", {}, ctx, controls),
 		"session.open": (payload) => {
 			if (payload?.id) return openSession?.(payload.id);
 			return controls?.palette?.open?.(); // "Open Session…" is the session picker

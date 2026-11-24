@@ -3,10 +3,12 @@ import type { Metrics } from "./metrics.ts";
 
 export type Row = {
 	surface: string;
+	theme: string;
 	path: string;
 	bytes: string;
 	dims: string;
 	evidence: string;
+	luminance?: number;
 	hash?: string;
 	metrics?: Metrics;
 };
@@ -22,31 +24,25 @@ export async function run(command: string, args: string[], cwd?: string): Promis
 	return out.trim();
 }
 
-export async function leftoversFor(text: string): Promise<string[]> {
-	const proc = Bun.spawn(["ps", "-Ao", "pid=,command="], { stdout: "pipe" });
-	const listing = await new Response(proc.stdout).text();
-	await proc.exited;
-	return listing
-		.split("\n")
-		.filter((line) => line.includes(text))
-		.map((line) => line.trim().split(/\s+/)[0]);
-}
-
 export function printTable(rows: Row[]): void {
 	const header =
 		"surface".padEnd(18) +
+		"theme".padEnd(7) +
 		"path".padEnd(46) +
 		"bytes".padEnd(8) +
 		"dimensions".padEnd(12) +
+		"lum".padEnd(6) +
 		"seam evidence";
 	console.log(header);
 	console.log("-".repeat(Math.min(header.length, 180)));
 	for (const row of rows) {
 		console.log(
 			row.surface.padEnd(18) +
+				row.theme.padEnd(7) +
 				row.path.padEnd(46) +
 				row.bytes.padEnd(8) +
 				row.dims.padEnd(12) +
+				String(row.luminance ?? "—").padEnd(6) +
 				row.evidence,
 		);
 	}

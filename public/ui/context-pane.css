@@ -48,7 +48,7 @@
 	font: inherit;
 	font-size: calc(11px * var(--scale));
 	color: var(--text-muted);
-	background: transparent;
+	background: var(--p-none);
 	border: 1px solid var(--line);
 	border-radius: 3px;
 	cursor: pointer;

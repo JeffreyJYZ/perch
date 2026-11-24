@@ -60,8 +60,10 @@ let mounted = false;
 export function mount() {
 	if (mounted || typeof document === "undefined" || typeof MutationObserver === "undefined") return;
 	mounted = true;
-	apply("dark");
 	const root = document.documentElement;
+	// The head's boot script (or the CSS default) already picked first paint. Never
+	// overwrite it here; later settings reads apply the effective theme explicitly.
+	if (!root.dataset.theme) root.dataset.theme = "dark";
 	// app.js sets data-theme on boot and on save. The palette follows it here.
 	new MutationObserver(() => apply(root.dataset.theme, font)).observe(root, {
 		attributes: true,

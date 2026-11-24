@@ -8,6 +8,9 @@ export const PLACEHOLDER = "Send a message…";
 export const DISABLED_PLACEHOLDER = "Start a session to write…";
 export const DISABLED_HINT = "No session open — use New session to start one.";
 export const NO_MODEL_PLACEHOLDER = "Choose a model to write…";
+export const EMPTY_HINT = "Write something or attach an image before sending.";
+export const WAIT_HINT = "Waiting for approval — answer the question above to continue.";
+export const LOADING_HINT = "Attaching images — wait for them to finish.";
 
 function byId(node, id) {
 	if (!node) return null;
@@ -50,9 +53,27 @@ export function setDisabled(parts, disabled, placeholder = DISABLED_PLACEHOLDER)
 	if (disabled) {
 		hint.setAttribute("tabindex", "0");
 		ta.setAttribute("aria-describedby", hint.id || "hint");
+		setSendReason(send, hint, hint.textContent);
 	} else {
 		hint.removeAttribute?.("tabindex");
 		ta.removeAttribute?.("aria-describedby");
+		setSendReason(send, hint, null);
+	}
+}
+
+/**
+ * Every disabled Send carries the same announcement as the dead-composer path:
+ * the button points at the focusable hint that says why it cannot send.
+ */
+export function setSendReason(send, hint, reason) {
+	if (!send || !hint) return;
+	if (reason) {
+		hint.textContent = reason;
+		hint.setAttribute("tabindex", "0");
+		send.setAttribute("aria-describedby", hint.id || "hint");
+	} else {
+		hint.removeAttribute?.("tabindex");
+		send.removeAttribute?.("aria-describedby");
 	}
 }
 

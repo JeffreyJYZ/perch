@@ -57,3 +57,13 @@ agent-browser --session perch-preview-0be3dd9f2601 close
 
 `desktop.png` is 1440x900; `narrow.png` is 900x640. The session was closed and the server stopped
 after capture — nothing listens on port 4317.
+
+## Native preview in the capture matrix
+
+`bun scripts/capture-surfaces.ts` shoots the documented surfaces through `window.capture` with
+`testing.activation: "none"`, so no window takes focus. The `preview` row is reported as
+`native-panel`: the panel crust's `preview` plugin shows is a native sibling view, absent from the
+app's own webview render, so an offscreen webview capture cannot see it. No frame is fabricated for
+that row. The webview refusal skin in `public/ui/preview-skin.js` is not mounted by the running app,
+so it is not offered as a `preview-refusal` frame either. `native-panel` is a recorded limitation,
+not a missing seam.

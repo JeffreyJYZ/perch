@@ -4,7 +4,7 @@
 	padding: 0 4px;
 	border: 0;
 	border-radius: 0;
-	background: transparent;
+	background: var(--p-none);
 	font-size: calc(13px * var(--scale));
 	line-height: 1;
 	color: var(--text-faint);
@@ -40,7 +40,7 @@
 	padding: 6px 8px;
 	border: 0;
 	border-radius: var(--radius, 4px);
-	background: transparent;
+	background: var(--p-none);
 	font: inherit;
 	font-size: calc(12px * var(--scale));
 	text-align: start;

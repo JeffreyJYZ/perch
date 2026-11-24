@@ -51,7 +51,7 @@
 	padding: 5px 9px;
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
-	background: transparent;
+	background: var(--p-none);
 	color: var(--text-muted);
 	font: inherit;
 	font-size: calc(12px * var(--scale));
@@ -84,7 +84,7 @@
 	align-self: flex-start;
 	padding: 0;
 	border: 0;
-	background: transparent;
+	background: var(--p-none);
 	color: var(--text-muted);
 	font: calc(11px * var(--scale))/1.5 var(--mono);
 	text-decoration: underline;

@@ -1,25 +1,46 @@
 /**
- * Shoot every documented surface from one HEAD worktree, with no model call and no
- * focus change: `bun scripts/capture-surfaces.ts`. Frames and worktrees live outside
- * the checkout; only the final PNGs are copied into docs/design/preview/.
+ * Shoot every documented surface in both themes from one detached HEAD worktree, with
+ * no model call and no focus change: `bun scripts/capture-surfaces.ts`. Frames and
+ * worktrees live outside the checkout; only pixel-verified PNGs are copied into
+ * docs/design/preview/. `SEAM_FILES` is always overlaid, so an uncommitted seam is
+ * framed rather than silently replaced by HEAD. `PERCH_CAPTURE_OVERLAY` adds more paths.
  */
-import { copyFileSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { assertNoActivation, frontmost } from "./capture-surfaces/activation.ts";
-import { bootSurface, LAUNCHER, png, type Boot } from "./capture-surfaces/boot.ts";
-import { seamEvidence } from "./capture-surfaces/evidence.ts";
-import { installMetrics, readMetrics } from "./capture-surfaces/metrics.ts";
-import { DISTINCT, SURFACES, type Surface } from "./capture-surfaces/surfaces.ts";
-import { leftoversFor, printTable, run, type Row } from "./capture-surfaces/util.ts";
+import { LAUNCHER } from "./capture-surfaces/boot.ts";
+import { installMetrics } from "./capture-surfaces/metrics.ts";
+import { shoot } from "./capture-surfaces/shoot.ts";
+import { RuntimeGuard } from "./capture-surfaces/processes.ts";
+import { DISTINCT, NATIVE_PANEL, SURFACES } from "./capture-surfaces/surfaces.ts";
+import { printTable, run, type Row } from "./capture-surfaces/util.ts";
 
 const REPO = resolve(import.meta.dir, "..");
 const RUN = `${Date.now()}-${process.pid}`;
 const CACHE = join(homedir(), "Library", "Caches", "perch-capture", RUN);
 const WORKTREE = join(homedir(), "dev", "worktrees", "perch-crust", `capture-${RUN}`);
 const PREVIEW = join(REPO, "docs", "design", "preview");
-const slug = (name: string) => name.replace(/\s+/g, "-");
+
+/** The theme seam is uncommitted; every run must frame it, not HEAD's dark-only page. */
+const SEAM_FILES = [
+	"main.ts",
+	"crust.config.ts",
+	"public/index.html",
+	"public/theme-boot.js",
+	"public/style.css",
+	"public/ui/theme.js",
+	"public/ui/tokens.css",
+	// Sibling-owned sheets already carry the light dialog ramp; frame them as-is.
+	"public/ui/tokens-extra.css",
+	"public/ui/shortcuts-dialog.css",
+	"src/store/mcp-servers.ts",
+	"src/theme-boot-install.ts",
+	"src/theme-effective.ts",
+	"src/theme-seam.ts",
+	"src/ui-state.ts",
+];
 
 async function screenActions(worktree: string): Promise<(name: string) => string[]> {
 	const url = pathToFileURL(join(worktree, "src", "screens.ts")).href;
@@ -29,74 +50,23 @@ async function screenActions(worktree: string): Promise<(name: string) => string
 	return (name: string) => module.screenActions(name, worktree).map((item) => item.action);
 }
 
-async function shoot(
-	surface: Surface,
-	worktree: string,
-	actions: (name: string) => string[],
-): Promise<Row> {
-	const parked = surface.screen ? actions(surface.screen) : [];
-	const noSeam = Boolean(surface.screen) && parked.length === 0 && !surface.seed;
-	const reason = `no-seam: ${surface.noSeam ?? `screenActions("${surface.screen}") parks no action`}`;
-	if (noSeam && !surface.welcome) {
-		return { surface: surface.name, path: "—", bytes: "—", dims: "—", evidence: reason };
+function overlayWorktree(): number {
+	const extra = (process.env.PERCH_CAPTURE_OVERLAY ?? "")
+		.split(",")
+		.map((item) => item.trim())
+		.filter(Boolean);
+	const overlay = [...new Set([...SEAM_FILES, ...extra])].filter((item) =>
+		existsSync(resolve(REPO, item)),
+	);
+	for (const item of overlay) {
+		const from = resolve(REPO, item);
+		const to = resolve(WORKTREE, item);
+		if (!from.startsWith(`${REPO}/`) || !to.startsWith(`${WORKTREE}/`))
+			throw new Error(`overlay path outside the repo: ${item}`);
+		mkdirSync(dirname(to), { recursive: true });
+		copyFileSync(from, to);
 	}
-	const name = slug(surface.name);
-	const home = join(CACHE, "home", name);
-	const frames = join(home, "Library", "Caches", "perch-capture");
-	mkdirSync(frames, { recursive: true });
-	const frame = join(frames, `${name}.png`);
-	const env: Record<string, string> = {};
-	if (surface.screen) env.PERCH_SCREEN = surface.screen;
-	if (surface.seed) env.PERCH_SEED_SESSION = surface.seed;
-	const boot: Boot = await bootSurface({
-		launcher: join(CACHE, "launcher.ts"),
-		log: join(CACHE, "logs", `${name}.log`),
-		pidFile: join(CACHE, "logs", `${name}.launcher.pid`),
-		childFile: join(CACHE, "logs", `${name}.crust.pid`),
-		home,
-		worktree,
-		frame,
-		env,
-		captureMs: surface.captureMs,
-	});
-	const alive = await boot.close();
-	const shot = await png(frame);
-	const metrics = readMetrics(boot.logText);
-	const seam = surface.seed ? ["session.select", ...parked] : parked;
-	let evidence = seamEvidence(boot, seam, surface.seed, shot ? frame : undefined);
-	if (alive.length) evidence += ` | PROCESS LEFT: ${alive.join(", ")}`;
-	const activation =
-		boot.focusChanged || boot.logText.includes("needs-activation")
-			? "needs-activation: capture would take focus"
-			: "";
-	if (activation) {
-		return {
-			surface: surface.name,
-			path: "—",
-			bytes: "—",
-			dims: "—",
-			evidence: activation,
-		};
-	}
-	if (!shot) {
-		return {
-			surface: surface.name,
-			path: "—",
-			bytes: "—",
-			dims: "—",
-			evidence: `${noSeam ? `${reason} | ` : ""}${evidence || "no frame; no seam lines"}`,
-		};
-	}
-	copyFileSync(frame, join(PREVIEW, surface.out));
-	return {
-		surface: surface.name,
-		path: `docs/design/preview/${surface.out}`,
-		bytes: String(Bun.file(frame).size),
-		dims: `${shot.width}x${shot.height}`,
-		evidence: `${noSeam ? `${reason} | ` : ""}${evidence}`,
-		hash: shot.hash,
-		metrics,
-	};
+	return overlay.length;
 }
 
 async function main(): Promise<number> {
@@ -107,9 +77,15 @@ async function main(): Promise<number> {
 	const configUrl = pathToFileURL(join(REPO, "crust.probe.config.ts")).href;
 	const config = (await import(configUrl)).default as Parameters<typeof assertNoActivation>[0];
 	assertNoActivation(config);
-	const head = await run("git", ["-C", REPO, "rev-parse", "--short", "HEAD"]);
+	// Every launch below — each theme HOME and each seam overlay — goes through one
+	// guard, so the baseline/after pair covers all of them, not just the first frame.
+	const guard = new RuntimeGuard("crust/src/runtime after capture matrix");
+	guard.install();
+	const baselineCount = await guard.baseline();
+	console.log(`processes crust/src/runtime: baseline ${baselineCount}`);
 	await run("git", ["-C", REPO, "worktree", "add", "--detach", WORKTREE, "HEAD"]);
 	symlinkSync(join(REPO, "node_modules"), join(WORKTREE, "node_modules"), "dir");
+	console.log(`overlay ${overlayWorktree()} working-tree files (theme seam included)`);
 	installMetrics(WORKTREE);
 	const actions = await screenActions(WORKTREE);
 	const focusStart = await frontmost();
@@ -117,24 +93,37 @@ async function main(): Promise<number> {
 	const rows: Row[] = [];
 	try {
 		for (const surface of SURFACES) {
-			const row = await shoot(surface, WORKTREE, actions);
+			const row = await shoot({
+				cache: CACHE,
+				preview: PREVIEW,
+				worktree: WORKTREE,
+				surface,
+				actions,
+				track: (pid) => guard.track(pid),
+				trackGroup: (pid) => guard.trackGroup(pid),
+			});
 			rows.push(row);
-			if (row.path === "—" && !row.evidence.startsWith("no-seam:")) {
+			if (row.path === "—" && row.evidence.startsWith("theme-pixel"))
+				failures.push(row.evidence);
+			else if (
+				row.path === "—" &&
+				!row.evidence.startsWith("no-seam:") &&
+				!row.evidence.startsWith(NATIVE_PANEL)
+			) {
 				failures.push(
 					`${row.surface}: ${row.evidence.startsWith("needs-activation") ? "needs-activation" : "no frame"}`,
 				);
 			}
 		}
 	} finally {
-		const alive = await leftoversFor(WORKTREE);
-		for (const pid of alive) {
-			try {
-				process.kill(Number(pid), "SIGKILL");
-			} catch {}
-		}
-		if (alive.length) failures.push(`worktree processes left: ${alive.join(", ")}`);
+		// Kill only the PIDs this run recorded. No name-pattern sweep: that reached a
+		// live sibling lane. The after-count below is the leak verdict.
+		await guard.cleanup();
 		await run("git", ["-C", REPO, "worktree", "remove", "--force", WORKTREE]);
 	}
+	const { after: afterCount, failure: leak } = await guard.assertClean();
+	console.log(`processes crust/src/runtime: baseline ${baselineCount} after ${afterCount}`);
+	if (leak) failures.push(leak);
 	const focusEnd = await frontmost();
 	if (focusStart !== focusEnd) failures.push(`focus changed: ${focusStart} -> ${focusEnd}`);
 	const a = rows.find((row) => row.surface === "transcript");

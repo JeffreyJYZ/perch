@@ -11,7 +11,7 @@
 	padding: 8px 16px 12px;
 	border-top: 1px solid var(--line-strong);
 	background: var(--bg-deep);
-	box-shadow: 0 -8px 24px rgb(0 0 0 / 35%);
+	box-shadow: 0 -8px 24px var(--p-shadow-strong);
 }
 
 .terminal-dock--overlay {
@@ -45,7 +45,7 @@
 	padding: 2px 8px;
 	border: 1px solid var(--line);
 	border-radius: var(--radius);
-	background: transparent;
+	background: var(--p-none);
 	color: var(--text-muted);
 	cursor: pointer;
 }

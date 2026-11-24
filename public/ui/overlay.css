@@ -46,8 +46,8 @@
 	flex: none;
 	min-inline-size: var(--p-row-md);
 	min-block-size: var(--p-row-md);
-	background: transparent;
-	border: var(--p-hairline) solid transparent;
+	background: var(--p-none);
+	border: var(--p-hairline) solid var(--p-none);
 	border-radius: var(--p-radius);
 	font: var(--p-type-lg-size)/var(--p-type-lg-line) var(--p-font-mono);
 	color: var(--p-fg-2);
@@ -78,7 +78,7 @@
 	gap: var(--p-space-3);
 	min-block-size: var(--p-row-md);
 	padding: var(--p-space-1) var(--p-space-2);
-	border: var(--p-hairline) solid transparent;
+	border: var(--p-hairline) solid var(--p-none);
 	border-radius: var(--p-radius);
 }
 .p-row:hover,

@@ -2,8 +2,8 @@
    No green token in the palette, so the addition tint is local; deletion mixes
    the existing --danger. Both are twelve percent, never a new global token. */
 .transcript {
-	--diff-del: color-mix(in oklab, var(--danger) 12%, transparent);
-	--diff-add: color-mix(in oklab, #46c07a 12%, transparent);
+	--diff-del: color-mix(in oklab, var(--danger) 12%, var(--p-none));
+	--diff-add: color-mix(in oklab, var(--p-diff-add) 12%, var(--p-none));
 }
 .tr-review {
 	max-width: 760px;

@@ -75,8 +75,8 @@
 	margin: 0 12px 8px;
 	padding: 4px 0;
 	border: 0;
-	border-bottom: 1px solid transparent;
-	background: transparent;
+	border-bottom: 1px solid var(--p-none);
+	background: var(--p-none);
 	color: var(--text-base);
 	font-size: calc(11px * var(--scale));
 }
@@ -103,7 +103,7 @@
 	height: calc(34px * var(--scale));
 	margin: 1px 0;
 	padding: 0 8px;
-	border: 1px solid transparent;
+	border: 1px solid var(--p-none);
 	border-radius: var(--radius, 4px);
 }
 
@@ -122,7 +122,7 @@
 	flex: 1 1 auto;
 	min-width: 0;
 	text-align: left;
-	background: transparent;
+	background: var(--p-none);
 	border: 0;
 	border-radius: 0;
 	padding: 0;
@@ -134,7 +134,7 @@
 	white-space: nowrap;
 }
 
-.session-title:hover { background: transparent; }
+.session-title:hover { background: var(--p-none); }
 
 .session-list li.session-row.is-active .session-title { color: var(--text-base); }
 

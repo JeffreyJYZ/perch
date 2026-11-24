@@ -86,7 +86,7 @@
 .sw93-confirm {
 	padding: var(--p-space-2) var(--p-space-3);
 	border-inline-start: var(--p-space-1) solid var(--p-danger);
-	background: transparent;
+	background: var(--p-none);
 	color: var(--p-fg-2);
 	font-size: var(--p-type-xs-size);
 }
@@ -129,7 +129,7 @@
 /* Save is the filled primary. Clear is a ghost: danger text, danger hairline
    on hover only. The shared base class must not win on the save button. */
 .settings-root .field-clear-key {
-	background: transparent;
+	background: var(--p-none);
 	border-color: var(--p-line);
 	color: var(--p-danger);
 }

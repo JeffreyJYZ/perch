@@ -36,6 +36,11 @@ test("each screen maps to exactly one parked action", () => {
 	]);
 });
 
+test("home parks the chord's toggle and refuses in a built bundle", () => {
+	expect(screenActions("home", WORKTREE)).toEqual([{ action: "home.toggle" }]);
+	expect(seamActions("home", WORKTREE, BUNDLE_PATH)).toEqual([]);
+});
+
 test("the all-session overlay maps to its front-end case and refuses in a bundle", () => {
 	expect(screenActions("search-all", WORKTREE)).toEqual([{ action: "sessionSearch.open" }]);
 	expect(seamActions("search-all", WORKTREE, BUNDLE_PATH)).toEqual([]);
@@ -122,6 +127,7 @@ test("capture-on-idle parks one path-bearing action only in dev", () => {
 test("in dev the guard parks the same action the pure mapping returns", () => {
 	for (const name of [
 		"session",
+		"home",
 		"settings",
 		"palette",
 		"search-all",

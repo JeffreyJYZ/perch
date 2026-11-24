@@ -96,7 +96,7 @@
 }
 .home-ghost {
 	padding: 4px 10px;
-	background: transparent;
+	background: var(--p-none);
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
 	color: var(--text-muted);

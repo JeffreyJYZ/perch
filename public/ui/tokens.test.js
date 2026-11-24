@@ -74,8 +74,15 @@ const stylesheetHrefs = [...HTML.matchAll(/<link\b[^>]*>/g)]
 	.filter((tag) => /rel="stylesheet"/.test(tag))
 	.map((tag) => tag.match(/href="([^"]+)"/)?.[1] ?? "");
 
-const declarations = [...TOKENS.matchAll(/(--p-[a-z0-9-]+)\s*:/g)].map((match) => match[1]);
+// One declaration per name within a theme block; the light block intentionally
+// re-declares raw colours so no dark value leaks into the semantic aliases.
+const namesIn = (body) => [...body.matchAll(/(--p-[a-z0-9-]+)\s*:/g)].map((m) => m[1]);
+const rootBody = TOKENS.match(/:root\s*\{([^}]*)\}/)?.[1] ?? "";
+const lightBody = TOKENS.match(/\[data-theme="light"\]\s*\{([^}]*)\}/)?.[1] ?? "";
+const declarations = namesIn(rootBody);
 const duplicates = [...new Set(declarations.filter((name, i) => declarations.indexOf(name) !== i))];
+const lightNames = namesIn(lightBody);
+const lightDuplicates = [...new Set(lightNames.filter((name, i) => lightNames.indexOf(name) !== i))];
 
 test("every approved token value is present and exact", () => {
 	for (const [name, value] of Object.entries(VALUES)) {
@@ -89,7 +96,13 @@ test("the HTML entry links tokens.css before every other stylesheet", () => {
 	expect(stylesheetHrefs.every((href) => href.endsWith(".css"))).toBe(true);
 });
 
-test("no token is declared twice", () => {
+test("no token is declared twice within a theme, and light overrides only existing raw colours", () => {
 	expect(declarations.length).toBe(Object.keys(VALUES).length + 20);
 	expect(duplicates, `duplicated: ${duplicates.join(", ")}`).toEqual([]);
+	expect(lightDuplicates, `duplicated: ${lightDuplicates.join(", ")}`).toEqual([]);
+	expect(lightNames.length).toBeGreaterThan(20);
+	for (const name of lightNames) {
+		expect(name.startsWith("--p-color-")).toBe(true);
+		expect(declarations).toContain(name);
+	}
 });

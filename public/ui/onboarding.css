@@ -33,7 +33,7 @@
 	width: 100%;
 	padding: 8px 12px;
 	text-align: left;
-	background: transparent;
+	background: var(--p-none);
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
 	color: var(--text-muted);
@@ -50,6 +50,6 @@
 	margin: 10px 0 0;
 	font-size: calc(12px * var(--scale));
 	line-height: 1.5;
-	color: var(--text-danger, #d14343);
+	color: var(--p-danger-text);
 }
 .onboarding-line[hidden] { display: none; }

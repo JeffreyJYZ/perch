@@ -73,7 +73,7 @@ test("Save is the accent-filled primary; Clear is danger text with hover-only ha
 	const hover = block(".settings-root .field-clear-key:hover");
 	expect(save).toContain("background: var(--p-accent)");
 	expect(save).toContain("color: var(--p-on-accent)");
-	expect(clear).toContain("background: transparent");
+	expect(clear).toContain("background: var(--p-none)");
 	expect(clear).toContain("color: var(--p-danger)");
 	expect(hover).toContain("border-color: var(--p-danger)");
 	expect(clear).not.toContain("background: var(--p-danger-soft)");

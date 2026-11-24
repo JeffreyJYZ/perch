@@ -17,6 +17,7 @@ import { mount as mountDebugBar } from "./debug-bar.js";
 import { mount as mountApproval } from "./approval.js";
 import { mountRefusal } from "./refusal-notice.js";
 import { mount as mountSettings } from "./settings.js";
+import { mountSettingsOverlay } from "./settings-overlay.js";
 import { mount as mountPalette } from "./palette.js";
 import { mount as mountModelPicker } from "./model-picker.js";
 import { mount as mountProjectPicker, wrapPickerRouter } from "./project-picker.js";
@@ -24,6 +25,7 @@ import { mount as mountOnboarding } from "./onboarding.js";
 import { mount as mountHome } from "./home.js";
 import { createCommander } from "./commands.js";
 import { mountStatus, ACTIVE_KEY } from "./status.js";
+import { mountKeyboardSheet } from "./keyboard-sheet.js";
 import { mountStateTick } from "./state-tick.js";
 import { mountFilesRail } from "./file-tree.js";
 import { mount as mountSources } from "./sources.js";
@@ -73,10 +75,8 @@ export async function invoke(name, args = {}, options = {}) {
 	if (name === "session.new" && answer?.id) bootSessions.remember(answer);
 	return answer;
 }
-
 const bootSessions = createSessionBoot({ ctx, controls, history: sessionHistory, invoke });
 const { openSession, refreshSessions } = bootSessions;
-
 function travel(direction) {
 	const id = direction === "back" ? sessionHistory.back() : sessionHistory.forward();
 	if (id) void openSession(id, { record: false });
@@ -123,9 +123,7 @@ export async function boot() {
 	mountSettings(byId("settings"), ctx);
 	controls.pageZoom = mountPageZoom(); // after Settings: the readout joins the Appearance section
 	const settingsPanel = byId("settings");
-	controls.settings = {
-		open: () => (settingsPanel.hidden = false), close: () => (settingsPanel.hidden = true),
-	};
+	controls.settings = mountSettingsOverlay(settingsPanel);
 	byId("settings-open").addEventListener("click", () => ctx.command("settings.open"));
 	byId("settings-close").addEventListener("click", () => ctx.command("settings.close"));
 	// Overlays mount before the key listener so the palette chord has a surface; actions route through the commander.
@@ -160,6 +158,7 @@ export async function boot() {
 	router = bootSessions.gate(router);
 	controls.stateTick = mountStateTick({ ctx, invoke, applyTheme, crust: globalThis.window?.crust });
 	mountStatus(ctx);
+	mountKeyboardSheet(ctx, byId("composer-model"));
 	controls.notify = mountNotify(ctx);
 	mountMeter(byId("session-meta"), ctx);
 

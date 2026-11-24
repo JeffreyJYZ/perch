@@ -25,7 +25,7 @@
 	padding: 1px 7px;
 	color: var(--text-faint);
 	cursor: pointer;
-	border-bottom: 2px solid transparent; /* shape, not colour alone */
+	border-bottom: 2px solid var(--p-none); /* shape, not colour alone */
 }
 .session-view-segment:hover { color: var(--text-muted); }
 .session-view-input:checked + .session-view-segment {

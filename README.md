@@ -13,6 +13,8 @@ bun run dev          # crust dev — bridge serves public/ directly, no bundler 
 
 `crust dev` watches the backend and keeps the page's own dev server out of the picture. The bridge serves `public/`, so there is no Vite step and no `dev.url`.
 
+For deterministic frames, `PERCH_THEME=light|dark bun run dev` forces a theme before first paint; anything else is refused. Without the env the stored preference decides. The dev-only seam writes `public/theme-boot.js`, and `crust build` restores the inert stub before embedding assets.
+
 ```sh
 bun run build        # crust build — on macOS assembles dist/perch-crust.app
 crust doctor         # launch checks: platform, config, bridge, shim, assets, bundle

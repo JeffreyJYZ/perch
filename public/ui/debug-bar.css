@@ -55,7 +55,7 @@
 .debug-bar-head button {
 	font: inherit;
 	color: var(--text-muted);
-	background: transparent;
+	background: var(--p-none);
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
 	min-width: 24px;
@@ -97,7 +97,7 @@
 	text-align: center;
 }
 .debug-warn .debug-level {
-	color: #d9b45b;
+	color: var(--p-debug-amber);
 }
 .debug-error .debug-level {
 	color: var(--danger);
@@ -106,7 +106,7 @@
 	color: var(--text-muted);
 }
 [data-theme="light"] .debug-warn .debug-level {
-	color: #8a6100;
+	color: var(--p-debug-amber);
 }
 .debug-raw {
 	color: var(--text-muted);

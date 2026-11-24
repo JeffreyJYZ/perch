@@ -26,7 +26,7 @@
   max-inline-size: calc(200px * var(--scale));
   padding-inline: calc(10px * var(--scale));
   border: 0;
-  background: transparent;
+  background: var(--p-none);
   color: var(--text-muted);
   font: inherit;
   font-size: calc(13px * var(--scale));
@@ -35,7 +35,7 @@
 }
 .tab-strip .tab:hover { color: var(--text-base); }
 .tab-strip .tab[aria-selected="true"] {
-  background: transparent;
+  background: var(--p-none);
   color: var(--text-base);
 }
 /* Shape, not colour alone: a pseudo-element border survives forced-colours mode. */
@@ -114,7 +114,7 @@
   margin-inline-start: auto;
   padding-inline: calc(8px * var(--scale));
   border: 0;
-  background: transparent;
+  background: var(--p-none);
   color: var(--text-muted);
   font: inherit;
   font-size: calc(13px * var(--scale));
@@ -141,7 +141,7 @@
   inline-size: 100%;
   padding: calc(5px * var(--scale)) calc(8px * var(--scale));
   border: 0;
-  background: transparent;
+  background: var(--p-none);
   color: var(--text-base);
   font: inherit;
   font-size: calc(12px * var(--scale));

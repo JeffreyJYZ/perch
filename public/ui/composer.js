@@ -5,12 +5,13 @@
 import { acceptFiles, visionRefusal, drawChips as drawChipsInto } from "./attach.js";
 import { mount as mountActivityChips } from "./activity-chips.js";
 import { mountCommandList } from "./command-list.js";
-import { DISABLED_HINT, DISABLED_PLACEHOLDER, NO_MODEL_PLACEHOLDER, buildComposer, setDisabled } from "./composer-dom.js";
+import { DISABLED_PLACEHOLDER, NO_MODEL_PLACEHOLDER, buildComposer, setDisabled, setSendReason } from "./composer-dom.js";
+import { QUEUE_HINT, SEND_HINT, sendReason } from "./composer-reasons.js";
 import { mount as mountMode } from "./composer-mode.js";
 import { grow } from "./composer-height.js";
 import { mountAddons } from "./composer-addons.js";
 import { activeKey, mountHistory } from "./prompt-history.js";
-import { modelValue, NO_MODEL } from "./header-facts.js";
+import { modelValue } from "./header-facts.js";
 
 const msg = (e) => (e == null ? "request failed" : typeof e === "string" ? e : e.message || String(e));
 
@@ -81,19 +82,14 @@ export function mount(root, ctx) {
 		setDisabled({ form, ta, pick, send, hint }, off, noModel ? NO_MODEL_PLACEHOLDER : DISABLED_PLACEHOLDER);
 		if (off || waiting()) commands.close();
 		// Running is not a refusal: the button stays Send and queues the next prompt.
-		send.disabled =
-			off ||
-			(ta.value.trim().length === 0 && pending.attachments.length === 0) ||
-			waiting() ||
-			pending.loading > 0;
+		const empty = ta.value.trim().length === 0 && pending.attachments.length === 0;
+		send.disabled = off || empty || waiting() || pending.loading > 0;
 		send.textContent = waiting() ? "Waiting for approval" : "Send";
-		hint.textContent = noSession
-			? DISABLED_HINT
-			: noModel
-				? NO_MODEL
-				: running()
-					? "Enter queues · Shift+Enter newline · / commands"
-					: "Enter send · Shift+Enter newline · / commands";
+		const reason = sendReason({
+			noSession, noModel, waiting: waiting(), loading: pending.loading > 0, empty,
+		});
+		hint.textContent = reason ?? (running() ? QUEUE_HINT : SEND_HINT);
+		setSendReason(send, hint, send.disabled ? reason : null);
 		stop.hidden = off || !running() || waiting();
 	}
 	const takeFiles = (files) => {

@@ -22,6 +22,10 @@ export function screenActions(name: string, worktree: string): ScreenAction[] {
 	switch (name) {
 		case "session":
 			return [{ action: "session.new", args: { worktree } }];
+		// The welcome surface is a page toggle, not boot state. Parking the home chord's
+		// action clears the active session so the surface is reached deterministically.
+		case "home":
+			return [{ action: "home.toggle" }];
 		case "settings":
 			return [{ action: "settings.open" }];
 		// Section captures: the same settings.open the rail uses, with the scroll target the
@@ -83,6 +87,9 @@ export function screenActions(name: string, worktree: string): ScreenAction[] {
 			return [{ action: "settings.save", args: { theme: "light" } }];
 		case "dark":
 			return [{ action: "settings.save", args: { theme: "dark" } }];
+		case "keyboard":
+			// Walkthrough seam: a usable model so the composer is a real tab stop.
+			return [{ action: "settings.save", args: { model: "walk/model" } }];
 		case "queue":
 			// Queue has no parked action yet; leaving it out is intentional, not an oversight.
 			return [];

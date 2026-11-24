@@ -16,8 +16,8 @@
 .review-pane {
 	/* Same two tints the transcript sets in transcript-diff.css. The pane is not a
 	   descendant of .transcript, so the variables must be declared here too. */
-	--diff-del: color-mix(in oklab, var(--danger) 12%, transparent);
-	--diff-add: color-mix(in oklab, #46c07a 12%, transparent);
+	--diff-del: color-mix(in oklab, var(--danger) 12%, var(--p-none));
+	--diff-add: color-mix(in oklab, var(--p-diff-add) 12%, var(--p-none));
 	flex: 0 0 240px;
 	inline-size: 240px;
 	min-inline-size: 0;

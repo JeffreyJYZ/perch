@@ -1,0 +1,92 @@
+/* Wave 95 — the rest of the palette, promoted out of the sheets that painted it.
+   Custom properties only. Every name is --p-<group>-<name>, dark values are the exact
+   literals they replace, and every raw colour gains a light value. */
+:root {
+	/* legacy app ramp — exact dark values from style.css */
+	--p-base-canvas: #0a0a0a;
+	--p-base-deep: #171717;
+	--p-base-layer: #262626;
+	--p-base-hover: #303030;
+	--p-base-active: #3a3a3a;
+	--p-base-text: #f5f5f5;
+	--p-base-text-muted: #a3a3a3;
+	--p-base-text-faint: #737373;
+	--p-base-line: #404040;
+	--p-base-line-strong: #525252;
+	--p-base-accent: #60a5fa;
+	--p-base-accent-text: #93c5fd;
+	--p-base-danger: #fca5a5;
+	--p-base-user-fill: rgba(37, 99, 235, 0.20);
+	--p-base-code-fill: rgba(255, 255, 255, 0.08);
+
+	/* surfaces and tints that had local fallbacks in quick-open and search */
+	--p-surface-raised: #262629;
+	--p-accent-tint: rgb(217 155 85 / 28%);
+	--p-accent-alt: #5b8cff;
+	--p-project-green: #3fb88a;
+	--p-project-amber: #e0a63c;
+
+	/* dialog ink — shortcuts and digest used these literals unconditionally */
+	--p-dialog-muted: #8b95a5;
+	--p-dialog-line: #2c313a;
+	--p-dialog-fg: #b8c0cc;
+	--p-dialog-on-accent: #eaf0ff;
+	--p-dialog-sheet: #0e1115;
+	--p-dialog-fg-strong: #e4e9f0;
+	--p-dialog-faint: #6f7d92;
+	--p-dialog-line-strong: #c6ced9;
+	--p-dialog-accent-text: #8fb4ff;
+	--p-dialog-rule: #242a33;
+	--p-dialog-fg-2: #aab4c2;
+	--p-dialog-danger: #ff8f8f;
+
+	/* states, tints and shadows owned by no earlier token */
+	--p-debug-amber: #d9b45b;
+	--p-diff-add: #46c07a;
+	--p-danger-text: #d14343;
+	--p-shadow-strong: rgba(0, 0, 0, 0.35);
+	--p-shadow-soft: rgba(0, 0, 0, 0.25);
+	--p-none: transparent; /* no paint, theme-independent by definition */
+}
+
+/* Light values: no dark slab survives a native dialog, raised surface or dot. */
+[data-theme="light"] {
+	--p-base-canvas: #ffffff;
+	--p-base-deep: #f4f6f9;
+	--p-base-layer: #e9edf3;
+	--p-base-hover: #e1e6ef;
+	--p-base-active: #d5dce8;
+	--p-base-text: #101521;
+	--p-base-text-muted: #3d4757;
+	--p-base-text-faint: #515c6e;
+	--p-base-line: #c6cedb;
+	--p-base-line-strong: #9ba6b8;
+	--p-base-accent: #1357c5;
+	--p-base-accent-text: #1357c5;
+	--p-base-danger: #b3261e;
+	--p-base-user-fill: rgba(19, 87, 197, .10);
+	--p-base-code-fill: rgba(16, 21, 33, .06);
+	--p-surface-raised: #e9edf3;
+	--p-accent-tint: rgba(19, 87, 197, .10);
+	--p-accent-alt: #1357c5;
+	--p-project-green: #0f7047;
+	--p-project-amber: #8a5600;
+	--p-dialog-muted: #515c6e;
+	--p-dialog-line: #c6cedb;
+	--p-dialog-fg: #3d4757;
+	--p-dialog-on-accent: #ffffff;
+	--p-dialog-sheet: #ffffff;
+	--p-dialog-fg-strong: #101521;
+	--p-dialog-faint: #515c6e;
+	--p-dialog-line-strong: #9ba6b8;
+	--p-dialog-accent-text: #1357c5;
+	--p-dialog-rule: #e1e6ef;
+	--p-dialog-fg-2: #3d4757;
+	--p-dialog-danger: #b3261e;
+	--p-debug-amber: #8a6100;
+	--p-diff-add: #0f7047;
+	--p-danger-text: #b3261e;
+	--p-shadow-strong: rgba(16, 21, 33, .12);
+	--p-shadow-soft: rgba(16, 21, 33, .08);
+	--p-none: transparent;
+}

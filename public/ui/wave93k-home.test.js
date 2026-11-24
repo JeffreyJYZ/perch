@@ -144,7 +144,7 @@ test("notes idle and edit classes swap field chrome, and focus keeps a ring", ()
 		notes.textarea.fire("focus");
 		expect(notes.dialog.classList.contains("notes-edit")).toBe(true);
 		expect(sheet(NOTES, ".notes-dialog.notes-idle .notes-input")).toContain(
-			"border: var(--p-hairline) solid transparent",
+			"border: var(--p-hairline) solid var(--p-none)",
 		);
 		expect(sheet(NOTES, ".notes-dialog.notes-edit .notes-input, .notes-dialog:focus-within .notes-input")).toContain(
 			"border: var(--p-hairline) solid var(--p-line)",

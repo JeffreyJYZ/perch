@@ -3,7 +3,7 @@
 
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { mount } from "./composer.js";
-import { DISABLED_HINT, DISABLED_PLACEHOLDER, PLACEHOLDER } from "./composer-dom.js";
+import { DISABLED_HINT, DISABLED_PLACEHOLDER, EMPTY_HINT, PLACEHOLDER } from "./composer-dom.js";
 import { find, make, textOf } from "./test-dom.js";
 
 let savedDocument;
@@ -71,6 +71,22 @@ test("the hint is focusable and points at the primary action", () => {
 	expect(hint.getAttribute("tabindex")).not.toBe("-1");
 });
 
+test("empty draft: disabled Send announces the reason through a focusable hint", () => {
+	const h = harness("s1");
+	const send = find(h.root, "composer-send");
+	const hint = find(h.root, "composer-hint");
+	expect(send.disabled).toBe(true);
+	expect(send.getAttribute("aria-describedby")).toBe("hint");
+	expect(hint.getAttribute("tabindex")).toBe("0");
+	expect(textOf(hint)).toMatch(/write something|attach/i);
+	const input = find(h.root, "composer-input");
+	input.value = "hello";
+	input.fire("input");
+	expect(send.disabled).toBe(false);
+	expect(send.getAttribute("aria-describedby")).toBeUndefined();
+	expect(hint.getAttribute("tabindex")).toBeUndefined();
+});
+
 test("a submit with no session sends nothing and writes no error note", () => {
 	const h = harness(null);
 	find(h.root, "composer-input").value = "hello";
@@ -112,9 +128,7 @@ test("opening a session enables the composer and restores its normal copy", () =
 	expect(input.disabled).toBe(false);
 	expect(input.placeholder).toBe(PLACEHOLDER);
 	expect(find(h.root, "composer-send").classList.contains("is-disabled")).toBe(false);
-	expect(find(h.root, "composer-hint").textContent).toBe(
-		"Enter send · Shift+Enter newline · / commands",
-	);
+	expect(find(h.root, "composer-hint").textContent).toBe(EMPTY_HINT);
 	expect(find(h.root, "composer").classList.contains("composer-off")).toBe(false);
 	input.value = "hello";
 	input.fire("input");

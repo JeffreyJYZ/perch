@@ -20,19 +20,19 @@
 	font-size: 11px;
 	letter-spacing: 0.16em;
 	text-transform: uppercase;
-	color: #8b95a5;
+	color: var(--p-dialog-muted);
 }
 .digest-dialog-close {
-	border: 1px solid #2c313a;
+	border: 1px solid var(--p-dialog-line);
 	border-radius: 6px;
-	background: transparent;
-	color: #b8c0cc;
+	background: var(--p-none);
+	color: var(--p-dialog-fg);
 	padding: 4px 10px;
 	cursor: pointer;
 }
 .digest-dialog-close:hover {
-	border-color: #5b8cff;
-	color: #eaf0ff;
+	border-color: var(--p-accent-alt);
+	color: var(--p-dialog-on-accent);
 }
 .digest-dialog-body {
 	overflow-y: auto;
@@ -40,14 +40,14 @@
 	margin-top: 14px;
 }
 .digest-day {
-	border-top: 1px solid #242a33;
+	border-top: 1px solid var(--p-dialog-rule);
 	padding: 8px 0 10px;
 }
 .digest-day-title {
 	margin: 0 0 4px;
 	font-size: 12px;
 	font-family: ui-monospace, monospace;
-	color: #8fb4ff;
+	color: var(--p-dialog-accent-text);
 }
 .digest-row {
 	display: flex;
@@ -57,18 +57,18 @@
 	padding: 2px 0;
 	font-size: 13px;
 }
-.digest-label { color: #aab4c2; }
+.digest-label { color: var(--p-dialog-fg-2); }
 .digest-value {
 	font-family: ui-monospace, monospace;
-	color: #e4e9f0;
+	color: var(--p-dialog-fg-strong);
 }
 .digest-dialog-error {
 	margin: 8px 0 0;
-	color: #ff8f8f;
+	color: var(--p-dialog-danger);
 	font-size: 12px;
 }
 .digest-empty {
 	margin: 0;
-	color: #8b95a5;
+	color: var(--p-dialog-muted);
 	font-size: 13px;
 }

@@ -20,28 +20,28 @@
 	font-size: 11px;
 	letter-spacing: 0.16em;
 	text-transform: uppercase;
-	color: #8b95a5;
+	color: var(--p-dialog-muted);
 }
 .shortcuts-dialog-close {
-	border: 1px solid #2c313a;
+	border: 1px solid var(--p-dialog-line);
 	border-radius: 6px;
-	background: transparent;
-	color: #b8c0cc;
+	background: var(--p-none);
+	color: var(--p-dialog-fg);
 	padding: 4px 10px;
 	cursor: pointer;
 }
 .shortcuts-dialog-close:hover {
-	border-color: #5b8cff;
-	color: #eaf0ff;
+	border-color: var(--p-accent-alt);
+	color: var(--p-dialog-on-accent);
 }
 .shortcuts-filter {
 	width: 100%;
 	margin: 16px 0 8px;
 	box-sizing: border-box;
-	border: 1px solid #2c313a;
+	border: 1px solid var(--p-dialog-line);
 	border-radius: 6px;
-	background: #0e1115;
-	color: #e4e9f0;
+	background: var(--p-dialog-sheet);
+	color: var(--p-dialog-fg-strong);
 	padding: 8px 10px;
 	font: inherit;
 }
@@ -57,7 +57,7 @@
 	font-size: 11px;
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
-	color: #6f7d92;
+	color: var(--p-dialog-faint);
 }
 .shortcuts-row {
 	display: flex;
@@ -68,11 +68,11 @@
 	font-size: 13px;
 }
 .shortcuts-action {
-	color: #c6ced9;
+	color: var(--p-dialog-line-strong);
 }
 .shortcuts-chord {
 	font-family: ui-monospace, monospace;
 	font-size: 12px;
-	color: #8fb4ff;
+	color: var(--p-dialog-accent-text);
 	white-space: nowrap;
 }

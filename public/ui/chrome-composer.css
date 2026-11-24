@@ -34,7 +34,7 @@
 	padding: var(--p-space-3) var(--p-space-3) 0;
 	border: 0;
 	border-radius: 0;
-	background: transparent;
+	background: var(--p-none);
 	font-family: var(--p-font-mono);
 	font-size: var(--p-type-sm-size);
 	line-height: var(--p-type-sm-line);
@@ -43,7 +43,7 @@
 
 .app .composer-input:focus {
 	outline: 0;
-	border-color: transparent;
+	border-color: var(--p-none);
 }
 
 .app .composer-input::placeholder {
@@ -87,7 +87,7 @@
 	flex-shrink: 0;
 	padding: 0 var(--p-space-2);
 	border: var(--p-hairline) solid var(--p-line);
-	background: transparent;
+	background: var(--p-none);
 	font-family: var(--p-font-mono);
 	font-size: var(--p-type-xs-size);
 	line-height: var(--p-type-xs-line);

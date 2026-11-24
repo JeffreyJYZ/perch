@@ -22,6 +22,8 @@ export default {
 		},
 	],
 	build: {
+		// A dev run overwrites public/theme-boot.js; restore the inert stub before assets are read.
+		beforeBuildCommand: "bun scripts/clear-theme-boot.ts",
 		// Writes CFBundleURLTypes into Info.plist at build time. Registration is bundle-only:
 		// `crust dev` has no Info.plist, so macOS never routes a perch:// URL to an unbundled run.
 		urlScheme: "perch",

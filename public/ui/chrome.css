@@ -102,7 +102,7 @@
 	padding: 0 0 var(--p-space-1);
 	border: 0;
 	border-radius: 0;
-	background: transparent;
+	background: var(--p-none);
 	font-family: var(--p-font-mono);
 	font-size: var(--p-type-micro-size);
 	line-height: var(--p-type-micro-line);

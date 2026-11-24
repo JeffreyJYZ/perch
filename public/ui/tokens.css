@@ -1,6 +1,8 @@
 /* Wave 93c — additive token layer, one prefix and one shape: --p-<group>-<name>.
    Custom properties only: no rendering declarations here, so this file changes zero pixels.
-   Later sheets may consume these names; no existing name is redefined. */
+   Later sheets may consume these names; no existing name is redefined.
+   Wave 95 imports the extra colour tokens that used to be literals in the sheets. */
+@import "./tokens-extra.css";
 :root {
 	/* raw colour ramp — exact values from the approved still */
 	--p-color-canvas: #0b0f16;
@@ -91,4 +93,34 @@
 	--p-motion-fast: 120ms;
 	--p-motion-slow: 180ms;
 	--p-scrim: rgb(0 0 0 / 55%);
+}
+
+/* Light theme: every raw colour is re-declared, so no dark ramp value leaks through
+   the semantic aliases below. Neutral canvas, tinted panel, visible hairlines, and
+   text/state/syntax colours at AA contrast against every surface they sit on. */
+[data-theme="light"] {
+	--p-color-canvas: #ffffff;
+	--p-color-panel: #f4f6f9;
+	--p-color-raised: #e9edf3;
+	--p-color-hairline: #c6cedb;
+	--p-color-hairline-strong: #9ba6b8;
+	--p-color-text: #101521;
+	--p-color-text-2: #3d4757;
+	--p-color-text-3: #515c6e;
+	--p-color-accent: #1357c5;
+	--p-color-accent-soft: rgba(19, 87, 197, .10);
+	--p-color-on-accent: #ffffff;
+	--p-color-success: #0f7047;
+	--p-color-success-soft: rgba(15, 112, 71, .10);
+	--p-color-warning: #8a5600;
+	--p-color-warning-soft: rgba(138, 86, 0, .10);
+	--p-color-danger: #b3261e;
+	--p-color-danger-soft: rgba(179, 38, 30, .10);
+	--p-color-syntax-keyword: #9a4b00;
+	--p-color-syntax-function: #1357c5;
+	--p-color-syntax-type: #0a6d68;
+	--p-color-syntax-string: #2a6a33;
+	--p-color-syntax-number: #8a5600;
+	--p-color-syntax-comment: #515c6e;
+	--p-color-syntax-punctuation: #3d4757;
 }

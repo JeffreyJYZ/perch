@@ -2,9 +2,9 @@
    Pulled in by sidebar.css; index.html links only the rail's own stylesheet. */
 
 :root {
-	--project-blue: #5b8cff;
-	--project-green: #3fb88a;
-	--project-amber: #e0a63c;
+	--project-blue: var(--p-accent-alt);
+	--project-green: var(--p-project-green);
+	--project-amber: var(--p-project-amber);
 }
 
 .worktree-summary { position: relative; }

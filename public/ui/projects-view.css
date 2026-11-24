@@ -28,9 +28,9 @@
 	border: 0;
 	border-radius: 0;
 	text-align: left;
-	background: transparent;
+	background: var(--p-none);
 }
-.project-select:hover { background: transparent; }
+.project-select:hover { background: var(--p-none); }
 
 .project-name {
 	flex: 0 1 auto;

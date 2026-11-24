@@ -116,6 +116,8 @@ export async function bootSurface(options: {
 	frame: string;
 	env: Record<string, string>;
 	captureMs: number;
+	track?: (pid: number) => void;
+	trackGroup?: (pid: number) => void;
 }): Promise<Boot> {
 	const { launcher, log, pidFile, childFile, home, worktree, frame } = options;
 	const focusBefore = await frontmost();
@@ -131,7 +133,13 @@ export async function bootSurface(options: {
 			PERCH_CAPTURE_MS: String(options.captureMs),
 		},
 	});
+	options.track?.(proc.pid);
 	const ready = await waitForLog(log, "app.ready ready with", 20_000);
+	try {
+		options.trackGroup?.(await readPid(childFile));
+	} catch {
+		// The launcher may not have written the child PID yet; `close` re-reads it.
+	}
 	const focusDuring = await frontmost();
 	const written = ready && (await waitForPng(frame, 30_000));
 	const close = async (): Promise<string[]> => {

@@ -8,10 +8,10 @@
 	margin: 0;
 	padding: 0;
 	border-radius: 0;
-	background: transparent;
+	background: var(--p-none);
 }
 
-.session-list li.session-group:hover { background: transparent; }
+.session-list li.session-group:hover { background: var(--p-none); }
 
 .worktree-group { display: block; }
 

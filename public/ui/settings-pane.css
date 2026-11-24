@@ -114,7 +114,7 @@ select.field-input {
 	padding: 5px 12px;
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
-	background: transparent;
+	background: var(--p-none);
 	color: var(--text-muted);
 	font-size: calc(13px * var(--scale));
 }

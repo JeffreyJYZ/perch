@@ -73,7 +73,7 @@ dialog.mcp-dialog[open] { display: grid; }
 	padding: calc(4px * var(--scale, 1)) calc(10px * var(--scale, 1));
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
-	background: transparent;
+	background: var(--p-none);
 	color: var(--text-muted);
 	font: inherit;
 	font-size: calc(12px * var(--scale, 1));
@@ -99,7 +99,7 @@ dialog.mcp-dialog[open] { display: grid; }
 	padding: calc(4px * var(--scale, 1)) calc(10px * var(--scale, 1));
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
-	background: transparent;
+	background: var(--p-none);
 	color: var(--text-muted);
 	font: inherit;
 	font-size: calc(12px * var(--scale, 1));

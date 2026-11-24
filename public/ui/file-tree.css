@@ -16,7 +16,7 @@
 	text-align: left;
 	padding: 0 0 3px;
 	border: 0;
-	border-bottom: 1px solid transparent;
+	border-bottom: 1px solid var(--p-none);
 	border-radius: 0;
 	font-size: calc(9px * var(--scale));
 	letter-spacing: 0.04em;
@@ -25,7 +25,7 @@
 }
 
 .rail-tab.is-active { color: var(--text-base); border-bottom-color: var(--line-strong); }
-.rail-tab:hover:not(.is-active) { background: transparent; color: var(--text-muted); }
+.rail-tab:hover:not(.is-active) { background: var(--p-none); color: var(--text-muted); }
 
 .rail-pane { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
 
@@ -73,7 +73,7 @@
 	white-space: nowrap;
 }
 
-.file-name:hover { background: transparent; }
+.file-name:hover { background: var(--p-none); }
 
 .file-dir > summary { list-style: none; }
 .file-dir > summary::-webkit-details-marker { display: none; }

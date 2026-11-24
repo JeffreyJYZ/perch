@@ -54,8 +54,8 @@
 	min-height: 30px;
 	padding: 6px 8px;
 	border: 0;
-	border-inline-start: 2px solid transparent;
-	background: transparent;
+	border-inline-start: 2px solid var(--p-none);
+	background: var(--p-none);
 	color: var(--text-faint);
 	font-size: calc(11px * var(--scale));
 	line-height: 1.4;
