@@ -34,7 +34,7 @@ export function renderReport(runs: SurfaceRun[], commit: string): string {
 		"",
 		`Commit \`${commit}\` · \`PERCH_GEOMETRY=1\` seam · \`scripts/geometry-audit.ts\` · ${runs.length} surfaces · **${total} violations**. Lower is better.`,
 		"",
-		"Method: offscreen boot via `crust.probe.config.ts` (`activation: \"none\"`, `window.capture`, unchanged focus, process baseline gate); page walks its own DOM and logs one JSON line per element, then `geometry dump <n>`.",
+		"Method: offscreen boot via `crust.probe.config.ts` (`activation: \"none\"`, `window.capture`, unchanged focus, process baseline gate scoped to this run's paths); page walks its own DOM and logs one JSON line per element, then `geometry dump <n>`.",
 		"Proxies: grid-edge against a 4px viewport column; prose is an element owning 40+ characters; contrast composites text colour over nearest opaque ancestor. Counts are complete; tables show up to two examples per surface.",
 		"",
 	];

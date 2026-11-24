@@ -9,7 +9,7 @@ import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { assertNoActivation, frontmost } from "./capture-surfaces/activation.ts";
 import { bootSurface, LAUNCHER, waitForLog } from "./capture-surfaces/boot.ts";
-import { RuntimeGuard } from "./capture-surfaces/processes.ts";
+import { RuntimeGuard, systemProcesses } from "./capture-surfaces/processes.ts";
 import { NATIVE_PANEL, SURFACES } from "./capture-surfaces/surfaces.ts";
 import { run } from "./capture-surfaces/util.ts";
 import { dumpCount, parseDump, type Violation } from "./geometry-audit/dump.ts";
@@ -37,10 +37,17 @@ async function main(): Promise<number> {
 	const configUrl = pathToFileURL(join(REPO, "crust.probe.config.ts")).href;
 	const config = (await import(configUrl)).default as Parameters<typeof assertNoActivation>[0];
 	assertNoActivation(config);
-	const guard = new RuntimeGuard("crust/src/runtime after geometry audit");
+	// Sibling lanes run their own captures. Scope the baseline to this run's paths, or
+	// their processes read as our leak. Every kill still targets only recorded PIDs.
+	const ownProcesses = async (): Promise<string> =>
+		(await systemProcesses())
+			.split("\n")
+			.filter((line) => line.includes(WORKTREE) || line.includes(CACHE))
+			.join("\n");
+	const guard = new RuntimeGuard("geometry audit process leak");
 	guard.install();
-	const baseline = await guard.baseline();
-	console.log(`processes crust/src/runtime: baseline ${baseline}`);
+	const baseline = await guard.baseline(ownProcesses);
+	console.log(`processes in this run: baseline ${baseline}`);
 	await run("git", ["-C", REPO, "worktree", "add", "--detach", WORKTREE, "HEAD"]);
 	symlinkSync(join(REPO, "node_modules"), join(WORKTREE, "node_modules"), "dir");
 	installPump(WORKTREE);
@@ -116,8 +123,8 @@ async function main(): Promise<number> {
 		await guard.cleanup();
 		await run("git", ["-C", REPO, "worktree", "remove", "--force", WORKTREE]);
 	}
-	const clean = await guard.assertClean();
-	console.log(`processes crust/src/runtime: baseline ${baseline} after ${clean.after}`);
+	const clean = await guard.assertClean(ownProcesses);
+	console.log(`processes in this run: baseline ${baseline} after ${clean.after}`);
 	if (clean.failure) failures.push(clean.failure);
 	const focusEnd = await frontmost();
 	if (focusStart !== focusEnd) failures.push(`focus changed: ${focusStart} -> ${focusEnd}`);
