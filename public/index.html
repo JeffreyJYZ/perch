@@ -5,6 +5,8 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="color-scheme" content="dark light" />
 		<title>perch-crust</title>
+		<!-- Dev's PERCH_THEME seam writes this blocking script before the window loads; a bundle keeps the inert stub. -->
+		<script src="/theme-boot.js"></script>
 		<link rel="stylesheet" href="/ui/tokens.css" />
 		<link rel="stylesheet" href="/style.css" />
 		<link rel="stylesheet" href="/style-layout.css" />
@@ -32,6 +34,7 @@
 		<link rel="stylesheet" href="/ui/chrome-rail.css" />
 		<link rel="stylesheet" href="/ui/chrome-composer.css" />
 		<link rel="stylesheet" href="/ui/chrome-layout.css" />
+		<link rel="stylesheet" href="/ui/chrome-refusal.css" />
 	</head>
 	<body>
 		<div id="app" class="app" data-poll="idle">
@@ -67,6 +70,7 @@
 				<div id="transcript" class="transcript" tabindex="0" role="tabpanel" aria-label="Session transcript"></div>
 				<p id="stream-line" class="sr-only" aria-live="polite"></p>
 				<div id="approval-host" class="approval-host"></div>
+				<div id="refusal-host" class="refusal-host" hidden></div>
 				<div id="queue-strip" class="queue-strip" aria-label="Queued prompts" hidden></div>
 				<div id="composer" class="composer-root">
 					<div id="composer-form" class="composer">

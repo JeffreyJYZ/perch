@@ -1,0 +1,46 @@
+/* Refusals are a designed notice: title, muted reason, one fixing action. Tokens only. */
+.app .refusal-host:not([hidden]) {
+	display: flex;
+	flex: 0 0 auto;
+	padding: 0 var(--p-space-6) var(--p-space-3);
+}
+
+.app .notice-refusal {
+	display: grid;
+	gap: var(--p-space-1);
+	justify-items: start;
+	width: 100%;
+	padding: var(--p-space-3) var(--p-space-4);
+	border: var(--p-hairline) solid var(--p-line);
+	border-left: var(--p-marker-width) solid var(--p-warning);
+	border-radius: var(--p-radius);
+	background: var(--p-warning-soft);
+}
+
+.app .notice-title {
+	margin: 0;
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-sm-size);
+	line-height: var(--p-type-sm-line);
+	font-weight: 600;
+	color: var(--p-warning);
+}
+
+.app .notice-reason {
+	margin: 0;
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+	color: var(--p-fg-2);
+}
+
+.app .notice-action {
+	height: var(--p-row-sm);
+	padding: 0 var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-accent);
+	border-radius: var(--p-radius);
+	background: var(--p-accent);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	color: var(--p-on-accent);
+}

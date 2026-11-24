@@ -2,6 +2,7 @@
 // Builds DOM with a p- vocabulary; panes.css skins it. Colour only through --p- tokens.
 
 import { fileList, todoList } from "./panes-lists.js";
+import { compact as shorten, formatCost as money, formatPercent as pct } from "./usage-format.js";
 
 export const PANES_LINK = "perch-panes-css";
 export const WARN_AT = 75;
@@ -28,16 +29,9 @@ function el(doc, tag, cls, text) {
 	return node;
 }
 
-export function compact(n) {
-	if (!Number.isFinite(n)) return "—";
-	return Math.abs(n) >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n);
-}
-
-export function formatCost(cost) {
-	if (!Number.isFinite(cost)) return "—";
-	if (cost === 0) return "$0.00";
-	return `$${cost >= 0.01 ? cost.toFixed(2) : cost.toFixed(4)}`;
-}
+export const compact = (n) => shorten(n);
+export const formatCost = (cost) => money(cost);
+export const formatPercent = (percent) => pct(percent);
 
 /** The one meter derivation: prompt first, then input + cache read. */
 export function meterValues(usage) {
@@ -100,7 +94,7 @@ export function buildMeter(doc, data = {}) {
 		fill.style.width = `${width}%`;
 		const state = meterClass(percent);
 		fill.className = state ? `p-meter-fill ${state}` : "p-meter-fill";
-		pct.textContent = `${percent.toFixed(1)}%`;
+		pct.textContent = formatPercent(percent);
 		used.value.textContent = compact(value.used);
 		limit.value.textContent = compact(value.limit);
 		cost.value.textContent = formatCost(value.cost);
@@ -115,7 +109,9 @@ export function buildBranch(doc, data = {}) {
 	const status = el(doc, "span", "p-branch-status", "");
 	root.append(el(doc, "span", "p-label", "BRANCH"), name, status);
 	function render(value = {}) {
-		name.textContent = typeof value.name === "string" && value.name ? value.name : "—";
+		const raw = typeof value.name === "string" ? value.name : "";
+		// Never let the block's own label stand in for missing data.
+		name.textContent = raw && raw.toUpperCase() !== "BRANCH" ? raw : "—";
 		const parts = [];
 		if (typeof value.sha === "string" && value.sha) parts.push(value.sha);
 		if (Number.isFinite(value.ahead) || Number.isFinite(value.behind)) {

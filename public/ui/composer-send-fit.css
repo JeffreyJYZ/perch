@@ -15,3 +15,14 @@
 	min-height: var(--p-row-sm);
 	max-height: var(--p-composer-meta-height);
 }
+
+/* Disabled outranks the primary fill: a live blue Send with no model is a lie. */
+.app .composer-root .composer button.composer-send.primary:disabled,
+.app .composer-root .composer button.composer-send.primary.is-disabled {
+	border-color: var(--p-line);
+	background: var(--p-bg-raised);
+	box-shadow: none;
+	color: var(--p-fg-3);
+	opacity: var(--p-disabled-opacity);
+	cursor: not-allowed;
+}

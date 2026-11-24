@@ -5,7 +5,7 @@
 
 import { keysInclude } from "./state-keys.js";
 import { mount as mountLimitTray } from "./limit-tray.js";
-import { compact } from "./meter-rows.js";
+import { usageLine } from "./usage-format.js";
 import { DIALOG_ID, mountUsage } from "./usage-dialog.js";
 
 let stylesLinked = false;
@@ -17,21 +17,8 @@ function linkStyles() {
 	});
 	document.head.appendChild(link);
 }
-/** The exact line the meter draws: `12.3K (6%) · $0.0042`. */
-export function format(usage) {
-	if (!usage || !Number.isFinite(usage.contextWindow) || usage.contextWindow <= 0) return "";
-	const prompt = Number.isFinite(usage.prompt)
-		? usage.prompt
-		: (usage.input ?? 0) + (usage.cacheRead ?? 0);
-	const percent = Number.isFinite(usage.percent)
-		? usage.percent
-		: (prompt / usage.contextWindow) * 100;
-	let text = `${compact(prompt)} (${Math.round(percent)}%)`;
-	if (typeof usage.cost === "number" && Number.isFinite(usage.cost)) {
-		text += ` · $${usage.cost.toFixed(4)}`;
-	}
-	return text;
-}
+/** The exact line the meter draws, shared with the inspector. */
+export const format = usageLine;
 export function mount(root, ctx) {
 	linkStyles();
 	const tray = mountLimitTray(root, ctx);

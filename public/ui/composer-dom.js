@@ -7,6 +7,7 @@ const ACCEPT = "image/png,image/jpeg,image/gif,image/webp";
 export const PLACEHOLDER = "Send a message…";
 export const DISABLED_PLACEHOLDER = "Start a session to write…";
 export const DISABLED_HINT = "No session open — use New session to start one.";
+export const NO_MODEL_PLACEHOLDER = "Choose a model to write…";
 
 function byId(node, id) {
 	if (!node) return null;
@@ -31,11 +32,11 @@ function el(tag, id, cls, text) {
  * refuse, the placeholder says why, and the hint stays tabbable so the reason
  * is reachable and names the action that opens a session.
  */
-export function setDisabled(parts, disabled) {
+export function setDisabled(parts, disabled, placeholder = DISABLED_PLACEHOLDER) {
 	const { form, ta, pick, send, hint } = parts;
 	if (!ta) return;
 	ta.disabled = disabled;
-	ta.placeholder = disabled ? DISABLED_PLACEHOLDER : PLACEHOLDER;
+	ta.placeholder = disabled ? placeholder : PLACEHOLDER;
 	if (form?.classList) {
 		if (disabled) form.classList.add("composer-off");
 		else form.classList.remove("composer-off");

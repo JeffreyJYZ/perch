@@ -13,6 +13,7 @@ export const HOST_IDS = [
 	"settings-open",
 	"settings-close",
 	"approval-host",
+	"refusal-host",
 	"composer",
 	"jobs-host",
 	"schedule-host",

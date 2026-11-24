@@ -1,4 +1,4 @@
-// One failure, one place: a boot refusal is a transcript note; a turn refusal keeps the banner.
+// One failure, one place: a boot refusal is a designed notice; a turn refusal keeps the banner.
 import { expect, test } from "bun:test";
 import { all, textOf } from "./test-dom.js";
 import { harness } from "./app.harness.js";
@@ -19,10 +19,12 @@ test("a refused boot call draws one transcript note and never touches the banner
 	try {
 		await boot();
 		await Bun.sleep(0);
-		const notes = all(h.nodes.transcript, "tr-note").map(textOf);
-		for (const name of BOOT_CALLS) {
-			expect(notes.filter((text) => text.includes(`${name} refused: boot gate shut`)).length).toBe(1);
-		}
+		const notice = h.nodes["refusal-host"].children?.[0];
+		expect(notice).toBeDefined();
+		const shown = textOf(notice);
+		for (const name of BOOT_CALLS) expect(shown).not.toContain(`${name} refused:`);
+		expect(shown).toContain("boot gate shut");
+		expect(all(h.nodes.transcript, "tr-note")).toEqual([]);
 		expect(h.nodes.banner.textContent).toBe("");
 	} finally {
 		h.restore();

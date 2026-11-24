@@ -15,6 +15,7 @@ import { mount as mountQueueStrip } from "./queue-strip.js";
 import { mount as mountMeter } from "./meter.js";
 import { mount as mountDebugBar } from "./debug-bar.js";
 import { mount as mountApproval } from "./approval.js";
+import { mountRefusal } from "./refusal-notice.js";
 import { mount as mountSettings } from "./settings.js";
 import { mount as mountPalette } from "./palette.js";
 import { mount as mountModelPicker } from "./model-picker.js";
@@ -36,15 +37,13 @@ import { createHistory } from "./history.js";
 import { makeHomeToggle } from "./home-toggle.js";
 import { createSessionBoot } from "./session-boot.js";
 
-// One session-history recorder for the whole window. Rail, tab, home and palette
-// all funnel through openSession; travel reopens without feeding the recorder.
+// One session-history recorder for the whole window; travel does not feed it.
 export const sessionHistory = createHistory();
 const byId = (id) => document.getElementById(id);
 const listeners = new Set();
 export const controls = {};
 let router = async () => {};
-// Calls made from a state listener are refreshes of what is already drawn, not person
-// actions: their failures belong in the status line and never in the journal.
+// State-listener refreshes are not person actions; their failures stay in the status line.
 let ambient = 0;
 
 const ctx = {
@@ -120,6 +119,7 @@ export async function boot() {
 	controls.jobs = mountJobs(byId("jobs-host"), ctx);
 	controls.schedule = mountSchedule(byId("schedule-host"), ctx);
 	mountApproval(byId("approval-host"), ctx);
+	mountRefusal(byId("refusal-host"), ctx);
 	mountSettings(byId("settings"), ctx);
 	controls.pageZoom = mountPageZoom(); // after Settings: the readout joins the Appearance section
 	const settingsPanel = byId("settings");

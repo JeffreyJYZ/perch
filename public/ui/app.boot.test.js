@@ -100,9 +100,11 @@ test("a failed user action keeps its transcript note", async () => {
 		await Bun.sleep(0);
 		find(h.nodes["session-meta"].parent, "session-export").click();
 		await Bun.sleep(0);
-		const notes = all(h.nodes.transcript, "tr-note");
-		expect(notes).toHaveLength(1);
-		expect(textOf(find(notes[0], "tr-note-text"))).toBe(`session.export refused: ${refusal}`);
+		const notice = h.nodes["refusal-host"].children?.[0];
+		expect(notice).toBeDefined();
+		expect(textOf(notice)).toContain(refusal);
+		expect(textOf(notice)).not.toContain("refused:");
+		expect(all(h.nodes.transcript, "tr-note")).toEqual([]);
 		expect(h.nodes.banner.textContent).toBe(`session.export refused: ${refusal}`);
 	} finally {
 		h.restore();

@@ -27,12 +27,11 @@ export function branchValue(ctx) {
 	return meta?.branch || meta?.worktree?.split(/[\\/]/).pop() || NO_BRANCH;
 }
 
-/** The stored default is the only model the composer may claim to send with. */
+/** Session model first, then the app's stored default. Seed ids are not models. */
 export function modelValue(ctx) {
-	const raw = ctx?.state?.get?.("settings")?.model;
-	return typeof raw === "string" && raw.trim() && !SEED_MODEL.test(raw.trim())
-		? raw.trim()
-		: "";
+	const usable = (value) =>
+		typeof value === "string" && value.trim() && !SEED_MODEL.test(value.trim()) ? value.trim() : "";
+	return usable(activeMeta(ctx)?.model) || usable(ctx?.state?.get?.("settings")?.model);
 }
 
 /** Two quiet spans: the project reads first, the path is secondary. */

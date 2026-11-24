@@ -22,12 +22,13 @@ function rule(text, selector) {
 test("chrome links load after tokens and after every base sheet", () => {
 	const hrefs = [...PAGE.matchAll(/href="([^"]+\.css)"/g)].map((m) => m[1]);
 	expect(hrefs[0]).toBe("/ui/tokens.css");
-	expect(hrefs.slice(-5)).toEqual([
+	expect(hrefs.slice(-6)).toEqual([
 		"/ui/chrome-tokens.css",
 		"/ui/chrome.css",
 		"/ui/chrome-rail.css",
 		"/ui/chrome-composer.css",
 		"/ui/chrome-layout.css",
+		"/ui/chrome-refusal.css",
 	]);
 	expect(PAGE).toContain('<span id="composer-model" class="composer-model is-empty"');
 });

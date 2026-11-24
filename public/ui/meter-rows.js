@@ -1,12 +1,9 @@
 // The token/session rows inside the meter popover. The meter owns the disclosure
 // lifecycle; this module owns only how a usage or stats object becomes DOM rows.
 
-export function compact(tokens) {
-	if (!Number.isFinite(tokens)) return "0";
-	if (tokens >= 1e6) return `${(tokens / 1e6).toFixed(1)}M`;
-	if (tokens >= 1e3) return `${(tokens / 1e3).toFixed(1)}K`;
-	return String(Math.round(tokens));
-}
+import { compact as shorten, formatCost, formatPercent } from "./usage-format.js";
+
+export const compact = (tokens) => (Number.isFinite(tokens) ? shorten(tokens) : "0");
 const count = (n) => (typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : undefined);
 const time = (n) => typeof n === "number" && Number.isFinite(n) ? new Date(n).toISOString()
 	: typeof n === "string" && n ? n : undefined;
@@ -35,11 +32,11 @@ export function drawTurn(host, usage) {
 	row(host, "cache read", count(usage.cacheRead));
 	row(host, "output", count(usage.output));
 	if (typeof usage.cost === "number" && Number.isFinite(usage.cost)) {
-		row(host, "cost", `$${usage.cost.toFixed(4)}`);
+		row(host, "cost", formatCost(usage.cost));
 	}
 	const window = count(usage.contextWindow);
 	const percent = count(usage.percent) ?? (window ? (prompt / window) * 100 : undefined);
-	if (percent !== undefined) row(host, "context", `${Math.round(percent)}%`);
+	if (percent !== undefined) row(host, "context", formatPercent(percent));
 }
 export function drawSession(host, stats) {
 	host.replaceChildren();

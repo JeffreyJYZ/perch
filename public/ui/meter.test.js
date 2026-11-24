@@ -63,8 +63,8 @@ function rig(usage = turn, answer = stats, failWith = null) {
 }
 
 test("the summary string stays exact, including the no-price case", () => {
-	expect(format(turn)).toBe("12.3K (6%) · $0.0042");
-	expect(format({ ...turn, cost: undefined })).toBe("12.3K (6%)");
+	expect(format(turn)).toBe("12.3k (6%) · $0.00");
+	expect(format({ ...turn, cost: undefined })).toBe("12.3k (6%)");
 	expect(format({ ...turn, contextWindow: undefined, percent: undefined })).toBe("");
 	expect(format(undefined)).toBe("");
 });
@@ -74,7 +74,7 @@ test("the summary is the View usage control over one native dialog", () => {
 	try {
 		expect(r.root.children.length).toBe(1);
 		expect(r.root.children[0].className).toBe("meter-host");
-		expect(r.button.textContent).toBe("12.3K (6%) · $0.0042");
+		expect(r.button.textContent).toBe("12.3k (6%) · $0.00");
 		expect(r.button.type).toBe("button");
 		expect(r.button.attributes["aria-label"]).toBe("View usage");
 		expect(r.button.attributes["aria-haspopup"]).toBe("dialog");
@@ -170,7 +170,7 @@ test("a usage event folds into state and draws through the same meter", () => {
 		expect(root.children.length).toBe(0);
 		ctx.state.apply({ seq: 1, at: 1, type: "usage", usage: turn });
 		expect(root.children.length).toBe(1);
-		expect(find(root, "cost-meter").textContent).toBe("12.3K (6%) · $0.0042");
+		expect(find(root, "cost-meter").textContent).toBe("12.3k (6%) · $0.00");
 		expect(ctx.state.get("usage")).toEqual(turn);
 	} finally { globalThis.document = previous; }
 });

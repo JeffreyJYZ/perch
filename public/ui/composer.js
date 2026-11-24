@@ -5,7 +5,7 @@
 import { acceptFiles, visionRefusal, drawChips as drawChipsInto } from "./attach.js";
 import { mount as mountActivityChips } from "./activity-chips.js";
 import { mountCommandList } from "./command-list.js";
-import { DISABLED_HINT, buildComposer, setDisabled } from "./composer-dom.js";
+import { DISABLED_HINT, DISABLED_PLACEHOLDER, NO_MODEL_PLACEHOLDER, buildComposer, setDisabled } from "./composer-dom.js";
 import { mount as mountMode } from "./composer-mode.js";
 import { grow } from "./composer-height.js";
 import { mountAddons } from "./composer-addons.js";
@@ -78,7 +78,7 @@ export function mount(root, ctx) {
 		const noSession = sessionId() == null;
 		const noModel = !noSession && !modelValue(ctx);
 		const off = noSession || noModel;
-		setDisabled({ form, ta, pick, send, hint }, off);
+		setDisabled({ form, ta, pick, send, hint }, off, noModel ? NO_MODEL_PLACEHOLDER : DISABLED_PLACEHOLDER);
 		if (off || waiting()) commands.close();
 		// Running is not a refusal: the button stays Send and queues the next prompt.
 		send.disabled =
