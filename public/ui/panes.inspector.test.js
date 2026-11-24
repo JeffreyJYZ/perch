@@ -38,7 +38,7 @@ test("the seeded session renders stored usage, branch, pin and three todos", () 
 	const h = panesHarness();
 	try {
 		const view = mountInspector(h.root, ctx(BASE));
-		expect(textOf(view.meter.root)).toContain("65.8%");
+		expect(textOf(view.meter.root)).toContain("66%");
 		expect(textOf(view.meter.root)).toContain("118.4k");
 		expect(textOf(view.meter.root)).toContain("180.0k");
 		expect(textOf(view.meter.root)).toContain("$0.42");
@@ -62,14 +62,50 @@ test("warn and danger fixtures cross their threshold classes", () => {
 	try {
 		const warn = mountInspector(make("div"), ctx(WARN));
 		expect(warn.meter.fill.className).toContain("is-warning");
-		expect(warn.meter.pct.textContent).toBe("92.0%");
+		expect(warn.meter.pct.textContent).toBe("92%");
 		expect(meterClass(WARN.percent ?? 92)).toBe("is-warning");
 		const danger = mountInspector(make("div"), ctx(DANGER));
 		expect(danger.meter.fill.className).toContain("is-danger");
-		expect(danger.meter.pct.textContent).toBe("108.0%");
+		expect(danger.meter.pct.textContent).toBe("108%");
 		expect(meterClass(DANGER.percent ?? 108)).toBe("is-danger");
 		expect(WARN_AT).toBeLessThanOrEqual(92);
 		expect(108).toBeGreaterThan(DANGER_AT);
+	} finally { h.restore(); }
+});
+
+test("no branch never prints the block label as data", () => {
+	const h = panesHarness();
+	try {
+		const bare = { id: "s1", title: "T", worktree: "", model: "", createdAt: 0, updatedAt: 0 };
+		const probe = { state: { get(key) {
+			if (key === "sessions") return [bare];
+			if (key === "activeId") return "s1";
+			if (key === "branch") return "Branch"; // the header's no-git sentinel
+			return undefined;
+		} }, subscribe() {} };
+		const view = mountInspector(h.root, probe);
+		expect(view.branch.name.textContent).toBe("—");
+		expect(textOf(view.branch.root)).not.toBe("BRANCH");
+		expect(view.branch.name.textContent).not.toMatch(/branch/i);
+		// A caller that still passes the sentinel is neutralised by the renderer too.
+		const direct = mountInspector(make("div"), { state: { get() { return undefined; } }, subscribe() {} });
+		direct.branch.render({ name: "Branch" });
+		expect(direct.branch.name.textContent).toBe("—");
+		// Pins and todos have no fallback to their block labels, even when empty.
+		expect(inspectorData(probe).files).toEqual([]);
+		expect(inspectorData(probe).todo).toEqual([]);
+		const hollow = { ...bare, pinned: [{}], todos: [{}] };
+		const withHollow = { state: { get(key) {
+			if (key === "sessions") return [hollow];
+			if (key === "activeId") return "s1";
+			return undefined;
+		} }, subscribe() {} };
+		const data = inspectorData(withHollow);
+		expect(data.files[0].name).toBe("");
+		expect(data.todo[0].text).toBe("");
+		const hollowView = mountInspector(make("div"), withHollow);
+		expect(textOf(hollowView.files.list)).not.toContain("FILES IN CONTEXT");
+		expect(textOf(hollowView.todo.list)).not.toContain("TODO");
 	} finally { h.restore(); }
 });
 

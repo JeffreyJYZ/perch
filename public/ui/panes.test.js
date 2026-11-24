@@ -46,13 +46,13 @@ test("abbreviated figures match the fixture: 118.4k / 180.0k / $0.42", () => {
 	expect(compact(118400)).toBe("118.4k");
 	expect(compact(180000)).toBe("180.0k");
 	expect(formatCost(0.42)).toBe("$0.42");
-	expect(formatCost(0.0042)).toBe("$0.0042");
+	expect(formatCost(0.0042)).toBe("$0.00"); // shared two-decimal money vocabulary
 	expect(formatCost(undefined)).toBe("—");
 	const meter = buildMeter(testDoc(), { used: 118400, limit: 180000, cost: 0.42 });
 	expect(meter.used.value.textContent).toBe("118.4k");
 	expect(meter.limit.value.textContent).toBe("180.0k");
 	expect(meter.cost.value.textContent).toBe("$0.42");
-	expect(meter.pct.textContent).toBe("0.0%");
+	expect(meter.pct.textContent).toBe("0%");
 	expect(sessionCount({ current: 3, total: 12 })).toBe("3 / 12 sessions");
 	expect(sessionCount({})).toBe("No sessions");
 });
