@@ -47,16 +47,29 @@ export function contrast(a: RGBA, b: RGBA): number {
 	return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-/** Walk recorded ancestors to the first opaque background; `rows[-1]` is missing. */
-export function backdrop(rows: Array<{ parent: number; style: Record<string, string> }>, index: number): RGBA | undefined {
+export type Backdrop = { color: RGBA } | { unknown: number } | undefined;
+
+/** A gradient or backdrop-filter makes the effective background indeterminate. */
+function indeterminate(row: { style: Record<string, string> }): boolean {
+	const image = (row.style.backgroundImage ?? "").trim().toLowerCase();
+	const filter = `${row.style.backdropFilter ?? ""} ${row.style.webkitBackdropFilter ?? ""}`.trim().toLowerCase();
+	return (image !== "" && image !== "none") || (filter !== "" && filter !== "none");
+}
+
+/**
+ * Walk recorded ancestors to the first opaque background. A gradient or backdrop
+ * encountered first is reported as unknown, never guessed as a flat colour.
+ */
+export function backdrop(rows: Array<{ parent: number; style: Record<string, string> }>, index: number): Backdrop {
 	let cursor = index;
 	const seen = new Set<number>();
 	while (cursor >= 0 && !seen.has(cursor)) {
 		seen.add(cursor);
 		const row = rows[cursor];
 		if (!row) return undefined;
+		if (indeterminate(row)) return { unknown: cursor };
 		const color = parseColor(row.style.backgroundColor);
-		if (color && color.a >= 0.99) return color;
+		if (color && color.a >= 0.99) return { color };
 		cursor = row.parent;
 	}
 	return undefined;

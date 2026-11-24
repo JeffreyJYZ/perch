@@ -1,10 +1,12 @@
 /** Grid, alignment, spacing, overflow, hit-target and clipping rules over one dump. */
-import { GRID, GRID_TOL, HIT, SPACE_TOKENS, TOL } from "./constants.ts";
-import { label, type ElementRecord, type Violation } from "./dump.ts";
+import { GRID, GRID_EDGE_TOL, GRID_EXCEPTIONS, GRID_TOL, HIT, SPACE_TOKENS, TOL } from "./constants.ts";
+import { hiddenSubtree, label, notATarget, type ElementRecord, type Violation } from "./dump.ts";
 
 const num = (value: string | undefined): number => Number.parseFloat(value ?? "");
 const fixed = (value: number): string => value.toFixed(2).replace(/\.00$/, "");
-const onGrid = (value: number): boolean => Math.abs(value / GRID - Math.round(value / GRID)) <= GRID_TOL / GRID;
+const multiple = (value: number): boolean => Math.abs(value / GRID - Math.round(value / GRID)) <= GRID_TOL / GRID;
+const allowedGrid = (value: number): boolean =>
+	multiple(value) || GRID_EXCEPTIONS.some((entry) => Math.abs(value - entry.value) <= GRID_TOL);
 const inTokens = (value: number): boolean => SPACE_TOKENS.some((token) => Math.abs(value - token) <= TOL);
 
 /** Expand a CSS shorthand into [top, right, bottom, left]; "normal" has no sides. */
@@ -18,6 +20,9 @@ export function sides(value: string | undefined): number[] {
 
 const INTERACTIVE_TAGS = new Set(["button", "a", "input", "select", "textarea"]);
 const INTERACTIVE_ROLES = new Set(["button", "tab", "checkbox", "switch", "menuitem", "link"]);
+const BLOCK_CONTAINERS = new Set(["block", "flex", "grid", "flow-root", "list-item", "table", "table-cell"]);
+const COLUMN_IDS = new Set(["transcript", "session-pane", "file-pane", "sources-pane", "settings", "pane-host", "home-host"]);
+const COLUMN_CLASSES = new Set(["main", "rail-pane"]);
 
 function interactive(row: ElementRecord): boolean {
 	return (
@@ -25,6 +30,30 @@ function interactive(row: ElementRecord): boolean {
 		INTERACTIVE_ROLES.has(row.role.toLowerCase()) ||
 		row.classes.some((item) => /(?:^|-)(?:btn|button|tab|icon|chip|send|attach)(?:$|-)/.test(item.toLowerCase()))
 	);
+}
+
+function targetable(rows: ElementRecord[], row: ElementRecord): boolean {
+	return (
+		interactive(row) &&
+		!hiddenSubtree(rows, row.i) &&
+		!notATarget(row) &&
+		row.style.visibility !== "hidden"
+	);
+}
+
+function isColumn(row: ElementRecord): boolean {
+	return COLUMN_IDS.has(row.id) || row.classes.some((item) => COLUMN_CLASSES.has(item));
+}
+
+/** Old viewport-grid proxy, kept only to publish the before/after count in the report. */
+export function gridEdgeBefore(rows: ElementRecord[]): number {
+	let count = 0;
+	for (const row of rows) {
+		if (!row.text || row.rect.w < 20) continue;
+		if (!multiple(row.rect.x)) count += 1;
+		if (!multiple(row.rect.right)) count += 1;
+	}
+	return count;
 }
 
 function groups(rows: ElementRecord[]): ElementRecord[][] {
@@ -67,12 +96,20 @@ export function layoutRules(surface: string, theme: string, rows: ElementRecord[
 	for (const row of rows) {
 		for (const key of ["padding", "margin", "gap"]) {
 			for (const value of sides(row.style[key])) {
-				if (!onGrid(value)) report(out, surface, theme, row, "grid", `${key} ${fixed(value)}px`, "multiple of 4px");
+				if (!allowedGrid(value)) report(out, surface, theme, row, "grid", `${key} ${fixed(value)}px`, "multiple of 4px or named exception");
 			}
 		}
-		if (row.text && row.rect.w >= 20) {
-			if (!onGrid(row.rect.x)) report(out, surface, theme, row, "grid-edge", `left ${fixed(row.rect.x)}px`, "content column 4px grid");
-			if (!onGrid(row.rect.right)) report(out, surface, theme, row, "grid-edge", `right ${fixed(row.rect.right)}px`, "content column 4px grid");
+		const parent = rows[row.parent];
+		// Block children of a content column align to that column's own content box.
+		// Inline text runs inside a centred container are not columns and are skipped.
+		if (parent && isColumn(parent) && BLOCK_CONTAINERS.has((row.style.display ?? "").trim().toLowerCase()) && row.rect.w >= 20) {
+			const pad = sides(parent.style.padding);
+			const left = parent.rect.x + pad[3];
+			const right = parent.rect.right - pad[1];
+			if (Math.abs(row.rect.x - left) > GRID_EDGE_TOL)
+				report(out, surface, theme, row, "grid-edge", `left ${fixed(row.rect.x)}px vs ${fixed(left)}px`, `column edge +/-${GRID_EDGE_TOL}px`);
+			if (Math.abs(row.rect.right - right) > GRID_EDGE_TOL)
+				report(out, surface, theme, row, "grid-edge", `right ${fixed(row.rect.right)}px vs ${fixed(right)}px`, `column edge +/-${GRID_EDGE_TOL}px`);
 		}
 		const scroll = (key: "w" | "h", client: "cw" | "ch", axis: "X" | "Y") => {
 			const overflow = row.style[`overflow${axis}`] ?? row.style.overflow ?? "visible";
@@ -82,9 +119,8 @@ export function layoutRules(surface: string, theme: string, rows: ElementRecord[
 		};
 		scroll("w", "cw", "X");
 		scroll("h", "ch", "Y");
-		if (interactive(row) && (row.rect.w < HIT || row.rect.h < HIT))
+		if (targetable(rows, row) && (row.rect.w < HIT || row.rect.h < HIT))
 			report(out, surface, theme, row, "hit-target", `${fixed(row.rect.w)}x${fixed(row.rect.h)}`, `>= ${HIT}x${HIT}`);
-		const parent = rows[row.parent];
 		if (!parent || /(absolute|fixed)/.test(row.style.position ?? "")) continue;
 		const pad = sides(parent.style.padding);
 		const left = parent.rect.x + pad[3];
@@ -104,7 +140,7 @@ export function layoutRules(surface: string, theme: string, rows: ElementRecord[
 		for (let i = 1; i < sorted.length; i += 1) {
 			const a = sorted[i - 1];
 			const b = sorted[i];
-			if (!interactive(a) || !interactive(b) || a.align || b.align) continue;
+			if (!targetable(rows, a) || !targetable(rows, b) || a.align || b.align) continue;
 			const overlap = Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.y, b.rect.y);
 			const half = Math.min(a.rect.h, b.rect.h) / 2;
 			if (overlap < half) continue;

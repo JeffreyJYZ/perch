@@ -2,8 +2,8 @@
 import { expect, test } from "bun:test";
 import { parseColor, contrast } from "./color.ts";
 import { a11yHidden, hiddenSubtree, label, notATarget, parseDump, partitionRows, type ElementRecord, type Violation } from "./dump.ts";
-import { layoutRules, sides } from "./layout.ts";
-import { typeContrastRules } from "./type-contrast.ts";
+import { gridEdgeBefore, layoutRules, sides } from "./layout.ts";
+import { typeContrastRules, unknownBackgrounds } from "./type-contrast.ts";
 
 function row(overrides: Partial<ElementRecord> = {}): ElementRecord {
 	return {
@@ -59,9 +59,10 @@ test("shorthand expansion covers one, two, three and four values", () => {
 	expect(sides("normal")).toEqual([0, 0, 0, 0]);
 });
 
-test("grid flags off-grid spacing and off-grid text edges", () => {
-	const bad = row({ text: "hello", rect: { x: 5, y: 0, w: 40, h: 20, right: 45, bottom: 20 }, style: { ...row().style, padding: "5px", gap: "7px" } });
-	expect(rules([bad])).toEqual(expect.arrayContaining(["grid", "grid-edge"]));
+test("grid flags off-grid spacing; grid-edge needs a content column", () => {
+	const bad = row({ text: "hello", rect: { x: 5, y: 0, w: 40, h: 20, right: 45, bottom: 20 }, style: { ...row().style, padding: "7px", gap: "7px" } });
+	expect(rules([bad])).toContain("grid");
+	expect(rules([bad])).not.toContain("grid-edge");
 	expect(rules([row({ text: "hello", rect: { x: 4, y: 0, w: 40, h: 20, right: 44, bottom: 20 } })])).not.toContain("grid-edge");
 });
 
@@ -122,6 +123,43 @@ test("the a11y hiding idiom is partitioned out of every rule", () => {
 	expect(ignored).toBe(3);
 	expect(kept.map((item) => item.i)).toEqual([3]);
 	expect(rules([sr, tiny, clipped])).toEqual([]);
+});
+
+test("named grid exceptions pass while an unnamed off-grid value fails", () => {
+	for (const padding of [1, 2, 3, 5, 6, 10]) {
+		expect(rules([row({ style: { ...row().style, padding: `${padding}px` } })])).not.toContain("grid");
+	}
+	expect(rules([row({ style: { ...row().style, padding: "7px" } })])).toContain("grid");
+});
+
+test("grid-edge measures block children of a column against the column content box", () => {
+	const column = row({ i: 0, id: "transcript", style: { ...row().style, padding: "0px" }, rect: { x: 4, y: 0, w: 100, h: 100, right: 104, bottom: 100 } });
+	const aligned = row({ i: 1, parent: 0, text: "ok", rect: { x: 4, y: 0, w: 100, h: 20, right: 104, bottom: 20 } });
+	const off = row({ i: 2, parent: 0, text: "off", rect: { x: 8, y: 0, w: 100, h: 20, right: 108, bottom: 20 } });
+	const inline = row({ i: 3, parent: 0, text: "inline", style: { ...row().style, display: "inline" }, rect: { x: 8, y: 0, w: 100, h: 20, right: 108, bottom: 20 } });
+	expect(rules([column, aligned])).not.toContain("grid-edge");
+	expect(rules([column, off])).toContain("grid-edge");
+	expect(rules([column, inline])).not.toContain("grid-edge");
+	expect(gridEdgeBefore([column, aligned])).toBeGreaterThanOrEqual(0);
+});
+
+test("hit-target skips hidden subtrees, disabled and tabindex -1 controls", () => {
+	const small = { rect: { x: 0, y: 0, w: 20, h: 20, right: 20, bottom: 20 } };
+	expect(rules([row({ tag: "button", ...small })])).toContain("hit-target");
+	const hidden = row({ i: 0, hidden: true });
+	expect(rules([hidden, row({ i: 1, parent: 0, tag: "button", ...small })])).not.toContain("hit-target");
+	expect(rules([row({ tag: "button", disabled: true, ...small })])).not.toContain("hit-target");
+	expect(rules([row({ tag: "button", tabindex: "-1", ...small })])).not.toContain("hit-target");
+});
+
+test("contrast skips hidden subtrees and reports gradient backdrops as unknown", () => {
+	const hidden = row({ i: 0, hidden: true });
+	const child = row({ i: 1, parent: 0, text: "hidden", style: { ...row().style, color: "rgb(0,0,0)" } });
+	expect(rules([hidden, child])).not.toContain("contrast");
+	const gradient = row({ i: 0, style: { ...row().style, backgroundImage: "linear-gradient(red, blue)" } });
+	const text = row({ i: 1, parent: 0, text: "on gradient", style: { ...row().style, color: "rgb(0,0,0)", backgroundColor: "rgba(0,0,0,0)" } });
+	expect(rules([gradient, text])).not.toContain("contrast");
+	expect(unknownBackgrounds([gradient, text])).toEqual([label(gradient)]);
 });
 
 test("hidden subtrees and non-targets are identified from dumped attributes", () => {

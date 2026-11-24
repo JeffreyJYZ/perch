@@ -10,7 +10,7 @@ import {
 	TYPE_LADDER,
 } from "./constants.ts";
 import { backdrop, contrast, over, parseColor } from "./color.ts";
-import { label, type ElementRecord, type Violation } from "./dump.ts";
+import { hiddenSubtree, label, type ElementRecord, type Violation } from "./dump.ts";
 
 const num = (value: string | undefined): number => Number.parseFloat(value ?? "");
 
@@ -27,10 +27,11 @@ export function typeContrastRules(surface: string, theme: string, rows: ElementR
 			if (row.text.length >= PROSE_CHARS && Number.isFinite(line) && line > 0 && line / size < PROSE_MIN)
 				out.push({ surface, theme, element: label(row), rule: "type-line", measured: `${(line / size).toFixed(2)}`, expected: `>= ${PROSE_MIN}` });
 		}
-		if (!row.text) continue;
+		if (!row.text || hiddenSubtree(rows, row.i)) continue;
 		const foreground = parseColor(row.style.color);
-		const background = backdrop(rows, row.i);
-		if (!foreground || !background) continue;
+		const found = backdrop(rows, row.i);
+		if (!foreground || !found || "unknown" in found) continue;
+		const background = found.color;
 		const ratio = contrast(over(foreground, background), background);
 		const bold = num(row.style.fontWeight) >= 700 || /bold/i.test(row.style.fontWeight ?? "");
 		const required = size >= LARGE_PX || (bold && size >= LARGE_BOLD_PX) ? AA_LARGE : AA;
@@ -47,4 +48,15 @@ export function typeContrastRules(surface: string, theme: string, rows: ElementR
 			expected: `<= ${MAX_SIZES} distinct sizes`,
 		});
 	return out;
+}
+
+/** Text over a gradient/backdrop ancestor is indeterminate, not a contrast failure. */
+export function unknownBackgrounds(rows: ElementRecord[]): string[] {
+	const found = new Set<string>();
+	for (const row of rows) {
+		if (!row.text || hiddenSubtree(rows, row.i)) continue;
+		const backdropValue = backdrop(rows, row.i);
+		if (backdropValue && "unknown" in backdropValue) found.add(label(rows[backdropValue.unknown] ?? row));
+	}
+	return [...found];
 }

@@ -1,4 +1,5 @@
 /** Compact markdown: one table per surface, representative rows, and full counts. */
+import { GRID_EXCEPTIONS } from "./constants.ts";
 import type { Violation } from "./dump.ts";
 
 export type SurfaceRun = {
@@ -7,6 +8,9 @@ export type SurfaceRun = {
 	count: number;
 	dumpCount?: number;
 	ignoredA11y?: number;
+	gridEdgeBefore?: number;
+	gridEdgeAfter?: number;
+	unknownBackground?: string[];
 	violations: Violation[];
 	evidence: string;
 };
@@ -31,20 +35,27 @@ function row(violation: Violation): string {
 export function renderReport(runs: SurfaceRun[], commit: string): string {
 	const total = runs.reduce((sum, run) => sum + run.violations.length, 0);
 	const ignored = runs.reduce((sum, run) => sum + (run.ignoredA11y ?? 0), 0);
+	const unknownTotal = runs.reduce((sum, run) => sum + (run.unknownBackground?.length ?? 0), 0);
+	const exceptions = GRID_EXCEPTIONS.map((item) => `${item.value}px ${item.token} (${item.why})`).join("; ");
 	const lines = [
 		"# Geometry baseline",
 		"",
-		`Commit \`${commit}\` · \`PERCH_GEOMETRY=1\` seam · \`scripts/geometry-audit.ts\` · ${runs.length} surfaces · **${total} violations** · ignored:a11y-hidden **${ignored}**. Lower is better.`,
+		`Commit \`${commit}\` · \`PERCH_GEOMETRY=1\` seam · \`scripts/geometry-audit.ts\` · ${runs.length} surfaces · **${total} violations** · ignored:a11y-hidden **${ignored}** · unknown-background **${unknownTotal}**. Lower is better.`,
 		"",
 		"Method: offscreen boot via `crust.probe.config.ts` (`activation: \"none\"`, `window.capture`, unchanged focus, process baseline gate scoped to this run's paths); page walks its own DOM and logs one JSON line per element, then `geometry dump <n>`.",
 		"Exclusion `ignored:a11y-hidden`: a <=1px box in both axes, a `clip`/`clip-path` mask, or `sr-only`/`visually-hidden` is the standard a11y hiding idiom. It renders no visual geometry, so its offscreen box and -1px margin cannot break grid, spacing, hit-target, overflow, clipping, contrast or type rules. Counted separately, never as a violation or a measured element.",
-		"Proxies: grid-edge against a 4px viewport column; prose is an element owning 40+ characters; contrast composites text colour over nearest opaque ancestor. Counts are complete; tables show up to two examples per surface.",
+		`Grid exceptions (named, never implicit): ${exceptions}. 1px is the hairline token, 2px the accent rule; 3/5/6/10px are the text-row optical pads in home.css, settings-pane.css, file-tree.css and transcript.css that keep 13px text on a 4px baseline. No other value passes the grid rule.`,
+		"Calibration `grid-edge`: only block-container children of a content column, compared to that column's own content box at +/-0.5px. Inline text runs inside centred containers are not block containers; before/after counts are per surface.",
+		"Calibration `hit-target`: visible interactive elements only; hidden/aria-hidden subtrees, tabindex=-1 and platform-disabled controls are not targets, while real sub-28px targets still fail. `contrast`: hidden subtrees skipped; a gradient/backdrop-filter ancestor yields `unknown-background` (listed) instead of a pass or fail.",
+		"Prose is an element owning 40+ characters; contrast composites text colour over the nearest opaque ancestor. Counts are complete; tables show up to two examples per surface.",
 		"",
 	];
 	for (const run of runs) {
 		lines.push(`## ${run.surface} (${run.theme})`, "");
 		const detail = run.violations.length ? ` · ${breakdown(run.violations)}` : "";
-		lines.push(`Elements ${run.count}${run.dumpCount === undefined ? " / no count line" : ` / reported ${run.dumpCount}`} · ignored:a11y-hidden ${run.ignoredA11y ?? 0} · violations **${run.violations.length}**${detail}. ${run.evidence}`, "");
+		const unknowns = run.unknownBackground ?? [];
+		const unknownText = ` · unknown-background ${unknowns.length}${unknowns.length ? ` [${unknowns.slice(0, 2).join(", ")}]` : ""}`;
+		lines.push(`Elements ${run.count}${run.dumpCount === undefined ? " / no count line" : ` / reported ${run.dumpCount}`} · ignored:a11y-hidden ${run.ignoredA11y ?? 0} · grid-edge ${run.gridEdgeBefore ?? 0}→${run.gridEdgeAfter ?? 0}${unknownText} · violations **${run.violations.length}**${detail}. ${run.evidence}`, "");
 		if (!run.violations.length) {
 			lines.push("No violations.", "");
 			continue;

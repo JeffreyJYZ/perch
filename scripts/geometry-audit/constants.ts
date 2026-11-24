@@ -7,6 +7,22 @@ export const TYPE_LADDER = [11, 12, 13, 14, 16];
 export const SPACE_TOKENS = [0, 4, 8, 12, 16, 20, 24, 32];
 
 /** The token grid, the px tolerance for subpixel CSS, and the minimum hit target. */
+/**
+ * Explicit, named grid exceptions. 1px is `--p-hairline`; 2px is the accent rule
+ * stroke; 3/5/6/10px are the documented text-row optical pads in home.css,
+ * settings-pane.css, file-tree.css and transcript.css that keep 13px text on a
+ * 4px baseline. Nothing else is exempt — the set is printed in every report.
+ */
+export const GRID_EXCEPTIONS: ReadonlyArray<{ value: number; token: string; why: string }> = [
+	{ value: 1, token: "--p-hairline", why: "hairline border" },
+	{ value: 2, token: "--p-accent-rule", why: "accent rule stroke" },
+	{ value: 3, token: "--p-optical-pad-3", why: "13px text baseline optical pad" },
+	{ value: 5, token: "--p-optical-pad-5", why: "13px text baseline optical pad" },
+	{ value: 6, token: "--p-optical-pad-6", why: "13px text baseline optical pad" },
+	{ value: 10, token: "--p-optical-pad-10", why: "13px text baseline optical pad" },
+];
+
+export const GRID_EDGE_TOL = 0.5;
 export const GRID = 4;
 /** Subpixel tolerance for a grid multiple; TOL is the looser cross-element tolerance. */
 export const GRID_TOL = 0.1;
