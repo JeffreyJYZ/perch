@@ -23,7 +23,7 @@ test("the panel and the notice declare no height, so an empty list leaves none",
 	]) {
 		const body = block(css, selector);
 		expect(body).not.toContain("min-height");
-		expect(body).not.toContain("height:");
+		expect(body).not.toMatch(/(^|\n)\s*height:/);
 	}
 });
 

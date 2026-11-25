@@ -145,6 +145,7 @@ export function mountShortcuts(ctx) {
 		draw();
 		if (typeof dialog.showModal === "function") dialog.showModal();
 		else dialog.open = true;
+		trackOverflow(body, "shortcuts-scrolls");
 		filter.focus({ preventScroll: true }); // the first field, not the heading
 		dialog.scrollTop = 0;
 	}

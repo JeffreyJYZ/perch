@@ -191,6 +191,7 @@ export function mount(host, ctx) {
 		host.hidden = false;
 		input.setAttribute("aria-expanded", "true");
 		input.focus?.();
+		trackOverflow(list);
 	}
 
 	return { open, close, isOpen: () => !host.hidden, rows: () => rowEls.slice(), input, mcpDialog };

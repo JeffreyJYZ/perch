@@ -84,6 +84,27 @@ test("a saved chord is shown as bound and an unbound action says unbound", () =>
 	} finally { r.restore(); }
 });
 
+test("an unbound action is its own state, not another value", () => {
+	const r = rig({ chords: { palette: "" } });
+	try {
+		const chord = find(r.sheet.body, "is-unbound");
+		expect(textOf(chord)).toBe("unbound");
+	} finally { r.restore(); }
+});
+
+test("the sheet fades only while its body overflows", () => {
+	const r = rig();
+	try {
+		r.sheet.body.scrollHeight = 900;
+		r.sheet.body.clientHeight = 400;
+		r.sheet.draw();
+		expect(r.sheet.body.classList.contains("shortcuts-scrolls")).toBe(true);
+		r.sheet.body.scrollHeight = 300;
+		r.sheet.draw();
+		expect(r.sheet.body.classList.contains("shortcuts-scrolls")).toBe(false);
+	} finally { r.restore(); }
+});
+
 test("the filter narrows rows and drops groups with no match", () => {
 	const r = rig();
 	try {
