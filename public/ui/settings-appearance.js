@@ -51,14 +51,27 @@ export function mountRailAppearance(ctx) {
 		}
 	}
 
+	const SVG_NS = "http://www.w3.org/2000/svg";
+	const svgNode = (tag) =>
+		typeof document.createElementNS === "function"
+			? document.createElementNS(SVG_NS, tag)
+			: document.createElement(tag);
+
 	function arrow(id, index, delta) {
 		const label = LABELS[id];
 		const btn = document.createElement("button");
 		btn.type = "button";
 		btn.className = "appearance-rail-move";
-		btn.textContent = delta < 0 ? "Up" : "Down";
 		btn.setAttribute("aria-label", `Move ${label} ${delta < 0 ? "up" : "down"}`);
 		btn.disabled = index + delta < 0 || index + delta >= order.length;
+		const icon = svgNode("svg");
+		icon.setAttribute("viewBox", "0 0 12 12");
+		icon.setAttribute("aria-hidden", "true");
+		icon.setAttribute("focusable", "false");
+		const glyph = svgNode("path");
+		glyph.setAttribute("d", delta < 0 ? "M6 2 10 8H2Z" : "M6 10 2 4h8Z");
+		icon.append(glyph);
+		btn.append(icon);
 		btn.addEventListener("click", () => commit(moveRailTab(order, id, delta)));
 		return btn;
 	}

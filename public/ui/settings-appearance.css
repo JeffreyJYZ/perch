@@ -53,3 +53,61 @@
 	font-size: var(--p-type-xs-size);
 	color: var(--p-fg-2);
 }
+
+/* Rail-tab editor: sentence case like the tabs it edits, one 36px baseline
+   row per tab, and a compact icon pair at the row's end. */
+#settings .settings .appearance-rail-row {
+	display: flex;
+	align-items: baseline;
+	gap: var(--p-space-3);
+	min-height: var(--sw103-control-height);
+	padding: var(--p-none);
+}
+
+#settings .settings .appearance-rail-row .field-label {
+	margin: var(--p-none);
+	text-transform: none;
+	letter-spacing: normal;
+	color: var(--p-fg-1);
+}
+
+#settings .settings .appearance-rail-moves {
+	display: inline-flex;
+	align-self: center;
+	gap: var(--p-hairline);
+	margin-inline-start: auto;
+}
+
+/* Higher specificity than the shared control floor: these arrows are 28px,
+   not the 36px field control. */
+#settings .settings .appearance-rail-row .appearance-rail-move {
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	width: var(--p-row-sm);
+	height: var(--p-row-sm);
+	min-width: var(--p-row-sm);
+	min-height: var(--p-row-sm);
+	padding: var(--p-none);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-none);
+	color: var(--p-fg-2);
+	cursor: pointer;
+}
+
+#settings .settings .appearance-rail-row .appearance-rail-move svg {
+	width: var(--p-space-3);
+	height: var(--p-space-3);
+	fill: currentColor;
+}
+
+#settings .settings .appearance-rail-row .appearance-rail-move:focus-visible {
+	outline: var(--p-hairline) solid var(--p-accent);
+	outline-offset: var(--p-hairline);
+}
+
+#settings .settings .appearance-rail-row .appearance-rail-move:disabled {
+	color: var(--p-fg-3);
+	cursor: default;
+}
