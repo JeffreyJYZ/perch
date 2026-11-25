@@ -79,6 +79,23 @@ test("Settings ends with the About section and the keybind section has a scroll 
 	}
 });
 
+test("programmatic opens mark the matching nav item for each section", () => {
+	for (const [section, label] of [
+		["appearance", "Appearance"],
+		["skills", "Extensions"],
+		["about", "About"],
+	]) {
+		const h = harness();
+		try {
+			h.state.set("settingsSection", section);
+			expect(activeNav(h.root)).toBe(label);
+			expect(h.state.settingsSection).toBe("");
+		} finally {
+			h.restore();
+		}
+	}
+});
+
 test("a parked section scrolls its target once and clears the signal", () => {
 	const h = harness();
 	try {
