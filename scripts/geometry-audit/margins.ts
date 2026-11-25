@@ -8,7 +8,7 @@ export type MarginVerdict = "literal" | "computed-offset" | "undeclared";
 export function marginVerdict(row: ElementRecord): MarginVerdict {
 	const authored = (row.authoredMargin ?? "").trim();
 	if (!authored) return "undeclared";
-	if (/(auto|%|calc\(|var\()/i.test(authored)) return "computed-offset";
+	if (/(auto|%|calc\()/i.test(authored)) return "computed-offset";
 	return "literal";
 }
 

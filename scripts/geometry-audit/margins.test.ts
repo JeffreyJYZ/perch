@@ -28,6 +28,7 @@ function row(overrides: Partial<ElementRecord> = {}): ElementRecord {
 
 test("literal authored margins are grid-eligible, auto/calc offsets are bucketed", () => {
 	expect(marginVerdict(row())).toBe("literal");
+	expect(marginVerdict(row({ authoredMargin: "0 var(--p-space-2) 0.6em" }))).toBe("literal");
 	expect(marginVerdict(row({ authoredMargin: "0 auto" }))).toBe("computed-offset");
 	expect(marginVerdict(row({ authoredMargin: "" }))).toBe("undeclared");
 });
