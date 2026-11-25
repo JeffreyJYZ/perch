@@ -127,3 +127,19 @@
 #settings .settings > :not(.settings-index) > .field:first-of-type {
 	margin-top: var(--sw103-group-gap);
 }
+
+/* Wave 107 — one hit floor. Native selects keep their own shorter box unless
+   their own recipe owns it, so select, input and swatch get separate rules.
+   Every value is a token or the wave103 arithmetic; no new literal. */
+#settings .settings select,
+#settings .settings input:not([type="checkbox"]):not([type="radio"]) {
+	box-sizing: border-box;
+	height: var(--sw103-control-height);
+	min-height: var(--sw103-control-height);
+	padding: var(--p-space-2) var(--p-space-3);
+}
+
+#settings .settings .appearance-accent-swatch {
+	min-width: var(--p-row-sm);
+	min-height: var(--p-row-sm);
+}
