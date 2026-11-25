@@ -21,6 +21,24 @@ const COLUMN_IDS = new Set(["transcript", "session-pane", "file-pane", "sources-
 const COLUMN_CLASSES = new Set(["main", "rail-pane"]);
 const LAYOUT_DISPLAYS = new Set(["block", "flex", "grid", "inline-flex", "inline-grid"]);
 
+/** Same tag + role + first non-state class means the same kind of child. */
+function kind(row: ElementRecord): string {
+	const family = row.classes.find((item) => !/^(is-|has-)/.test(item))?.replace(/-\d+$/, "") ?? "";
+	return `${row.tag}|${row.role}|${family}`;
+}
+
+function layoutBoxes(list: ElementRecord[]): ElementRecord[] {
+	return list.filter((item) => LAYOUT_DISPLAYS.has((item.style.display ?? "").trim().toLowerCase()));
+}
+
+/** Mixed-kind sibling groups are bucketed, not scored: their gaps are section boundaries. */
+export function spacingMixedCount(rows: ElementRecord[]): number {
+	return groups(rows).reduce((count, list) => {
+		const boxes = layoutBoxes(list);
+		return count + (boxes.length >= 2 && new Set(boxes.map(kind)).size > 1 ? 1 : 0);
+	}, 0);
+}
+
 function interactive(row: ElementRecord): boolean {
 	return (
 		INTERACTIVE_TAGS.has(row.tag) ||
@@ -141,9 +159,13 @@ export function layoutRules(surface: string, theme: string, rows: ElementRecord[
 			const diff = Math.abs(a.rect.y + a.rect.h / 2 - (b.rect.y + b.rect.h / 2));
 			if (diff > TOL) report(out, surface, theme, b, "alignment", `centre delta ${fixed(diff)}px`, "shared row centre line");
 		}
-		const boxes = list.filter((item) => LAYOUT_DISPLAYS.has((item.style.display ?? "").trim().toLowerCase()));
+		const boxes = layoutBoxes(list);
+		if (boxes.length < 2 || new Set(boxes.map(kind)).size > 1) continue;
 		const gap = rhythm(boxes);
-		if (gap) report(out, surface, theme, boxes[0], "spacing", gap.measured, gap.expected);
+		if (gap) {
+			const owner = byId.get(boxes[0].parent) ?? boxes[0];
+			report(out, surface, theme, owner, "spacing", gap.measured, gap.expected);
+		}
 	}
 	return out;
 }

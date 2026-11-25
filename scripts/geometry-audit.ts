@@ -16,7 +16,7 @@ import { NATIVE_PANEL, SURFACES } from "./capture-surfaces/surfaces.ts";
 import { run } from "./capture-surfaces/util.ts";
 import { scrollOverflowCount } from "./geometry-audit/clipping.ts";
 import { dumpCount, parseDump, partitionRows, type Violation } from "./geometry-audit/dump.ts";
-import { gridEdgeBefore, layoutRules } from "./geometry-audit/layout.ts";
+import { gridEdgeBefore, layoutRules, spacingMixedCount } from "./geometry-audit/layout.ts";
 import { createLock } from "./geometry-audit/lock-seam.ts";
 import { computedOffsetCount } from "./geometry-audit/margins.ts";
 import { parseOptions } from "./geometry-audit/options.ts";
@@ -132,6 +132,7 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 			const unknown = unknownBackgrounds(kept);
 			const scrollOverflow = scrollOverflowCount(kept);
 			const computedOffset = computedOffsetCount(kept);
+			const spacingMixed = spacingMixedCount(kept);
 			runs.push({
 				surface: surface.name,
 				theme: surface.theme,
@@ -143,6 +144,7 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 				unknownBackground: unknown,
 				scrollOverflow,
 				computedOffset,
+				spacingMixed,
 				violations,
 				evidence: `capture ${boot.frame ? "ok" : "missing"}, parsed ${rows.length}/${reported ?? "—"}`,
 			});

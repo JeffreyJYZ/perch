@@ -1,7 +1,7 @@
 /** Authored margins and layout-box-only spacing. */
 import { expect, test } from "bun:test";
 import type { ElementRecord } from "./dump.ts";
-import { layoutRules } from "./layout.ts";
+import { layoutRules, spacingMixedCount } from "./layout.ts";
 import { computedOffsetCount, marginVerdict } from "./margins.ts";
 
 function row(overrides: Partial<ElementRecord> = {}): ElementRecord {
@@ -48,6 +48,17 @@ test("an undeclared computed margin is skipped", () => {
 	const orphan = row({ authoredMargin: "", style: { ...row().style, margin: "7px" } });
 	expect(layoutRules("transcript", "dark", [orphan]).map((item) => item.rule)).not.toContain("grid");
 	expect(computedOffsetCount([orphan])).toBe(0);
+});
+
+test("mixed-kind sibling groups are bucketed, homogeneous groups stay scored", () => {
+	const parent = row({ i: 0, rect: { x: 0, y: 0, w: 200, h: 200, right: 200, bottom: 200 } });
+	const tool = (i: number, y: number, extra: string[] = []) => row({ i, parent: 0, tag: "button", classes: ["tool-button", ...extra], rect: { x: 0, y, w: 20, h: 20, right: 20, bottom: y + 20 } });
+	const homogeneous = [parent, tool(1, 0), tool(2, 20), tool(3, 52, ["is-active"])];
+	expect(layoutRules("home", "dark", homogeneous).map((item) => item.rule)).toContain("spacing");
+	expect(spacingMixedCount(homogeneous)).toBe(0);
+	const mixed = [parent, tool(1, 0), row({ i: 2, parent: 0, tag: "input", classes: ["session-filter"], rect: { x: 0, y: 24, w: 20, h: 20, right: 20, bottom: 44 } })];
+	expect(layoutRules("home", "dark", mixed).map((item) => item.rule)).not.toContain("spacing");
+	expect(spacingMixedCount(mixed)).toBe(1);
 });
 
 test("spacing measures layout boxes, never inline text runs", () => {
