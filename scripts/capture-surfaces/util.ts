@@ -1,5 +1,5 @@
 /** Small shared plumbing: command runner, process sweep and the final table. */
-import { NATIVE_PANEL, NO_DIALOG } from "./surfaces.ts";
+import { NATIVE_PANEL } from "./surfaces.ts";
 import type { Metrics } from "./metrics.ts";
 
 export type Row = {
@@ -41,12 +41,7 @@ export function rowFailure(row: Row): string {
 		row.evidence.startsWith("budget exhausted:")
 	)
 		return `${row.surface} ${row.theme}: ${row.evidence}`;
-	if (
-		row.evidence.startsWith("no-seam:") ||
-		row.evidence.startsWith(NATIVE_PANEL) ||
-		row.evidence.startsWith(NO_DIALOG)
-	)
-		return "";
+	if (row.evidence.startsWith("no-seam:") || row.evidence.startsWith(NATIVE_PANEL)) return "";
 	return `${row.surface}: ${row.evidence.startsWith("needs-activation") ? "needs-activation" : "no frame"}`;
 }
 

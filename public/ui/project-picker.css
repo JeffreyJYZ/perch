@@ -1,26 +1,19 @@
-/* New session picker: a bordered panel on the canvas, never a shadowed card.
-   Native <dialog> already provides top layer, focus containment and Esc close. */
-dialog.project-dialog {
-	width: min(320px, calc(100vw - 32px));
+/* New session picker: the shared div-based overlay panel. No native top layer,
+   so window.capture sees the same frame as every other dialog in the app. */
+.p-overlay .p-panel.project-panel {
+	inline-size: min(320px, calc(100vw - 32px));
 	max-inline-size: calc(320px * var(--scale));
-	padding: 0;
-	font: inherit;
-}
-dialog.project-dialog:modal {
-	overscroll-behavior: contain;
-}
-dialog.project-dialog::backdrop {
-	overflow: hidden;
-	overscroll-behavior: contain;
-}
-dialog.project-dialog[open] {
-	display: block;
 }
 
-.project-dialog .eyebrow {
-	margin: 0;
-	padding: calc(12px * var(--scale)) calc(14px * var(--scale));
-	border-block-end: 1px solid var(--line);
+/* Head and close come from dialogHead; no shouty title or bespoke close here. */
+.p-panel.project-panel .p-panel-body {
+	padding: var(--p-space-3) var(--p-space-4);
+}
+
+.p-panel.project-panel .p-panel-foot { display: none; }
+
+.project-empty {
+	padding-block: var(--p-space-4);
 }
 
 .project-list {
@@ -70,9 +63,10 @@ dialog.project-dialog[open] {
 }
 
 .project-folder {
-	inline-size: calc(100% - 28px * var(--scale));
-	margin: calc(4px * var(--scale)) calc(14px * var(--scale)) calc(12px * var(--scale));
-	padding: calc(7px * var(--scale));
+	align-self: flex-start;
+	inline-size: auto;
+	margin: var(--p-space-3) 0 0;
+	padding: calc(7px * var(--scale)) var(--p-space-3);
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
 	background: var(--bg-deep);

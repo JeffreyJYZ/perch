@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { meterClass, WARN_AT, DANGER_AT } from "./panes.js";
 import { inspectorData, mountInspector } from "./panes-mount.js";
+import { NO_BRANCH, branchValue } from "./header-facts.js";
 import { make, textOf } from "./test-dom.js";
 import { panesHarness } from "./panes2.harness.js";
 
@@ -70,6 +71,22 @@ test("warn and danger fixtures cross their threshold classes", () => {
 		expect(meterClass(DANGER.percent ?? 108)).toBe("is-danger");
 		expect(WARN_AT).toBeLessThanOrEqual(92);
 		expect(108).toBeGreaterThan(DANGER_AT);
+	} finally { h.restore(); }
+});
+
+test("header chip and inspector share one em-dash branch sentinel", () => {
+	const h = panesHarness();
+	try {
+		const bare = { id: "s1", title: "T", worktree: "", model: "", createdAt: 0, updatedAt: 0 };
+		const probe = { state: { get(key) {
+			if (key === "sessions") return [bare];
+			if (key === "activeId") return "s1";
+			return undefined;
+		} }, subscribe() {} };
+		const view = mountInspector(h.root, probe);
+		expect(NO_BRANCH).toBe("—");
+		expect(branchValue(probe)).toBe(NO_BRANCH);
+		expect(view.branch.name.textContent).toBe(branchValue(probe));
 	} finally { h.restore(); }
 });
 

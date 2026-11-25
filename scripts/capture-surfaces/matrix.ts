@@ -7,7 +7,7 @@ import { writeSync } from "node:fs";
 import { MAX_ATTEMPTS, runAttempts } from "./attempt.ts";
 import type { CaptureLock } from "./lock.ts";
 import { shoot } from "./shoot.ts";
-import { NATIVE_PANEL, NO_DIALOG, type Surface } from "./surfaces.ts";
+import { NATIVE_PANEL, type Surface } from "./surfaces.ts";
 import { failedRow, rowFailure, type Row } from "./util.ts";
 
 export const progress = (line: string): void =>
@@ -35,10 +35,7 @@ export async function shootSurface(options: ShotSurfaceOptions): Promise<{ row: 
 		label,
 		progress,
 		success: (row) =>
-			row.path !== "—" ||
-			row.evidence.startsWith(NATIVE_PANEL) ||
-			row.evidence.startsWith(NO_DIALOG) ||
-			row.evidence.startsWith("no-seam:"),
+			row.path !== "—" || row.evidence.startsWith(NATIVE_PANEL) || row.evidence.startsWith("no-seam:"),
 		reason: (row) => row.evidence || "no frame",
 		onTimeout: () => {
 			for (const pgid of groups) {

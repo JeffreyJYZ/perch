@@ -88,9 +88,8 @@ test("the walkthrough seam parks a usable model without touching product secrets
 	]);
 });
 
-test("native overlay sheets own modal focus and Escape dismissal", () => {
+test("overlay sheets own modal focus and Escape dismissal", () => {
 	for (const [file, marker] of [
-		["project-picker.js", "dialog.showModal()"],
 		["shortcuts-dialog.js", "dialog.showModal()"],
 		["digest-dialog.js", "dialog.showModal()"],
 		["notes.js", "dialog.showModal()"],
@@ -99,4 +98,8 @@ test("native overlay sheets own modal focus and Escape dismissal", () => {
 	]) {
 		expect(source(file), `${file} must use a native modal`).toContain(marker);
 	}
+	// The chooser is the exception: a div panel on the shared overlay recipe so
+	// window.capture can photograph it like the palette and quick-open.
+	expect(source("project-picker.js")).toContain("createOverlay");
+	expect(source("project-picker.js")).not.toContain("showModal");
 });

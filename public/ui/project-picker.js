@@ -1,6 +1,8 @@
-// The New session picker. A native <dialog> supplies focus containment, Esc dismissal
-// and focus return; the rows are only the backend's own worktree.recent answer. Every
-// choice goes through session.new — the command the native folder path uses too.
+// The New session chooser. It uses the same div-based overlay panel as the palette
+// and quick-open, so window.capture sees it: no native top layer. Every choice
+// still goes through session.new — the command the native folder path uses too.
+import { createOverlay } from "./overlay.js";
+import { dialogHead, ensureDialogChrome } from "./dialog-chrome.js";
 
 const basename = (path) => path.split(/[\\/]/).filter(Boolean).pop() ?? path;
 
@@ -15,41 +17,50 @@ export function relativeTime(at, now = Date.now()) {
 }
 
 export function mount(host, ctx, { now = () => Date.now() } = {}) {
-  const dialog = document.createElement("dialog");
-  dialog.className = "project-dialog";
-  const heading = document.createElement("h2");
-  heading.id = "project-picker-title";
-  heading.className = "eyebrow";
-  heading.textContent = "New session";
-  dialog.setAttribute("aria-labelledby", heading.id);
+  const doc = host?.ownerDocument ?? globalThis.document;
+  ensureDialogChrome(doc);
+  const shell = createOverlay(doc, { title: "New session" });
+  shell.panel.classList.add("project-panel");
+  // The shared head carries the sentence-case title step and the 28px close.
+  const chrome = dialogHead(doc, "New session", "project-picker-title", () => close());
+  shell.panel.replaceChildren(chrome.head, shell.body, shell.foot);
+  shell.head = chrome.head;
+  shell.closeButton = chrome.close;
+  shell.focusables[0] = chrome.close;
 
-  const list = document.createElement("div");
+  const empty = doc.createElement("div");
+  empty.className = "p-empty project-empty";
+  const emptyCopy = doc.createElement("span");
+  emptyCopy.className = "p-empty-copy";
+  emptyCopy.textContent = "No projects yet. Choose a project to add one.";
+  const emptyHint = doc.createElement("span");
+  emptyHint.className = "p-empty-hint";
+  emptyHint.textContent = "Recent projects appear here once one is open.";
+  empty.append(emptyCopy, emptyHint);
+
+  const list = doc.createElement("div");
   list.className = "project-list";
   list.setAttribute("role", "listbox");
   list.setAttribute("aria-label", "Recent projects");
-
-  const folder = document.createElement("button");
+  const folder = doc.createElement("button");
   folder.type = "button";
   folder.className = "project-folder";
   folder.textContent = "Choose a project…";
-  folder.autofocus = true;
-
-  // Always present and empty until a refusal, so a screen reader announces the
-  // text change rather than a region that merely becomes visible.
-  const note = document.createElement("div");
+  const note = doc.createElement("div");
   note.className = "project-picker-note";
   note.setAttribute("role", "status");
   note.setAttribute("aria-live", "polite");
-
-  dialog.append(heading, list, folder, note);
-  host?.append(dialog);
+  shell.body.append(empty, list, folder, note);
+  if (host?.append) host.append(shell.root);
+  else doc.body?.append?.(shell.root);
   if (host) host.hidden = true;
 
   let entries = [];
   let rows = [];
+  const dialog = shell.panel;
+  Object.defineProperty(dialog, "open", { get: () => !shell.root.hidden, configurable: true });
+  dialog.close = () => close();
 
-  // The starred default lives in settings on the same state bus the boot reads.
-  // No second store: a row is marked and sorted from that one value.
   function defaultOf() {
     const settings = ctx.state?.get?.("settings");
     return typeof settings?.defaultWorktree === "string" ? settings.defaultWorktree : "";
@@ -58,37 +69,32 @@ export function mount(host, ctx, { now = () => Date.now() } = {}) {
   async function start(worktree) {
     if (typeof worktree !== "string" || !worktree) return;
     close();
-    // Defer to the same command the native folder path uses. Its router wrapper
-    // creates the session and opens it; no second session.new implementation here.
     await ctx.command("session.new", { worktree });
   }
 
   function draw() {
     rows = [];
     const nodes = entries.map((entry, index) => {
-      const row = document.createElement("button");
+      const row = doc.createElement("button");
       row.type = "button";
       row.className = "project-row";
       row.id = `project-row-${index}`;
       row.setAttribute("role", "option");
       row.setAttribute("aria-selected", "false");
       const isDefault = entry.worktree === defaultOf();
-      row.setAttribute(
-        "aria-label",
-        `${basename(entry.worktree)} — ${entry.worktree}${isDefault ? " — Default" : ""}`,
-      );
-      const name = document.createElement("span");
+      row.setAttribute("aria-label", `${basename(entry.worktree)} — ${entry.worktree}${isDefault ? " — Default" : ""}`);
+      const name = doc.createElement("span");
       name.className = "project-name";
       name.textContent = basename(entry.worktree);
-      const path = document.createElement("span");
+      const path = doc.createElement("span");
       path.className = "project-path";
       path.textContent = entry.worktree;
-      const time = document.createElement("span");
+      const time = doc.createElement("span");
       time.className = "project-time";
       time.textContent = relativeTime(entry.at, now());
       row.append(name, path, time);
       if (isDefault) {
-        const marker = document.createElement("span");
+        const marker = doc.createElement("span");
         marker.className = "project-default";
         marker.textContent = "Default";
         row.append(marker);
@@ -98,6 +104,9 @@ export function mount(host, ctx, { now = () => Date.now() } = {}) {
       return row;
     });
     list.replaceChildren(...nodes);
+    empty.hidden = rows.length > 0;
+    shell.focusables.length = 0;
+    shell.focusables.push(shell.closeButton, folder, ...rows);
   }
 
   async function load() {
@@ -107,16 +116,13 @@ export function mount(host, ctx, { now = () => Date.now() } = {}) {
       .filter((entry) => entry && typeof entry.worktree === "string" && entry.worktree)
       .filter((entry, index, all) => all.findIndex((one) => one.worktree === entry.worktree) === index);
     const defaultWorktree = defaultOf();
-    // Array.prototype.sort is stable, so ties keep the backend's newest-first order.
-    entries.sort(
-      (a, b) =>
-        (a.worktree === defaultWorktree ? -1 : 0) - (b.worktree === defaultWorktree ? -1 : 0),
-    );
+    entries.sort((a, b) => (a.worktree === defaultWorktree ? -1 : 0) - (b.worktree === defaultWorktree ? -1 : 0));
     draw();
   }
 
   function close() {
-    if (dialog.open) dialog.close();
+    shell.close();
+    if (host) host.hidden = true;
   }
 
   function open() {
@@ -124,19 +130,12 @@ export function mount(host, ctx, { now = () => Date.now() } = {}) {
     note.textContent = "";
     draw();
     if (host) host.hidden = false;
-    dialog.showModal();
+    shell.open();
     void load();
   }
 
-  // Native modals close on Esc; returnValue is cleared so a stale value from a
-  // previous open can never be read as a choice.
-  dialog.addEventListener("close", () => {
-    dialog.returnValue = "";
-  });
   let picking = false;
   folder.addEventListener("click", async () => {
-    // The native panel takes time to appear. One pick at a time: twelve clicks
-    // in two seconds were a real defect, not a rendering delay.
     if (picking) return;
     picking = true;
     folder.disabled = true;
@@ -146,23 +145,16 @@ export function mount(host, ctx, { now = () => Date.now() } = {}) {
       const reason = typeof picked?.reason === "string" ? picked.reason : "";
       if (reason) {
         note.textContent = `Could not choose a project. ${reason}`;
-        return; // stay open: a refusal is not a choice
+        return;
       }
       if (picked?.path) await start(picked.path);
-      // No path, no reason: a cancel. Stay quiet, stay open.
     } finally {
       picking = false;
       folder.disabled = false;
     }
   });
 
-  return {
-    open,
-    close,
-    isOpen: () => Boolean(dialog.open),
-    rows: () => rows.slice(),
-    dialog,
-  };
+  return { open, close, isOpen: () => !shell.root.hidden, rows: () => rows.slice(), dialog, keydown: shell.keydown, focusables: shell.focusables };
 }
 
 /** Router extension: a plain New session opens the picker; a worktree still creates. */

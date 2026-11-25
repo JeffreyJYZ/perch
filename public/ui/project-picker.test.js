@@ -2,7 +2,7 @@
 // is injected into ctx.invoke, and the native <dialog> is stubbed on the fake DOM.
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { all, make, textOf } from "./test-dom.js";
+import { all, find, make, textOf } from "./test-dom.js";
 
 let savedDocument;
 beforeAll(() => {
@@ -15,6 +15,8 @@ afterAll(() => {
 import { mount, relativeTime, wrapPickerRouter } from "./project-picker.js";
 
 const CSS = readFileSync(new URL("./project-picker.css", import.meta.url), "utf8");
+const CHROME = readFileSync(new URL("./dialog-chrome.css", import.meta.url), "utf8");
+const TITLE = "New session";
 const NOW = 1_700_000_000_000;
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -37,29 +39,46 @@ function harness(entries = [], picked = null, reason = "", pickFn = null) {
   };
   const host = make("div");
   const picker = mount(host, ctx, { now: () => NOW });
-  const dialog = host.children[0];
-  dialog.open = false;
-  dialog.showModal = () => {
-    dialog.open = true;
-  };
-  dialog.close = () => {
-    dialog.open = false;
-    dialog.fire("close");
-  };
+  const dialog = picker.dialog;
   return { host, picker, dialog, commands, invokes, settings };
 }
 
-test("the pick screen leaves a real dialog over the scrim, with title, list and one action", () => {
+test("the chooser head is dialogHead: sentence case, 28px close, 32px row", () => {
 	const h = harness();
 	h.picker.open();
-	expect(h.host.hidden).toBe(false);
-	expect(h.dialog.open).toBe(true);
-	expect(h.host.children[0]).toBe(h.dialog); // scrim host first, dialog in its top layer
-	expect(textOf(h.dialog)).toContain("New session");
+	expect(h.dialog.tagName).not.toBe("dialog");
+	expect(h.dialog.getAttribute("role")).toBe("dialog");
+	const head = find(h.dialog, "p-dialog-head");
+	expect(head).not.toBeNull();
+	expect(textOf(find(head, "p-dialog-title"))).toBe(TITLE);
+	expect(textOf(find(head, "p-dialog-close"))).toBe("×");
+	expect(all(h.host, "p-backdrop")).toHaveLength(1);
+	const heading = all(h.dialog, "p-dialog-title")[0];
+	expect(heading.id).toBe("project-picker-title");
+	expect(heading.tagName).toBe("h2");
+	expect(CHROME).not.toMatch(/\.p-dialog-title[^}]*text-transform:\s*uppercase/);
+	expect(CHROME).toContain("inline-size: var(--p-row-sm)");
+	expect(CHROME).toContain("block-size: var(--p-row-sm)");
+	expect(CHROME).toContain("min-height: var(--p-row-md)");
 	expect(textOf(h.dialog)).toContain("Choose a project…");
-	expect(all(h.dialog, "project-list")).toHaveLength(1);
-	expect(all(h.dialog, "project-folder")).toHaveLength(1);
-	expect(CSS).toContain("dialog.project-dialog[open] {\n\tdisplay: block;");
+});
+
+test("an empty project list shows the shared empty copy above the action", () => {
+	const h = harness();
+	h.picker.open();
+	const empty = find(h.dialog, "project-empty");
+	expect(empty.hidden).toBe(false);
+	expect(textOf(find(empty, "p-empty-copy"))).toBe("No projects yet. Choose a project to add one.");
+	expect(textOf(find(empty, "p-empty-hint"))).toBe("Recent projects appear here once one is open.");
+	const body = find(h.dialog, "p-panel-body");
+	expect(body.children.indexOf(empty)).toBeLessThan(body.children.indexOf(find(h.dialog, "project-folder")));
+});
+
+test("the action is sized to its label, not a full-width banner", () => {
+	const rule = CSS.slice(CSS.indexOf(".project-folder {"), CSS.indexOf("}", CSS.indexOf(".project-folder {")));
+	expect(rule).toContain("inline-size: auto");
+	expect(rule).toContain("align-self: flex-start");
+	expect(rule).not.toContain("inline-size: 100%");
 });
 
 const entries = () => [
@@ -67,6 +86,16 @@ const entries = () => [
   { worktree: "/a/one", title: "duplicate", at: NOW },
   { worktree: "/b/two", title: "Two", at: NOW - 7 * 24 * 3_600_000 },
 ];
+
+test("the shared panel traps Tab and closes on Escape", () => {
+	const h = harness();
+	h.picker.open();
+	expect(h.picker.isOpen()).toBe(true);
+	h.dialog.fire("keydown", { key: "Tab" });
+	expect(all(h.dialog, "p-dialog-close")[0].focused).toBe(true);
+	h.dialog.fire("keydown", { key: "Escape" });
+	expect(h.picker.isOpen()).toBe(false);
+});
 
 test("relative time keeps short spans short and rolls over to days", () => {
   expect(relativeTime(NOW, NOW)).toBe("just now");

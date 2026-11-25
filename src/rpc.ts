@@ -2,7 +2,6 @@
  * The page commands. Every name comes from `protocol.ts`, so the page and the backend
  * cannot drift; the loop, store and provider stay behind their own seams.
  */
-import { basename } from "node:path";
 import { app as defaultApp, type App } from "crust";
 import { forgetSnapshot } from "./agent/git/snapshot.ts";
 import { SessionBus } from "./agent/loop/events.ts";
@@ -84,7 +83,8 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 		"session.new": (args) => {
 			const worktree = text(args, "worktree");
 			if (!worktree) throw new Error("session.new needs a worktree");
-			return sessions.create(worktree, text(args, "title") || basename(worktree));
+			// A path is never a title: callers without a stated title get a human one.
+			return sessions.create(worktree, text(args, "title") || "New session");
 		},
 		"session.rename": (args) => {
 			sessions.rename(text(args, "id"), text(args, "title"));

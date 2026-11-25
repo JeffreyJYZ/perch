@@ -5,8 +5,10 @@ export function bootTarget(search) {
 	return { session: params.get("session"), worktree: params.get("worktree") };
 }
 
-export async function openInWorktree(worktree, { invoke, refreshSessions, openSession }) {
-	const meta = await invoke("session.new", { worktree });
+export async function openInWorktree(worktree, { invoke, refreshSessions, openSession, title }) {
+	const args = { worktree };
+	if (typeof title === "string" && title.trim()) args.title = title.trim();
+	const meta = await invoke("session.new", args);
 	if (!meta?.id) return;
 	await refreshSessions();
 	await openSession(meta.id);
@@ -39,7 +41,7 @@ export function wrapRouter(router, { crust, invoke, refreshSessions, openSession
 		if (name === "window.create" && payload?.url)
 			return crust.invoke("window", "create", payload);
 		if (name === "session.new" && payload?.worktree)
-			return openInWorktree(payload.worktree, { invoke, refreshSessions, openSession });
+			return openInWorktree(payload.worktree, { invoke, refreshSessions, openSession, title: payload.title });
 		return router(name, payload);
 	};
 }

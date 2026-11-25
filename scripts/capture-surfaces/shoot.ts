@@ -9,7 +9,7 @@ import { convergenceFailure, requiredDispatches } from "./boot-wait.ts";
 import { seamEvidence } from "./evidence.ts";
 import { themeSurface, themeSurfaceOk, type ThemeSurface } from "./luminance.ts";
 import { readMetrics } from "./metrics.ts";
-import { NATIVE_PANEL, NO_DIALOG, type Surface } from "./surfaces.ts";
+import { NATIVE_PANEL, type Surface } from "./surfaces.ts";
 import type { Row } from "./util.ts";
 
 const slug = (name: string) => name.replace(/\s+/g, "-");
@@ -96,7 +96,6 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 	if (boot.logText.includes("needs-activation"))
 		return row(surface, "needs-activation: capture would take focus");
 	if (!shot) return row(surface, `${noSeam ? `${reason} | ` : ""}${evidence || "no frame; no seam lines"}`);
-	if (surface.noDialog) return row(surface, `${NO_DIALOG} ${surface.noDialog} | ${evidence}`);
 
 	let sampled: ThemeSurface;
 	try {

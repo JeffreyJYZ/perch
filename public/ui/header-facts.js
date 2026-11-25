@@ -2,7 +2,7 @@
 // not a project label; the branch has one source; the model has one gate.
 import { projectName } from "./home-groups.js";
 
-export const NO_BRANCH = "Branch";
+export const NO_BRANCH = "—";
 export const NO_MODEL = "No model selected — choose one in Settings.";
 export const SEED_MODEL = /^seed\//;
 

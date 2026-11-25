@@ -5,7 +5,7 @@
 import { keysInclude } from "./state-keys.js";
 
 const RUNNING = "a turn is running";
-const NO_BRANCH = "Branch";
+const NO_BRANCH = "—";
 
 /** One mapping from the answer to the button: an empty branch is a state, not a failure. */
 function label(answer) {

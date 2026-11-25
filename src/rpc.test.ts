@@ -76,6 +76,12 @@ test("every command the page may call has a registered handler", () => {
 	}
 });
 
+test("session.new never titles itself with a path or run id", async () => {
+	const made = (await commands.get("session.new")?.({ worktree })) as { title: string };
+	expect([made.title, ((await commands.get("session.new")?.({ worktree, title: "Capture walkthrough" })) as { title: string }).title]).toEqual(["New session", "Capture walkthrough"]);
+	expect(made.title).not.toMatch(/capture-\d|^[0-9]{10}-/);
+});
+
 test("registers diff as a page command", () => {
 	expect(COMMANDS).toContain("diff");
 	expect(commands.has("diff")).toBe(true);

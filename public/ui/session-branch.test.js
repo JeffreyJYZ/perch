@@ -138,11 +138,11 @@ test("the branch control is disabled and unnamed without an active session", asy
 	});
 });
 
-test("a folder without git keeps the neutral Branch state with no banner or note", async () => {
+test("a folder without git keeps the neutral em-dash state with no banner or note", async () => {
 	await withDoc(async () => {
 		const h = harness({ "worktree.branch": () => ({ ok: true, branch: "", branches: [] }) });
 		await tick();
-		expect(find(h.root, "session-branch").textContent).toBe("Branch");
+		expect(find(h.root, "session-branch").textContent).toBe("—");
 		expect(textOf(find(h.root, "session-menu-note"))).toBe("");
 		expect(h.state.get("error") ?? "").toBe("");
 	});

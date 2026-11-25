@@ -1,6 +1,7 @@
 // Boot seam: a query selects the session before the default one renders, once.
 import { expect, test } from "bun:test";
 import { harness } from "./app.harness.js";
+import { wrapRouter } from "./deeplink.js";
 
 globalThis.__PERCH_NO_BOOT__ = true;
 const { boot } = await import("./app.js");
@@ -34,6 +35,24 @@ test("boot with no query calls no extra session.open", async () => {
 	} finally {
 		h.restore();
 	}
+});
+
+test("wrapRouter keeps the parked title when it creates a session", async () => {
+	const calls = [];
+	const invoke = async (name, args) => {
+		calls.push({ name, args });
+		return name === "session.new" ? { id: "s9" } : undefined;
+	};
+	const router = wrapRouter(() => {}, {
+		invoke,
+		refreshSessions: async () => {},
+		openSession: async () => {},
+	});
+	await router("session.new", { worktree: "/w/notes", title: "Capture walkthrough" });
+	expect(calls.find((call) => call.name === "session.new")?.args).toEqual({
+		worktree: "/w/notes",
+		title: "Capture walkthrough",
+	});
 });
 
 test("boot with ?worktree= creates a session there before the default render", async () => {
