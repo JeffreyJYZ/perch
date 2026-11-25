@@ -2,6 +2,8 @@
 // tabs.js so neither passes the 200-line cap. No app launch, no network: plain DOM
 // plus one settings.save call.
 
+import { overflowIcon, tabMenuKeys } from "./tab-menu-focus.js";
+
 export const TAB_MODES = ["strip", "compact", "hidden"];
 export const tabStripOf = (value) => TAB_MODES.includes(value) ? value : "strip";
 
@@ -32,19 +34,33 @@ export function renderCompact(host, store, view, state, commands, redraw) {
   more.type = "button";
   more.className = "tab-overflow tab-compact-more";
   more.setAttribute("aria-label", "Other tabs");
+  more.title = "Other tabs";
   more.setAttribute("aria-haspopup", "menu");
   more.setAttribute("aria-expanded", String(state.menuOpen));
-  more.textContent = "⋯";
+  more.append(overflowIcon(document));
+  const closeMenu = () => {
+    state.menuOpen = false;
+    state.returnFocus = true; // focus the button the next redraw creates
+    redraw();
+  };
   more.addEventListener("click", (event) => {
     event.stopPropagation?.();
-    state.menuOpen = !state.menuOpen;
+    const opening = !state.menuOpen;
+    state.menuOpen = opening;
+    state.menuFocus = opening;
+    if (!opening) more.focus?.();
     redraw();
   });
   host.append(title, count, more);
+  if (state.returnFocus) {
+    more.focus?.();
+    state.returnFocus = false;
+  }
   if (state.menuOpen) {
     const menu = document.createElement("div");
     menu.className = "tab-menu tab-compact-menu";
     menu.setAttribute("role", "menu");
+    const items = [];
     for (const id of open.filter((entry) => entry !== active)) {
       const item = document.createElement("button");
       item.type = "button";
@@ -54,12 +70,18 @@ export function renderCompact(host, store, view, state, commands, redraw) {
       item.textContent = view.titleOf(id);
       item.addEventListener("click", (event) => {
         event.stopPropagation?.();
-        state.menuOpen = false;
         void commands.activate(id);
+        closeMenu(); // last redraw owns the button that receives focus
       });
       menu.append(item);
+      items.push(item);
     }
+    menu.addEventListener("keydown", tabMenuKeys(() => items, closeMenu));
     host.append(menu);
+    if (state.menuFocus) {
+      items[0]?.focus?.();
+      state.menuFocus = false;
+    }
   }
   if (view.status) host.append(view.status);
 }

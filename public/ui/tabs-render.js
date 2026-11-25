@@ -3,6 +3,7 @@
 // stay aligned — there is no CSS `order` trick.
 
 import { CLOSE_GROUPS } from "./tabs-store.js";
+import { overflowIcon, tabMenuKeys } from "./tab-menu-focus.js";
 
 export const tabNodes = (host) => host.children.filter((node) => node.classList?.contains("tab"));
 
@@ -97,19 +98,33 @@ export function createStrip(host, store, view, state, commands) {
     overflow.type = "button";
     overflow.className = "tab-overflow";
     overflow.setAttribute("aria-label", "Close tabs");
+    overflow.title = "Close tabs";
     overflow.setAttribute("aria-haspopup", "menu");
     overflow.setAttribute("aria-expanded", String(state.menuOpen));
-    overflow.textContent = "⋯";
+    overflow.append(overflowIcon(document));
+    const closeMenu = () => {
+      state.menuOpen = false;
+      state.returnFocus = true; // focus goes to the button the next render creates
+      render();
+    };
     overflow.addEventListener("click", (event) => {
       event.stopPropagation?.();
-      state.menuOpen = !state.menuOpen;
+      const opening = !state.menuOpen;
+      state.menuOpen = opening;
+      state.menuFocus = opening;
+      if (!opening) overflow.focus?.();
       render();
     });
     host.append(overflow);
+    if (state.returnFocus) {
+      overflow.focus?.();
+      state.returnFocus = false;
+    }
     if (state.menuOpen) {
       const menu = document.createElement("div");
       menu.className = "tab-menu";
       menu.setAttribute("role", "menu");
+      const items = [];
       for (const [kind, label] of CLOSE_GROUPS) {
         const item = document.createElement("button");
         item.type = "button";
@@ -120,10 +135,17 @@ export function createStrip(host, store, view, state, commands) {
         item.addEventListener("click", (event) => {
           event.stopPropagation?.();
           void commands.closeGroup(view.activeId(), kind);
+          closeMenu(); // last render owns the button that receives focus
         });
         menu.append(item);
+        items.push(item);
       }
+      menu.addEventListener("keydown", tabMenuKeys(() => items, closeMenu));
       host.append(menu);
+      if (state.menuFocus) {
+        items[0]?.focus?.();
+        state.menuFocus = false;
+      }
     }
     if (view.status) host.append(view.status);
   };

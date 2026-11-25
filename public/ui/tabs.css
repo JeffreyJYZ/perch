@@ -111,18 +111,29 @@
 .tab-overflow {
   flex: none;
   align-self: center;
+  box-sizing: border-box;
+  min-width: var(--p-row-sm);
+  min-height: var(--p-row-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   margin-inline-start: auto;
-  padding-inline: calc(8px * var(--scale));
+  padding: 0;
   border: 0;
+  border-radius: var(--p-radius);
   background: var(--p-none);
-  color: var(--text-muted);
-  font: inherit;
-  font-size: calc(13px * var(--scale));
-  line-height: 1;
+  color: var(--p-fg-3);
   cursor: pointer;
 }
 .tab-overflow:hover,
-.tab-overflow[aria-expanded="true"] { color: var(--text-base); }
+.tab-overflow[aria-expanded="true"] { color: var(--p-fg-1); }
+.tab-overflow:focus-visible {
+  outline: var(--p-hairline) solid var(--p-accent);
+  outline-offset: var(--p-space-1);
+}
+/* Three filled circles in one SVG: an icon, never a body-font ellipsis. */
+.tab-overflow-icon { display: inline-flex; }
+.tab-overflow-icon svg { display: block; fill: currentColor; }
 
 /* Overflow menu: a bordered panel on the raised neutral, shadowless. */
 .tab-menu {
