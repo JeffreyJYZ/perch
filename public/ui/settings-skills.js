@@ -6,8 +6,8 @@ function linkStyles() {
 	styles = true;
 	const style = globalThis.document.createElement("style");
 	style.textContent = `
-.skills-pane .skills-count { margin: 0 0 4px; font-size: calc(10px * var(--scale)); letter-spacing: .12em; text-transform: uppercase; color: var(--text-faint); }
-.skills-list { display: grid; gap: 8px; margin-top: 4px; min-width: 0; }
+.skills-pane .skills-count { font-size: calc(10px * var(--scale)); letter-spacing: .12em; text-transform: uppercase; color: var(--text-faint); }
+.skills-list { display: grid; gap: 8px; min-width: 0; }
 .skills-rows { display: grid; gap: 8px; min-width: 0; }
 .skills-row { display: grid; gap: 2px; min-width: 0; padding: 8px 12px; background: var(--bg-layer); border: 1px solid var(--line); border-radius: var(--radius, 4px); }
 .skills-name { font: calc(12px * var(--scale))/1.5 var(--mono); color: var(--text-base); }

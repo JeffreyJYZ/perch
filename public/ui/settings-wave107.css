@@ -38,3 +38,14 @@
 #settings .settings > :not(.settings-index) > h3.field-label {
 	margin: 0 0 var(--sw103-field-gap);
 }
+
+/* One group gap, owned by the sheet. Per-module margins (hints, perm fields,
+   skills, connect rows, accent labels) used to make each group's gaps unequal;
+   every child now leaves the same field gap and starts flush. */
+#settings .settings > section > *,
+#settings .settings > .field > *,
+#settings .settings > .provider-pane > *,
+#settings .settings .settings-appearance-accent > *,
+#settings .settings .connect-pane > * {
+	margin: 0 0 var(--sw103-field-gap);
+}
