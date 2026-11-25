@@ -83,9 +83,9 @@ test("rail-tab rows: sentence case, one baseline, 28px icon pair, extremes disab
 	const h = harness(["sessions", "files", "sources"]);
 	try {
 		const view = mountRailAppearance(h.ctx);
-		const rowBlock = block("#settings .settings .appearance-rail-row");
-		const labelBlock = block("#settings .settings .appearance-rail-row .field-label");
-		const moveBlock = block("#settings .settings .appearance-rail-row .appearance-rail-move");
+		const rowBlock = block("#settings .settings .appearance-rail-row[data-rail-tab]");
+		const labelBlock = block("#settings .settings .appearance-rail-row[data-rail-tab] .field-label");
+		const moveBlock = block("#settings .settings .appearance-rail-row[data-rail-tab] .appearance-rail-move");
 
 		expect(labelBlock).toContain("text-transform: none");
 		expect(rowBlock).toContain("align-items: baseline");
