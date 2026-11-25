@@ -108,12 +108,12 @@ test("Appearance holds a read-only value with a Reset button", () => {
 	const h = harness();
 	const row = h.appearance.children[0];
 	expect(row.getAttribute("data-page-zoom-row")).toBe("");
-	expect(row.children.map((kid) => kid.textContent)).toEqual(["Page zoom", "Page zoom 100%", "Reset"]);
+	expect(row.children.map((kid) => kid.textContent)).toEqual(["Page zoom", "100%", "Reset"]);
 	h.zoom.step(1);
-	expect(row.children[1].textContent).toBe("Page zoom 110%");
+	expect(row.children[1].textContent).toBe("110%");
 	row.children[2].fire("click");
 	expect(h.zoom.get()).toBe(ZOOM_DEFAULT);
-	expect(row.children[1].textContent).toBe("Page zoom 100%");
+	expect(row.children[1].textContent).toBe("100%");
 });
 
 test("view.zoomIn / view.zoomOut / view.zoomReset drive the same controller", async () => {

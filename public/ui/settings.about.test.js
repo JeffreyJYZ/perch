@@ -1,5 +1,8 @@
 import { expect, test } from "bun:test";
-import { make } from "./test-dom.js";
+import { all, make } from "./test-dom.js";
+
+const activeNav = (root) =>
+	all(root, "settings-index-link").find((node) => node.getAttribute("aria-current") === "true")?.textContent;
 import { mount } from "./settings.js";
 
 function harness() {

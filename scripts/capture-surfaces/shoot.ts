@@ -125,7 +125,9 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 		path: `${options.previewLabel ?? "docs/design/preview"}/${surface.out}`,
 		bytes: String(Bun.file(frame).size),
 		dims: `${shot.width}x${shot.height}`,
-		evidence: `${noSeam ? `${reason} | ` : ""}${evidence} | theme-pixel ${surface.theme} median ${luminance} mean ${sampled.mean}`,
+		// A passing gate is reported as `pixel …`, never `theme-pixel …`: that prefix is reserved
+		// for failures, so a reason scan cannot mislabel a copied frame as FAIL.
+		evidence: `${noSeam ? `${reason} | ` : ""}${evidence} | pixel ${surface.theme} median ${luminance} mean ${sampled.mean}`,
 		luminance,
 		hash: shot.hash,
 		metrics,

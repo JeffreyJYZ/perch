@@ -96,7 +96,7 @@ export function mount(root, ctx) {
 	mountSkills(form, ctx);
 	form.append(about.element); // About stays the last section in the pane.
 	root.append(form);
-	mountIndex(form); // derived from the sections now present; safe on rebuild
+	const index = mountIndex(form); // derived from the sections now present; safe on rebuild
 	guard.attach(form, note);
 
 	function render() {
@@ -126,6 +126,7 @@ export function mount(root, ctx) {
 		const section = ctx.state?.get?.("settingsSection");
 		if (section) {
 			document.getElementById?.(`section-${section}`)?.scrollIntoView?.({ block: "start" });
+			index.select(section);
 			ctx.state?.set?.("settingsSection", "");
 		}
 	}

@@ -4,12 +4,12 @@
  * kills only the PIDs this attempt recorded — never a sibling's runtime.
  */
 import { writeSync } from "node:fs";
-import { MAX_ATTEMPTS, runAttempts } from "./attempt.ts";
+import { runAttempts } from "./attempt.ts";
 import type { CaptureLock } from "./lock.ts";
-import { failureLine, failureReason } from "./failure.ts";
+import { classifyFailure, failureReason, rowSucceeds } from "./failure.ts";
 import { shoot } from "./shoot.ts";
-import { NATIVE_PANEL, type Surface } from "./surfaces.ts";
-import { failedRow, rowFailure, type Row } from "./util.ts";
+import { type Surface } from "./surfaces.ts";
+import { failedRow, type Row } from "./util.ts";
 
 export const progress = (line: string): void =>
 	void writeSync(2, `${new Date().toISOString()} ${line}\n`);
@@ -32,12 +32,15 @@ export async function shootSurface(options: ShotSurfaceOptions): Promise<{ row: 
 	const label = `${surface.name} ${surface.theme}`;
 	const launchers = new Set<number>();
 	const groups = new Set<number>();
+	let lastEvidence = "";
 	const result = await runAttempts<Row>({
 		label,
 		progress,
-		success: (row) =>
-			row.path !== "—" || row.evidence.startsWith(NATIVE_PANEL) || row.evidence.startsWith("no-seam:"),
-		reason: (row) => failureReason(row.evidence),
+		success: rowSucceeds,
+		reason: (row) => {
+			lastEvidence = row.evidence;
+			return failureReason(row.evidence);
+		},
 		onTimeout: () => {
 			for (const pgid of groups) {
 				try {
@@ -70,13 +73,8 @@ export async function shootSurface(options: ShotSurfaceOptions): Promise<{ row: 
 			}),
 	});
 	lock.assertHeld();
-	const row = result.value ?? failedRow(surface, `no result: ${result.reason}`);
-	const reason = result.value ? failureReason(result.value.evidence) : result.reason;
-	const failure = reason && result.value
-		? failureLine(label, result.value.evidence, result.attempts, result.elapsedMs)
-		: reason
-			? `FAIL ${label}: ${reason} (${result.attempts}/${MAX_ATTEMPTS} attempts, ${result.elapsedMs}ms)`
-			: rowFailure(row);
+	const row = result.value ?? failedRow(surface, lastEvidence || `no result: ${result.reason}`);
+	const failure = classifyFailure(label, row, result.reason, result.attempts, result.elapsedMs);
 	if (failure) progress(failure);
 	return { row, failure };
 }

@@ -188,6 +188,14 @@ export function mountIndex(form) {
 	const controller = {
 		entries,
 		update,
+		/** A programmatic open has no scroll event: mark the requested section directly. */
+		select(sectionId) {
+			const at = entries.findIndex((entry) =>
+				entry.section.id === `section-${sectionId}` ||
+				String(entry.label).toLowerCase() === String(sectionId).toLowerCase(),
+			);
+			if (at >= 0) mark(at);
+		},
 		destroy() {
 			if (onContainer) container.removeEventListener?.("scroll", update);
 			if (onForm) form.removeEventListener?.("scroll", update);

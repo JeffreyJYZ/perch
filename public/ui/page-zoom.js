@@ -22,7 +22,7 @@ export function createPageZoom({
 
 	function draw() {
 		if (doc?.documentElement?.style) doc.documentElement.style.zoom = `${percent}%`;
-		if (valueNode) valueNode.textContent = `Page zoom ${percent}%`;
+		if (valueNode) valueNode.textContent = `${percent}%`;
 	}
 
 	function set(value) {
