@@ -60,7 +60,7 @@ test("a row states its label, its sentence, and the chord in force", () => {
 	try {
 		const row = h.palette.rows()[0];
 		expect(textOf(find(row, "pick-label"))).toBe("New session");
-		expect(textOf(find(row, "pick-desc"))).toBe("Start a session in this folder");
+		expect(textOf(find(row, "pick-desc"))).toBe("Start a session in this project");
 		expect(textOf(find(row, "pick-key"))).toBe("⌘T");
 		expect(textOf(find(row, "pick-key"))).not.toContain("+");
 		const settings = h.palette.rows().find((node) => node.getAttribute("aria-label") === "Settings");

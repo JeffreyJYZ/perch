@@ -34,4 +34,5 @@ test("the sheet declares no height and fades only while it overflows", () => {
 	const fade = block(".shortcuts-dialog-body.shortcuts-scrolls {");
 	expect(fade).toContain("mask-image: linear-gradient");
 	expect(fade).toContain("calc(100% - var(--p-space-6))");
+	expect(fade).toContain("color-mix(in srgb, var(--p-fg-1) 40%, var(--p-none))");
 });

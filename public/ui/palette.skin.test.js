@@ -34,9 +34,11 @@ test("hover is the raised fill and nothing else", () => {
 
 test("a group head is a plain micro label with no fill and no rule", () => {
 	const head = block(".pick-section,");
-	expect(head).not.toContain("background");
+	expect(head).toContain("background: var(--p-none)");
 	expect(head).not.toContain("border");
 	expect(head).toContain("var(--p-type-micro-size)");
+	const flush = block(".pick-list > :first-child.pick-section,");
+	expect(flush).toContain("margin-top: 0");
 });
 
 test("the filter underline rests at reduced accent and goes full only on focus", () => {
@@ -52,7 +54,7 @@ test("the list keeps one row of scroll padding and fades an overflowing edge", (
 	const fade = block(".pick-list.pick-scrolls {");
 	expect(fade).toContain("mask-image: linear-gradient");
 	expect(fade).toContain("calc(100% - var(--p-space-6))");
-	expect(fade).toContain("var(--p-none)");
+	expect(fade).toContain("color-mix(in srgb, var(--p-fg-1) 40%, var(--p-none))");
 });
 
 test("the panel is one surface step plus the hairline, never a shadow", () => {

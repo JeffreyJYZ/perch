@@ -57,7 +57,7 @@
 	scroll-padding-block: calc(var(--p-space-6) * 2);
 }
 .shortcuts-dialog-body.shortcuts-scrolls {
-	mask-image: linear-gradient(to bottom, var(--p-fg-1) calc(100% - var(--p-space-6)), var(--p-none));
+	mask-image: linear-gradient(to bottom, var(--p-fg-1) calc(100% - var(--p-space-6)), color-mix(in srgb, var(--p-fg-1) 40%, var(--p-none)));
 }
 .shortcuts-group {
 	margin: var(--p-space-3) 0 0;
