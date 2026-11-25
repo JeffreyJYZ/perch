@@ -15,6 +15,7 @@ say("start crust=" + Boolean(window.crust));
 window.crust?.ready?.then(async () => {
   say("ready");
   const { controls } = await import("/ui/app.js");
+  say("imported tick=" + Boolean(controls.stateTick));
   let attempts = 0;
   const pump = setInterval(() => {
     // app.js boots asynchronously: controls.stateTick is assigned after awaits.
