@@ -85,6 +85,18 @@
 /* The inspector counter is a flow item: the pane gap owns its spacing. */
 .app .p-session-count { margin-block-start: 0; }
 
+/* Meter control: token margin, button-sized target, label typography untouched. */
+.app .meter-host {
+	margin: 0 var(--p-space-2);
+}
+
+.app .cost-meter {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--p-row-sm);
+	padding: 0 var(--p-space-2);
+}
+
 /* Composer meta row: wrap first, truncate the model chip and hint second.
    No child may fall off the viewport at the minimum window width. */
 .app .composer-root,
@@ -131,6 +143,9 @@
 .app .main-head h1 { display: none; }
 
 .app .tab-strip .tab {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--p-row-sm);
 	max-inline-size: none;
 }
 

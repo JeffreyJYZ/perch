@@ -137,6 +137,14 @@ test("rail chips, tab overflow and pane children meet geometry rhythm", () => {
 	expect(rule(LAYOUT, ".app .p-session-count")).toContain("margin-block-start: 0");
 });
 
+test("last audit rows: one gap, token meter margin, button-sized targets", () => {
+	expect(rule(CHROME, ".app .sidebar-tools > *")).toContain("margin: 0");
+	expect(rule(LAYOUT, ".app .meter-host")).toContain("margin: 0 var(--p-space-2)");
+	expect(rule(LAYOUT, ".app .cost-meter")).toContain("min-height: var(--p-row-sm)");
+	expect(rule(LAYOUT, ".app .tab-strip .tab")).toContain("min-height: var(--p-row-sm)");
+	expect(rule(RAIL, ".app .session-title")).toContain("min-height: var(--p-row-sm)");
+});
+
 test("chrome styles use only --p- tokens for colour, size and radius", () => {
 	for (const name of [
 		"./chrome.css",

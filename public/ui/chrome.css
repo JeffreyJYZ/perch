@@ -138,6 +138,8 @@
 	padding: var(--p-space-3);
 }
 
+.app .sidebar-tools > * { margin: 0; }
+
 .app .sidebar-tools button {
 	height: var(--p-row-sm);
 	border: var(--p-hairline) solid var(--p-line-strong);

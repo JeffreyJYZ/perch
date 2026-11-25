@@ -1,10 +1,9 @@
 /* Wave 93d — rail chips, rows, footer identity and focus ring. Tokens only. */
-/* ── rail chips and rows ────────────────────────────────────────────────── */
 .app .session-view {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--p-space-1);
-	/* The fieldset is a block child of the pane: its box shares the pane edge. */
+	/* Block child of the pane: its box shares the pane edge. */
 	margin: 0 0 var(--p-space-2);
 	padding: 0 var(--p-space-3);
 	border: 0;
@@ -71,6 +70,9 @@
 }
 
 .app .session-title {
+	display: flex;
+	align-items: center;
+	min-height: var(--p-row-sm);
 	font-family: var(--p-font-mono);
 	font-size: var(--p-type-sm-size);
 	line-height: var(--p-type-sm-line);
@@ -100,9 +102,7 @@
 	padding: 0 var(--p-space-2);
 	font-size: var(--p-type-xs-size);
 }
-
 .app .unread-count { font-size: var(--p-type-micro-size); }
-
 .app .session-move-path {
 	inline-size: calc(var(--p-space-8) * 6);
 	max-inline-size: 100%;
