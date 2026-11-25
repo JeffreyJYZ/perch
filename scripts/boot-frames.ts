@@ -122,19 +122,21 @@ async function main(): Promise<number> {
 			const drawn = shot ? await medianLuminance(frame) : -1;
 			const pixels = shot ? await sampleAt(frame) : undefined;
 			console.log(
-				`${name} asked=${stamps ? stamps.askedAt - stamps.readyAt : "?"}ms page=${stamps?.pageMs ?? "?"}ms size=${size} lum=${drawn} hash=${shot?.hash ?? "none"} rail=${pixels?.rail ?? "-"} canvas=${pixels?.canvas ?? "-"} composer=${pixels?.composer ?? "-"} colors=${pixels?.colors ?? 0} railEdge=${pixels?.railEdge ?? -1} composerTop=${pixels?.composerTop ?? -1}`,
+				`${name} asked=${stamps ? stamps.askedAt - stamps.readyAt : "?"}ms page=${stamps?.pageMs ?? "?"}ms size=${size} lum=${drawn} hash=${shot?.hash ?? "none"} rail=${pixels?.rail ?? "-"} canvas=${pixels?.canvas ?? "-"} composer=${pixels?.composer ?? "-"} colors=${pixels?.colors ?? 0} railEdge=${pixels?.railEdge ?? -1} composerBottom=${pixels?.composerBottom ?? -1}`,
 			);
 			if (pixels && item.delay === 0)
 				firstFrame[item.theme] = {
 					railEdge: pixels.railEdge,
-					composerTop: pixels.composerTop,
+					composerBottom: pixels.composerBottom,
 				};
 			const first = firstFrame[item.theme];
 			if (pixels && item.delay > 0 && first) {
 				if (Math.abs(pixels.railEdge - first.railEdge) > 2)
 					failures.push(`${name}: rail moved ${first.railEdge} -> ${pixels.railEdge}`);
-				if (Math.abs(pixels.composerTop - first.composerTop) > 2)
-					failures.push(`${name}: composer moved ${first.composerTop} -> ${pixels.composerTop}`);
+				if (Math.abs(pixels.composerBottom - first.composerBottom) > 2)
+					failures.push(
+						`${name}: composer moved ${first.composerBottom} -> ${pixels.composerBottom} from bottom`,
+					);
 			}
 			if (boot.error) failures.push(`${name}: ${boot.error}`);
 			if (!shot) failures.push(`${name}: no early frame`);

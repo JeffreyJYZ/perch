@@ -157,12 +157,7 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 			comments[path] = Array.isArray(listed[index]?.comments) ? listed[index].comments : [];
 		});
 		if (!files.length) drawLine(doc, pane.list, "rp-empty", EMPTY_LINE);
-		else {
-			drawFiles(doc, pane.list, files, {
-				comments,
-				onAdd: (path, text) => addComment(id, path, text),
-			});
-		}
+		else drawFiles(doc, pane.list, files, { comments, onAdd: (path, text) => addComment(id, path, text) });
 	}
 
 	async function show() {
