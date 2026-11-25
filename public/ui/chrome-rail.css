@@ -46,8 +46,10 @@
 	padding: 0 var(--p-space-2);
 }
 .app .session-list li.session-row {
-	height: var(--p-row-md);
-	min-height: var(--p-row-md);
+	/* Two-line label stack (28px title + 16px sub) needs a full 48px row;
+	   a 32px row clipped the secondary line on every active session. */
+	height: calc(var(--p-row-md) + var(--p-space-4));
+	min-height: calc(var(--p-row-md) + var(--p-space-4));
 	gap: var(--p-space-2);
 	margin: 0;
 	padding: 0 var(--p-space-2);

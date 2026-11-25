@@ -13,9 +13,9 @@
 	max-inline-size: 100%;
 	overflow: hidden;
 	color: var(--text-faint);
-	font-size: calc(10px * var(--scale));
+	font-size: var(--p-type-micro-size);
 	font-weight: 400;
-	line-height: 1.25;
+	line-height: var(--p-type-micro-line);
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
