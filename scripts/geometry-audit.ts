@@ -14,6 +14,7 @@ import { NATIVE_PANEL, SURFACES } from "./capture-surfaces/surfaces.ts";
 import { run } from "./capture-surfaces/util.ts";
 import { dumpCount, parseDump, partitionRows, type Violation } from "./geometry-audit/dump.ts";
 import { gridEdgeBefore, layoutRules } from "./geometry-audit/layout.ts";
+import { parseOptions } from "./geometry-audit/options.ts";
 import { installPump } from "./geometry-audit/pump.ts";
 import { renderReport, type SurfaceRun } from "./geometry-audit/report.ts";
 import { typeContrastRules, unknownBackgrounds } from "./geometry-audit/type-contrast.ts";
@@ -24,6 +25,15 @@ const CACHE = join(homedir(), "Library", "Caches", "perch-geometry", RUN);
 const WORKTREE = join(homedir(), "dev", "worktrees", "perch-crust", `geometry-${RUN}`);
 const REPORT = join(REPO, "docs", "design", "geometry-report.md");
 const slug = (name: string): string => name.replace(/\s+/g, "-");
+const OPTIONS = (() => {
+	try {
+		return parseOptions(process.argv, REPORT, process.cwd());
+	} catch (error) {
+		console.error(String(error instanceof Error ? error.message : error));
+		process.exit(2);
+		throw error;
+	}
+})();
 /** Pin the audited commit at launch: HEAD can move while a sibling lane commits. */
 const COMMIT = process.env.PERCH_AUDIT_COMMIT ?? (await run("git", ["-C", REPO, "rev-parse", "--short", "HEAD"]));
 
@@ -61,7 +71,7 @@ async function main(): Promise<number> {
 	const runs: SurfaceRun[] = [];
 	const failures: string[] = [];
 	try {
-		for (const surface of SURFACES) {
+		for (const surface of OPTIONS.surfaces) {
 			if (surface.nativePanel) {
 				runs.push({ surface: surface.name, theme: surface.theme, count: 0, violations: [], evidence: `${NATIVE_PANEL} ${surface.nativePanel}` });
 				continue;
@@ -146,9 +156,10 @@ async function main(): Promise<number> {
 			violations: failures.map((line) => finding("<probe>", "-", "harness", line, "clean processes and unchanged focus")),
 			evidence: "process baseline and focus gates",
 		});
-	writeFileSync(REPORT, renderReport(runs, COMMIT), "utf8");
+	mkdirSync(dirname(OPTIONS.reportPath), { recursive: true });
+	writeFileSync(OPTIONS.reportPath, renderReport(runs, COMMIT, OPTIONS.flags), "utf8");
 	const total = runs.reduce((sum, item) => sum + item.violations.length, 0);
-	console.log(`report docs/design/geometry-report.md: ${total} violations`);
+	console.log(`report ${OPTIONS.reportPath}: ${total} violations`);
 	console.log(`focus changed: ${focusStart === focusEnd ? "no" : `yes (${focusStart} -> ${focusEnd})`}`);
 	console.log(`exit ${total ? 1 : 0}`);
 	return total ? 1 : 0;
