@@ -10,7 +10,7 @@ import { pathToFileURL } from "node:url";
 import { assertNoActivation, frontmost } from "./capture-surfaces/activation.ts";
 import { bootSurface, LAUNCHER, waitForLog } from "./capture-surfaces/boot.ts";
 import { CaptureLock } from "./capture-surfaces/lock.ts";
-import { RuntimeGuard, systemProcesses } from "./capture-surfaces/processes.ts";
+import { RuntimeGuard } from "./capture-surfaces/processes.ts";
 import { dryReport } from "./geometry-audit/dry.ts";
 import { NATIVE_PANEL, SURFACES } from "./capture-surfaces/surfaces.ts";
 import { run } from "./capture-surfaces/util.ts";
@@ -18,6 +18,7 @@ import { scrollOverflowCount } from "./geometry-audit/clipping.ts";
 import { dumpCount, parseDump, partitionRows, type Violation } from "./geometry-audit/dump.ts";
 import { gridEdgeBefore, layoutRules, spacingMixedCount } from "./geometry-audit/layout.ts";
 import { createLock } from "./geometry-audit/lock-seam.ts";
+import { chainCounts, chainProcesses, formatChain, type ChainMarkers } from "./geometry-audit/process-chain.ts";
 import { computedOffsetCount } from "./geometry-audit/margins.ts";
 import { parseOptions } from "./geometry-audit/options.ts";
 import { installPump } from "./geometry-audit/pump.ts";
@@ -51,17 +52,14 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 	const configUrl = pathToFileURL(join(REPO, "crust.probe.config.ts")).href;
 	const config = (await import(configUrl)).default as Parameters<typeof assertNoActivation>[0];
 	assertNoActivation(config);
-	// Sibling lanes run their own captures. Scope the baseline to this run's paths, or
-	// their processes read as our leak. Every kill still targets only recorded PIDs.
-	const ownProcesses = async (): Promise<string> =>
-		(await systemProcesses())
-			.split("\n")
-			.filter((line) => line.includes(WORKTREE) || line.includes(CACHE))
-			.join("\n");
+	const markers: ChainMarkers = { cache: CACHE, worktree: WORKTREE };
+	const failures: string[] = [];
 	const guard = new RuntimeGuard("geometry audit process leak");
 	guard.install(() => lock.release());
-	const baseline = await guard.baseline(ownProcesses);
-	console.log(`processes in this run: baseline ${baseline}`);
+	// Baseline is taken before the first launch; this run's paths are otherwise absent.
+	const chainBefore = await chainProcesses(markers);
+	console.log(`chain baseline ${chainBefore.length} ${JSON.stringify(chainCounts(chainBefore))}`);
+	if (chainBefore.length) failures.push(`chain pre-existing: ${formatChain(chainBefore)}`);
 	await run("git", ["-C", REPO, "worktree", "add", "--detach", WORKTREE, COMMIT]);
 	symlinkSync(join(REPO, "node_modules"), join(WORKTREE, "node_modules"), "dir");
 	installPump(WORKTREE);
@@ -71,7 +69,6 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 	};
 	const focusStart = await frontmost();
 	const runs: SurfaceRun[] = [];
-	const failures: string[] = [];
 	try {
 		for (const surface of OPTIONS.surfaces) {
 			if (surface.nativePanel) {
@@ -148,12 +145,15 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 		}
 	} finally {
 		await guard.cleanup();
-		await run("git", ["-C", REPO, "worktree", "remove", "--force", WORKTREE]);
-		lock.release();
+		try {
+			const chainAfter = await chainProcesses(markers);
+			console.log(`chain after ${chainAfter.length} ${JSON.stringify(chainCounts(chainAfter))}`);
+			if (chainAfter.length) failures.push(`chain leak: after ${chainAfter.length} | ${formatChain(chainAfter)}`);
+		} finally {
+			await run("git", ["-C", REPO, "worktree", "remove", "--force", WORKTREE]);
+			lock.release();
+		}
 	}
-	const clean = await guard.assertClean(ownProcesses);
-	console.log(`processes in this run: baseline ${baseline} after ${clean.after}`);
-	if (clean.failure) failures.push(clean.failure);
 	const focusEnd = await frontmost();
 	if (focusStart !== focusEnd) failures.push(`focus changed: ${focusStart} -> ${focusEnd}`);
 	if (failures.length)
