@@ -4,7 +4,9 @@
 // h3 subheading, in DOM order. Provider and Model are label-headed roots.
 const INDEX_ID = "settings-index";
 const PREFIX = "section-";
-const EDGE = 8; // container top + a few pixels counts as "at the top"
+// The sticky settings head covers this band, so a heading below it still owns
+// the viewport. It is the --p-head-height token, named here for the fake-DOM tests.
+const EDGE = 40;
 const CONTROL = new Set(["select", "input", "button", "option"]);
 
 const kids = (node) => Array.from(node?.children || []);
@@ -135,12 +137,20 @@ export function mountIndex(form) {
 
 	const win = typeof window === "undefined" ? null : window;
 	const containerOf = () => form.parentElement || form.parentNode || form;
+	function atBottom(container) {
+		const height = container?.clientHeight;
+		const full = container?.scrollHeight;
+		return typeof height === "number" && typeof full === "number" &&
+			Number(container?.scrollTop || 0) + height >= full - 1;
+	}
 	function update() {
 		if (!entries.length) return;
 		const container = containerOf();
 		// At the very top the pane shows the first section; temporary pre-layout
-		// rects must never make a lower section win.
+		// rects must never make a lower section win. At the very bottom the last
+		// section may be too short to carry its heading past the sticky band.
 		if (container?.scrollTop === 0) mark(0);
+		else if (atBottom(container)) mark(entries.length - 1);
 		else mark(nearest(entries, container));
 	}
 	function syncOverflow() {

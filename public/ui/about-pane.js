@@ -4,7 +4,7 @@ const FIELDS = [
 	["name", "Name"],
 	["version", "Version"],
 	["id", "App id"],
-	["crustVersion", "crust version"],
+	["crustVersion", "Crust version"],
 	["model", "Model"],
 ];
 const COPY_FIELDS = [
@@ -14,7 +14,7 @@ const COPY_FIELDS = [
 /** Values that are filesystem paths: they break at `/`, never inside a segment. */
 const PATH_FIELDS = new Set(["dataDir", "logPath"]);
 const CONTRIBUTORS = "JeffreyJYZ";
-const LICENCE = "No licence file in this repository. Check the project README for terms.";
+const NO_MODEL = "No model selected";
 const THIRD_PARTY_TAIL = "(MIT) and the Bun runtime (MIT)";
 
 /** The crust version is the one about.get returned; a missing one is dropped, never "undefined". */
@@ -77,7 +77,7 @@ export function mount(ctx) {
 		name.textContent = label;
 		const value = document.createElement("span");
 		value.className = "about-value";
-		value.textContent = "—";
+		value.textContent = key === "model" ? NO_MODEL : "—";
 		wrap.append(name, value);
 		values.set(key, value);
 		return { wrap, value };
@@ -107,10 +107,6 @@ export function mount(ctx) {
 	element.append(contributors.wrap);
 	const thirdPartyRow = row("Third-party", "thirdParty", "about-row about-third-party");
 	element.append(thirdPartyRow.wrap);
-	const licence = row("Licence", "licence", "about-row about-licence");
-	licence.value.textContent = LICENCE;
-	element.append(licence.wrap);
-
 	const line = document.createElement("p");
 	line.className = "field-hint about-line";
 	line.setAttribute("aria-live", "polite");
@@ -135,7 +131,7 @@ export function mount(ctx) {
 			const value = values.get(key);
 			const next = info[key];
 			if (!value) continue;
-			const text = next == null || next === "" ? "—" : String(next);
+			const text = next == null || next === "" ? (key === "model" ? NO_MODEL : "—") : String(next);
 			if (PATH_FIELDS.has(key)) drawPath(value, text);
 			else value.textContent = text;
 		}

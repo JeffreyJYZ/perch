@@ -90,6 +90,8 @@ test("rail-tab rows: sentence case, one baseline, 28px icon pair, extremes disab
 		expect(labelBlock).toContain("text-transform: none");
 		expect(rowBlock).toContain("align-items: baseline");
 		expect(rowBlock).toContain("min-height: var(--sw103-control-height)");
+		const dimmed = block("#settings .settings .appearance-rail-row[data-rail-tab] input:disabled");
+		expect(dimmed).toContain("accent-color: var(--p-fg-3)");
 		expect(moveBlock).toContain("width: var(--p-row-sm)");
 		expect(moveBlock).toContain("height: var(--p-row-sm)");
 

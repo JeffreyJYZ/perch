@@ -64,6 +64,12 @@
 	padding: var(--p-none);
 }
 
+/* Sessions is always on: the checkbox is a stated fact, not a live toggle. */
+#settings .settings .appearance-rail-row[data-rail-tab] input:disabled {
+	accent-color: var(--p-fg-3);
+	cursor: default;
+}
+
 #settings .settings .appearance-rail-row[data-rail-tab] .field-label {
 	margin: var(--p-none);
 	text-transform: none;

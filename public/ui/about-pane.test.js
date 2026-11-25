@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { all, find, make, textNode, textOf } from "./test-dom.js";
 import { mount } from "./about-pane.js";
 
@@ -171,14 +172,43 @@ test("third-party row carries the crust version about.get returned, not a litera
 	}
 });
 
-test("the licence row renders the exact repository sentence", async () => {
+test("no licence note: the repository declares no licence row", async () => {
 	const h = harness();
 	try {
 		await flush();
-		const value = find(find(h.root, "about-licence"), "about-value");
-		expect(textOf(value)).toBe("No licence file in this repository. Check the project README for terms.");
+		expect(find(h.root, "about-licence")).toBeNull();
 	} finally {
 		h.restore();
+	}
+});
+
+test("no row label starts lowercase; the crust version label is capitalised", async () => {
+	const h = harness();
+	try {
+		await flush();
+		const labels = all(h.root, "about-label").map((node) => textOf(node));
+		expect(labels.length).toBeGreaterThan(0);
+		expect(labels.filter((text) => /^[a-z]/.test(text))).toEqual([]);
+		expect(labels).toContain("Crust version");
+	} finally {
+		h.restore();
+	}
+});
+
+test("an empty model reads No model selected, never a bare dash", async () => {
+	// The composer's empty-model label uses the same sentence in both places.
+	const composer = readFileSync(new URL("./composer-dom.js", import.meta.url), "utf8");
+	expect(composer).toContain("No model selected");
+	for (const model of [undefined, null, ""]) {
+		const h = harness({ info: { ...INFO, model } });
+		try {
+			await flush();
+			const row = all(h.root, "about-row").find((node) => textOf(find(node, "about-label")) === "Model");
+			expect(row).toBeTruthy();
+			expect(textOf(find(row, "about-value"))).toBe("No model selected");
+		} finally {
+			h.restore();
+		}
 	}
 });
 

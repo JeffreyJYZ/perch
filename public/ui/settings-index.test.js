@@ -119,6 +119,38 @@ test("scrolling to the About heading makes About active", () => {
 	}
 });
 
+test("the section under the sticky head owns the marker, not the one above it", () => {
+	const h = harness();
+	try {
+		const at = h.entries.findIndex((entry) => entry.label === "Appearance");
+		expect(at).toBeGreaterThan(0);
+		h.container.scrollTop = 2000;
+		h.entries.forEach((entry, i) => {
+			h.setTop(entry.heading, i < at ? -1000 : i === at ? 2030 : 9000);
+		});
+		h.container.fire("scroll");
+		const buttons = h.buttons();
+		expect(buttons[at].getAttribute("aria-current")).toBe("true");
+		expect(buttons[at - 1].getAttribute("aria-current")).toBeUndefined();
+	} finally {
+		h.restore();
+	}
+});
+
+test("the last section stays active at the bottom of the scroll", () => {
+	const h = harness();
+	try {
+		h.container.scrollTop = 7200;
+		h.container.clientHeight = 800;
+		h.container.scrollHeight = 8000;
+		for (const entry of h.entries) h.setTop(entry.heading, -1000);
+		h.container.fire("scroll");
+		expect(h.buttons().at(-1).getAttribute("aria-current")).toBe("true");
+	} finally {
+		h.restore();
+	}
+});
+
 test("resize recomputes the active entry after layout settles", () => {
 	const h = harness();
 	try {
