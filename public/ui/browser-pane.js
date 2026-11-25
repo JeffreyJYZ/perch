@@ -91,7 +91,7 @@ export function createBrowserPane({
 			if (ticket !== generation || !active) return;
 			if (!res.ok) return fail(res.reason);
 			if (!res.value?.loading) {
-				paint(view, "ready");
+				paint(view, "ready", { attached: res.value?.attached === true });
 				return;
 			}
 		}
@@ -118,7 +118,7 @@ export function createBrowserPane({
 			return false;
 		}
 		if (state.value?.loading) void pollState(ticket);
-		else paint(view, "ready");
+		else paint(view, "ready", { attached: state.value?.attached === true });
 		return true;
 	}
 

@@ -3,15 +3,18 @@
 .browser-pane {
 	display: flex;
 	flex-direction: column;
-	flex: 0 1 auto;
+	flex: 1 1 auto;
 	min-block-size: 0;
-	gap: 6px;
-	margin-block: 4px 10px;
-	padding: 10px 12px;
-	border-top: 1px solid var(--line);
-	background: var(--bg-deep);
-	color: var(--text-base);
+	gap: var(--p-space-2);
+	margin: 0;
+	padding: var(--p-space-2) var(--p-space-3);
+	border-top: var(--p-hairline) solid var(--p-line);
+	background: var(--p-bg-panel);
+	color: var(--p-fg-1);
 }
+
+/* The banner is a separate 16px row; it is not a gap under an open dock. */
+main:has(> .browser-pane) #banner { display: none; }
 
 .browser-head {
 	display: flex;
@@ -98,22 +101,35 @@
 .browser-surface {
 	flex: 1 1 auto;
 	min-block-size: 120px;
-	border: 0;
-	border-radius: 0;
-	background: var(--bg-layer);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-canvas);
 }
 
-/* Quiet placeholder: a fill inside the reserved rectangle, never a spinner. */
+/* The webview layer behind the native view. It is deliberately designed: the
+   native surface covers it when attached; capture and failed attaches do not. */
 .browser-placeholder {
-	display: none;
-	place-items: center;
+	display: grid;
+	place-content: center;
+	gap: var(--p-space-2);
 	inline-size: 100%;
 	block-size: 100%;
-	background: var(--bg-layer);
+	text-align: center;
 }
 
-/* While loading there is one muted status line, not a pulsing grey block. */
-.browser-surface.is-loading .browser-placeholder { display: none; }
+.browser-placeholder[hidden] { display: none; }
+.browser-placeholder-name {
+	color: var(--p-fg-2);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+}
+.browser-placeholder-copy,
+.browser-placeholder-loading {
+	color: var(--p-fg-3);
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-sans);
+}
+.browser-placeholder-loading { display: none; }
+.browser-surface.is-loading .browser-placeholder-copy { display: none; }
+.browser-surface.is-loading .browser-placeholder-loading { display: block; }
 
 /* Designed empty viewport: canvas surface, one line and its load action. */
 .browser-empty {

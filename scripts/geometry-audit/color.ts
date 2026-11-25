@@ -54,8 +54,10 @@ export type Backdrop = { color: RGBA } | { unknown: number } | undefined;
 /** A gradient or backdrop-filter makes the effective background indeterminate. */
 function indeterminate(row: { style: Record<string, string> }): boolean {
 	const image = (row.style.backgroundImage ?? "").trim().toLowerCase();
-	const filter = `${row.style.backdropFilter ?? ""} ${row.style.webkitBackdropFilter ?? ""}`.trim().toLowerCase();
-	return (image !== "" && image !== "none") || (filter !== "" && filter !== "none");
+	const filters = [row.style.backdropFilter, row.style.webkitBackdropFilter]
+		.map((value) => (value ?? "").trim().toLowerCase())
+		.filter(Boolean);
+	return (image !== "" && image !== "none") || filters.some((value) => value !== "none");
 }
 
 /**

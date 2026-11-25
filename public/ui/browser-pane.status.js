@@ -27,9 +27,13 @@ export function reduced(win, doc) {
 }
 
 export function paint(view, phase, detail = {}) {
-	const { host = "", reason = "", reduce = false, hideSurface = false } = detail;
+	const { host = "", reason = "", reduce = false, hideSurface = false, attached = false } = detail;
 	const surface = view.surface;
 	if (view.empty) view.empty.hidden = phase !== "empty";
+	const name = host || hostOf(view.input?.value ?? "");
+	if (view.placeholderName) view.placeholderName.textContent = name;
+	if (view.placeholderLoading) view.placeholderLoading.textContent = name ? loadingText(name) : "Loading the native view…";
+	if (view.placeholder) view.placeholder.hidden = attached && phase === "ready";
 	switch (phase) {
 		case "loading":
 			view.status.textContent = loadingText(host);

@@ -1,4 +1,5 @@
 // A fresh browser viewport is a designed empty state, never a grey box.
+import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 import { all, find, textOf } from "./test-dom.js";
 import { harness, RECT_A } from "./browser-pane.harness.js";
@@ -27,6 +28,31 @@ test("empty viewport shows copy and one action that loads the preview URL", () =
 	} finally {
 		h.restore();
 	}
+});
+
+test("the webview layer is designed when the native view is not attached", () => {
+	const h = harness();
+	try {
+		const view = buildHost(h.doc, {
+			initialUrl: DEFAULT_URL, origins: [], onGo() {}, onClose() {}, onRetry() {},
+		});
+		paint(view, "ready", { host: "github.com", attached: false });
+		expect(view.placeholder.hidden).toBe(false);
+		expect(textOf(view.placeholderName)).toBe("github.com");
+		expect(textOf(view.placeholderCopy)).toBe("Loaded in the native view");
+		paint(view, "ready", { host: "github.com", attached: true });
+		expect(view.placeholder.hidden).toBe(true);
+	} finally {
+		h.restore();
+	}
+});
+
+test("the dock fills its slot with no banner gap", () => {
+	const css = readFileSync(new URL("./browser-pane.css", import.meta.url), "utf8");
+	const rule = css.slice(css.indexOf(".browser-pane {"), css.indexOf("}", css.indexOf(".browser-pane {")));
+	expect(rule).toContain("flex: 1 1 auto");
+	expect(rule).toContain("margin: 0");
+	expect(css).toContain("main:has(> .browser-pane) #banner { display: none; }");
 });
 
 test("loading shows one muted status line without the placeholder block", async () => {

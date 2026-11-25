@@ -57,28 +57,46 @@ function png(width: number, height: number, at: (x: number, y: number) => number
 	]);
 }
 
-test("corner sampler matches the whole-frame verdict on every committed frame", async () => {
+/** Surfaces whose committed frames carry a modal scrim by design. */
+const SCRIM_SURFACES = new Set(["pick"]);
+
+function surfaceName(frame: string): string {
+	return frame.split("/").at(-1)!.replace(/-(?:dark|light)-real\.png$/, "");
+}
+
+test("corner sampler matches the whole-frame verdict except on scrim surfaces", async () => {
 	const dir = tempDir("perch-surface-");
 	try {
 		const frames = committedRealFrames();
 		expect(frames.length).toBeGreaterThan(0);
 		const paths = materialize(frames, dir);
 		const diffs: string[] = [];
-		let identical = 0;
+		const exceptions: string[] = [];
+		let identical = 0, plain = 0;
 		for (let i = 0; i < frames.length; i += 1) {
-			const theme = frames[i]!.includes("-dark-real.png") ? "dark" : "light";
+			const frame = frames[i]!;
+			const theme = frame.includes("-dark-real.png") ? "dark" : "light";
 			const before = verdict(await medianLuminance(paths[i]!), theme);
 			const sampled = await themeSurface(paths[i]!);
 			const after: Verdict = {
 				band: sampled.median <= DARK_MAX ? "dark" : sampled.median >= LIGHT_MIN ? "light" : "between",
 				pass: themeSurfaceOk(theme, sampled),
 			};
+			if (SCRIM_SURFACES.has(surfaceName(frame))) {
+				// The scrim dims the whole frame; only the corner verdict is trusted.
+				if (after.band !== theme || !after.pass)
+					diffs.push(`${frame}: scrim corner=${JSON.stringify(after)}, expected ${theme}`);
+				exceptions.push(frame);
+				continue;
+			}
+			plain += 1;
 			if (JSON.stringify(before) === JSON.stringify(after)) identical += 1;
-			else diffs.push(`${frames[i]}: before=${JSON.stringify(before)} after=${JSON.stringify(after)}`);
+			else diffs.push(`${frame}: before=${JSON.stringify(before)} after=${JSON.stringify(after)}`);
 		}
-		console.log(`equivalence: ${identical}/${frames.length} identical`);
+		console.log(`equivalence: ${identical}/${plain} identical (non-scrim)`);
+		console.log(`scrim exceptions: ${exceptions.join(", ") || "none"}`);
 		expect(diffs.join("\n")).toBe("");
-		expect(identical).toBe(frames.length);
+		expect(identical).toBe(plain);
 	} finally {
 		cleanDir(dir);
 	}

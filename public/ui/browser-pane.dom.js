@@ -60,8 +60,16 @@ export function buildHost(doc, { initialUrl, origins: allowed, onGo, onClose, on
 	const surface = doc.createElement("div");
 	surface.className = "browser-surface";
 	surface.setAttribute("aria-hidden", "true");
-	const placeholder = doc.createElement("span");
+	const placeholder = doc.createElement("div");
 	placeholder.className = "browser-placeholder";
+	const placeholderName = doc.createElement("span");
+	placeholderName.className = "browser-placeholder-name";
+	const placeholderCopy = doc.createElement("span");
+	placeholderCopy.className = "browser-placeholder-copy";
+	placeholderCopy.textContent = "Loaded in the native view";
+	const placeholderLoading = doc.createElement("span");
+	placeholderLoading.className = "browser-placeholder-loading";
+	placeholder.append(placeholderName, placeholderCopy, placeholderLoading);
 	surface.append(placeholder);
 
 	// A designed empty viewport: one line of copy and one action that loads the
@@ -94,5 +102,5 @@ export function buildHost(doc, { initialUrl, origins: allowed, onGo, onClose, on
 	go.addEventListener("click", onGo);
 	closeButton.addEventListener("click", onClose);
 	retry.addEventListener("click", onRetry);
-	return { host, surface, input, status, error, retry, placeholder, empty, emptyAction };
+	return { host, surface, input, status, error, retry, placeholder, placeholderName, placeholderCopy, placeholderLoading, empty, emptyAction };
 }

@@ -14,7 +14,8 @@ test("the pane is a shrinking flex child of the main column", () => {
 	const pane = rule(".browser-pane");
 	expect(pane).toContain("display: flex");
 	expect(pane).toContain("flex-direction: column");
-	expect(pane).toContain("flex: 0 1 auto");
+	expect(pane).toContain("flex: 1 1 auto");
+	expect(pane).toContain("margin: 0");
 	expect(pane).toContain("min-block-size: 0"); // logical min-height in this horizontal layout
 });
 

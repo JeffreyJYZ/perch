@@ -1,6 +1,6 @@
 # Geometry baseline
 
-Commit `7feb195` · `PERCH_GEOMETRY=1` seam · `scripts/geometry-audit.ts` · 42 surfaces · **98 violations** · harness **0** · ignored:a11y-hidden **288** · unknown-background **3886** · scroll-overflow **3408** · computed-offset **10** · spacing-mixed **2278** (none scored). Lower is better.
+Commit `79643a3` · `PERCH_GEOMETRY=1` seam · `scripts/geometry-audit.ts` · 42 surfaces · **0 violations** · harness **0** · ignored:a11y-hidden **288** · unknown-background **3886** · scroll-overflow **3376** · computed-offset **8** · spacing-mixed **2276** (none scored). Lower is better.
 Flags: none (full baseline). A partial flag set is a scratch run, never the committed baseline.
 
 Method: offscreen boot via `crust.probe.config.ts` (`activation: "none"`, `window.capture`, unchanged focus, process baseline gate scoped to this run's paths); page walks its own DOM and logs one JSON line per element, then `geometry dump <n>`.
@@ -15,21 +15,15 @@ Prose is an element owning 40+ characters; contrast composites text colour over 
 
 ## transcript (dark)
 
-Elements 227 / reported 234 · harness 0 · ignored:a11y-hidden 7 · grid-edge 184→0 · unknown-background 107 [#rail-sessions, #rail-files] · scroll-overflow 60 · computed-offset 1 · spacing-mixed 46 · violations **3** · overflow 1, type-ladder 1, type-count 1. capture ok, parsed 234/234
+Elements 227 / reported 234 · harness 0 · ignored:a11y-hidden 7 · grid-edge 184→0 · unknown-background 107 [#rail-sessions, #rail-files] · scroll-overflow 58 · computed-offset 1 · spacing-mixed 46 · violations **0**. capture ok, parsed 234/234
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| transcript (dark) | li.session-row.is-active | overflow | Y scroll 35 > client 30 | scrollable or ellipsis |
-| transcript (dark) | span.session-sub "perch-crust · 1d a" | type-ladder | 10px | ladder [11, 12, 13, 14, 16] |
+No violations.
 
 ## transcript-bottom (dark)
 
-Elements 227 / reported 234 · harness 0 · ignored:a11y-hidden 7 · grid-edge 184→0 · unknown-background 107 [#rail-sessions, #rail-files] · scroll-overflow 25 · computed-offset 1 · spacing-mixed 46 · violations **3** · overflow 1, type-ladder 1, type-count 1. capture ok, parsed 234/234
+Elements 227 / reported 234 · harness 0 · ignored:a11y-hidden 7 · grid-edge 184→0 · unknown-background 107 [#rail-sessions, #rail-files] · scroll-overflow 23 · computed-offset 1 · spacing-mixed 46 · violations **0**. capture ok, parsed 234/234
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| transcript-bottom (dark) | li.session-row.is-active | overflow | Y scroll 35 > client 30 | scrollable or ellipsis |
-| transcript-bottom (dark) | span.session-sub "perch-crust · 1d a" | type-ladder | 10px | ladder [11, 12, 13, 14, 16] |
+No violations.
 
 ## home (dark)
 
@@ -69,12 +63,9 @@ No violations.
 
 ## search-all (dark)
 
-Elements 233 / reported 240 · harness 0 · ignored:a11y-hidden 7 · grid-edge 188→0 · unknown-background 109 [#rail-sessions, #rail-files] · scroll-overflow 60 · computed-offset 1 · spacing-mixed 49 · violations **7** · overflow 1, grid 4, type-ladder 1, type-count 1. capture ok, parsed 240/240
+Elements 233 / reported 240 · harness 0 · ignored:a11y-hidden 7 · grid-edge 188→0 · unknown-background 109 [#rail-sessions, #rail-files] · scroll-overflow 58 · computed-offset 1 · spacing-mixed 49 · violations **0**. capture ok, parsed 240/240
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| search-all (dark) | li.session-row.is-active | overflow | Y scroll 35 > client 30 | scrollable or ellipsis |
-| search-all (dark) | input.session-search-input | grid | padding 9px | multiple of 4px or named exception |
+No violations.
 
 ## model picker (dark)
 
@@ -108,84 +99,57 @@ No violations.
 
 ## digest (dark)
 
-Elements 275 / reported 282 · harness 0 · ignored:a11y-hidden 7 · grid-edge 226→0 · unknown-background 125 [#rail-sessions, #rail-files] · scroll-overflow 60 · computed-offset 1 · spacing-mixed 64 · violations **3** · overflow 1, type-ladder 1, type-count 1. capture ok, parsed 282/282
+Elements 275 / reported 282 · harness 0 · ignored:a11y-hidden 7 · grid-edge 226→0 · unknown-background 125 [#rail-sessions, #rail-files] · scroll-overflow 58 · computed-offset 1 · spacing-mixed 64 · violations **0**. capture ok, parsed 282/282
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| digest (dark) | li.session-row.is-active | overflow | Y scroll 35 > client 30 | scrollable or ellipsis |
-| digest (dark) | span.session-sub "perch-crust · 1d a" | type-ladder | 10px | ladder [11, 12, 13, 14, 16] |
+No violations.
 
 ## snippets (dark)
 
-Elements 141 / reported 148 · harness 0 · ignored:a11y-hidden 7 · grid-edge 83→0 · unknown-background 64 [#rail-sessions, #rail-files] · scroll-overflow 4 · computed-offset 1 · spacing-mixed 40 · violations **9** · overflow 1, grid 6, type-ladder 1, type-count 1. capture ok, parsed 148/148
+Elements 141 / reported 148 · harness 0 · ignored:a11y-hidden 7 · grid-edge 83→0 · unknown-background 64 [#rail-sessions, #rail-files] · scroll-overflow 2 · computed-offset 0 · spacing-mixed 40 · violations **0**. capture ok, parsed 148/148
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| snippets (dark) | li.session-row.is-active | overflow | Y scroll 35 > client 30 | scrollable or ellipsis |
-| snippets (dark) | p.snippets-empty "No snippets yet — " | grid | padding 14px | multiple of 4px or named exception |
+No violations.
 
 ## notes (dark)
 
-Elements 142 / reported 149 · harness 0 · ignored:a11y-hidden 7 · grid-edge 83→0 · unknown-background 64 [#rail-sessions, #rail-files] · scroll-overflow 4 · computed-offset 0 · spacing-mixed 41 · violations **4** · overflow 1, grid 1, type-ladder 1, type-count 1. capture ok, parsed 149/149
+Elements 142 / reported 149 · harness 0 · ignored:a11y-hidden 7 · grid-edge 83→0 · unknown-background 64 [#rail-sessions, #rail-files] · scroll-overflow 2 · computed-offset 0 · spacing-mixed 41 · violations **0**. capture ok, parsed 149/149
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| notes (dark) | li.session-row.is-active | overflow | Y scroll 35 > client 30 | scrollable or ellipsis |
-| notes (dark) | p.notes-count "0 words" | grid | margin 346.61px | multiple of 4px or named exception |
+No violations.
 
 ## quick-open (dark)
 
-Elements 139 / reported 146 · harness 0 · ignored:a11y-hidden 7 · grid-edge 79→0 · unknown-background 62 [#rail-sessions, #rail-files] · scroll-overflow 4 · computed-offset 0 · spacing-mixed 40 · violations **7** · overflow 1, grid 4, type-ladder 1, type-count 1. capture ok, parsed 146/146
+Elements 139 / reported 146 · harness 0 · ignored:a11y-hidden 7 · grid-edge 79→0 · unknown-background 62 [#rail-sessions, #rail-files] · scroll-overflow 2 · computed-offset 0 · spacing-mixed 40 · violations **0**. capture ok, parsed 146/146
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| quick-open (dark) | li.session-row.is-active | overflow | Y scroll 35 > client 30 | scrollable or ellipsis |
-| quick-open (dark) | input.file-quick-open-input | grid | padding 9px | multiple of 4px or named exception |
+No violations.
 
 ## pick (dark)
 
-Elements 118 / reported 125 · harness 0 · ignored:a11y-hidden 7 · grid-edge 59→0 · unknown-background 50 [#rail-sessions, #rail-files] · scroll-overflow 2 · computed-offset 0 · spacing-mixed 37 · violations **2** · grid 2. capture ok, parsed 125/125
+Elements 117 / reported 124 · harness 0 · ignored:a11y-hidden 7 · grid-edge 59→0 · unknown-background 50 [#rail-sessions, #rail-files] · scroll-overflow 2 · computed-offset 0 · spacing-mixed 36 · violations **0**. capture ok, parsed 124/124
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| pick (dark) | button.project-folder "Choose a project…" | grid | padding 7px | multiple of 4px or named exception |
-| pick (dark) | button.project-folder "Choose a project…" | grid | padding 7px | multiple of 4px or named exception |
+No violations.
 
 ## browser (dark)
 
-Elements 113 / reported 120 · harness 0 · ignored:a11y-hidden 7 · grid-edge 52→0 · unknown-background 49 [#rail-sessions, #rail-files] · scroll-overflow 6 · computed-offset 0 · spacing-mixed 34 · violations **6** · grid 6. capture ok, parsed 120/120
+Elements 113 / reported 120 · harness 0 · ignored:a11y-hidden 7 · grid-edge 52→0 · unknown-background 49 [#rail-sessions, #rail-files] · scroll-overflow 6 · computed-offset 0 · spacing-mixed 34 · violations **0**. capture ok, parsed 120/120
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| browser (dark) | #browser-url | grid | padding 7px | multiple of 4px or named exception |
-| browser (dark) | #browser-url | grid | padding 7px | multiple of 4px or named exception |
+No violations.
 
 ## tabs (dark)
 
-Elements 141 / reported 148 · harness 0 · ignored:a11y-hidden 7 · grid-edge 85→0 · unknown-background 62 [#rail-sessions, #rail-files] · scroll-overflow 4 · computed-offset 0 · spacing-mixed 39 · violations **5** · overflow 2, type-ladder 2, type-count 1. capture ok, parsed 148/148
+Elements 141 / reported 148 · harness 0 · ignored:a11y-hidden 7 · grid-edge 85→0 · unknown-background 62 [#rail-sessions, #rail-files] · scroll-overflow 2 · computed-offset 0 · spacing-mixed 39 · violations **0**. capture ok, parsed 148/148
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| tabs (dark) | li.session-row.is-active | overflow | Y scroll 35 > client 30 | scrollable or ellipsis |
-| tabs (dark) | li.session-row | overflow | Y scroll 35 > client 30 | scrollable or ellipsis |
+No violations.
 
 ## transcript (light)
 
-Elements 227 / reported 234 · harness 0 · ignored:a11y-hidden 7 · grid-edge 184→0 · unknown-background 107 [#rail-sessions, #rail-files] · scroll-overflow 60 · computed-offset 1 · spacing-mixed 46 · violations **3** · overflow 1, type-ladder 1, type-count 1. capture ok, parsed 234/234
+Elements 227 / reported 234 · harness 0 · ignored:a11y-hidden 7 · grid-edge 184→0 · unknown-background 107 [#rail-sessions, #rail-files] · scroll-overflow 58 · computed-offset 1 · spacing-mixed 46 · violations **0**. capture ok, parsed 234/234
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| transcript (light) | li.session-row.is-active | overflow | Y scroll 35 > client 30 | scrollable or ellipsis |
-| transcript (light) | span.session-sub "perch-crust · 1d a" | type-ladder | 10px | ladder [11, 12, 13, 14, 16] |
+No violations.
 
 ## transcript-bottom (light)
 
-Elements 227 / reported 234 · harness 0 · ignored:a11y-hidden 7 · grid-edge 184→0 · unknown-background 107 [#rail-sessions, #rail-files] · scroll-overflow 25 · computed-offset 1 · spacing-mixed 46 · violations **3** · overflow 1, type-ladder 1, type-count 1. capture ok, parsed 234/234
+Elements 227 / reported 234 · harness 0 · ignored:a11y-hidden 7 · grid-edge 184→0 · unknown-background 107 [#rail-sessions, #rail-files] · scroll-overflow 23 · computed-offset 1 · spacing-mixed 46 · violations **0**. capture ok, parsed 234/234
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| transcript-bottom (light) | li.session-row.is-active | overflow | Y scroll 35 > client 30 | scrollable or ellipsis |
-| transcript-bottom (light) | span.session-sub "perch-crust · 1d a" | type-ladder | 10px | ladder [11, 12, 13, 14, 16] |
+No violations.
 
 ## home (light)
 
@@ -225,12 +189,9 @@ No violations.
 
 ## search-all (light)
 
-Elements 233 / reported 240 · harness 0 · ignored:a11y-hidden 7 · grid-edge 188→0 · unknown-background 109 [#rail-sessions, #rail-files] · scroll-overflow 60 · computed-offset 1 · spacing-mixed 49 · violations **7** · overflow 1, grid 4, type-ladder 1, type-count 1. capture ok, parsed 240/240
+Elements 233 / reported 240 · harness 0 · ignored:a11y-hidden 7 · grid-edge 188→0 · unknown-background 109 [#rail-sessions, #rail-files] · scroll-overflow 58 · computed-offset 1 · spacing-mixed 49 · violations **0**. capture ok, parsed 240/240
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| search-all (light) | li.session-row.is-active | overflow | Y scroll 35 > client 30 | scrollable or ellipsis |
-| search-all (light) | input.session-search-input | grid | padding 9px | multiple of 4px or named exception |
+No violations.
 
 ## model picker (light)
 
@@ -264,64 +225,43 @@ No violations.
 
 ## digest (light)
 
-Elements 275 / reported 282 · harness 0 · ignored:a11y-hidden 7 · grid-edge 226→0 · unknown-background 125 [#rail-sessions, #rail-files] · scroll-overflow 60 · computed-offset 1 · spacing-mixed 64 · violations **3** · overflow 1, type-ladder 1, type-count 1. capture ok, parsed 282/282
+Elements 275 / reported 282 · harness 0 · ignored:a11y-hidden 7 · grid-edge 226→0 · unknown-background 125 [#rail-sessions, #rail-files] · scroll-overflow 58 · computed-offset 1 · spacing-mixed 64 · violations **0**. capture ok, parsed 282/282
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| digest (light) | li.session-row.is-active | overflow | Y scroll 35 > client 30 | scrollable or ellipsis |
-| digest (light) | span.session-sub "perch-crust · 1d a" | type-ladder | 10px | ladder [11, 12, 13, 14, 16] |
+No violations.
 
 ## snippets (light)
 
-Elements 141 / reported 148 · harness 0 · ignored:a11y-hidden 7 · grid-edge 83→0 · unknown-background 64 [#rail-sessions, #rail-files] · scroll-overflow 4 · computed-offset 1 · spacing-mixed 40 · violations **9** · overflow 1, grid 6, type-ladder 1, type-count 1. capture ok, parsed 148/148
+Elements 141 / reported 148 · harness 0 · ignored:a11y-hidden 7 · grid-edge 83→0 · unknown-background 64 [#rail-sessions, #rail-files] · scroll-overflow 2 · computed-offset 0 · spacing-mixed 40 · violations **0**. capture ok, parsed 148/148
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| snippets (light) | li.session-row.is-active | overflow | Y scroll 35 > client 30 | scrollable or ellipsis |
-| snippets (light) | p.snippets-empty "No snippets yet — " | grid | padding 14px | multiple of 4px or named exception |
+No violations.
 
 ## notes (light)
 
-Elements 142 / reported 149 · harness 0 · ignored:a11y-hidden 7 · grid-edge 83→0 · unknown-background 64 [#rail-sessions, #rail-files] · scroll-overflow 4 · computed-offset 0 · spacing-mixed 41 · violations **4** · overflow 1, grid 1, type-ladder 1, type-count 1. capture ok, parsed 149/149
+Elements 142 / reported 149 · harness 0 · ignored:a11y-hidden 7 · grid-edge 83→0 · unknown-background 64 [#rail-sessions, #rail-files] · scroll-overflow 2 · computed-offset 0 · spacing-mixed 41 · violations **0**. capture ok, parsed 149/149
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| notes (light) | li.session-row.is-active | overflow | Y scroll 35 > client 30 | scrollable or ellipsis |
-| notes (light) | p.notes-count "0 words" | grid | margin 346.61px | multiple of 4px or named exception |
+No violations.
 
 ## quick-open (light)
 
-Elements 139 / reported 146 · harness 0 · ignored:a11y-hidden 7 · grid-edge 79→0 · unknown-background 62 [#rail-sessions, #rail-files] · scroll-overflow 4 · computed-offset 0 · spacing-mixed 40 · violations **7** · overflow 1, grid 4, type-ladder 1, type-count 1. capture ok, parsed 146/146
+Elements 139 / reported 146 · harness 0 · ignored:a11y-hidden 7 · grid-edge 79→0 · unknown-background 62 [#rail-sessions, #rail-files] · scroll-overflow 2 · computed-offset 0 · spacing-mixed 40 · violations **0**. capture ok, parsed 146/146
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| quick-open (light) | li.session-row.is-active | overflow | Y scroll 35 > client 30 | scrollable or ellipsis |
-| quick-open (light) | input.file-quick-open-input | grid | padding 9px | multiple of 4px or named exception |
+No violations.
 
 ## pick (light)
 
-Elements 118 / reported 125 · harness 0 · ignored:a11y-hidden 7 · grid-edge 59→0 · unknown-background 50 [#rail-sessions, #rail-files] · scroll-overflow 2 · computed-offset 0 · spacing-mixed 37 · violations **2** · grid 2. capture ok, parsed 125/125
+Elements 117 / reported 124 · harness 0 · ignored:a11y-hidden 7 · grid-edge 59→0 · unknown-background 50 [#rail-sessions, #rail-files] · scroll-overflow 2 · computed-offset 0 · spacing-mixed 36 · violations **0**. capture ok, parsed 124/124
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| pick (light) | button.project-folder "Choose a project…" | grid | padding 7px | multiple of 4px or named exception |
-| pick (light) | button.project-folder "Choose a project…" | grid | padding 7px | multiple of 4px or named exception |
+No violations.
 
 ## browser (light)
 
-Elements 113 / reported 120 · harness 0 · ignored:a11y-hidden 7 · grid-edge 52→0 · unknown-background 49 [#rail-sessions, #rail-files] · scroll-overflow 6 · computed-offset 0 · spacing-mixed 34 · violations **6** · grid 6. capture ok, parsed 120/120
+Elements 113 / reported 120 · harness 0 · ignored:a11y-hidden 7 · grid-edge 52→0 · unknown-background 49 [#rail-sessions, #rail-files] · scroll-overflow 6 · computed-offset 0 · spacing-mixed 34 · violations **0**. capture ok, parsed 120/120
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| browser (light) | #browser-url | grid | padding 7px | multiple of 4px or named exception |
-| browser (light) | #browser-url | grid | padding 7px | multiple of 4px or named exception |
+No violations.
 
 ## tabs (light)
 
-Elements 141 / reported 148 · harness 0 · ignored:a11y-hidden 7 · grid-edge 85→0 · unknown-background 62 [#rail-sessions, #rail-files] · scroll-overflow 4 · computed-offset 0 · spacing-mixed 39 · violations **5** · overflow 2, type-ladder 2, type-count 1. capture ok, parsed 148/148
+Elements 141 / reported 148 · harness 0 · ignored:a11y-hidden 7 · grid-edge 85→0 · unknown-background 62 [#rail-sessions, #rail-files] · scroll-overflow 2 · computed-offset 0 · spacing-mixed 39 · violations **0**. capture ok, parsed 148/148
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| tabs (light) | li.session-row.is-active | overflow | Y scroll 35 > client 30 | scrollable or ellipsis |
-| tabs (light) | li.session-row | overflow | Y scroll 35 > client 30 | scrollable or ellipsis |
+No violations.
 
