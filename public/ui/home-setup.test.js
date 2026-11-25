@@ -45,6 +45,9 @@ test("the setup sheet is token-only and owns the three frame fixes", () => {
 	expect(SETUP).not.toMatch(/\d+px\b/);
 	expect(SETUP).not.toMatch(/box-shadow|text-shadow/);
 	expect(SETUP).toContain("align-content: center");
+	expect(SETUP).toContain("flex-direction: column");
+	expect(SETUP).toContain("gap: var(--p-space-5)");
+	expect(SETUP).toContain("margin-block: 0");
 	expect(SETUP).toContain("inline-size: 100%");
 	expect(SETUP).toContain(".app:has(.onboarding) > .main > .refusal-host:not([hidden]) { display: none; }");
 	expect(SETUP).toContain("grid-template-columns: var(--p-space-5) minmax(0, 1fr)");

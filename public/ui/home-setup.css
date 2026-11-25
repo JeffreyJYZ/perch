@@ -9,10 +9,21 @@
 	max-inline-size: 100%;
 }
 .app .onboarding.home-empty {
+	display: flex;
+	flex-direction: column;
+	gap: var(--p-space-5);
 	inline-size: 100%;
 	max-inline-size: var(--tr-column, 48rem);
 	padding-inline: var(--p-space-2);
 }
+/* One gap in the column: the welcome's old margins collapse into this rhythm. */
+.app .onboarding .home-empty-context,
+.app .onboarding .home-empty-steps,
+.app .onboarding .home-empty-actions,
+.app .onboarding .onboarding-projects {
+	margin-block: 0;
+}
+.app .onboarding .home-empty-actions { padding-block-start: 0; }
 .app .onboarding .home-empty-steps,
 .app .onboarding .home-empty-step {
 	inline-size: 100%;
