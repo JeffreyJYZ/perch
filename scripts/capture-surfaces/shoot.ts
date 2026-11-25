@@ -5,8 +5,9 @@
 import { copyFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { bootSurface, png, type Boot } from "./boot.ts";
+import { convergenceFailure, requiredDispatches } from "./boot-wait.ts";
 import { seamEvidence } from "./evidence.ts";
-import { medianLuminance, themeLuminanceOk } from "./luminance.ts";
+import { themeSurface, themeSurfaceOk, type ThemeSurface } from "./luminance.ts";
 import { readMetrics } from "./metrics.ts";
 import { NATIVE_PANEL, type Surface } from "./surfaces.ts";
 import type { Row } from "./util.ts";
@@ -21,6 +22,10 @@ export type ShootOptions = {
 	actions: (name: string) => string[];
 	track: (pid: number) => void;
 	trackGroup: (pid: number) => void;
+	/** Hard deadline shared by all attempts of this surface. */
+	deadline?: number;
+	/** Where frames land when a verification run redirects the preview dir. */
+	previewLabel?: string;
 };
 
 export async function shoot(options: ShootOptions): Promise<Row> {
@@ -53,6 +58,7 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 	};
 	if (surface.screen) env.PERCH_SCREEN = surface.screen;
 	if (surface.seed) env.PERCH_SEED_SESSION = surface.seed;
+	const required = requiredDispatches(parked, surface.seed);
 	// The pick seam must resolve against this launch's worktree, never a native panel.
 	if (surface.pickDir) env.PERCH_PICK_DIR = worktree;
 	const boot: Boot = await bootSurface({
@@ -65,18 +71,22 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 		frame,
 		env,
 		captureMs: surface.captureMs,
+		deadline: options.deadline,
+		required,
 		track: options.track,
 		trackGroup: options.trackGroup,
 	});
 	const alive = await boot.close();
 	if (boot.error) {
-		// Fail fast and say why: one line on stderr, one row, then the next surface.
+		// The attempt wrapper prints the one progress line; this row carries the reason.
 		const evidence = boot.error.startsWith("boot timeout:")
 			? boot.error
 			: `page error: ${boot.error}`;
-		console.error(`${surface.name} ${surface.theme}: ${evidence}`);
 		return row(surface, evidence);
 	}
+	// A two-session surface must not report a frame taken before both opens landed.
+	const convergence = convergenceFailure(boot.logText, required);
+	if (convergence) return row(surface, `convergence: ${convergence}`);
 	const shot = await png(frame);
 	const metrics = readMetrics(boot.logText);
 	const seam = surface.seed ? ["session.select", ...parked] : parked;
@@ -87,16 +97,17 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 		return row(surface, "needs-activation: capture would take focus");
 	if (!shot) return row(surface, `${noSeam ? `${reason} | ` : ""}${evidence || "no frame; no seam lines"}`);
 
-	let luminance: number;
+	let sampled: ThemeSurface;
 	try {
-		luminance = await medianLuminance(frame);
+		sampled = await themeSurface(frame);
 	} catch (error) {
 		return row(surface, `theme-pixel ${surface.name} ${surface.theme}: unreadable frame (${String(error)})`);
 	}
-	if (!themeLuminanceOk(surface.theme, luminance)) {
+	const luminance = sampled.median;
+	if (!themeSurfaceOk(surface.theme, sampled)) {
 		const expected = surface.theme === "light" ? ">= 80" : "<= 60";
 		return {
-			...row(surface, `theme-pixel ${surface.name} ${surface.theme}: measured luminance ${luminance}, expected ${expected}`),
+			...row(surface, `theme-pixel ${surface.name} ${surface.theme}: measured luminance ${luminance} (corner mean ${sampled.mean}), expected ${expected}`),
 			luminance,
 		};
 	}
@@ -105,7 +116,7 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 		surface: surface.name,
 		theme: surface.theme,
 		accent: surface.accent ?? "green",
-		path: `docs/design/preview/${surface.out}`,
+		path: `${options.previewLabel ?? "docs/design/preview"}/${surface.out}`,
 		bytes: String(Bun.file(frame).size),
 		dims: `${shot.width}x${shot.height}`,
 		evidence: `${noSeam ? `${reason} | ` : ""}${evidence} | theme-pixel ${surface.theme} ${luminance}`,

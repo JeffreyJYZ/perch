@@ -5,12 +5,23 @@
  */
 import { openSync } from "node:fs";
 import { frontmost } from "./activation.ts";
-import { BOOT_TIMEOUT_MS, waitForBoot } from "./boot-wait.ts";
+import {
+	BOOT_TIMEOUT_MS,
+	waitForBoot,
+	type DispatchRequirement,
+} from "./boot-wait.ts";
+import { psGroups, readPid, waitForFrame } from "./launcher.ts";
+
+// Kept for the older imports; the implementations live in launcher.ts.
+export { LAUNCHER, png, waitForLog, waitForPng } from "./launcher.ts";
+
+/** Kept free so an attempt can always tear its launcher down inside its budget. */
+const CLOSE_RESERVE_MS = 14_000;
 
 export type Boot = {
 	log: string;
 	frame: string;
-	/** The first page error or the named 8 s boot timeout; empty on a clean boot. */
+	/** The first page error or the named boot timeout; empty on a clean boot. */
 	error: string;
 	logText: string;
 	focusChanged: boolean;
@@ -19,95 +30,6 @@ export type Boot = {
 	focusAfter: string;
 	close: () => Promise<string[]>;
 };
-
-export const LAUNCHER = `#!/usr/bin/env bun
-const [pidFile, childFile, home, worktree] = Bun.argv.slice(2);
-const child = Bun.spawn(["bun", "run", "dev", "--config", "crust.probe.config.ts"], {
-\tcwd: worktree,
-\tenv: { ...process.env, HOME: home, CRUST_TEST: "1" },
-\tstdout: "inherit", stderr: "inherit", stdin: "ignore",
-\tdetached: true,
-});
-await Bun.write(pidFile, String(child.pid));
-await Bun.write(childFile, String(child.pid));
-let stopping = false;
-async function stop(signal) {
-\tif (stopping) return;
-\tstopping = true;
-\ttry { process.kill(-child.pid, signal); } catch {}
-\tawait Bun.sleep(700);
-\ttry { if (process.kill(-child.pid, 0)) process.kill(-child.pid, "SIGKILL"); } catch {}
-\tprocess.exit(0);
-}
-process.on("SIGTERM", () => void stop("SIGTERM"));
-process.on("SIGINT", () => void stop("SIGINT"));
-await child.exited;
-process.exit(child.exitCode ?? 0);
-`;
-
-async function psGroups(): Promise<Array<{ pid: number; pgid: number; command: string }>> {
-	const proc = Bun.spawn(["ps", "-Ao", "pid=,pgid=,command="], { stdout: "pipe" });
-	const text = await new Response(proc.stdout).text();
-	await proc.exited;
-	return text
-		.split("\n")
-		.map((line) => line.trim().split(/\s+/))
-		.filter((parts) => parts.length >= 3)
-		.map((parts) => ({
-			pid: Number(parts[0]),
-			pgid: Number(parts[1]),
-			command: parts.slice(2).join(" "),
-		}));
-}
-
-async function readPid(path: string): Promise<number> {
-	return Number((await Bun.file(path).text()).trim());
-}
-
-/** Poll a growing log; a timeout is a result, never a silent hang. */
-export async function waitForLog(
-	path: string,
-	needle: string,
-	timeoutMs: number,
-): Promise<boolean> {
-	const until = Date.now() + timeoutMs;
-	while (Date.now() < until) {
-		if ((await Bun.file(path).text()).includes(needle)) return true;
-		await Bun.sleep(250);
-	}
-	return false;
-}
-
-export async function png(
-	path: string,
-): Promise<{ width: number; height: number; hash: string } | undefined> {
-	const file = Bun.file(path);
-	if (file.size === 0) return undefined;
-	const bytes = Buffer.from(await file.arrayBuffer());
-	if (bytes.length < 32 || bytes.subarray(1, 4).toString("ascii") !== "PNG") return undefined;
-	if (bytes.subarray(12, 16).toString("ascii") !== "IHDR") return undefined;
-	if (bytes.subarray(bytes.length - 8, bytes.length - 4).toString("ascii") !== "IEND")
-		return undefined;
-	return {
-		width: bytes.readUInt32BE(16),
-		height: bytes.readUInt32BE(20),
-		hash: new Bun.CryptoHasher("sha256").update(bytes).digest("hex").slice(0, 12),
-	};
-}
-
-export async function waitForPng(path: string, timeoutMs: number): Promise<boolean> {
-	const until = Date.now() + timeoutMs;
-	let stable = 0;
-	let lastSize = -1;
-	while (Date.now() < until) {
-		const size = Bun.file(path).size;
-		stable = size > 0 && size === lastSize ? stable + 1 : 0;
-		if (stable >= 2 && (await png(path))) return true;
-		lastSize = size;
-		await Bun.sleep(250);
-	}
-	return Boolean(await png(path));
-}
 
 export async function bootSurface(options: {
 	launcher: string;
@@ -120,11 +42,29 @@ export async function bootSurface(options: {
 	env: Record<string, string>;
 	captureMs: number;
 	bootTimeoutMs?: number;
+	/** Hard deadline for this attempt; both waits are shortened to respect it. */
+	deadline?: number;
+	/** Every backend dispatch that must land before the frame is trusted. */
+	required?: DispatchRequirement[];
 	track?: (pid: number) => void;
 	trackGroup?: (pid: number) => void;
 }): Promise<Boot> {
 	const { launcher, log, pidFile, childFile, home, worktree, frame } = options;
+	const remaining = options.deadline === undefined ? Infinity : options.deadline - Date.now();
 	const focusBefore = await frontmost();
+	if (remaining < CLOSE_RESERVE_MS) {
+		return {
+			log,
+			frame,
+			error: `budget exhausted: ${Math.max(0, Math.round(remaining))}ms left before launch`,
+			logText: "",
+			focusChanged: false,
+			focusBefore,
+			focusDuring: focusBefore,
+			focusAfter: focusBefore,
+			close: async () => [],
+		};
+	}
 	const fd = openSync(log, "w");
 	const proc = Bun.spawn(["bun", launcher, pidFile, childFile, home, worktree], {
 		stdout: fd,
@@ -143,11 +83,17 @@ export async function bootSurface(options: {
 	} catch {
 		// The launcher may not have written the child PID yet; `close` re-reads it.
 	}
-	// One bounded wait: ui.state is the boot proof, a page error is the reason,
-	// and neither one means the 30 s frame poll never starts.
-	const boot = await waitForBoot(log, options.bootTimeoutMs ?? BOOT_TIMEOUT_MS);
+	// One bounded wait: every required dispatch is the boot proof, a page error is
+	// the reason, and neither one means the frame poll never starts.
+	const bootMs = Math.min(options.bootTimeoutMs ?? BOOT_TIMEOUT_MS, remaining - CLOSE_RESERVE_MS);
+	const boot = await waitForBoot(log, bootMs, 100, options.required ?? []);
 	const focusDuring = await frontmost();
-	const written = boot.state && (await waitForPng(frame, 30_000));
+	const pngMs = Math.min(
+		30_000,
+		options.deadline === undefined ? 30_000 : options.deadline - Date.now() - CLOSE_RESERVE_MS,
+	);
+	const waited = boot.state && pngMs > 0 ? await waitForFrame(frame, log, pngMs) : undefined;
+	const written = waited?.frame ?? false;
 	const close = async (): Promise<string[]> => {
 		try {
 			process.kill(await readPid(pidFile), "SIGTERM");
@@ -185,7 +131,7 @@ export async function bootSurface(options: {
 	return {
 		log,
 		frame: written ? frame : "",
-		error: boot.state ? "" : boot.error,
+		error: boot.state ? (waited?.failure ?? "") : boot.error,
 		logText: await Bun.file(log).text(),
 		focusChanged: focusBefore !== focusDuring || focusBefore !== focusAfter,
 		focusBefore,

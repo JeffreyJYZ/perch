@@ -4,9 +4,8 @@
  * backend record that the parked mailbox was consumed. Only the three actions
  * that cross the bridge as app commands get their own dispatch line.
  */
+import { BACKEND_ACTIONS } from "./boot-wait.ts";
 import type { Boot } from "./boot.ts";
-
-const BACKEND_ACTIONS = new Set(["session.new", "session.open", "settings.save"]);
 
 export function seamEvidence(
 	boot: Boot,

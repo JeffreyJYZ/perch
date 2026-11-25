@@ -127,7 +127,7 @@ test("the dev-only guard refuses when a bundle marker is present", () => {
 test("capture-on-idle parks one path-bearing action only in dev", () => {
 	const enqueue = mock((_action: string, _args?: Record<string, unknown>) => {});
 	parkCaptureOnIdle("/tmp/idle.png", enqueue, "/Users/jyz/.bun/bin/bun");
-	expect(enqueue.mock.calls).toEqual([["capture.on.idle", { path: "/tmp/idle.png" }]]);
+	expect(enqueue.mock.calls).toEqual([["capture.on.idle", { path: "/tmp/idle.png", probe: true }]]);
 	enqueue.mockClear();
 	parkCaptureOnIdle("/tmp/idle.png", enqueue, `${BUNDLE_PATH}crust-app`);
 	parkCaptureOnIdle(undefined, enqueue, "/Users/jyz/.bun/bin/bun");

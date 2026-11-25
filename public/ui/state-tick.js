@@ -4,6 +4,7 @@
 // belong to this document. A refusal is one console line, never a transcript note.
 // Capture is the other exception: every ending crosses the bridge through `logging.write`, because
 // the host's app.jsonl never sees a page `console.warn`.
+import { createCaptureAction } from "./capture-action.js";
 import { createGeometryAction } from "./geometry-action.js";
 import { scaleOf } from "./theme.js";
 import { createIdleCapture } from "./state-tick-idle-capture.js";
@@ -34,6 +35,7 @@ export function mountStateTick({
 		capture: (args) => void captureAction(args),
 	});
 	const geometryAction = createGeometryAction({ crust, logLine, warn });
+	const captureAction = createCaptureAction({ crust, ownLabel, logLine, warn });
 
 	/** Boot already drew these; seed stops the first tick from writing the same values again. */
 	function seed(settings) {
@@ -114,44 +116,6 @@ export function mountStateTick({
 			refusal = ` (log.write refused: ${sentence(error)})`;
 		}
 		warn(`${message}${refusal}`);
-	}
-
-	async function captureAction(args) {
-		if (typeof crust?.invoke !== "function") {
-			// Nothing can reach the host log without the bridge; the console line is all that is left.
-			warn("capture failed: no crust bridge");
-			return;
-		}
-		const path = typeof args?.path === "string" ? args.path : "";
-		if (!path) {
-			await logLine("warn", "capture failed: no path");
-			return;
-		}
-		const label = await ownLabel();
-		if (!label) {
-			await logLine("warn", "capture failed: no window label");
-			return;
-		}
-		let shot;
-		try {
-			shot = await crust.invoke("window", "capture", { label });
-		} catch (error) {
-			await logLine("warn", `capture failed: window.capture refused: ${sentence(error)}`);
-			return;
-		}
-		const png = shot?.png;
-		if (typeof png !== "string" || png.length === 0) {
-			await logLine("warn", "capture failed: window.capture answered no png");
-			return;
-		}
-		try {
-			await crust.invoke("fs", "writeBinary", { path, bytes: { __crustBytes: png } });
-		} catch (error) {
-			// The refusal is the whole answer a probe needs: scope, code, path.
-			await logLine("warn", `capture failed: fs.writeBinary refused: ${sentence(error)}`);
-			return;
-		}
-		await logLine("info", `capture wrote ${path}`);
 	}
 
 	// A hidden window still asks, just slowly: one quiet call every five seconds keeps the

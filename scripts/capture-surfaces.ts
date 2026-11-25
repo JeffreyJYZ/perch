@@ -11,54 +11,30 @@ import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { assertNoActivation, frontmost } from "./capture-surfaces/activation.ts";
 import { LAUNCHER } from "./capture-surfaces/boot.ts";
+import { shootAll } from "./capture-surfaces/loop.ts";
 import { CaptureLock } from "./capture-surfaces/lock.ts";
 import { installMetrics } from "./capture-surfaces/metrics.ts";
-import { shoot } from "./capture-surfaces/shoot.ts";
+import { optionsOrExit } from "./capture-surfaces/options.ts";
 import { RuntimeGuard } from "./capture-surfaces/processes.ts";
-import { DISTINCT, NATIVE_PANEL, SURFACES } from "./capture-surfaces/surfaces.ts";
-import { printTable, run, type Row } from "./capture-surfaces/util.ts";
+import { printSummary, writeCaptureReport } from "./capture-surfaces/report.ts";
+import { SEAM_FILES } from "./capture-surfaces/seam.ts";
+import { DISTINCT } from "./capture-surfaces/surfaces.ts";
+import { run, type Row } from "./capture-surfaces/util.ts";
 
 const REPO = resolve(import.meta.dir, "..");
 const RUN = `${Date.now()}-${process.pid}`;
 const CACHE = join(homedir(), "Library", "Caches", "perch-capture", RUN);
 const WORKTREE = join(homedir(), "dev", "worktrees", "perch-crust", `capture-${RUN}`);
-const PREVIEW = join(REPO, "docs", "design", "preview");
+const OPTIONS = optionsOrExit(process.argv);
+const PREVIEW_OVERRIDE = process.env.PERCH_CAPTURE_PREVIEW?.trim();
+// A `--report` probe writes frames only to cache; the report path is its sole repo output.
+const PREVIEW = OPTIONS.reportOnly
+	? join(CACHE, "preview")
+	: PREVIEW_OVERRIDE
+		? resolve(PREVIEW_OVERRIDE)
+		: join(REPO, "docs", "design", "preview");
+const PREVIEW_LABEL = PREVIEW_OVERRIDE && !OPTIONS.reportOnly ? PREVIEW : undefined;
 const LOCK_PATH = join(homedir(), "Library", "Caches", "perch-capture", ".lock");
-
-/** The theme seam is uncommitted; every run must frame it, not HEAD's dark-only page. */
-const SEAM_FILES = [
-	"main.ts",
-	"crust.config.ts",
-	"public/index.html",
-	"public/theme-boot.js",
-	"public/style.css",
-	"public/ui/theme.js",
-	"public/ui/tokens.css",
-	// Wave 101 accent presets, picker and the two backend reads that re-apply them.
-	"public/ui/settings-appearance.js",
-	"public/ui/settings-appearance-accent.js",
-	"public/ui/settings-appearance.css",
-	// Wave 108: the swallowed boot error is now logged, so a probe can read it.
-	"public/ui/app.js",
-	"public/ui/page-error-report.js",
-	"public/ui/overlay.js",
-	"src/accent-effective.ts",
-	"src/accent-seam.ts",
-	"src/protocol.ts",
-	"src/rpc/settings-patch.ts",
-	"src/store/mcp-servers.ts",
-	"src/store/settings-accent.ts",
-	"src/store/settings.ts",
-	"src/ui-state.ts",
-	// Sibling-owned sheets already carry the light dialog ramp; frame them as-is.
-	"public/ui/tokens-extra.css",
-	"public/ui/shortcuts-dialog.css",
-	"src/store/mcp-servers.ts",
-	"src/theme-boot-install.ts",
-	"src/theme-effective.ts",
-	"src/theme-seam.ts",
-	"src/ui-state.ts",
-];
 
 async function screenActions(worktree: string): Promise<(name: string) => string[]> {
 	const url = pathToFileURL(join(worktree, "src", "screens.ts")).href;
@@ -88,6 +64,8 @@ function overlayWorktree(): number {
 }
 
 async function main(): Promise<number> {
+	const started = Date.now();
+	mkdirSync(PREVIEW, { recursive: true });
 	// Lock before touching the worktree, cache or app port. A sibling's runtime is
 	// never ours to kill; waiting here is what keeps the two runs from clobbering.
 	mkdirSync(dirname(LOCK_PATH), { recursive: true });
@@ -99,6 +77,7 @@ async function main(): Promise<number> {
 	});
 	try {
 		await lock.acquire();
+		lock.assertHeld();
 	} catch (error) {
 		console.error(String(error));
 		return 1;
@@ -122,46 +101,29 @@ async function main(): Promise<number> {
 	installMetrics(WORKTREE);
 	const actions = await screenActions(WORKTREE);
 	const focusStart = await frontmost();
-	const failures: string[] = [];
-	const rows: Row[] = [];
+	const { rows, failures } = await shootAll({
+		surfaces: OPTIONS.surfaces,
+		cache: CACHE,
+		preview: PREVIEW,
+		previewLabel: PREVIEW_LABEL,
+		worktree: WORKTREE,
+		actions,
+		lock,
+		guard,
+	});
+	// The lock must name this run until the last surface is finished and torn down.
 	try {
-		for (const surface of SURFACES) {
-			const row = await shoot({
-				cache: CACHE,
-				preview: PREVIEW,
-				worktree: WORKTREE,
-				surface,
-				actions,
-				track: (pid) => guard.track(pid),
-				trackGroup: (pid) => guard.trackGroup(pid),
-			});
-			rows.push(row);
-			if (row.path === "—" && row.evidence.startsWith("theme-pixel"))
-				failures.push(row.evidence);
-			else if (
-				row.path === "—" &&
-				(row.evidence.startsWith("page error:") || row.evidence.startsWith("boot timeout:"))
-			)
-				failures.push(`${row.surface} ${row.theme}: ${row.evidence}`);
-			else if (
-				row.path === "—" &&
-				!row.evidence.startsWith("no-seam:") &&
-				!row.evidence.startsWith(NATIVE_PANEL)
-			) {
-				failures.push(
-					`${row.surface}: ${row.evidence.startsWith("needs-activation") ? "needs-activation" : "no frame"}`,
-				);
-			}
-		}
+		lock.assertHeld();
+	} catch (error) {
+		failures.push(String(error));
+	}
+	// Kill only the PIDs this run recorded. No name-pattern sweep: that reached a
+	// live sibling lane. The lock frees only after the worktree is gone.
+	try {
+		await guard.cleanup();
+		await run("git", ["-C", REPO, "worktree", "remove", "--force", WORKTREE]);
 	} finally {
-		// Kill only the PIDs this run recorded. No name-pattern sweep: that reached a
-		// live sibling lane. The lock frees only after the worktree is gone.
-		try {
-			await guard.cleanup();
-			await run("git", ["-C", REPO, "worktree", "remove", "--force", WORKTREE]);
-		} finally {
-			lock.release();
-		}
+		lock.release();
 	}
 	const { after: afterCount, failure: leak } = await guard.assertClean();
 	console.log(`processes crust/src/runtime: baseline ${baselineCount} after ${afterCount}`);
@@ -184,13 +146,23 @@ async function main(): Promise<number> {
 			}
 		}
 	}
-	printTable(rows);
-	for (const failure of failures) console.error(`FAIL ${failure}`);
-	console.log(
+	const frames = rows.filter((row) => row.hash).length;
+	const code = failures.length ? 1 : 0;
+	const summary = [
+		`flags ${OPTIONS.flags}`,
+		`processes crust/src/runtime: baseline ${baselineCount} after ${afterCount}`,
 		`focus changed: ${focusStart === focusEnd ? "no" : `yes (${focusStart} -> ${focusEnd})`}`,
-	);
-	console.log(`exit ${failures.length ? 1 : 0} (${rows.filter((row) => row.hash).length} frames)`);
-	return failures.length ? 1 : 0;
+		`wall ${Date.now() - started}ms for ${OPTIONS.surfaces.length} surfaces`,
+		`exit ${code} (${frames} frames)`,
+		"",
+	];
+	if (OPTIONS.reportOnly) {
+		writeCaptureReport(OPTIONS.reportPath, rows, summary, failures);
+		console.log(`report ${OPTIONS.reportPath}: ${failures.length} failures (${frames} frames)`);
+	} else {
+		printSummary(rows, failures, summary, code, frames);
+	}
+	return code;
 }
 
 const code = await main();

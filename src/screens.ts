@@ -4,6 +4,7 @@
  * feature: `seamActions` parks nothing in a built bundle.
  */
 import { BUNDLE_PATH, builtBundleMarker } from "./bundle.ts";
+import { captureProbe } from "./capture-probe.ts";
 import { GEOMETRY_ENV, parkGeometry } from "./geometry-seam.ts";
 import { log } from "./log.ts";
 import { push, type Action } from "./ui-state.ts";
@@ -137,8 +138,9 @@ export function parkCapture(
 	timers: { setTimeout: typeof setTimeout } = globalThis,
 	execPath: string = process.execPath,
 ): void {
-	if (!path || builtBundleMarker(execPath)) return;
-	timers.setTimeout(() => enqueue("capture", { path }), delay);
+	const probe = captureProbe(path, execPath);
+	if (!probe) return;
+	timers.setTimeout(() => enqueue("capture", probe), delay);
 }
 
 /**
@@ -151,8 +153,9 @@ export function parkCaptureOnIdle(
 	enqueue: (action: string, args?: Record<string, unknown>) => unknown = push,
 	execPath: string = process.execPath,
 ): void {
-	if (!path || builtBundleMarker(execPath)) return;
-	enqueue("capture.on.idle", { path });
+	const probe = captureProbe(path, execPath);
+	if (!probe) return;
+	enqueue("capture.on.idle", probe);
 }
 
 /**

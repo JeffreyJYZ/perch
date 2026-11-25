@@ -50,6 +50,22 @@ export class CaptureLock {
 	private readonly timeoutMs: number;
 	private readonly pollMs: number;
 
+	private get owner(): string {
+		return `${this.options.label} pid ${this.options.pid}`;
+	}
+
+	private write(): void {
+		const fd = openSync(this.options.path, "wx");
+		try {
+			writeSync(
+				fd,
+				`pid=${this.options.pid}\nlabel=${this.options.label}\nsince=${(this.options.now ?? (() => new Date().toISOString()))()}\n`,
+			);
+		} finally {
+			closeSync(fd);
+		}
+	}
+
 	constructor(private readonly options: LockOptions) {
 		// A full 20-surface capture takes ~4 minutes; both waiters must outlast it.
 		this.timeoutMs = options.timeoutMs ?? 600_000;
@@ -64,15 +80,7 @@ export class CaptureLock {
 		let nextProgress = started;
 		for (;;) {
 			try {
-				const fd = openSync(this.options.path, "wx");
-				try {
-					writeSync(
-						fd,
-						`pid=${this.options.pid}\nlabel=${this.options.label}\nsince=${(this.options.now ?? (() => new Date().toISOString()))()}\n`,
-					);
-				} finally {
-					closeSync(fd);
-				}
+				this.write();
 				this.held = true;
 				return;
 			} catch (error) {
@@ -107,6 +115,26 @@ export class CaptureLock {
 			}
 			await (this.options.sleep ?? ((ms: number) => Bun.sleep(ms)))(this.pollMs);
 		}
+	}
+
+	/** The mid-run proof: the file must still name this run while anything is live. */
+	assertHeld(): void {
+		if (!this.held) throw new Error(`capture lock not held by ${this.owner}`);
+		const owner = readLock(this.options.path);
+		if (owner?.pid !== this.options.pid || owner.label !== this.options.label)
+			throw new Error(`capture lock lost by ${this.owner}: ${JSON.stringify(owner)}`);
+	}
+
+	/** Recover an erased lock only when no other owner took its place. */
+	assertHeldOrRenew(): void {
+		try {
+			this.assertHeld();
+		} catch (error) {
+			if (!this.held) throw error;
+			if (readLock(this.options.path)) throw error;
+			this.write();
+		}
+		this.assertHeld();
 	}
 
 	/** Only the owner removes the file; a takeover can never delete a sibling's lock. */
