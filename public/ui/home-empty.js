@@ -61,9 +61,9 @@ export function stepList() {
 	return list;
 }
 
-/** Key/model refusal, attached to the step that can fix it. Its action is a
-    text link: the filled primary stays on the welcome below the steps. */
-export function stepNotice(notice, onAction) {
+/** Key/model refusal, attached to the step that fixes it. Step 02 already says
+    where to go and the welcome owns the only action: no second instruction. */
+export function stepNotice(notice) {
 	const box = element("div", "home-step-notice");
 	box.setAttribute("role", "status");
 	const title = element("span", "home-step-notice-title");
@@ -71,13 +71,6 @@ export function stepNotice(notice, onAction) {
 	const reason = element("span", "home-step-notice-reason");
 	reason.textContent = String(notice?.reason ?? "");
 	box.append(title, reason);
-	if (typeof onAction === "function") {
-		const action = element("button", "home-step-notice-action");
-		action.type = "button";
-		action.textContent = String(notice?.action ?? "Open settings");
-		action.addEventListener?.("click", onAction);
-		box.append(action);
-	}
 	return box;
 }
 

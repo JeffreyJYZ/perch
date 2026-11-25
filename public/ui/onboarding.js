@@ -127,9 +127,7 @@ export function mount(root, ctx, { launchFolder } = {}) {
 			(notice.command === "model.list" ||
 				/key is not set|no key stored/i.test(String(notice.reason ?? "")))
 		) {
-			view.steps?.children?.[1]?.append(
-				stepNotice(notice, () => ctx.command?.(notice.command ?? "settings.open")),
-			);
+			view.steps?.children?.[1]?.append(stepNotice(notice));
 		}
 		view.action.addEventListener("click", () =>
 			ctx.command?.(keyed ? "session.new" : "settings.open"),

@@ -16,7 +16,7 @@ export function buildDock(doc) {
 	title.textContent = "Terminal";
 	const closeButton = doc.createElement("button");
 	closeButton.type = "button";
-	closeButton.className = "terminal-close";
+	closeButton.className = "terminal-close icon-button";
 	closeButton.textContent = "×";
 	closeButton.setAttribute("aria-label", "Close terminal");
 	closeButton.setAttribute("title", "Close terminal");

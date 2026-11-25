@@ -39,6 +39,19 @@
 	cursor: pointer;
 }
 
+/* 28x28 icon button, same treatment as the review dock's close. No visible
+   border: the only box the user sees is the hover fill or the focus ring. */
+#terminal-dock .terminal-close.icon-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--p-row-sm);
+	block-size: var(--p-row-sm);
+	min-inline-size: var(--p-row-sm);
+	min-block-size: var(--p-row-sm);
+	padding: 0;
+}
+
 #terminal-dock .terminal-close:hover { color: var(--p-fg-1); background: var(--p-bg-raised); }
 #terminal-dock .terminal-close:focus-visible {
 	outline: thick solid var(--p-accent);
@@ -139,3 +152,6 @@
 	color: var(--p-danger);
 	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
 }
+
+/* No empty line reserving space below the input: the dock fits its three rows. */
+#terminal-dock .terminal-error:empty { display: none; }

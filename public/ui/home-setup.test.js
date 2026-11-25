@@ -23,6 +23,16 @@ function buttons(node) {
 	return out;
 }
 
+function matchingText(node, pattern) {
+	const out = [];
+	const walk = (item) => {
+		if (pattern.test(item.textContent ?? "")) out.push(item);
+		for (const kid of item.children ?? []) walk(kid);
+	};
+	walk(node);
+	return out;
+}
+
 let savedDocument;
 beforeAll(() => {
 	savedDocument = globalThis.document;
@@ -44,7 +54,9 @@ test("the setup sheet is token-only and owns the three frame fixes", () => {
 	expect(SETUP).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
 	expect(SETUP).not.toMatch(/\d+px\b/);
 	expect(SETUP).not.toMatch(/box-shadow|text-shadow/);
+	expect(SETUP).toContain(".app .onboarding-host:has(.onboarding.home-empty) {");
 	expect(SETUP).toContain("align-content: center");
+	expect(SETUP).not.toContain("align-content: start");
 	expect(SETUP).toContain("flex-direction: column");
 	expect(SETUP).toContain("gap: var(--p-space-5)");
 	expect(SETUP).toContain("margin-block: 0");
@@ -52,7 +64,6 @@ test("the setup sheet is token-only and owns the three frame fixes", () => {
 	expect(SETUP).toContain(".app:has(.onboarding) > .main > .refusal-host:not([hidden]) { display: none; }");
 	expect(SETUP).toContain("grid-template-columns: var(--p-space-5) minmax(0, 1fr)");
 	expect(SETUP).toContain("overflow-wrap: anywhere");
-	expect(SETUP).toContain("background: var(--p-none)");
 	expect(SETUP).toContain("min-block-size: var(--p-row-sm)");
 	expect(SETUP).toContain("margin-block-start: var(--p-space-5)");
 	expect(SETUP).toContain("var(--p-type-micro-size)/var(--p-type-micro-line)");
@@ -64,12 +75,11 @@ test("one primary action survives the key refusal", async () => {
 	const panel = find(h.root, "onboarding");
 	expect(all(panel, "onboarding-action")).toHaveLength(1);
 	expect(find(panel, "onboarding-action").textContent).toBe("Open settings");
-	// One filled primary: the notice action is a text link, never a second fill.
+	// One filled primary and one instruction only; the notice says nothing twice.
 	expect(all(panel, "primary")).toHaveLength(1);
-	const noticeAction = buttons(find(panel, "home-step-notice"))[0];
-	expect(noticeAction).toBeDefined();
-	expect(noticeAction.className).not.toContain("primary");
-	noticeAction.click();
+	expect(matchingText(panel, /open settings/i)).toHaveLength(1);
+	expect(buttons(find(panel, "home-step-notice"))).toHaveLength(0);
+	find(panel, "onboarding-action").click();
 	expect(h.commands).toEqual(["settings.open"]);
 });
 
@@ -117,12 +127,10 @@ test("placeholder and hint say different things", () => {
 	expect(DISABLED_HINT.toLowerCase()).not.toContain("write");
 });
 
-test("the notice builder adds only a requested, text-style action", () => {
-	const quiet = stepNotice(KEY_REFUSAL);
-	expect(buttons(quiet)).toHaveLength(0);
-	const active = stepNotice(KEY_REFUSAL, () => {});
-	expect(buttons(active)).toHaveLength(1);
-	expect(buttons(active)[0].className).toBe("home-step-notice-action");
-	expect(all(active, "home-step-notice-title")).toHaveLength(1);
-	expect(all(active, "home-step-notice-reason")).toHaveLength(1);
+test("the notice builder carries words only, never a second instruction", () => {
+	const notice = stepNotice(KEY_REFUSAL);
+	expect(buttons(notice)).toHaveLength(0);
+	expect(matchingText(notice, /open settings/i)).toHaveLength(0);
+	expect(all(notice, "home-step-notice-title")).toHaveLength(1);
+	expect(all(notice, "home-step-notice-reason")).toHaveLength(1);
 });

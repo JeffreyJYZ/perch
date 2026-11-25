@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 import { all, find, make, textOf } from "./test-dom.js";
 import { mount } from "./terminal.js";
-import { classifyLine, paintOutput, LINE_CLASS } from "./terminal-lines.js";
+import { classifyLine, paintOutput, stripBootNoise, LINE_CLASS } from "./terminal-lines.js";
 
 const FRAME = readFileSync(new URL("./terminal-frame.css", import.meta.url), "utf8");
 const TOKENS = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
@@ -103,14 +103,53 @@ test("the empty state gives one line and the focus chord, then hides on output",
 	}
 });
 
-test("close is an icon button with only a focus ring", () => {
+test("close is a 28x28 icon button with only a focus ring", () => {
 	const h = harness();
 	try {
 		const close = find(h.body, "terminal-close");
 		expect(close.textContent).toBe("×");
+		expect(close.classList.contains("icon-button")).toBe(true);
 		expect(close.getAttribute("aria-label")).toBe("Close terminal");
 		expect(FRAME).toContain("#terminal-dock .terminal-close:focus-visible {");
-		expect(FRAME).toMatch(/#terminal-dock \.terminal-close \{[^}]*border: 0;/);
+		expect(rules("#terminal-dock .terminal-close.icon-button")).toContain("inline-size: var(--p-row-sm)");
+		expect(rules("#terminal-dock .terminal-close.icon-button")).toContain("block-size: var(--p-row-sm)");
+	} finally {
+		h.restore();
+	}
+});
+
+test("the dock has no empty error band under the input row", () => {
+	const h = harness();
+	try {
+		expect(h.api.host.children.map((node) => node.className)).toEqual([
+			"terminal-bar",
+			"terminal-frame",
+			"terminal-error",
+		]);
+		expect(h.api.line.textContent).toBe("");
+		expect(rules("#terminal-dock .terminal-error:empty")).toContain("display: none");
+		expect(FRAME).not.toContain("padding-bottom:");
+	} finally {
+		h.restore();
+	}
+});
+
+const RC_ERROR = "/Users/jyz/.local/state/opencode/shell-rc/.zshrc:source:21: no such file or directory: /Users/jyz/Library/Caches/oh-my-zsh.sh";
+
+test("boot rc noise is dropped once; a real error is kept", async () => {
+	const first = stripBootNoise(`${RC_ERROR}\njyz@mac ~ %`);
+	expect(first.text).toBe("jyz@mac ~ %");
+	expect(first.noiseLine).toBe(RC_ERROR);
+	const later = stripBootNoise(`${RC_ERROR}\njyz@mac ~ %\nerror: real failure`, first.noiseLine);
+	expect(later.text).toBe("jyz@mac ~ %\nerror: real failure");
+	expect(stripBootNoise("zsh: command not found: foo\nmore").text).toBe("zsh: command not found: foo\nmore");
+
+	const h = harness();
+	try {
+		await h.api.open();
+		h.fire("pty-data", { id: "pty-1", chunk: btoa(`${RC_ERROR}\njyz@mac ~ %`) });
+		expect(textOf(h.api.log)).not.toContain("shell-rc");
+		expect(textOf(h.api.log)).toContain("jyz@mac ~ %");
 	} finally {
 		h.restore();
 	}

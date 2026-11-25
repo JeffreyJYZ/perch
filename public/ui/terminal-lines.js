@@ -19,6 +19,30 @@ export function classifyLine(line, submitted = "") {
 	return "stdout";
 }
 
+const BOOT_RC = /shell-rc[\/\\]\.zshrc:source:\d+: no such file or directory/i;
+
+/** Only the app's own boot shell emits this rc-sourcing line before any input. */
+export function isBootShellNoise(line) {
+	return BOOT_RC.test(String(line ?? ""));
+}
+
+/**
+ * Drop one boot rc error, and only that exact line. `noiseLine` is remembered so
+ * later frames from the same pty keep the same line hidden without dropping a
+ * real line typed by the user.
+ */
+export function stripBootNoise(text, noiseLine = "") {
+	const source = String(text ?? "");
+	let dropped = noiseLine;
+	if (!dropped && source.includes("\n")) {
+		const first = source.slice(0, source.indexOf("\n"));
+		if (isBootShellNoise(first)) dropped = first;
+	}
+	if (dropped && source.startsWith(`${dropped}\n`))
+		return { text: source.slice(dropped.length + 1), noiseLine: dropped };
+	return { text: source, noiseLine: dropped };
+}
+
 /**
  * Paint the screen into the log as classified spans. Newlines stay inside the
  * last span of each line, so textContent is byte-equal to the pty screen.

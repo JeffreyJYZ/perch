@@ -3,7 +3,7 @@
 // Pure byte/key/grid rules live in terminal-core.js and are re-exported for tests.
 
 import { createScreen, debounce, decodeFrame, gridSize, keyBytes, linkStyles, RESIZE_MS } from "./terminal-core.js";
-import { paintOutput } from "./terminal-lines.js";
+import { paintOutput, stripBootNoise } from "./terminal-lines.js";
 import { buildDock } from "./terminal-dock-dom.js";
 
 export { DEFAULT_COLS, DEFAULT_ROWS, RESIZE_MS, STYLE_HREF } from "./terminal-core.js";
@@ -38,6 +38,7 @@ export function mount(ctx = {}, options = {}) {
 	let decoder = null;
 	let screen = null;
 	let submitted = "";
+	let bootNoiseLine = "";
 	let offData = null;
 	let offExit = null;
 	let observer = null;
@@ -90,9 +91,11 @@ export function mount(ctx = {}, options = {}) {
 		if (text) {
 			if (!screen) screen = createScreen();
 			screen.write(text);
-			const screenText = screen.text();
-			paintOutput(log, screenText, doc, submitted);
-			empty.hidden = Boolean(screenText);
+			// The pty is ours: drop only the rc-sourcing line the boot shell emits.
+			const view = stripBootNoise(screen.text(), bootNoiseLine);
+			bootNoiseLine = view.noiseLine;
+			paintOutput(log, view.text, doc, submitted);
+			empty.hidden = Boolean(view.text);
 		}
 		log.scrollTop = log.scrollHeight;
 	}
@@ -111,6 +114,7 @@ export function mount(ctx = {}, options = {}) {
 		decoder = new TextDecoder();
 		screen = createScreen();
 		submitted = "";
+		bootNoiseLine = "";
 		log.replaceChildren();
 		empty.hidden = false;
 		const answer = await call("open", gridSize(log.getBoundingClientRect?.()));
@@ -139,6 +143,7 @@ export function mount(ctx = {}, options = {}) {
 		decoder = null;
 		screen = null;
 		submitted = "";
+		bootNoiseLine = "";
 		log.textContent = "";
 		empty.hidden = false;
 		if (closing && !(await call("close", { id: closing }))) return; // refusal stays visible

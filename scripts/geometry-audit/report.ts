@@ -34,11 +34,6 @@ function row(violation: Violation): string {
 }
 
 export function renderReport(runs: SurfaceRun[], commit: string, flags = "none (full baseline)"): string {
-	if (process.env.W110_FULL === "1") {
-		for (const run of runs)
-			for (const v of run.violations)
-				console.log("W110VIOL", run.surface, run.theme, v.rule, v.element, v.measured, "=>", v.expected);
-	}
 	const total = runs.reduce((sum, run) => sum + run.violations.length, 0);
 	const ignored = runs.reduce((sum, run) => sum + (run.ignoredA11y ?? 0), 0);
 	const unknownTotal = runs.reduce((sum, run) => sum + (run.unknownBackground?.length ?? 0), 0);
