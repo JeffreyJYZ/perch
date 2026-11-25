@@ -30,6 +30,7 @@ export function renderCompact(host, store, view, state, commands, redraw) {
   const count = document.createElement("span");
   count.className = "tab-compact-count";
   count.textContent = `${open.length} open`;
+  const others = open.filter((entry) => entry !== active);
   const more = document.createElement("button");
   more.type = "button";
   more.className = "tab-overflow tab-compact-more";
@@ -51,7 +52,12 @@ export function renderCompact(host, store, view, state, commands, redraw) {
     if (!opening) more.focus?.();
     redraw();
   });
-  host.append(title, count, more);
+  // With no other tabs the overflow would sit alone at the column edge. Hide it.
+  if (others.length) host.append(title, count, more);
+  else {
+    state.menuOpen = false;
+    host.append(title, count);
+  }
   if (state.returnFocus) {
     more.focus?.();
     state.returnFocus = false;

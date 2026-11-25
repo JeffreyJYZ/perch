@@ -40,10 +40,10 @@
 }
 /* Wave 110: the header/tab strip owns the session name. Any copy placed inside
    the scroll box is a duplicate, so it never paints here. */
-.transcript > .tr-session-title,
-.transcript > .session-title,
-.transcript > h1,
-.transcript > h2 { display: none; }
+.transcript .tr-session-title,
+.transcript .session-title,
+.transcript h1,
+.transcript h2 { display: none; }
 
 /* Raised background: the transcript column becomes a hairline card on the deep
    layer. Canvas keeps the flat look above, with no background or border. */

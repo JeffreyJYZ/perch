@@ -1,7 +1,7 @@
 // Transcript header overflow: a real icon button, not stray punctuation.
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { all, find } from "./test-dom.js";
+import { all, find, make } from "./test-dom.js";
 import { harness } from "./tabs-harness.js";
 
 const css = readFileSync(new URL("tabs.css", import.meta.url), "utf8");
@@ -36,6 +36,21 @@ test("overflow is a ≥28px icon button with an accessible name", () => {
 		expect(/\.tab-overflow:focus-visible\s*\{[^}]*outline:/.test(css)).toBe(true);
 	} finally {
 		h.restore();
+	}
+});
+
+test("an empty tab strip renders no orphan overflow over the content column", () => {
+	const previous = globalThis.document;
+	const h = harness({ ids: [], activeId: null });
+	try {
+		expect(all(h.host, "tab-overflow")).toEqual([]);
+		expect(all(h.host, "tab-menu")).toEqual([]);
+		// The transcript scroll container never owns a tab-strip control.
+		const transcript = make("div");
+		transcript.append(...h.host.children.slice());
+		expect(find(transcript, "tab-overflow")).toBeNull();
+	} finally {
+		globalThis.document = previous;
 	}
 });
 

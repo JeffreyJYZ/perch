@@ -79,8 +79,8 @@ test("the scroll box does not own a welcome centring chain", () => {
 });
 
 test("no session title is duplicated inside the scroll area", () => {
-	expect(SHEET).toContain(".transcript > .tr-session-title");
-	expect(SHEET).toContain(".transcript > h1");
+	expect(SHEET).toContain(".transcript .tr-session-title");
+	expect(SHEET).toContain(".transcript h1");
 	const h = harness();
 	try {
 		const headings = all(h.root, "tr-session-title").concat(all(h.root, "onboarding-title"));

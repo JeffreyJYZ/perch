@@ -94,6 +94,13 @@ export function createStrip(host, store, view, state, commands) {
       host.append(tab);
     }
 
+    // No open tabs means nothing to close: an overflow button here floats at the
+    // column edge above an empty transcript. Never render that orphan control.
+    if (!store.open.length) {
+      state.menuOpen = false;
+      if (view.status) host.append(view.status);
+      return;
+    }
     const overflow = document.createElement("button");
     overflow.type = "button";
     overflow.className = "tab-overflow";
