@@ -91,8 +91,17 @@
 }
 
 .app .sidebar {
+	display: flex;
+	flex-direction: column;
+	gap: var(--p-space-2);
 	border-right: var(--p-hairline) solid var(--p-line);
 }
+
+/* One repeated gap belongs to the rail column, not to each child's margin. */
+.app .sidebar > .sidebar-tools,
+.app .sidebar > .session-filter,
+.app .sidebar > .session-view,
+.app .sidebar > .session-list { margin: 0; }
 
 .app .sidebar-head {
 	align-items: center;
