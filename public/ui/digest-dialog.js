@@ -5,7 +5,7 @@
 const STYLE_ID = "digest-dialog-styles";
 export const DIALOG_ID = "digest-dialog";
 export const ZERO_WEEK_DAYS = 7;
-export const ZERO_WEEK_SUMMARY = "No sessions in the last 7 days.";
+export const ZERO_WEEK_SUMMARY = "No sessions in the last 7 days. Start a session to see it here.";
 
 const FIELDS = [
 	["sessions", "sessions"],

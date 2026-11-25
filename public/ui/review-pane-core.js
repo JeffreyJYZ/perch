@@ -3,7 +3,7 @@
 // the transcript's review row uses. The controller owns "invoke once per open".
 import { tint } from "./transcript-diff.js";
 
-export const EMPTY_LINE = "No changes in this session yet.";
+export const EMPTY_LINE = "No changes in this session yet. Run a turn to see changes here.";
 export const NO_SESSION_LINE = "Open a session to review its changes.";
 export const LOADING_LINE = "Loading diff…";
 // The backend's no-files answer is an empty state, not a failure. Only this

@@ -31,8 +31,8 @@ export function filterByView(sessions, view, unread = {}, now = Date.now()) {
 }
 
 export function emptyMessage(view) {
-	if (view === "recent") return "No sessions in the last 7 days.";
-	if (view === "unread") return "No unread sessions.";
+	if (view === "recent") return "No sessions in the last 7 days. Start a session to see it here.";
+	if (view === "unread") return "No unread sessions. Open a session to catch up.";
 	return null;
 }
 

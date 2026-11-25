@@ -14,7 +14,7 @@ test("an empty diff draws the exact line", async () => {
 	const h = harness({ ok: true, files: [] });
 	try {
 		await h.pane.open();
-		expect(textOf(find(h.doc.body, "rp-empty"))).toBe("No changes in this session yet.");
+		expect(textOf(find(h.doc.body, "rp-empty"))).toBe("No changes in this session yet. Run a turn to see changes here.");
 		expect(h.rows()).toHaveLength(0);
 	} finally {
 		h.restore();

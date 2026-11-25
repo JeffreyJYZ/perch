@@ -1,0 +1,63 @@
+import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { COPY_RULES, findCopyIssues } from "./copy-lint.js";
+
+const root = new URL("../../", import.meta.url).pathname;
+const rulesOf = (source, surface) => [...new Set(findCopyIssues(source, surface).map((issue) => issue.rule))];
+
+test("the five copy rules are distinct and named", () => {
+	expect(COPY_RULES).toEqual([
+		"action-period",
+		"action-title-case",
+		"dot-ellipsis",
+		"concept-double-name",
+		"weak-empty",
+	]);
+});
+
+test("an action label ending in a period fails", () => {
+	expect(rulesOf('const next = text("button", "pick-action", "Save.");', "synthetic")).toContain("action-period");
+});
+
+test("Title Case in an action label fails", () => {
+	expect(rulesOf('const next = text("button", "pick-action", "Open Settings");', "synthetic")).toContain(
+		"action-title-case",
+	);
+});
+
+test("three dots used as an ellipsis fail", () => {
+	expect(rulesOf('const hint = "Choose folder...";', "synthetic")).toContain("dot-ellipsis");
+});
+
+test("two names for one concept in one surface fail", () => {
+	const source = 'const a = "Choose a folder";\nconst b = "Next project";';
+	expect(rulesOf(source, "synthetic")).toContain("concept-double-name");
+});
+
+test("a negating empty state without an instruction fails", () => {
+	expect(rulesOf('const EMPTY_LINE = "No projects yet.";', "synthetic")).toContain("weak-empty");
+});
+
+test("the corrected forms pass every rule", () => {
+	const source = [
+		'const next = text("button", "pick-action", "Open settings");',
+		'const hint = "Choose a project…";',
+		'const name = "Recent projects";',
+		'const EMPTY_LINE = "No projects yet. Choose a project to get started.";',
+	].join("\n");
+	expect(findCopyIssues(source, "synthetic")).toEqual([]);
+});
+
+test("every mounted page module passes the copy lint", () => {
+	const glob = new Bun.Glob("public/ui/*.js");
+	const files = [...glob.scanSync({ cwd: root })]
+		.filter((file) => !file.endsWith(".test.js"))
+		.sort();
+	files.push("public/index.html");
+	expect(files.length).toBeGreaterThan(100);
+	const issues = files.flatMap((file) => {
+		const surface = file.replace(/^public\/(ui\/)?/, "").replace(/\.(js|html)$/, "");
+		return findCopyIssues(readFileSync(root + file, "utf8"), surface);
+	});
+	expect(issues.map((issue) => `${issue.rule} ${issue.surface}:${issue.line} ${issue.text}`)).toEqual([]);
+});

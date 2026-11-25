@@ -40,7 +40,7 @@ export function mount(host, ctx, { openPath } = {}) {
 	list.setAttribute("aria-label", "Files touched in this session");
 	const empty = document.createElement("p");
 	empty.className = "source-empty";
-	empty.textContent = "No files touched yet.";
+	empty.textContent = "No files touched yet. Run a turn to see files here.";
 	host.append(list, empty);
 
 	function draw() {

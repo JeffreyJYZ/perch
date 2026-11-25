@@ -9,7 +9,7 @@ export const STEPS = [
 ];
 
 export const NO_PROJECTS = "No projects yet. Choose a project to see its sessions.";
-export const NO_KEY = "No API key stored.";
+export const NO_KEY = "No API key stored. Add one in Settings.";
 
 function element(tag, cls) {
 	const node = document.createElement(tag);

@@ -100,7 +100,7 @@ test("a session switch clears a previous session's rows", () => {
 		expect(all(h.pane, "source-row")).toHaveLength(0);
 		const empty = find(h.pane, "source-empty");
 		expect(empty.hidden).toBe(false);
-		expect(textOf(empty)).toBe("No files touched yet.");
+		expect(textOf(empty)).toBe("No files touched yet. Run a turn to see files here.");
 	} finally {
 		h.restore();
 	}
@@ -111,7 +111,7 @@ test("a glob is not a file and an empty session has one muted line", () => {
 	try {
 		mount(h.pane, h.ctx, { openPath() {} });
 		expect(all(h.pane, "source-row")).toHaveLength(0);
-		expect(textOf(find(h.pane, "source-empty"))).toBe("No files touched yet.");
+		expect(textOf(find(h.pane, "source-empty"))).toBe("No files touched yet. Run a turn to see files here.");
 		h.switchTo([tool("edit", "src/b.ts")], "s1");
 		expect(all(h.pane, "source-row")).toHaveLength(1);
 		expect(textOf(find(h.pane, "source-path"))).toBe("src/b.ts");

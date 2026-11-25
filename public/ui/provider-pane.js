@@ -75,13 +75,13 @@ export function mountProvider(ctx, onClear) {
 	const clearKey = document.createElement("button");
 	clearKey.type = "button";
 	clearKey.className = "field-clear-key";
-	clearKey.textContent = "Clear key";
+	clearKey.textContent = "Clear API key";
 	clearKey.setAttribute("aria-label", "Clear stored API key");
 	const saveKey = document.createElement("button");
 	saveKey.type = "button";
 	// Same class as Clear key: both actions share one bordered control size.
 	saveKey.className = "field-clear-key field-save-key";
-	saveKey.textContent = "Save key";
+	saveKey.textContent = "Save API key";
 	saveKey.setAttribute("aria-label", "Save API key");
 	const keyState = document.createElement("p");
 	keyState.className = "field-hint";
@@ -91,7 +91,7 @@ export function mountProvider(ctx, onClear) {
 	let armed = false;
 	function resetClear() {
 		armed = false;
-		clearKey.textContent = "Clear key";
+		clearKey.textContent = "Clear API key";
 	}
 	// Reading the key empties the field: the secret is never kept in the DOM.
 	function takeKey() {
@@ -103,15 +103,15 @@ export function mountProvider(ctx, onClear) {
 	saveKey.addEventListener("click", () => {
 		const patch = { baseUrl: base.value.trim(), ...takeKey() };
 		if (!("apiKey" in patch)) {
-			keyState.textContent = "Enter an API key, then choose Save key.";
+			keyState.textContent = "Enter an API key, then choose Save API key.";
 			return;
 		}
 		try {
 			void Promise.resolve(ctx.command("settings.save", patch))
 				.then(() => { keyState.textContent = "API key saved."; })
-				.catch((e) => { keyState.textContent = `Save key failed — ${msg(e)}`; });
+				.catch((e) => { keyState.textContent = `Could not save the API key. ${msg(e)}`; });
 		} catch (e) {
-			keyState.textContent = `Save key failed — ${msg(e)}`;
+			keyState.textContent = `Could not save the API key. ${msg(e)}`;
 		}
 	});
 	clearKey.addEventListener("click", () => {
@@ -160,7 +160,7 @@ export function mountProvider(ctx, onClear) {
 		render(s) {
 			accounts.render(s);
 			if (document.activeElement !== base) base.value = s.baseUrl || "";
-			key.placeholder = s.keyStored ? "API key stored" : "Paste a new key and save to add one.";
+			key.placeholder = s.keyStored ? "API key stored" : "Paste a new API key and save to add one.";
 			keyState.textContent = s.keyStored
 				? "API key stored. The value is never shown; paste a new one to replace it."
 				: "No API key stored. Paste an API key and save to add one.";

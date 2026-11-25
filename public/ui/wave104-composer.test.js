@@ -67,6 +67,27 @@ test("at rest the bar renders exactly model, overflow and send", () => {
 	} finally { h.restore(); }
 });
 
+test("the overflow is the shared SVG icon, not three text dots", () => {
+	const h = harness();
+	try {
+		const button = h.ui.overflow;
+		expect(button.tagName).toBe("button");
+		expect(button.children.length).toBe(1);
+		expect(button.children[0].tagName).toBe("svg");
+		expect(button.children[0].children).toHaveLength(3);
+		expect(button.textContent ?? "").toBe("");
+		expect(button.getAttribute("aria-label")).toBe("More composer actions");
+		expect(rule(BAR_CSS, ".app .composer-overflow")).toContain("width: var(--p-row-sm)");
+		expect(rule(BAR_CSS, ".app .composer-overflow svg")).toContain("fill: currentColor");
+	} finally { h.restore(); }
+});
+
+test("the caret stays a theme-tokened aria-hidden glyph", () => {
+	// No shared chevron SVG exists in the repo; the glyph inherits --p-fg-3 in both themes.
+	expect(PAGE).toContain('<span class="composer-caret" aria-hidden="true">▾</span>');
+	expect(rule(BAR_CSS, ".app .composer-caret")).toContain("color: var(--p-fg-3)");
+});
+
 test("the overflow holds mode, attach and snippets, each with a chord", () => {
 	const h = harness();
 	try {

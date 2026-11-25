@@ -2,7 +2,7 @@
 // is never an option, so Arrow keys, save() and favorites cannot reach it.
 
 export const PENDING_LINE = "Loading models…";
-export const EMPTY_LINE = "No models — check the provider key or base URL.";
+export const EMPTY_LINE = "No models found. Check your API key or base URL.";
 
 function text(tag, cls, value) {
 	const node = document.createElement(tag);

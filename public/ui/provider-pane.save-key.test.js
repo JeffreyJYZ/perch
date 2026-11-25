@@ -41,7 +41,7 @@ test("Save key posts the key patch once beside Clear key", () => {
 	const h = harness();
 	try {
 		expect(h.save()).not.toBeNull();
-		expect(h.save().textContent).toBe("Save key");
+		expect(h.save().textContent).toBe("Save API key");
 		h.key().value = "sk-one";
 		h.save().fire("click");
 		expect(h.commands).toEqual([
@@ -57,7 +57,7 @@ test("an empty key saves nothing and shows one hint", () => {
 	try {
 		h.save().fire("click");
 		expect(h.commands).toHaveLength(0);
-		expect(h.line().textContent).toBe("Enter an API key, then choose Save key.");
+		expect(h.line().textContent).toBe("Enter an API key, then choose Save API key.");
 	} finally {
 		h.restore();
 	}
@@ -69,7 +69,7 @@ test("a refused key save lands on the pane's own line", async () => {
 		h.key().value = "sk-bad";
 		h.save().fire("click");
 		await Bun.sleep(0);
-		expect(h.line().textContent).toBe("Save key failed — keychain denied");
+		expect(h.line().textContent).toBe("Could not save the API key. keychain denied");
 	} finally {
 		h.restore();
 	}

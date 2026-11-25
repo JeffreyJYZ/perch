@@ -11,7 +11,7 @@ function act(label, description, extra = {}) {
 }
 
 export const ACTIONS = Object.freeze([
-	act("New session", "Start a session in this folder", { command: "session.new", chord: "newSession" }),
+	act("New session", "Start a session in this project", { command: "session.new", chord: "newSession" }),
 	act("Next project", "Jump to the next open project", { action: nextProject, chord: "nextProject" }),
 	act("Move to background", "Keep the tab and hide its work", { command: "tab.background" }),
 	act("Settings", "Open settings at the last section", { command: "settings.open", chord: "settings" }),

@@ -51,6 +51,7 @@
 	color: var(--p-fg-3);
 	cursor: pointer;
 }
+.app .composer-overflow svg { display: block; fill: currentColor; }
 .app .composer-overflow:hover {
 	background: var(--p-bg-raised);
 	color: var(--p-fg-2);

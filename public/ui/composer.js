@@ -15,6 +15,7 @@ import { mountAddons } from "./composer-addons.js";
 import { invoke } from "./composer-invoke.js";
 import { activeKey, mountHistory } from "./prompt-history.js";
 import { modelValue } from "./header-facts.js";
+import { overflowSvg } from "./tab-menu-focus.js";
 
 export function mount(root, ctx) {
 	const parts = buildComposer(root);
@@ -22,6 +23,8 @@ export function mount(root, ctx) {
 	if (!form.parentNode && !form.parent) root.append(form);
 	mountActivityChips(root, ctx, form);
 	const doc = root?.ownerDocument ?? globalThis.document;
+	// The shipped button starts empty; the tab strip's shared SVG gives it an icon.
+	parts.overflow?.replaceChildren?.(overflowSvg(doc));
 	// Mode paints a prefix; the overflow owns every other control in the bar.
 	const mode = mountMode(ctx, parts.prefix, parts.inputWrap);
 	const menu = mountMenu(doc, ctx, { menu: parts.menu, overflow: parts.overflow, pick, mode });

@@ -145,7 +145,7 @@ export function mount(host, ctx, { now = () => Date.now() } = {}) {
       const picked = await ctx.invoke("worktree.pick");
       const reason = typeof picked?.reason === "string" ? picked.reason : "";
       if (reason) {
-        note.textContent = `Folder picker failed: ${reason}`;
+        note.textContent = `Could not choose a project. ${reason}`;
         return; // stay open: a refusal is not a choice
       }
       if (picked?.path) await start(picked.path);

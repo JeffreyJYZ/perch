@@ -31,7 +31,7 @@ test("review empty state says why and offers no action", () => {
 	try {
 		renderReview(h.root, {});
 		expect(find(h.root, "rv-empty")).not.toBeNull();
-		expect(textOf(h.root)).toContain("No changes in this session yet.");
+		expect(textOf(h.root)).toContain("No changes in this session yet. Run a turn to see changes here.");
 		expect(all(h.root, "rv-action")).toHaveLength(0);
 	} finally {
 		h.restore();

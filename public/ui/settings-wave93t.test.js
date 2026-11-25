@@ -79,8 +79,8 @@ test("Save is the accent-filled primary; Clear is danger text with hover-only ha
 	expect(clear).not.toContain("background: var(--p-danger-soft)");
 	const f = form();
 	const buttons = all(f, "field-clear-key").map(textOf);
-	expect(buttons).toContain("Save key");
-	expect(buttons).toContain("Clear key");
+	expect(buttons).toContain("Save API key");
+	expect(buttons).toContain("Clear API key");
 	expect(find(f, "field-save-key")).not.toBeNull();
 });
 

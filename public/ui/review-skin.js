@@ -105,7 +105,7 @@ export function renderReview(root, state = {}, doc = root?.ownerDocument) {
 	}
 	if (!files.length) {
 		const cls = state.reason ? "rv-refusal" : "rv-empty";
-		const line = state.reason || "No changes in this session yet.";
+		const line = state.reason || "No changes in this session yet. Run a turn to see changes here.";
 		const hint = state.reason ? "Open a session or run another turn to review." : "Review appears here after a turn writes files.";
 		root.replaceChildren(note(doc, cls, line, hint, state.reason ? "Open a session" : ""));
 		return root;

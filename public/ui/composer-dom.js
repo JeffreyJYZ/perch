@@ -103,7 +103,7 @@ function build() {
 	caret.setAttribute("aria-hidden", "true");
 	model.append(label, caret);
 	const actions = el("div", "composer-actions", "composer-actions");
-	const overflow = el("button", "composer-menu-open", "composer-overflow", "⋯");
+	const overflow = el("button", "composer-menu-open", "composer-overflow");
 	overflow.type = "button";
 	overflow.setAttribute("aria-label", "More composer actions");
 	overflow.setAttribute("aria-haspopup", "menu");

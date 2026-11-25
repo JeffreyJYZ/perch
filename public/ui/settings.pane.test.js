@@ -149,7 +149,7 @@ test("Clear key stores an empty key only after a second press", async () => {
 		await flush();
 		const save = h.commands.find(([name]) => name === "settings.save");
 		expect(save?.[1].apiKey).toBe("");
-		expect(clear.textContent).toBe("Clear key");
+		expect(clear.textContent).toBe("Clear API key");
 	} finally {
 		h.restore();
 	}

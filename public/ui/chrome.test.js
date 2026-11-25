@@ -57,7 +57,7 @@ test("rail state helpers produce one selected list, an archived list and an empt
 	const sessions = [{ id: "a", title: "Alpha" }, { id: "b", title: "Beta" }];
 	expect(visibleArchive(sessions, ["b"]).map((s) => s.id)).toEqual(["a"]);
 	expect(archivedOnly(sessions, ["b"]).map((s) => s.id)).toEqual(["b"]);
-	expect(emptyMessage("unread")).toBe("No unread sessions.");
+	expect(emptyMessage("unread")).toBe("No unread sessions. Open a session to catch up.");
 	expect(emptyMessage("all")).toBe(null);
 	const row = make("li");
 	row.className = "session-row is-active";

@@ -147,7 +147,7 @@ test("a refusal keeps the picker open and shows the muted reason line", async ()
   await settle();
   expect(h.picker.isOpen()).toBe(true);
   expect(textOf(all(h.dialog, "project-picker-note")[0])).toBe(
-    "Folder picker failed: panel could not open",
+    "Could not choose a project. panel could not open",
   );
   expect(folder.disabled).toBe(false);
   expect(h.commands).toEqual([]);
