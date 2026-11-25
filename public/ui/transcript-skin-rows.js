@@ -108,8 +108,10 @@ export function thinkingRow(item, doc) {
 export function errorBlock(item, doc) {
 	const node = el(doc, "section", "trs-row trs-error");
 	const headRow = el(doc, "div", "trs-error-head");
+	const icon = el(doc, "span", "trs-error-icon", "!");
+	icon.setAttribute?.("aria-hidden", "true"); // decorative glyph, never a target
 	headRow.append(
-		el(doc, "span", "trs-error-icon", "!"),
+		icon,
 		el(doc, "span", "trs-label", "ERROR"),
 		el(doc, "span", "trs-sep", "·"),
 		el(doc, "span", "trs-label", "TOOL RESULT"),
