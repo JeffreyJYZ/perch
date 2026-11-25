@@ -79,12 +79,11 @@ test("nav is sentence case; its accent bar and row height stay", () => {
 	});
 });
 
-test("sticky head clears the scrolled-out section tail", () => {
+test("sticky head clears the scrolled-out section tail without a scroll child", () => {
 	const PANE_CSS = read("./settings-pane.css");
-	const skirt = block(PANE_CSS, ".settings-head::after");
-	expect(skirt).toContain("top: 100%");
-	expect(skirt).toContain("height: var(--p-head-height)");
-	expect(skirt).toContain("background: var(--bg-base)");
+	const head = block(PANE_CSS, ".settings-head");
+	expect(head).toContain("box-shadow: 0 var(--p-head-height) 0 var(--bg-base)");
+	expect(PANE_CSS).not.toContain(".settings-head::after");
 });
 
 test("field micro-labels keep their uppercase token", () => {

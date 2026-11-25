@@ -27,18 +27,10 @@
 	gap: 8px;
 	padding: 12px 32px;
 	background: var(--bg-base);
+	/* A shadow skirt clears the scrolled-out section tail without adding a
+	   child, so the sticky head keeps its own 40px scroll box. */
+	box-shadow: 0 var(--p-head-height) 0 var(--bg-base);
 	border-bottom: 1px solid var(--line);
-}
-
-/* A solid skirt under the sticky band: a scrolled-out section cannot show its
-   clipped tail between the header and the next card. */
-.settings-head::after {
-	content: "";
-	position: absolute;
-	inset-inline: 0;
-	top: 100%;
-	height: var(--p-head-height);
-	background: var(--bg-base);
 }
 
 .settings-head button {
