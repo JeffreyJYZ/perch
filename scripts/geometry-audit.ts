@@ -22,6 +22,7 @@ import { chainCounts, chainProcesses, formatChain, type ChainMarkers } from "./g
 import { computedOffsetCount } from "./geometry-audit/margins.ts";
 import { parseOptions } from "./geometry-audit/options.ts";
 import { installPump } from "./geometry-audit/pump.ts";
+import { overlayChangedFiles } from "./geometry-audit/overlay.ts";
 import { renderReport, type SurfaceRun } from "./geometry-audit/report.ts";
 import { typeContrastRules, unknownBackgrounds } from "./geometry-audit/type-contrast.ts";
 
@@ -62,6 +63,7 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 	if (chainBefore.length) failures.push(`chain pre-existing: ${formatChain(chainBefore)}`);
 	await run("git", ["-C", REPO, "worktree", "add", "--detach", WORKTREE, COMMIT]);
 	symlinkSync(join(REPO, "node_modules"), join(WORKTREE, "node_modules"), "dir");
+	console.log(`overlay ${overlayChangedFiles(REPO, WORKTREE)} working-tree files`);
 	installPump(WORKTREE);
 	const screensUrl = pathToFileURL(join(WORKTREE, "src", "screens.ts")).href;
 	const module = (await import(screensUrl)) as {

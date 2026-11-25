@@ -9,6 +9,10 @@
 	min-inline-size: 0;
 }
 
+/* The fixed 34px row has 30px of content: keep both lines inside it. */
+.session-list .session-label .session-title { line-height: 1.2; }
+.session-list .session-label > span:last-child { line-height: 1; }
+
 .session-sub {
 	max-inline-size: 100%;
 	overflow: hidden;
