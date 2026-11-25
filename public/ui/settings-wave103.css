@@ -145,7 +145,8 @@
 }
 
 /* Wave 107 — one type step for every settings label, and the rail's selected
-   treatment from the tab strip: foreground plus an accent rule, never a box. */
+   treatment from the tab strip: foreground plus an accent rule, never a box.
+   The rule width is token arithmetic, so no measure is written here. */
 #settings .settings .field-label,
 #settings .settings .label,
 #settings .settings .mcp-target-label,
@@ -163,4 +164,12 @@
 	font-size: var(--p-type-sm-size);
 	text-transform: none;
 	color: var(--p-fg-1);
+}
+
+/* Wave 107 — a full-width native checkbox keeps its UA margin and spills past
+   its field. One token width, zero margin, one row-sm hit floor. */
+#settings .settings input[type="checkbox"] {
+	width: var(--p-row-sm);
+	min-height: var(--p-row-sm);
+	margin: var(--p-none);
 }
