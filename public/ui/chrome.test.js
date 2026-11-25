@@ -138,8 +138,8 @@ test("rail chips, tab overflow and pane children meet geometry rhythm", () => {
 });
 
 test("last audit rows: one gap, token meter margin, button-sized targets", () => {
-	expect(rule(CHROME, ".app .sidebar")).toContain("gap: var(--p-space-2)");
-	expect(rule(CHROME, ".app .sidebar > .sidebar-tools, .app .sidebar > .session-filter, .app .sidebar > .session-view, .app .sidebar > .session-list")).toContain("margin: 0");
+	expect(rule(CHROME, ".app #session-pane")).toContain("gap: var(--p-space-2)");
+	expect(rule(CHROME, ".app #session-pane > .sidebar-tools, .app #session-pane > .session-filter, .app #session-pane > .session-view, .app #session-pane > .session-list")).toContain("margin: 0");
 	expect(rule(CHROME, ".app .sidebar-tools > *")).toContain("margin: 0");
 	expect(rule(LAYOUT, ".app .meter-host")).toContain("margin: 0 var(--p-space-2)");
 	expect(rule(LAYOUT, ".app .cost-meter")).toContain("min-height: var(--p-row-sm)");

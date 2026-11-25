@@ -97,11 +97,17 @@
 	border-right: var(--p-hairline) solid var(--p-line);
 }
 
-/* One repeated gap belongs to the rail column, not to each child's margin. */
-.app .sidebar > .sidebar-tools,
-.app .sidebar > .session-filter,
-.app .sidebar > .session-view,
-.app .sidebar > .session-list { margin: 0; }
+/* One repeated gap belongs to the session pane, not to each child's margin. */
+.app #session-pane {
+	display: flex;
+	flex-direction: column;
+	gap: var(--p-space-2);
+}
+
+.app #session-pane > .sidebar-tools,
+.app #session-pane > .session-filter,
+.app #session-pane > .session-view,
+.app #session-pane > .session-list { margin: 0; }
 
 .app .sidebar-head {
 	align-items: center;
