@@ -78,7 +78,7 @@ test("the welcome block renders the settings context under the heading", () => {
 test("three steps are present in order", () => {
 	const h = harness();
 	expect(all(h.root, "home-empty-heading").map(textOf)).toEqual([
-		"Choose a folder",
+		"Choose a project",
 		"Pick a model",
 		"Send a prompt",
 	]);

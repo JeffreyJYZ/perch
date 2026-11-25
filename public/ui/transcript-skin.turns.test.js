@@ -14,8 +14,8 @@ test("user and assistant items render as two labelled turn rows", () => {
 		expect(rows.length).toBe(2);
 		expect(all(h.root, "trs-turn-user").length).toBe(1);
 		expect(all(h.root, "trs-turn-assistant").length).toBe(1);
-		expect(textOf(find(rows[0], "trs-label"))).toBe("YOU");
-		expect(textOf(find(rows[1], "trs-label"))).toBe("PERCH");
+		expect(textOf(find(rows[0], "trs-label"))).toBe("You");
+		expect(textOf(find(rows[1], "trs-label"))).toBe("Perch");
 		expect(textOf(find(rows[0], "trs-time"))).toBe("14:28");
 		expect(textOf(find(rows[1], "trs-prose"))).toBe("Traced it.");
 	} finally {

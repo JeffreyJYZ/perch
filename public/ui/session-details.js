@@ -7,11 +7,11 @@ import { copyText } from "./session-copy.js";
 
 const LINK_ID = "session-details-styles";
 const METRICS = [
-	["TURNS", "turns"],
-	["TOOLS", "tools"],
-	["FAILED", "failed"],
-	["TOKENS IN", "tokensIn"],
-	["TOKENS OUT", "tokensOut"],
+	["Turns", "turns"],
+	["Tools", "tools"],
+	["Failed", "failed"],
+	["Tokens in", "tokensIn"],
+	["Tokens out", "tokensOut"],
 ];
 
 function reason(e) {

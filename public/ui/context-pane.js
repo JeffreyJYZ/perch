@@ -26,9 +26,9 @@ export function mount(host, ctx) {
 	linkStyles();
 	const doc = globalThis.document;
 	const section = el(doc, "section", "context-pane");
-	const systemHead = el(doc, "div", "meter-group", "SYSTEM");
+	const systemHead = el(doc, "div", "meter-group", "System");
 	const systemBody = el(doc, "div", "context-system");
-	const messageHead = el(doc, "div", "meter-group", "LAST REQUEST");
+	const messageHead = el(doc, "div", "meter-group", "Last request");
 	const messageBody = el(doc, "div", "context-messages");
 	const copyButton = el(doc, "button", "context-copy", "Copy JSON");
 	copyButton.type = "button";
@@ -52,7 +52,7 @@ export function mount(host, ctx) {
 					row.setAttribute("title", text);
 					return row;
 				})
-				: [el(doc, "div", "context-empty", "no system lines")]),
+				: [el(doc, "div", "context-empty", "No system lines. Open a session to see its context.")]),
 		);
 		messageBody.replaceChildren(
 			...(messages.length

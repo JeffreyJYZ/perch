@@ -152,7 +152,7 @@ test("starring writes the path and unstarring removes it", async () => {
 		h.byAria("Star /repo/main").fire("click");
 		await Bun.sleep(0);
 		expect(h.commands.at(-1)).toEqual(["settings.save", { defaultWorktree: "/repo/main" }]);
-		expect(textOf(h.rows()[0])).toContain("DEFAULT");
+		expect(textOf(h.rows()[0])).toContain("Default");
 		h.byAria("Unstar /repo/main").fire("click");
 		await Bun.sleep(0);
 		expect(h.commands.at(-1)).toEqual(["settings.save", { defaultWorktree: "" }]);

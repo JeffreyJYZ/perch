@@ -5,12 +5,12 @@ import { find, make, textOf } from "./test-dom.js";
 globalThis.document = { createElement: make, addEventListener() {} };
 const { mount } = await import("./approval.js");
 
-test("the approval card carries a written NEEDS YOU label", () => {
+test("the approval card carries a written Needs you label", () => {
 	const root = make("div");
 	mount(root, { state: { approval: null }, subscribe() {}, command: async () => undefined });
 	const head = find(root, "approval-needs-you");
 	expect(head).not.toBeNull();
-	expect(head.textContent).toBe("NEEDS YOU");
+	expect(head.textContent).toBe("Needs you");
 	expect(head.className.split(/\s+/)).toContain("label"); // the 10px style in panels.css
-	expect(textOf(head)).toBe("NEEDS YOU");
+	expect(textOf(head)).toBe("Needs you");
 });

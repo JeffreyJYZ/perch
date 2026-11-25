@@ -176,7 +176,7 @@ test("the licence row renders the exact repository sentence", async () => {
 	try {
 		await flush();
 		const value = find(find(h.root, "about-licence"), "about-value");
-		expect(textOf(value)).toBe("No licence file in this repository");
+		expect(textOf(value)).toBe("No licence file in this repository. Check the project README for terms.");
 	} finally {
 		h.restore();
 	}

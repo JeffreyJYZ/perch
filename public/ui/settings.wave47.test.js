@@ -56,7 +56,7 @@ test("a failed model list refuses the save with the exact sentence", () => {
 		h.form().fire("submit");
 		expect(h.commands).toHaveLength(0);
 		const note = h.form().children.find((node) => node.className === "control-note");
-		expect(note.textContent).toBe("settings.save needs a model list");
+		expect(note.textContent).toBe("Could not save settings. Choose a model first.");
 	} finally {
 		h.restore();
 	}

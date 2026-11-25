@@ -116,7 +116,7 @@ test("no matches is an explicit state with no rows", async () => {
 	const h = harness({ ok: true, hits: [], total: 0, more: 0 });
 	try {
 		await h.query("zzzz");
-		expect(textOf(h.overlay.status)).toBe("No matches.");
+		expect(textOf(h.overlay.status)).toBe("No matches. Try a different search term.");
 		expect(h.overlay.rows()).toHaveLength(0);
 		expect(textOf(h.overlay.more)).toBe("");
 	} finally {

@@ -26,11 +26,11 @@ export function mountStatus(ctx) {
 		const label = byId("composer-model-label");
 		const model = modelValue(ctx);
 		// The caret lives on the button; only the inner label may carry model text.
-		if (label) label.textContent = shortModelName(model) || "no model";
+		if (label) label.textContent = shortModelName(model) || "No model selected";
 		// The full id stays on the hover title and the accessible name; the visible
 		// chip only carries the short label, so a long id can never clip mid-word.
-		chip.title = model || "no model";
-		chip.setAttribute("aria-label", model ? `Current model: ${model}` : "Current model: no model");
+		chip.title = model || "No model selected";
+		chip.setAttribute("aria-label", model ? `Current model: ${model}` : "Current model: No model selected");
 		chip.classList.toggle("is-empty", !model);
 	}
 
@@ -51,7 +51,7 @@ export function mountStatus(ctx) {
 			const running = ctx.state.get("turn") === "running";
 			const label = byId("turn-state");
 			if (label) {
-				label.textContent = running ? "RUNNING" : "IDLE";
+				label.textContent = running ? "Running" : "Idle";
 				label.dataset.running = String(running);
 				label.classList.toggle("is-running", running);
 				label.classList.toggle("is-idle", !running);

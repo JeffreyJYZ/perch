@@ -13,9 +13,9 @@ export function refusalFor(raw) {
   const match = /^([a-z][\w.]*)\s+refused:\s*([\s\S]+)$/i.exec(text);
   const command = match?.[1] ?? "";
   const reason = (match?.[2] ?? text).trim();
-  const noKey = /key is not set|no key stored/i.test(reason);
+  const noKey = /key is not set|no api key stored/i.test(reason);
   return {
-    title: noKey ? "No provider key" : TITLES[command] ?? "Couldn't finish that request",
+    title: noKey ? "No API key" : TITLES[command] ?? "Couldn't finish that request",
     reason,
     action: "Open settings",
     command: "settings.open",

@@ -34,7 +34,7 @@ export function buildDock(doc) {
 	empty.className = "terminal-empty";
 	const emptyLine = doc.createElement("span");
 	emptyLine.className = "terminal-empty-line";
-	emptyLine.textContent = "No output yet.";
+	emptyLine.textContent = "No output yet. Run a command to see it here.";
 	const emptyChord = doc.createElement("span");
 	emptyChord.className = "terminal-empty-chord";
 	emptyChord.textContent = `${DEFAULT_CHORDS.toggleTerminal} focuses the terminal`;

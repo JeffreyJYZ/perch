@@ -139,7 +139,7 @@ export function mount(root, ctx) {
 		if (servers.length === 0) {
 			const empty = document.createElement("p");
 			empty.className = "field-hint";
-			empty.textContent = "No MCP servers configured.";
+			empty.textContent = "No MCP servers configured. Add a server to connect a tool.";
 			list.append(empty);
 			return;
 		}

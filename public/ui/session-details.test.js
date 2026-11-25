@@ -100,7 +100,7 @@ test("the stats block has the five labelled metrics", async () => {
 	await withDoc(async () => {
 		const h = harness({ "session.stats": () => STATS, "worktree.branch": () => ({}) });
 		expect(all(h.root, "session-details-metric-label").map((n) => n.textContent)).toEqual([
-			"TURNS", "TOOLS", "FAILED", "TOKENS IN", "TOKENS OUT",
+			"Turns", "Tools", "Failed", "Tokens in", "Tokens out",
 		]);
 		expect(find(h.root, "session-details-stats").children).toHaveLength(5);
 	});

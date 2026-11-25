@@ -31,7 +31,7 @@ export function mount(ctx, host, toggle) {
 	const copyPath = document.createElement("button");
 	copyPath.type = "button";
 	copyPath.className = "about-copy-button";
-	copyPath.textContent = "Copy path";
+	copyPath.textContent = "Copy token path";
 	copyPath.setAttribute("aria-label", "Copy token path");
 	const pathTip = document.createElement("span");
 	pathTip.className = "copy-tip";
@@ -52,7 +52,7 @@ export function mount(ctx, host, toggle) {
 	copyToken.type = "button";
 	copyToken.className = "about-copy-button connect-copy-token";
 	copyToken.textContent = "Copy token";
-	copyToken.setAttribute("aria-label", "Copy server token");
+	copyToken.setAttribute("aria-label", "Copy token");
 	copyToken.hidden = true;
 	const tokenTip = document.createElement("span");
 	tokenTip.className = "copy-tip";
@@ -65,14 +65,14 @@ export function mount(ctx, host, toggle) {
 	reveal.type = "button";
 	reveal.className = "connect-reveal";
 	reveal.textContent = "Reveal token";
-	reveal.setAttribute("aria-label", "Reveal server token");
+	reveal.setAttribute("aria-label", "Reveal token");
 	reveal.setAttribute("aria-controls", id);
 	reveal.setAttribute("aria-expanded", "false");
 	const hide = document.createElement("button");
 	hide.type = "button";
 	hide.className = "connect-hide";
 	hide.textContent = "Hide token";
-	hide.setAttribute("aria-label", "Hide server token");
+	hide.setAttribute("aria-label", "Hide token");
 	hide.hidden = true;
 	controls.append(reveal, hide);
 
@@ -154,7 +154,7 @@ export function mount(ctx, host, toggle) {
 			reveal.setAttribute("aria-expanded", "true");
 			line.textContent = "";
 		} catch (error) {
-			line.textContent = `server.token refused: ${message(error)}`;
+			line.textContent = `Could not read the server token. ${message(error)}`;
 		} finally {
 			reveal.disabled = false;
 		}
@@ -168,7 +168,7 @@ export function mount(ctx, host, toggle) {
 				await pairing.update(state);
 			}
 		} catch (error) {
-			line.textContent = `server.status refused: ${message(error)}`;
+			line.textContent = `Could not read the server status. ${message(error)}`;
 		}
 	}
 

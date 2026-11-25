@@ -103,7 +103,7 @@ export function mount(bar, ctx) {
 	}
 
 	function status() {
-		count.textContent = !nodes.length ? "no messages to search" : !input.value ? "" : !matches.length ? "no matches" : `${active + 1} of ${matches.length}`;
+		count.textContent = !nodes.length ? "No messages to search. Open a session first." : !input.value ? "" : !matches.length ? "No matches. Try a different term." : `${active + 1} of ${matches.length}`;
 	}
 
 	function reveal() {

@@ -49,7 +49,7 @@ test("a refused reveal keeps the pane wordless about the token", async () => {
 		h.byClass("connect-reveal").fire("click");
 		await flush();
 		expect(textOf(h.byClass("connect-line"))).toBe(
-			"server.token refused: the server is not running",
+			"Could not read the server token. the server is not running",
 		);
 		expect(textOf(h.byClass("connect-token"))).toBe("");
 		expect(h.calls).toEqual(["server.status", "server.token", "server.token"]);
@@ -71,7 +71,7 @@ test("status off draws Off with no path and a refusal names the command", async 
 	try {
 		await flush();
 		expect(textOf(failed.byClass("connect-line"))).toBe(
-			"server.status refused: status file is unreadable",
+			"Could not read the server status. status file is unreadable",
 		);
 	} finally {
 		failed.restore();

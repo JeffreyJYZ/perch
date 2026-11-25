@@ -78,7 +78,7 @@ const line = (h) => textOf(h.root.children[0].children.find((node) => node.class
 test("Choose with no stored key focuses the key input, draws one line, and never lists models", () => {
 	const h = harness();
 	try {
-		const pick = h.byAria("Choose a model from the provider");
+		const pick = h.byAria("Choose a model");
 		const key = h.byAria("API key (write only)");
 		expect(pick.disabled).toBeFalsy();
 		expect(pick.getAttribute("aria-disabled") ?? null).toBeNull();
@@ -97,7 +97,7 @@ test("a typed but unsaved key still lets Choose list models once", async () => {
 	const h = harness();
 	try {
 		h.byAria("API key (write only)").value = "sk-typed";
-		h.byAria("Choose a model from the provider").fire("click");
+		h.byAria("Choose a model").fire("click");
 		await flush();
 		expect(listed(h.calls)).toHaveLength(1);
 	} finally {
@@ -113,7 +113,7 @@ test("Save key flips the guard so the next Choose lists models once", async () =
 		await flush();
 		expect(h.commands.find(([name]) => name === "settings.save")?.[1].apiKey).toBe("sk-new");
 		expect(line(h)).toBe(KEY_SAVED);
-		const pick = h.byAria("Choose a model from the provider");
+		const pick = h.byAria("Choose a model");
 		expect(pick.getAttribute("aria-describedby") ?? null).toBeNull();
 		pick.fire("click");
 		await flush();
@@ -126,7 +126,7 @@ test("Save key flips the guard so the next Choose lists models once", async () =
 test("a model.list refusal still lands on the pane line", async () => {
 	const h = harness({ keyStored: true, reply: new Error("provider key is not set") });
 	try {
-		h.byAria("Choose a model from the provider").fire("click");
+		h.byAria("Choose a model").fire("click");
 		await flush();
 		expect(listed(h.calls)).toHaveLength(1);
 		expect(line(h)).toBe("model.list refused: provider key is not set");

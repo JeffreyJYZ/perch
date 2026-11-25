@@ -85,7 +85,7 @@ export function mount(root, ctx) {
 	closeButton.setAttribute("aria-label", "Close log");
 	const status = node("span", "debug-status");
 	status.setAttribute("role", "status");
-	head.append(node("span", "debug-bar-title", "LOG"), level, source, copy, save, closeButton, status);
+	head.append(node("span", "debug-bar-title", "Log"), level, source, copy, save, closeButton, status);
 	const rows = node("div", "debug-rows");
 	rows.setAttribute("role", "log");
 	bar.append(head, rows);
@@ -104,10 +104,10 @@ export function mount(root, ctx) {
 		rows.replaceChildren();
 		if (failure) return void rows.appendChild(node("div", "debug-refusal", failure));
 		if (!records.length)
-			return void rows.appendChild(node("div", "debug-empty", "No log lines yet."));
+			return void rows.appendChild(node("div", "debug-empty", "No log lines yet. Run the app to record events."));
 		const list = shown();
 		if (!list.length)
-			return void rows.appendChild(node("div", "debug-empty", "No matching log lines."));
+			return void rows.appendChild(node("div", "debug-empty", "No matching log lines. Try a different filter."));
 		for (const record of list) {
 			const { cells, raw, record: full } = parts(record);
 			const tone = raw ? "debug-raw" : (TONE[cells[1]] ?? "debug-other");

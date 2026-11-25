@@ -3,7 +3,7 @@
 
 export const RECENT_LIMIT = 3;
 export const REFUSAL = "Recent projects could not be loaded.";
-export const ABOUT_REFUSAL = "The launch folder could not be loaded.";
+export const ABOUT_REFUSAL = "The launch project could not be loaded.";
 
 const basename = (path) => path.split(/[\\/]/).filter(Boolean).pop() ?? path;
 

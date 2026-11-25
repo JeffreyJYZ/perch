@@ -61,7 +61,7 @@ export function mount(root, ctx) {
 		host.className = "limit-tray";
 		const label = document.createElement("span");
 		label.className = "limit-tray-label";
-		label.textContent = "LIMITS";
+		label.textContent = "Limits";
 		line = document.createElement("span");
 		line.className = "limit-tray-values";
 		warning = document.createElement("span");

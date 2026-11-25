@@ -2,7 +2,7 @@
 // a saved enabledModels array narrows the pickers, while null (or an old file with no
 // key) leaves every model listed. A disabled id is never lost: it comes back as soon as
 // its id is typed in the model filter.
-const NO_LIST = "settings.save needs a model list";
+const NO_LIST = "Could not save settings. Choose a model first.";
 
 export function mountModels(ctx) {
 	const element = document.createElement("section");
@@ -28,7 +28,7 @@ export function mountModels(ctx) {
 	pick.type = "button";
 	pick.className = "field-pick";
 	pick.textContent = "Choose…";
-	pick.setAttribute("aria-label", "Choose a model from the provider");
+	pick.setAttribute("aria-label", "Choose a model");
 	pick.addEventListener("click", () => ctx.command("model.pick"));
 	modelWrap.append(modelLabel, pick, modelSelect, modelInput);
 

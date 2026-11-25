@@ -4,7 +4,7 @@
 const ACCEPT = "image/png,image/jpeg,image/gif,image/webp";
 export const PLACEHOLDER = "Send a message…";
 export const DISABLED_PLACEHOLDER = "Start a session to write…";
-export const DISABLED_HINT = "Choose a folder above before sending.";
+export const DISABLED_HINT = "Choose a project above before sending.";
 export const NO_MODEL_PLACEHOLDER = "Choose a model to write…";
 export const EMPTY_HINT = "Write something or attach an image before sending.";
 export const WAIT_HINT = "Waiting for approval — answer the question above to continue.";
@@ -91,14 +91,14 @@ function build() {
 	file.hidden = true;
 	const pick = el("button", "attach", "composer-attach", "Attach");
 	pick.type = "button";
-	pick.title = "Attach an image";
+	pick.title = "Attach image";
 	pick.hidden = true;
 	const foot = el("div", null, "composer-foot");
 	const model = el("button", "composer-model", "composer-model is-empty");
 	model.type = "button";
 	model.setAttribute("aria-label", "Current model");
 	model.setAttribute("aria-haspopup", "dialog");
-	const label = el("span", "composer-model-label", "composer-model-label", "no model");
+	const label = el("span", "composer-model-label", "composer-model-label", "No model selected");
 	const caret = el("span", null, "composer-caret", "▾");
 	caret.setAttribute("aria-hidden", "true");
 	model.append(label, caret);

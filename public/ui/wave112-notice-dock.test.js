@@ -81,6 +81,7 @@ test("the dock clears both neighbours and stays put at both scroll extremes", ()
 	globalThis.document = { createElement: make };
 	try {
 		const { main, transcript, host, composer } = frame();
+		const expectedTitle = refusalFor(KEY).title;
 		const notice = renderRefusal(host, refusalFor(KEY), { command() {} });
 		expect(notice.parent).toBe(host);
 		expect(host.parent).toBe(main);
@@ -93,8 +94,8 @@ test("the dock clears both neighbours and stays put at both scroll extremes", ()
 			transcript.scrollTop = top;
 			expect(JSON.stringify(notice.getBoundingClientRect())).toBe(before);
 		}
-		expect(textOf(notice)).toContain("No provider key");
-		expect(textOf(notice)).toContain("Open settings");
+		expect(textOf(notice)).toContain(expectedTitle);
+		expect(textOf(notice)).toContain(refusalFor(KEY).action);
 		expect(textOf(notice)).not.toContain("refused:");
 	} finally {
 		globalThis.document = saved;

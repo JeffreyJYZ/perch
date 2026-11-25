@@ -19,7 +19,7 @@ function linkStyles() {
 	globalThis.document.head.appendChild(style);
 }
 
-export const EMPTY_SKILLS = "No skills found in .perch/skills, ~/.agents/skills or ~/.claude/skills";
+export const EMPTY_SKILLS = "No skills found in .perch/skills, ~/.agents/skills or ~/.claude/skills. Add a skill to one of those directories.";
 
 export function mountSkills(root, ctx) {
 	linkStyles();
@@ -31,7 +31,7 @@ export function mountSkills(root, ctx) {
 	title.textContent = "Extensions";
 	const count = document.createElement("p");
 	count.className = "skills-count";
-	count.textContent = "SKILLS";
+	count.textContent = "Skills";
 	const list = document.createElement("div");
 	list.className = "skills-list";
 	// One polite live region for the section: its text changes, it is never created per error.
@@ -45,7 +45,7 @@ export function mountSkills(root, ctx) {
 	root.append(box);
 
 	function draw(skills) {
-		count.textContent = `SKILLS ${skills.length}`;
+		count.textContent = `Skills ${skills.length}`;
 		note.textContent = skills.length === 0 ? EMPTY_SKILLS : "";
 		const drawn = [];
 		for (const skill of skills) {
@@ -80,7 +80,7 @@ export function mountSkills(root, ctx) {
 			ctx.invoke("skills.list", {}, {
 				quiet: true,
 				onFailure: (sentence) => {
-					count.textContent = "SKILLS";
+					count.textContent = "Skills";
 					note.textContent = sentence; // the section's own line, never a transcript note
 					rows.replaceChildren();
 				},

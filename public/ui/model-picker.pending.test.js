@@ -78,7 +78,7 @@ test("failure shows the designed notice and Retry re-invokes model.list", async 
 	);
 	try {
 		await h.open();
-		expect(textOf(find(h.host, "pick-notice-title"))).toBe("No provider key");
+		expect(textOf(find(h.host, "pick-notice-title"))).toBe("No API key");
 		expect(textOf(find(h.host, "pick-notice-reason"))).toBe("provider key is not set");
 		expect(wireModels(h)).toHaveLength(1);
 		expect(h.picker.rows()).toHaveLength(0);

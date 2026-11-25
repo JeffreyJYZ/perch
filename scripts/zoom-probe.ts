@@ -86,7 +86,7 @@ async function main(): Promise<number> {
 	try {
 		await browser(["open", URL]);
 		await browser(["wait", "--fn", "document.querySelectorAll('.session-row').length > 0"]);
-		const reply = await browser(["--json", "eval", "--stdin"], PROBE);
+		const reply = await browser(["eval", "--stdin"], PROBE);
 		const result = (reply.data?.result ?? null) as Record<string, {
 			clipped: Array<{ kind: string; el: string; scroll: number; client: number }>;
 			transcript: Record<string, number>;

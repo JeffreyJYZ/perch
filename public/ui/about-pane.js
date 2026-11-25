@@ -14,7 +14,7 @@ const COPY_FIELDS = [
 /** Values that are filesystem paths: they break at `/`, never inside a segment. */
 const PATH_FIELDS = new Set(["dataDir", "logPath"]);
 const CONTRIBUTORS = "JeffreyJYZ";
-const LICENCE = "No licence file in this repository";
+const LICENCE = "No licence file in this repository. Check the project README for terms.";
 const THIRD_PARTY_TAIL = "(MIT) and the Bun runtime (MIT)";
 
 /** The crust version is the one about.get returned; a missing one is dropped, never "undefined". */

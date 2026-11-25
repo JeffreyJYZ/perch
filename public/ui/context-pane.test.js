@@ -43,7 +43,7 @@ test("an empty session draws both empty states without a refusal", async () => {
 	try {
 		await r.pane.load("s1");
 		expect(r.calls).toEqual([["session.context", { id: "s1" }, { quiet: true }]]);
-		expect(textOf(r.system)).toBe("no system lines");
+		expect(textOf(r.system)).toBe("No system lines. Open a session to see its context.");
 		expect(textOf(r.messages)).toBe("no messages");
 		expect(textOf(r.host)).not.toContain("refused");
 	} finally { r.restore(); }
@@ -54,7 +54,7 @@ test("a failed read also draws empty states, never a refusal line", async () => 
 	try {
 		await r.pane.load("s1");
 		expect(textOf(r.host)).not.toContain("refused");
-		expect(textOf(r.system)).toBe("no system lines");
+		expect(textOf(r.system)).toBe("No system lines. Open a session to see its context.");
 		expect(textOf(r.messages)).toBe("no messages");
 	} finally { r.restore(); }
 });

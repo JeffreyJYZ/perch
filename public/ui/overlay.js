@@ -6,7 +6,7 @@ export const OVERLAY_LINK = "perch-overlay-css";
 export const DIALOGS = {
 	palette: { title: "Command palette", empty: "No commands found", hint: "Try a different search." },
 	model: { title: "Choose a model", empty: "No models available", hint: "Check your provider connection." },
-	folder: { title: "Choose a folder", empty: "No folders found", hint: "Open a project to see folders." },
+	folder: { title: "Choose a project", empty: "No projects found", hint: "Choose a project to get started." },
 	details: { title: "Session details", empty: "No details yet", hint: "Details appear once the session starts." },
 	cheat: { title: "Keyboard shortcuts", empty: "No shortcuts listed", hint: "Shortcuts load with the keymap." },
 	digest: { title: "Digest", empty: "Nothing to digest", hint: "Runs appear here after a session ends." },

@@ -76,7 +76,7 @@ test("two discovered skills draw two rows with their names and roots", async () 
 		expect(text).toContain("Deploy things");
 		expect(text).toContain("review");
 		expect(text).toContain("/proj/.perch/skills/review");
-		expect(textOf(find(h.root, "skills-count"))).toBe("SKILLS 2");
+		expect(textOf(find(h.root, "skills-count"))).toBe("Skills 2");
 		expect(text).toContain("Extensions");
 		expect(h.calls[0]?.[0]).toBe("skills.list");
 	} finally {

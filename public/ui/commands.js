@@ -37,7 +37,7 @@ export function createCommander({
 			case "session.new": {
 				const picked = await invoke("worktree.pick");
 				if (!picked?.path) {
-					note("No folder picked — no session created.");
+					note("No project chosen. No session was created.");
 					return;
 				}
 				const meta = await invoke("session.new", { worktree: picked.path });

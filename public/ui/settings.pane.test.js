@@ -126,7 +126,7 @@ test("an empty key field after keyStored leaves the stored key alone", async () 
 	const h = harness({ keyStored: true });
 	try {
 		const key = h.byAria("API key (write only)");
-		expect(key.placeholder).toBe("Key stored");
+		expect(key.placeholder).toBe("API key stored");
 		key.value = "";
 		h.form().fire("submit");
 		await flush();

@@ -58,7 +58,7 @@ test("the banner pushes transcript rows down without intersecting any of them", 
 			"notice-title", "notice-reason", "notice-action",
 		]);
 		expect(notice.rect.height).toBe(48); // two content rows, not a fixed block
-		expect(textOf(notice)).toContain("No provider key");
+		expect(textOf(notice)).toContain("No API key");
 		expect(textOf(notice)).not.toContain("refused:");
 	} finally {
 		globalThis.document = saved;

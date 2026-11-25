@@ -130,7 +130,7 @@ export function mountWorktrees(ctx) {
 			const isDefault = path === defaultPath;
 			const name = document.createElement("span");
 			name.className = "worktree-name";
-			name.textContent = `${path} (${count})` + (isDefault ? " DEFAULT" : "");
+			name.textContent = `${path} (${count})` + (isDefault ? " Default" : "");
 			const starBtn = button(isDefault ? "★" : "☆", isDefault ? `Unstar ${path}` : `Star ${path}`);
 			starBtn.addEventListener("click", () => star(path, isDefault));
 			const switchBtn = button("Switch", `Switch to ${path}`);

@@ -18,7 +18,7 @@ export function mount(root, ctx) {
 	const head = document.createElement("h2");
 	// The 10px `.label` head writes the state; it is not carried by colour alone.
 	head.className = "label approval-needs-you";
-	head.textContent = "NEEDS YOU";
+	head.textContent = "Needs you";
 	const tool = document.createElement("p");
 	tool.className = "approval-tool";
 	const target = document.createElement("p");

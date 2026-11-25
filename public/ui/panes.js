@@ -64,13 +64,13 @@ export function buildMeter(doc, data = {}) {
 	const root = el(doc, "section", "p-meter");
 	const head = el(doc, "div", "p-meter-head");
 	const pct = el(doc, "span", "p-meter-pct", "0%");
-	head.append(el(doc, "span", "p-label", "CONTEXT"), pct);
+	head.append(el(doc, "span", "p-label", "Context"), pct);
 	const track = el(doc, "div", "p-meter-track");
 	const fill = el(doc, "div", "p-meter-fill");
 	track.appendChild(fill);
 	const figures = el(doc, "div", "p-meter-figures");
-	const used = figure(doc, "USED");
-	const limit = figure(doc, "LIMIT");
+	const used = figure(doc, "Used");
+	const limit = figure(doc, "Limit");
 	const cost = figure(doc, "COST");
 	figures.append(used.root, limit.root, cost.root);
 	root.append(head, track, figures);

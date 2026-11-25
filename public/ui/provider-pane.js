@@ -160,10 +160,10 @@ export function mountProvider(ctx, onClear) {
 		render(s) {
 			accounts.render(s);
 			if (document.activeElement !== base) base.value = s.baseUrl || "";
-			key.placeholder = s.keyStored ? "Key stored" : "Paste a new key and save to add one.";
+			key.placeholder = s.keyStored ? "API key stored" : "Paste a new key and save to add one.";
 			keyState.textContent = s.keyStored
-				? "API key: a key is stored. The value is never shown; paste a new one to replace it."
-				: "API key: none stored. Paste a key and save to add one.";
+				? "API key stored. The value is never shown; paste a new one to replace it."
+				: "No API key stored. Paste an API key and save to add one.";
 		},
 	};
 }

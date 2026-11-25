@@ -91,7 +91,7 @@ test("cancel closes the dialog and calls nothing", async () => {
   expect(h.commands).toEqual([]);
 });
 
-test("Choose folder… uses worktree.pick, then the same create command", async () => {
+test("Choose a project… uses worktree.pick, then the same create command", async () => {
   const h = harness([], "/c/three");
   h.picker.open();
   await settle();
@@ -114,14 +114,14 @@ test("the router opens the picker only for a plain New session", async () => {
   expect(passed).toEqual(["session.new", { worktree: "/x" }]);
 });
 
-test("the starred default worktree is listed first and marked DEFAULT", async () => {
+test("the starred default worktree is listed first and marked Default", async () => {
   const h = harness(entries());
   h.settings.defaultWorktree = "/b/two";
   h.picker.open();
   await settle();
   const rows = h.picker.rows();
   expect(textOf(all(rows[0], "project-path")[0])).toBe("/b/two");
-  expect(textOf(rows[0])).toContain("DEFAULT");
+  expect(textOf(rows[0])).toContain("Default");
   expect(textOf(all(rows[1], "project-path")[0])).toBe("/a/one");
 });
 

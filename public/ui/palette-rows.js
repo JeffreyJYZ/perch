@@ -44,7 +44,7 @@ function rowNode(entry, index, query, onChoose) {
 	if (entry.running) {
 		const running = document.createElement("span");
 		running.className = "pick-running";
-		running.textContent = "RUNNING";
+		running.textContent = "Running";
 		line.append(running);
 	}
 	if (entry.key) {

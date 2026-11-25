@@ -4,7 +4,7 @@
 
 export function buildCommandNote(item, { make, label }) {
 	const node = make("tr-item tr-command", "section");
-	node.append(label("COMMAND"));
+	node.append(label("Command"));
 
 	const body = make("tr-command-body");
 	let textEl = null;

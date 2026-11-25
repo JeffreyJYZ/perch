@@ -113,13 +113,13 @@ export function buildItem(item) {
 	switch (item.kind) {
 		case "user":
 			rec.node = make("tr-item tr-user");
-			rec.node.appendChild(label("YOU"));
+			rec.node.appendChild(label("You"));
 			rec.body = textBody(item, "tr-user-text");
 			rec.node.appendChild(rec.body);
 			break;
 		case "assistant":
 			rec.node = make("tr-item tr-assistant");
-			rec.node.appendChild(label("ASSISTANT"));
+			rec.node.appendChild(label("Assistant"));
 			rec.body = document.createElement("div");
 			rec.body.className = "tr-body tr-markdown";
 			renderMarkdown(rec.body, item.text ?? "");
@@ -131,7 +131,7 @@ export function buildItem(item) {
 			rec.node = make("tr-item tr-reasoning", "details");
 			const sum = document.createElement("summary");
 			sum.className = "tr-label";
-			sum.textContent = "REASONING";
+			sum.textContent = "Reasoning";
 			rec.node.appendChild(sum);
 			rec.body = document.createElement("div");
 			rec.body.className = "tr-body tr-markdown";
@@ -143,7 +143,7 @@ export function buildItem(item) {
 		}
 		case "note":
 			rec.node = make("tr-item tr-note");
-			rec.node.appendChild(label("NOTE"));
+			rec.node.appendChild(label("Note"));
 			rec.body = textBody(item, "tr-note-text");
 			rec.node.appendChild(rec.body);
 			break;

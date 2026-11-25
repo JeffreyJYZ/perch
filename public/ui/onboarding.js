@@ -47,7 +47,7 @@ export function mount(root, ctx, { launchFolder } = {}) {
 			return;
 		}
 		if (typeof worktree !== "string" || !worktree) {
-			showLine(view, "No recent worktree and no launch folder.");
+			showLine(view, "No recent projects and no launch project.");
 			return;
 		}
 		try {
@@ -125,7 +125,7 @@ export function mount(root, ctx, { launchFolder } = {}) {
 		if (
 			notice &&
 			(notice.command === "model.list" ||
-				/key is not set|no key stored/i.test(String(notice.reason ?? "")))
+				/key is not set|no api key stored/i.test(String(notice.reason ?? "")))
 		) {
 			view.steps?.children?.[1]?.append(stepNotice(notice));
 		}

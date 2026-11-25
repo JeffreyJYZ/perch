@@ -90,7 +90,7 @@ function place(node, root, anchor) {
 }
 
 function thinking(node, meta) {
-	const children = [label("THINKING")];
+	const children = [label("Thinking")];
 	if (!reduced()) {
 		const dots = el("tr-activity-dots is-animated", "span");
 		dots.setAttribute("aria-hidden", "true");
@@ -103,7 +103,7 @@ function thinking(node, meta) {
 
 function reasoning(node, meta) {
 	const details = el("tr-activity-reasoning", "details");
-	const sum = label("REASONING", "summary", "tr-label");
+	const sum = label("Reasoning", "summary", "tr-label");
 	const body = el("tr-body tr-markdown");
 	// A deliberate click wins over the streaming default. preventDefault stops the native
 	// summary toggle so one code path owns `open` in both the browser and the unit DOM.

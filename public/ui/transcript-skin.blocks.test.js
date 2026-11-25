@@ -42,7 +42,7 @@ test("code block paints the full syntax ramp with token classes", () => {
 	try {
 		renderTranscript(h.root, [{ kind: "read", path: "src/ui/ContextMeter.tsx:18", code: CODE }]);
 		expect(textOf(find(h.root, "trs-code-path"))).toBe("src/ui/ContextMeter.tsx:18");
-		expect(textOf(find(h.root, "trs-block-kind"))).toBe("READ");
+		expect(textOf(find(h.root, "trs-block-kind"))).toBe("Read");
 		expect(find(h.root, "trs-code-body")).not.toBeNull();
 		for (const cls of ["keyword", "function", "type", "string", "number", "comment"]) {
 			expect(all(h.root, `trs-syn-${cls}`).length, cls).toBeGreaterThan(0);

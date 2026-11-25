@@ -17,7 +17,7 @@ test("an empty running turn shows THINKING with three animated dots", () => {
 		const row = h.row();
 		expect(row).not.toBeNull();
 		expect(row.getAttribute("data-phase")).toBe("thinking");
-		expect(textOf(row)).toContain("THINKING");
+		expect(textOf(row)).toContain("Thinking");
 		expect(all(row, "tr-activity-dot").length).toBe(3);
 		expect(all(row, "is-animated").length).toBe(1);
 		expect(h.root.children.indexOf(row)).toBe(h.root.children.indexOf(h.anchor()) - 1);
@@ -34,11 +34,11 @@ test("THINKING gives way to an expanded REASONING disclosure on the first delta"
 		h.state.apply({ seq: 3, type: "delta", id: "round-r", text: "We need" });
 		// THINKING->REASONING transfer: the same single row changes phase; THINKING is gone.
 		expect(h.row().getAttribute("data-phase")).toBe("reasoning");
-		expect(textOf(h.row())).not.toContain("THINKING");
+		expect(textOf(h.row())).not.toContain("Thinking");
 		const details = find(h.root, "tr-activity-reasoning");
 		expect(details).not.toBeNull();
 		expect(details.getAttribute("open")).toBe("");
-		expect(textOf(details)).toContain("REASONING");
+		expect(textOf(details)).toContain("Reasoning");
 		expect(textOf(details)).toContain("We need");
 		// The settled disclosure is hidden behind the live row, not drawn twice.
 		expect(all(h.root, "tr-reasoning")[0].hidden).toBe(true);
@@ -57,7 +57,7 @@ test("a tool card removes both phases of the activity row", () => {
 		h.state.apply({ seq: 4, type: "item", item: { kind: "tool", name: "bash", status: "running" } });
 		expect(h.row()).toBeNull();
 		expect(all(h.root, "tr-activity-reasoning").length).toBe(0);
-		expect(textOf(h.root)).not.toContain("THINKING");
+		expect(textOf(h.root)).not.toContain("Thinking");
 		expect(find(h.root, "tr-tool")).not.toBeNull();
 		expect(all(h.root, "tr-reasoning")[0].hidden).toBe(false);
 	} finally {
@@ -115,7 +115,7 @@ test("reduced motion yields a static THINKING with no animation class", () => {
 	const h = harness({ reduce: true });
 	try {
 		start(h);
-		expect(textOf(h.row())).toContain("THINKING");
+		expect(textOf(h.row())).toContain("Thinking");
 		expect(all(h.root, "is-animated").length).toBe(0);
 		expect(all(h.root, "tr-activity-dot").length).toBe(0);
 	} finally {

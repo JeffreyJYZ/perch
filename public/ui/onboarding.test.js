@@ -19,7 +19,7 @@ test("no key: three steps and a button that opens settings", () => {
 	expect(panel).not.toBeNull();
 	expect(textOf(find(panel, "onboarding-title"))).toBe("Welcome to perch.");
 	expect(all(panel, "home-empty-heading").map(textOf)).toEqual([
-		"Choose a folder",
+		"Choose a project",
 		"Pick a model",
 		"Send a prompt",
 	]);

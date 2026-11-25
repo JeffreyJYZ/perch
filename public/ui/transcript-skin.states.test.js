@@ -28,7 +28,7 @@ test("error block carries its exit code and tool-result heading", () => {
 		expect(error).not.toBeNull();
 		expect(find(error, "trs-exit").dataset.exit).toBe("1");
 		expect(textOf(find(error, "trs-exit"))).toBe("exit 1");
-		expect(all(error, "trs-label").map(textOf)).toEqual(["ERROR", "TOOL RESULT"]);
+		expect(all(error, "trs-label").map(textOf)).toEqual(["Error", "Tool result"]);
 		expect(textOf(find(error, "trs-error-body"))).toContain("context-meter.test.ts:57");
 	} finally {
 		h.restore();

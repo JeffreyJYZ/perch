@@ -131,7 +131,7 @@ export function mount(host, ctx) {
 			if (mine !== generation) return;
 			paths = answer?.ok === true && Array.isArray(answer.paths) ? answer.paths : [];
 			if (paths.length) draw(query);
-			else clear(answer?.ok === true ? "No matches." : reason(answer?.reason));
+			else clear(answer?.ok === true ? "No matches. Try a different file name." : reason(answer?.reason));
 		}, ctx.searchDelay ?? 120);
 	}
 

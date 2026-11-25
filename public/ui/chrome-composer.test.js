@@ -22,13 +22,14 @@ function rule(text, selector) {
 test("chrome links load after tokens and after every base sheet", () => {
 	const hrefs = [...PAGE.matchAll(/href="([^"]+\.css)"/g)].map((m) => m[1]);
 	expect(hrefs[0]).toBe("/ui/tokens.css");
-	expect(hrefs.slice(-6)).toEqual([
+	expect(hrefs.slice(-7)).toEqual([
 		"/ui/chrome-tokens.css",
 		"/ui/chrome.css",
 		"/ui/chrome-rail.css",
 		"/ui/chrome-composer.css",
 		"/ui/chrome-layout.css",
 		"/ui/chrome-refusal.css",
+		"/ui/wave111-skin.css",
 	]);
 	expect(PAGE).toContain('<button id="composer-model" class="composer-model is-empty"');
 });
@@ -93,7 +94,7 @@ test("model chip follows settings and marks the unknown state", () => {
 		expect(has(chip, "is-empty")).toBe(false);
 		settings.model = "";
 		listener(["settings"]);
-		expect(label.textContent).toBe("no model");
+		expect(label.textContent).toBe("No model selected");
 		expect(has(chip, "is-empty")).toBe(true);
 	} finally {
 		globalThis.document = saved;

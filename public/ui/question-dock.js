@@ -34,7 +34,7 @@ export function mount(ctx) {
 
 	const head = doc.createElement("h2");
 	head.className = "label question-dock-label";
-	head.textContent = "NEEDS YOU";
+	head.textContent = "Needs you";
 	const text = doc.createElement("p");
 	text.className = "question-dock-text";
 	text.setAttribute?.("aria-live", "polite");

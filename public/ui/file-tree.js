@@ -5,7 +5,7 @@ import { mountRowActions } from "./file-actions.js";
 import { keysInclude } from "./state-keys.js";
 
 const TRUNCATED_NOTE = "Showing the first 512 KiB.";
-const EMPTY_NOTE = "Empty directory.";
+const EMPTY_NOTE = "This directory is empty. Choose another directory in the Files rail.";
 
 function el(tag, cls, text) {
 	const node = document.createElement(tag);

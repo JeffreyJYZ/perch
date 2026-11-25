@@ -28,7 +28,7 @@ test("header strip is a tokenized bar and the turn chip carries semantic classes
 	expect(head).toContain("border-bottom: var(--p-hairline) solid var(--p-line)");
 	expect(rule(CHROME, ".app .turn.is-idle")).toContain("color: var(--p-success)");
 	expect(rule(CHROME, ".app .turn.is-running")).toContain("color: var(--p-warning)");
-	expect(PAGE).toContain('<span id="turn-state" class="turn" data-running="false">IDLE</span>');
+	expect(PAGE).toContain('<span id="turn-state" class="turn" data-running="false">Idle</span>');
 });
 
 test("rail draws selected, archived, empty and searching states with tokens", () => {

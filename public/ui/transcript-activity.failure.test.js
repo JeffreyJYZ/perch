@@ -15,7 +15,7 @@ test("running shows the activity row", () => {
 	try {
 		start(h);
 		expect(h.row()).not.toBeNull();
-		expect(textOf(h.row())).toContain("THINKING");
+		expect(textOf(h.row())).toContain("Thinking");
 	} finally {
 		h.restore();
 	}
@@ -60,7 +60,7 @@ test("a later prompt shows THINKING again from the new running state", () => {
 		const row = h.row();
 		expect(row).not.toBeNull();
 		expect(row.getAttribute("data-phase")).toBe("thinking");
-		expect(textOf(row)).toContain("THINKING");
+		expect(textOf(row)).toContain("Thinking");
 	} finally {
 		h.restore();
 	}

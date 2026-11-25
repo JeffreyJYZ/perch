@@ -96,7 +96,7 @@ test("the key notice is attached to the model step, not the page foot", async ()
 	expect(find(steps[0], "home-step-notice")).toBeNull();
 	expect(find(steps[2], "home-step-notice")).toBeNull();
 	const notice = find(steps[1], "home-step-notice");
-	expect(textOf(notice)).toContain("No provider key");
+	expect(textOf(notice)).toContain("No API key");
 	expect(textOf(notice)).toContain("provider key is not set");
 	expect(notice.getAttribute("role")).toBe("status");
 });

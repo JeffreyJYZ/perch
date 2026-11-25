@@ -5,7 +5,7 @@ import { refusalFor, renderRefusal } from "./refusal-notice.js";
 
 test("a provider-key refusal becomes a title, reason and one fixing action", () => {
 	const notice = refusalFor("model.list refused: provider key is not set");
-	expect(notice.title).toBe("No provider key");
+	expect(notice.title).toBe("No API key");
 	expect(notice.reason).toBe("provider key is not set");
 	expect(notice.action).toBe("Open settings");
 	expect(notice.raw).toContain("refused:");
@@ -34,7 +34,7 @@ test("rendered notice hides the raw string and its action opens settings", () =>
 			command(name) { commands.push(name); },
 		});
 		const shown = textOf(box);
-		expect(shown).toContain("No provider key");
+		expect(shown).toContain("No API key");
 		expect(shown).toContain("provider key is not set");
 		expect(shown).not.toContain("refused:");
 		expect(box.children.map((node) => node.className)).toEqual([

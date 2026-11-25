@@ -3,13 +3,13 @@
 // Pure DOM; the caller wires the two actions and owns the project rows.
 
 export const STEPS = [
-	["01", "Choose a folder", "pick the folder a session works in"],
+	["01", "Choose a project", "pick the project a session works in"],
 	["02", "Pick a model", "use Settings → Model → Choose…, or the palette's Model command"],
 	["03", "Send a prompt", "type and press Enter"],
 ];
 
-export const NO_PROJECTS = "No projects yet";
-export const NO_KEY = "no key stored";
+export const NO_PROJECTS = "No projects yet. Choose a project to see its sessions.";
+export const NO_KEY = "No API key stored.";
 
 function element(tag, cls) {
 	const node = document.createElement(tag);

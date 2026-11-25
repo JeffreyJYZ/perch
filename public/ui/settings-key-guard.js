@@ -1,11 +1,11 @@
 // Model listing needs a stored key. The Choose shortcut lives in the settings pane,
 // so guard it there: an absent key becomes one instruction line and a focus move,
 // never a raw `provider key is not set` refusal from the backend.
-export const NEED_KEY = "Paste a key and press Save key before choosing a model.";
-export const KEY_SAVED = "Key stored. Choose a model.";
+export const NEED_KEY = "Paste an API key and choose Save key before selecting a model.";
+export const KEY_SAVED = "API key saved. Choose a model.";
 export const HINT_ID = "choose-key-hint";
 
-const PICK_LABEL = "Choose a model from the provider";
+const PICK_LABEL = "Choose a model";
 const KEY_LABEL = "API key (write only)";
 
 function byLabel(node, label) {

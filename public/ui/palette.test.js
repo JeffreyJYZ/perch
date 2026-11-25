@@ -169,7 +169,7 @@ test("a refusal is drawn verbatim by the same note path the buttons use", async 
 		h.palette.input.fire("keydown", { key: "Enter" });
 		await Bun.sleep(0);
 		expect(textOf(find(h.root, "tr-command"))).toBe(
-			"COMMANDthe last finished turn wrote no files",
+			"Commandthe last finished turn wrote no files",
 		);
 	} finally {
 		h.close();
@@ -187,7 +187,7 @@ test("sessions follow the actions and a running one carries the marker", async (
 		const last = h.palette.rows().at(-1);
 		expect(textOf(last)).toContain("One");
 		expect(textOf(last)).toContain("w");
-		expect(textOf(last)).toContain("RUNNING");
+		expect(textOf(last)).toContain("Running");
 		last.fire("click");
 		await Bun.sleep(0);
 		expect(h.issued).toContainEqual(["session.open", { id: "s1" }]);

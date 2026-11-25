@@ -15,7 +15,7 @@ function text(tag, cls, value) {
 export function noticeRow(sentence, onOpen, onRetry) {
 	const reason = String(sentence ?? "").replace(/^model\.list refused:\s*/, "");
 	let title = "Models unavailable";
-	if (/provider key/i.test(reason)) title = "No provider key";
+	if (/provider key/i.test(reason)) title = "No API key";
 	else if (/base url/i.test(reason)) title = "No provider URL";
 	const copy = document.createElement("div");
 	copy.className = "pick-notice-copy";
@@ -23,7 +23,7 @@ export function noticeRow(sentence, onOpen, onRetry) {
 	const actions = document.createElement("div");
 	actions.className = "pick-notice-actions";
 	if (onOpen) {
-		const open = text("button", "pick-notice-action", "Open Settings");
+		const open = text("button", "pick-notice-action", "Open settings");
 		open.type = "button";
 		open.addEventListener("click", () => onOpen());
 		actions.append(open);

@@ -26,12 +26,12 @@ export function mount(host, ctx, { now = () => Date.now() } = {}) {
   const list = document.createElement("div");
   list.className = "project-list";
   list.setAttribute("role", "listbox");
-  list.setAttribute("aria-label", "Recent worktrees");
+  list.setAttribute("aria-label", "Recent projects");
 
   const folder = document.createElement("button");
   folder.type = "button";
   folder.className = "project-folder";
-  folder.textContent = "Choose folder…";
+  folder.textContent = "Choose a project…";
   folder.autofocus = true;
 
   // Always present and empty until a refusal, so a screen reader announces the
@@ -75,7 +75,7 @@ export function mount(host, ctx, { now = () => Date.now() } = {}) {
       const isDefault = entry.worktree === defaultOf();
       row.setAttribute(
         "aria-label",
-        `${basename(entry.worktree)} — ${entry.worktree}${isDefault ? " — DEFAULT" : ""}`,
+        `${basename(entry.worktree)} — ${entry.worktree}${isDefault ? " — Default" : ""}`,
       );
       const name = document.createElement("span");
       name.className = "project-name";
@@ -90,7 +90,7 @@ export function mount(host, ctx, { now = () => Date.now() } = {}) {
       if (isDefault) {
         const marker = document.createElement("span");
         marker.className = "project-default";
-        marker.textContent = "DEFAULT";
+        marker.textContent = "Default";
         row.append(marker);
       }
       row.addEventListener("click", () => void start(entry.worktree));

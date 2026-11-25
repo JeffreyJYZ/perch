@@ -80,8 +80,8 @@ test("the tray is absent until an event arrives, is text, and clears on session 
 		expect(tray).not.toBeNull();
 		expect(all(tray, "limit-tray-values")).toHaveLength(1);
 		expect(textOf(find(tray, "limit-tray-values"))).toBe("requests 120/200 · tokens 40.2K/1M");
-		expect(textOf(find(tray, "limit-tray-label"))).toBe("LIMITS");
-		expect(textOf(tray)).toBe("LIMITSrequests 120/200 · tokens 40.2K/1M");
+		expect(textOf(find(tray, "limit-tray-label"))).toBe("Limits");
+		expect(textOf(tray)).toBe("Limitsrequests 120/200 · tokens 40.2K/1M");
 		expect(all(tray, "limit-tray-warning")[0].hidden).toBe(true);
 		r.tray.update({ ...both, remainingRequests: 12, limitRequests: 120 });
 		expect(textOf(all(tray, "limit-tray-warning")[0])).toBe("Low requests: 12 left");

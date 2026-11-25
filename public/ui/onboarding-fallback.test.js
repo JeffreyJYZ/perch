@@ -41,7 +41,7 @@ test("a refused about.get draws the panel line and posts nothing", async () => {
 	const lines = all(h.root, "onboarding-line");
 	expect(lines).toHaveLength(1);
 	expect(lines[0].hidden).toBe(false);
-	expect(textOf(lines[0])).toBe("The launch folder could not be loaded.");
+	expect(textOf(lines[0])).toBe("The launch project could not be loaded.");
 	find(h.root, "onboarding-draft").click();
 	await flush();
 	expect(h.commands).toEqual([]);

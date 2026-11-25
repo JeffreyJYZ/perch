@@ -159,10 +159,10 @@ test("a miss and an empty transcript get their own sentences", () => {
 		const [input, count] = h.bar.children;
 		input.value = "zzz";
 		input.fire("input");
-		expect(count.textContent).toBe("no matches");
+		expect(count.textContent).toBe("No matches. Try a different term.");
 		h.view.childNodes = [];
 		input.fire("input");
-		expect(count.textContent).toBe("no messages to search");
+		expect(count.textContent).toBe("No messages to search. Open a session first.");
 	} finally {
 		h.restore();
 	}

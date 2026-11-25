@@ -138,7 +138,7 @@ test("an empty directory gets one muted line", async () => {
 	const root = make("div");
 	const tree = mount(root, h.ctx);
 	await tree.load();
-	expect(textOf(find(root, "file-empty"))).toBe("Empty directory.");
+	expect(textOf(find(root, "file-empty"))).toBe("This directory is empty. Choose another directory in the Files rail.");
 });
 
 test("rail tabs switch panes and keep their selected state in sync", () => {

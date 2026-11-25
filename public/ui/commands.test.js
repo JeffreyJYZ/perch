@@ -95,7 +95,7 @@ test("a refusal is drawn verbatim, never rewrapped", async () => {
 		const h = harness({ diff: { ok: false, reason: sentence } });
 		await h.command("command.run", { text: "/diff" });
 		const drawn = textOf(find(h.root, "tr-command"));
-		expect(drawn).toBe("COMMAND" + sentence);
+		expect(drawn).toBe("Command" + sentence);
 		expect(drawn.includes("command failed")).toBe(false);
 	});
 });

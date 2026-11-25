@@ -40,7 +40,7 @@ test("a refused call draws a designed notice, never the raw sentence", async () 
 	const h = await harness(new Error("provider key is not set"));
 	try {
 		await h.open();
-		expect(textOf(find(h.host, "pick-notice-title"))).toBe("No provider key");
+		expect(textOf(find(h.host, "pick-notice-title"))).toBe("No API key");
 		expect(textOf(find(h.host, "pick-notice-reason"))).toBe("provider key is not set");
 		expect(textOf(h.host)).not.toContain("refused:");
 		expect(h.picker.rows()).toHaveLength(0);
@@ -58,7 +58,7 @@ test("a refusal is also handed to the settings pane line", async () => {
 		h.ctx.settingsNote = (text) => pane.push(text);
 		await h.open();
 		expect(pane).toEqual(["model.list refused: provider key is not set"]);
-		expect(textOf(find(h.host, "pick-notice-title"))).toBe("No provider key");
+		expect(textOf(find(h.host, "pick-notice-title"))).toBe("No API key");
 		expect(textOf(find(h.host, "pick-notice-reason"))).toBe("provider key is not set");
 	} finally {
 		h.restore();

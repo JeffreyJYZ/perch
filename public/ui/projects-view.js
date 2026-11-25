@@ -133,7 +133,7 @@ export function mountProjectsView(ctx, elements) {
 		if (!rows.length) {
 			const empty = document.createElement("li");
 			empty.className = "project-empty";
-			empty.textContent = "No projects yet.";
+			empty.textContent = "No projects yet. Choose a project to see its sessions.";
 			list.append(empty);
 			return;
 		}

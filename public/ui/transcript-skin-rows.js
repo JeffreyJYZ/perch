@@ -26,7 +26,7 @@ function blockHead(doc, path, kind) {
 export function turnRow(item, doc) {
 	const kind = item?.kind === "user" ? "user" : "assistant";
 	const node = el(doc, "div", `trs-row trs-turn trs-turn-${kind}`);
-	node.append(head(doc, kind === "user" ? "YOU" : "PERCH", item?.time ?? ""));
+	node.append(head(doc, kind === "user" ? "You" : "Perch", item?.time ?? ""));
 	node.append(el(doc, "div", "trs-prose", item?.text ?? ""));
 	return node;
 }
@@ -58,7 +58,7 @@ export function toolRow(item, doc) {
 
 export function codeBlock(item, doc) {
 	const node = el(doc, "section", "trs-row trs-code");
-	node.append(blockHead(doc, item?.path ?? "", item?.kind === "read" ? "READ" : "CODE"));
+	node.append(blockHead(doc, item?.path ?? "", item?.kind === "read" ? "Read" : "Code"));
 	const pre = el(doc, "pre", "trs-code-body");
 	const code = el(doc, "code", "trs-code-text");
 	code.replaceChildren(...highlightBlock(item?.code ?? item?.text ?? "", doc));
@@ -99,7 +99,7 @@ export function thinkingRow(item, doc) {
 	const node = el(doc, "div", "trs-row trs-thinking");
 	node.dataset.state = state;
 	node.append(el(doc, "span", "trs-thinking-bar"));
-	node.append(el(doc, "span", "trs-label", "THINKING"));
+	node.append(el(doc, "span", "trs-label", "Thinking"));
 	if (state === "pending") node.append(el(doc, "span", "trs-thinking-dots", "•••"));
 	node.append(el(doc, "span", "trs-thinking-text", item?.text ?? ""));
 	return node;
@@ -112,9 +112,9 @@ export function errorBlock(item, doc) {
 	icon.setAttribute?.("aria-hidden", "true"); // decorative glyph, never a target
 	headRow.append(
 		icon,
-		el(doc, "span", "trs-label", "ERROR"),
+		el(doc, "span", "trs-label", "Error"),
 		el(doc, "span", "trs-sep", "·"),
-		el(doc, "span", "trs-label", "TOOL RESULT"),
+		el(doc, "span", "trs-label", "Tool result"),
 	);
 	const exit = String(item?.exit ?? "1");
 	const exitEl = el(doc, "span", "trs-exit", `exit ${exit}`);

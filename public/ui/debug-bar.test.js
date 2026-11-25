@@ -123,7 +123,7 @@ test("a level filter is passed through and the rendered rows match it", async ()
 		source.value = "app";
 		source.fire("change");
 		expect(r.rows()).toHaveLength(0);
-		expect(textOf(r.find("debug-empty"))).toBe("No matching log lines.");
+		expect(textOf(r.find("debug-empty"))).toBe("No matching log lines. Try a different filter.");
 	} finally {
 		r.restore();
 	}
@@ -171,7 +171,7 @@ test("an empty tail draws the exact empty line", async () => {
 	try {
 		r.bar.toggle();
 		await flush();
-		expect(textOf(r.find("debug-empty"))).toBe("No log lines yet.");
+		expect(textOf(r.find("debug-empty"))).toBe("No log lines yet. Run the app to record events.");
 	} finally {
 		r.restore();
 	}

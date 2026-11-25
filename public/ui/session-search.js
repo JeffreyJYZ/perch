@@ -98,7 +98,7 @@ export function mount(ctx, controls = {}) {
 			hits = Array.isArray(answer?.hits) ? answer.hits : [];
 			moreCount = typeof answer?.more === "number" ? answer.more : 0;
 			if (hits.length) draw();
-			else clear(answer?.ok === true ? "No matches." : reason(answer?.reason));
+			else clear(answer?.ok === true ? "No matches. Try a different search term." : reason(answer?.reason));
 		}, ctx.searchDelay ?? 120);
 	}
 
