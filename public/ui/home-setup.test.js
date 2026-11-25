@@ -47,6 +47,9 @@ test("the setup sheet is token-only and owns the three frame fixes", () => {
 	expect(SETUP).toContain("align-content: center");
 	expect(SETUP).toContain("inline-size: 100%");
 	expect(SETUP).toContain(".app:has(.onboarding) .refusal-host { display: none; }");
+	expect(SETUP).toContain("min-block-size: var(--p-row-sm)");
+	expect(SETUP).toContain("margin-block-start: var(--p-space-5)");
+	expect(SETUP).toContain("var(--p-type-micro-size)/var(--p-type-micro-line)");
 });
 
 test("one primary action survives the key refusal", async () => {

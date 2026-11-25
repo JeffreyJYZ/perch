@@ -20,6 +20,13 @@
 }
 .app:has(.onboarding) .refusal-host { display: none; }
 
+/* The quiet action is still a real target, not a short text run. */
+.app .onboarding .home-empty-draft {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--p-row-sm);
+}
+
 /* One primary on this view: the inline notice carries words only, never a button. */
 .app .onboarding .home-step-notice {
 	display: flex;
