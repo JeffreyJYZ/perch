@@ -1,8 +1,8 @@
 /* Wave 93d — rail chips, rows, footer identity and focus ring. Tokens only. */
 .app .session-view {
 	display: flex;
-	flex-wrap: wrap;
-	gap: var(--p-space-1);
+	flex-wrap: nowrap;
+	gap: 0;
 	/* Block child of the pane: its box shares the pane edge. */
 	margin: 0 0 var(--p-space-2);
 	padding: 0 var(--p-space-3);
@@ -16,20 +16,22 @@
 	align-items: center;
 	height: var(--p-chip-height);
 	min-height: var(--p-row-sm);
-	padding: 0 var(--p-space-2);
-	border: var(--p-hairline) solid var(--p-line);
-	border-radius: var(--p-radius);
+	padding: 0;
+	border: 0;
+	border-radius: 0;
 	background: var(--p-none);
 	font-family: var(--p-font-mono);
 	font-size: var(--p-type-micro-size);
 	line-height: var(--p-type-micro-line);
+	letter-spacing: var(--p-tracking-chip-tight);
+	white-space: nowrap;
 	color: var(--p-fg-3);
 }
 
 .app .session-view-segment.is-selected,
 .app .session-archive-chip.is-selected,
 .app .session-pin-chip.is-selected {
-	border-color: var(--p-accent);
+	border-bottom: var(--p-marker-width) solid var(--p-accent);
 	background: var(--p-accent-soft);
 	color: var(--p-accent);
 }
@@ -97,11 +99,7 @@
 }
 
 /* ── session and file rows: token-only geometry ─────────────────────────── */
-.app .session-action {
-	min-height: var(--p-row-sm);
-	padding: 0 var(--p-space-2);
-	font-size: var(--p-type-xs-size);
-}
+.app .session-action { min-height: var(--p-row-sm); padding: 0 var(--p-space-2); font-size: var(--p-type-xs-size); }
 .app .unread-count { font-size: var(--p-type-micro-size); }
 .app .session-move-path {
 	inline-size: calc(var(--p-space-8) * 6);
@@ -157,7 +155,7 @@
 }
 
 .app .sidebar-foot::after {
-	content: "PERCH";
+	content: "perch";
 	margin-right: auto;
 	font-family: var(--p-font-mono);
 	font-size: var(--p-type-micro-size);

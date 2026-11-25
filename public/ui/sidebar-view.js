@@ -30,16 +30,29 @@ export function filterByView(sessions, view, unread = {}, now = Date.now()) {
 	return sessions.slice();
 }
 
+export const EMPTY_ALL = "No sessions yet. Start one to begin.";
+
 export function emptyMessage(view) {
 	if (view === "recent") return "No sessions in the last 7 days. Start a session to see it here.";
 	if (view === "unread") return "No unread sessions. Open a session to catch up.";
-	return null;
+	return EMPTY_ALL;
 }
 
-export function emptyLine(message) {
+export function emptyLine(message, ctx) {
 	const li = document.createElement("li");
 	li.className = "session-empty";
-	li.textContent = message;
+	const copy = document.createElement("span");
+	copy.className = "session-empty-copy";
+	copy.textContent = message;
+	li.append(copy);
+	if (ctx?.command) {
+		const action = document.createElement("button");
+		action.type = "button";
+		action.className = "session-empty-action";
+		action.textContent = "New session";
+		action.addEventListener("click", () => ctx.command("session.new"));
+		li.append(action);
+	}
 	return li;
 }
 

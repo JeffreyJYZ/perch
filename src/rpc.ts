@@ -84,7 +84,7 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 		"session.new": (args) => {
 			const worktree = text(args, "worktree");
 			if (!worktree) throw new Error("session.new needs a worktree");
-			return sessions.create(worktree, basename(worktree));
+			return sessions.create(worktree, text(args, "title") || basename(worktree));
 		},
 		"session.rename": (args) => {
 			sessions.rename(text(args, "id"), text(args, "title"));

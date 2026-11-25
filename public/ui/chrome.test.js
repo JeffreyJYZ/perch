@@ -58,7 +58,7 @@ test("rail state helpers produce one selected list, an archived list and an empt
 	expect(visibleArchive(sessions, ["b"]).map((s) => s.id)).toEqual(["a"]);
 	expect(archivedOnly(sessions, ["b"]).map((s) => s.id)).toEqual(["b"]);
 	expect(emptyMessage("unread")).toBe("No unread sessions. Open a session to catch up.");
-	expect(emptyMessage("all")).toBe(null);
+	expect(emptyMessage("all")).toBe("No sessions yet. Start one to begin.");
 	const row = make("li");
 	row.className = "session-row is-active";
 	expect(has(row, "is-active")).toBe(true);
@@ -148,11 +148,13 @@ test("last audit rows: one gap, token meter margin, button-sized targets", () =>
 });
 
 test("chrome styles use only --p- tokens for colour, size and radius", () => {
+	expect(css("./chrome-tokens.css")).toContain("--p-tracking-chip-tight: -0.04em;");
 	for (const name of [
 		"./chrome.css",
 		"./chrome-rail.css",
 		"./chrome-composer.css",
 		"./chrome-layout.css",
+		"./chrome-empty.css",
 	]) {
 		const text = css(name);
 		const declarations = text

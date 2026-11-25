@@ -148,9 +148,14 @@ test("each view has its own empty sentence", async () => {
 	try {
 		h.state.sessions = [];
 		h.pick("recent");
-		expect(textOf(h.empty())).toBe("No sessions in the last 7 days. Start a session to see it here.");
+		expect(textOf(find(h.empty(), "session-empty-copy"))).toBe(
+			"No sessions in the last 7 days. Start a session to see it here.",
+		);
+		expect(find(h.empty(), "session-empty-action")).not.toBe(null);
 		h.pick("unread");
-		expect(textOf(h.empty())).toBe("No unread sessions. Open a session to catch up.");
+		expect(textOf(find(h.empty(), "session-empty-copy"))).toBe(
+			"No unread sessions. Open a session to catch up.",
+		);
 	} finally {
 		h.ui.stop();
 		h.restore();

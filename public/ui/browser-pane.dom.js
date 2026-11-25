@@ -63,11 +63,29 @@ export function buildHost(doc, { initialUrl, origins: allowed, onGo, onClose, on
 	const placeholder = doc.createElement("span");
 	placeholder.className = "browser-placeholder";
 	surface.append(placeholder);
+
+	// A designed empty viewport: one line of copy and one action that loads the
+	// URL already in the bar (the preview default on a fresh pane).
+	const empty = doc.createElement("div");
+	empty.className = "browser-empty";
+	empty.hidden = true;
+	const emptyLine = doc.createElement("p");
+	emptyLine.className = "browser-empty-line";
+	emptyLine.textContent = "No page loaded yet. Enter an address to load a page.";
+	const emptyAction = doc.createElement("button");
+	emptyAction.type = "button";
+	emptyAction.className = "browser-empty-action";
+	emptyAction.textContent = "Load preview URL";
+	emptyAction.addEventListener("click", () => {
+		if (!input.value.trim()) input.value = initialUrl;
+		onGo();
+	});
+	empty.append(emptyLine, emptyAction);
 	const origins = doc.createElement("p");
 	origins.id = "browser-origins";
 	origins.className = "browser-origins";
 	origins.textContent = `Allowed origins: ${allowed.join(", ")}`;
-	host.append(head, status, error, retry, surface, origins);
+	host.append(head, status, error, retry, surface, empty, origins);
 
 	const composer = doc.getElementById?.("composer");
 	if (composer?.parentNode) composer.parentNode.insertBefore(host, composer);
@@ -76,5 +94,5 @@ export function buildHost(doc, { initialUrl, origins: allowed, onGo, onClose, on
 	go.addEventListener("click", onGo);
 	closeButton.addEventListener("click", onClose);
 	retry.addEventListener("click", onRetry);
-	return { host, surface, input, status, error, retry, placeholder };
+	return { host, surface, input, status, error, retry, placeholder, empty, emptyAction };
 }

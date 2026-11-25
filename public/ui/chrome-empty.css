@@ -1,0 +1,25 @@
+/* Empty rail: one designed line plus the session action the app already has. Tokens only. */
+.app .session-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--p-space-2);
+}
+
+.app .session-empty-action {
+	min-height: var(--p-row-sm);
+	padding: 0 var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-line-strong);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-raised);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	color: var(--p-fg-2);
+}
+
+/* The light-only dash on the inspector was the scrollbar corner's default paint.
+   Keep the scroll container; remove the stray corner paint in both themes. */
+.app .pane-right::-webkit-scrollbar-corner {
+	background: var(--p-none);
+	border: 0;
+}

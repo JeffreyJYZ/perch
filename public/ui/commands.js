@@ -159,18 +159,14 @@ export function createCommander({
 				controls.modelPicker?.open?.();
 				return;
 			case "pick.folder": {
-				// Dev seam for the `pick` screen: open the same picker a person opens, then press
-				// Choose folder through crust's page-testing bridge. DOM click, no OS input.
-				// The seam is parked only in dev; the bundle guard lives in screens.ts.
-				controls.projectPicker?.open?.();
-				let answer;
-				try {
-					answer = await crust?.invoke?.("testing", "click", { selector: ".project-folder" });
-				} catch {
-					// A missing control answers `not-found` from the testing namespace.
+				// Dev seam for the `pick` screen: open the same picker a person opens and
+				// leave it open. Clicking Choose would pick PERCH_PICK_DIR and close the
+				// dialog, leaving only the scrim in the frame. Guard lives in screens.ts.
+				if (typeof controls.projectPicker?.open !== "function") {
+					warn("pick: picker control not mounted; no dialog opened");
+					return;
 				}
-				if (!answer?.clicked)
-					warn("pick: Choose folder control not-found or not clicked; no folder chosen");
+				controls.projectPicker.open();
 				return;
 			}
 			case "theme.toggle": {

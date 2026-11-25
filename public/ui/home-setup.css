@@ -72,6 +72,9 @@
 .app .onboarding .home-step-notice-title { color: var(--p-danger); }
 .app .onboarding .home-step-notice-reason { color: var(--p-fg-2); }
 
+/* Step headings keep the numbering and micro size; words stay sentence case. */
+.app .onboarding.home-empty .home-empty-heading { text-transform: none; }
+
 /* Projects, when present, sit below the steps under their own head. */
 .app .onboarding .onboarding-projects {
 	inline-size: 100%;

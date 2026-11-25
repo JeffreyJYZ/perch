@@ -112,7 +112,35 @@
 	background: var(--bg-layer);
 }
 
-.browser-surface.is-loading .browser-placeholder { display: grid; }
+/* While loading there is one muted status line, not a pulsing grey block. */
+.browser-surface.is-loading .browser-placeholder { display: none; }
+
+/* Designed empty viewport: canvas surface, one line and its load action. */
+.browser-empty {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: var(--p-space-3);
+	min-block-size: 120px;
+	background: var(--p-bg-canvas);
+	color: var(--p-fg-2);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+}
+
+.browser-empty-action {
+	min-block-size: var(--p-row-sm);
+	padding: 0 var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-accent);
+	border-radius: var(--p-radius);
+	background: none;
+	color: var(--p-accent);
+	font: inherit;
+	cursor: pointer;
+}
+
+.browser-empty-action:hover { background: var(--p-accent-soft); }
 
 @keyframes browser-loading-pulse {
 	from { opacity: 1; }

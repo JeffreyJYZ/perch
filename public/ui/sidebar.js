@@ -12,6 +12,7 @@ import { mountRailTabs } from "./sidebar-tabs.js";
 import { badge, msg } from "./sidebar-util.js";
 import { mountPins } from "./sidebar-pins.js";
 import { mountArchive } from "./sidebar-archive.js";
+import { sessionLabel } from "./session-sub.js";
 
 const REFRESH_MS = 2000;
 
@@ -21,9 +22,7 @@ export function mount(root, ctx) {
 	const newBtn = document.createElement("button");
 	newBtn.type = "button";
 	newBtn.textContent = "New session";
-	const note = document.createElement("p");
-	note.className = "control-note";
-	note.setAttribute("aria-live", "polite");
+	const note = document.createElement("p"); note.className = "control-note"; note.setAttribute("aria-live", "polite");
 	tools.append(newBtn, note);
 
 	const list = document.createElement("ul");
@@ -115,7 +114,7 @@ export function mount(root, ctx) {
 		const sessions = filterByView(archive.apply(pins.apply(all), all), view, unread);
 		const empty = emptyMessage(view);
 		if (empty && sessions.length === 0) {
-			list.replaceChildren(emptyLine(empty));
+			list.replaceChildren(emptyLine(empty, ctx));
 			return;
 		}
 		drawGroups(list, filter, sessions, ctx.state.activeId, row, openState);
@@ -167,7 +166,7 @@ export function mount(root, ctx) {
 		const actions = document.createElement("span");
 		actions.className = "session-actions";
 		actions.append(rename, del, archive.button(s, title));
-		li.append(select);
+		li.append(sessionLabel(select, s));
 		li.append(pins.button(s, title));
 		const marker = isActive ? null : unread[s.id];
 		const count = Number(marker) || 0;

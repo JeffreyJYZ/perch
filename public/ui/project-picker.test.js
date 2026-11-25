@@ -1,5 +1,6 @@
 // Picker DOM and routing, with no app launch and no network: the backend answer
 // is injected into ctx.invoke, and the native <dialog> is stubbed on the fake DOM.
+import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { all, make, textOf } from "./test-dom.js";
 
@@ -13,6 +14,7 @@ afterAll(() => {
 });
 import { mount, relativeTime, wrapPickerRouter } from "./project-picker.js";
 
+const CSS = readFileSync(new URL("./project-picker.css", import.meta.url), "utf8");
 const NOW = 1_700_000_000_000;
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -46,6 +48,19 @@ function harness(entries = [], picked = null, reason = "", pickFn = null) {
   };
   return { host, picker, dialog, commands, invokes, settings };
 }
+
+test("the pick screen leaves a real dialog over the scrim, with title, list and one action", () => {
+	const h = harness();
+	h.picker.open();
+	expect(h.host.hidden).toBe(false);
+	expect(h.dialog.open).toBe(true);
+	expect(h.host.children[0]).toBe(h.dialog); // scrim host first, dialog in its top layer
+	expect(textOf(h.dialog)).toContain("New session");
+	expect(textOf(h.dialog)).toContain("Choose a project…");
+	expect(all(h.dialog, "project-list")).toHaveLength(1);
+	expect(all(h.dialog, "project-folder")).toHaveLength(1);
+	expect(CSS).toContain("dialog.project-dialog[open] {\n\tdisplay: block;");
+});
 
 const entries = () => [
   { worktree: "/a/one", title: "One", at: NOW - 120_000 },

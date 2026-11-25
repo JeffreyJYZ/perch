@@ -20,9 +20,12 @@ export type ScreenAction = Pick<Action, "action" | "args">;
  * `queue` is deliberately skipped; an unknown name parks nothing.
  */
 export function screenActions(name: string, worktree: string): ScreenAction[] {
+	// Captured sessions get human titles; the run id in the worktree basename is
+	// a harness detail and must never leak into a session row.
+	const seeded = (title: string): ScreenAction => ({ action: "session.new", args: { worktree, title } });
 	switch (name) {
 		case "session":
-			return [{ action: "session.new", args: { worktree } }];
+			return [seeded("Capture walkthrough")];
 		// The welcome surface is a page toggle, not boot state. Parking the home chord's
 		// action clears the active session so the surface is reached deterministically.
 		case "home":
@@ -48,23 +51,22 @@ export function screenActions(name: string, worktree: string): ScreenAction[] {
 		// Overlays that need a real session: open one in the parked worktree first.
 		case "snippets":
 			return [
-				{ action: "session.new", args: { worktree } },
+				seeded("Capture walkthrough"),
 				{ action: "snippets.open" },
 			];
 		case "notes":
 			return [
-				{ action: "session.new", args: { worktree } },
+				seeded("Capture walkthrough"),
 				{ action: "notes.open" },
 			];
 		case "quick-open":
 			return [
-				{ action: "session.new", args: { worktree } },
+				seeded("Capture walkthrough"),
 				{ action: "quickOpen.open" },
 			];
 		case "model":
 			return [{ action: "model.pick" }];
-		// Dev pick seam: open the project picker, then drive its Choose folder control
-		// through crust's testing bridge, so the real pick → session.new path runs.
+		// Dev pick seam: leave the real picker dialog open so the frame shows the chooser.
 		case "pick":
 			return [{ action: "pick.folder" }];
 		case "terminal":
@@ -81,8 +83,8 @@ export function screenActions(name: string, worktree: string): ScreenAction[] {
 		// claims the newest stamp, so it is the active tab once both opens resolve.
 		case "tabs":
 			return [
-				{ action: "session.new", args: { worktree } },
-				{ action: "session.new", args: { worktree } },
+				seeded("Capture walkthrough"),
+				seeded("Second captured session"),
 			];
 		case "light":
 			return [{ action: "settings.save", args: { theme: "light" } }];

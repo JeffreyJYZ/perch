@@ -29,6 +29,7 @@ export function reduced(win, doc) {
 export function paint(view, phase, detail = {}) {
 	const { host = "", reason = "", reduce = false, hideSurface = false } = detail;
 	const surface = view.surface;
+	if (view.empty) view.empty.hidden = phase !== "empty";
 	switch (phase) {
 		case "loading":
 			view.status.textContent = loadingText(host);

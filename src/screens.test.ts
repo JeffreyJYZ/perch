@@ -13,7 +13,7 @@ const WORKTREE = "/work/perch";
 
 test("each screen maps to exactly one parked action", () => {
 	expect(screenActions("session", WORKTREE)).toEqual([
-		{ action: "session.new", args: { worktree: WORKTREE } },
+		{ action: "session.new", args: { worktree: WORKTREE, title: "Capture walkthrough" } },
 	]);
 	expect(screenActions("settings", WORKTREE)).toEqual([{ action: "settings.open" }]);
 	expect(screenActions("palette", WORKTREE)).toEqual([{ action: "palette.open" }]);
@@ -56,7 +56,7 @@ test("shortcuts and digest open their dialogs without a session and refuse in a 
 
 test("snippets creates a session in the parked worktree before opening the picker", () => {
 	expect(screenActions("snippets", WORKTREE)).toEqual([
-		{ action: "session.new", args: { worktree: WORKTREE } },
+		{ action: "session.new", args: { worktree: WORKTREE, title: "Capture walkthrough" } },
 		{ action: "snippets.open" },
 	]);
 	expect(seamActions("snippets", WORKTREE, BUNDLE_PATH)).toEqual([]);
@@ -64,11 +64,11 @@ test("snippets creates a session in the parked worktree before opening the picke
 
 test("notes and quick-open create a session, then open their dialog, refused in a bundle", () => {
 	expect(screenActions("notes", WORKTREE)).toEqual([
-		{ action: "session.new", args: { worktree: WORKTREE } },
+		{ action: "session.new", args: { worktree: WORKTREE, title: "Capture walkthrough" } },
 		{ action: "notes.open" },
 	]);
 	expect(screenActions("quick-open", WORKTREE)).toEqual([
-		{ action: "session.new", args: { worktree: WORKTREE } },
+		{ action: "session.new", args: { worktree: WORKTREE, title: "Capture walkthrough" } },
 		{ action: "quickOpen.open" },
 	]);
 	expect(seamActions("notes", WORKTREE, BUNDLE_PATH)).toEqual([]);
@@ -82,10 +82,20 @@ test("review stays refused in a built bundle and maps to the View menu's pane", 
 
 test("tabs parks two session.new actions with the worktree, refused in a built bundle", () => {
 	expect(screenActions("tabs", WORKTREE)).toEqual([
-		{ action: "session.new", args: { worktree: WORKTREE } },
-		{ action: "session.new", args: { worktree: WORKTREE } },
+		{ action: "session.new", args: { worktree: WORKTREE, title: "Capture walkthrough" } },
+		{ action: "session.new", args: { worktree: WORKTREE, title: "Second captured session" } },
 	]);
 	expect(seamActions("tabs", WORKTREE, BUNDLE_PATH)).toEqual([]);
+});
+
+test("seeded session titles are human, never a capture run id", () => {
+	const actions = screenActions("tabs", WORKTREE);
+	expect(actions.length).toBe(2);
+	for (const action of actions) {
+		const title = String(action.args?.title ?? "");
+		expect(title).not.toContain("capture-");
+		expect(title).not.toMatch(/\d{10,}/);
+	}
 });
 
 test("pick maps to the folder-bridge action and refuses in a bundle", () => {
