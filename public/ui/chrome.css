@@ -156,10 +156,11 @@
 
 /* Search: a focused or filled field is the one searching state. */
 .app .session-filter {
-	width: auto;
+	/* A block child of the pane: its box shares the pane edge, text stays inset. */
+	width: 100%;
 	height: var(--p-row-md);
-	margin: 0 var(--p-space-3) var(--p-space-2);
-	padding: 0 var(--p-space-2);
+	margin: 0 0 var(--p-space-2);
+	padding: 0 var(--p-space-3);
 	border: var(--p-hairline) solid var(--p-line);
 	border-radius: var(--p-radius);
 	background: var(--p-bg-canvas);

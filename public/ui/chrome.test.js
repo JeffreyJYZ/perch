@@ -9,6 +9,7 @@ import { mountStatus } from "./status.js";
 const css = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
 const CHROME = css("./chrome.css");
 const RAIL = css("./chrome-rail.css");
+const LAYOUT = css("./chrome-layout.css");
 const PAGE = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
 function rule(text, selector) {
@@ -118,6 +119,22 @@ test("session and file rows use token geometry only", () => {
 	}
 	expect(rule(RAIL, ".app .file-row")).toContain("padding: var(--p-space-1) var(--p-space-2)");
 	expect(rule(RAIL, ".app .file-row")).toContain("gap: var(--p-space-2)");
+});
+
+test("rail chips, tab overflow and pane children meet geometry rhythm", () => {
+	const chips = rule(
+		RAIL,
+		".app .session-view-segment, .app .session-archive-chip, .app .session-pin-chip",
+	);
+	expect(chips).toContain("min-height: var(--p-row-sm)");
+	expect(rule(CHROME, ".app .session-filter")).toContain("margin: 0 0 var(--p-space-2)");
+	expect(rule(CHROME, ".app .session-filter")).toContain("width: 100%");
+	expect(rule(RAIL, ".app .session-view")).toContain("margin: 0 0 var(--p-space-2)");
+	const overflow = rule(LAYOUT, ".app .tab-overflow");
+	expect(overflow).toContain("min-width: var(--p-row-sm)");
+	expect(overflow).toContain("min-height: var(--p-row-sm)");
+	expect(overflow).toContain("margin: 0");
+	expect(rule(LAYOUT, ".app .p-session-count")).toContain("margin-block-start: 0");
 });
 
 test("chrome styles use only --p- tokens for colour, size and radius", () => {

@@ -1,13 +1,12 @@
-/* Wave 93d — rail chips, rows, footer identity and the keyboard focus ring.
-   Loads after chrome.css; all values come from --p- tokens. */
-
+/* Wave 93d — rail chips, rows, footer identity and focus ring. Tokens only. */
 /* ── rail chips and rows ────────────────────────────────────────────────── */
 .app .session-view {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--p-space-1);
-	margin: 0 var(--p-space-3) var(--p-space-2);
-	padding: 0;
+	/* The fieldset is a block child of the pane: its box shares the pane edge. */
+	margin: 0 0 var(--p-space-2);
+	padding: 0 var(--p-space-3);
 	border: 0;
 }
 
@@ -17,6 +16,7 @@
 	display: inline-flex;
 	align-items: center;
 	height: var(--p-chip-height);
+	min-height: var(--p-row-sm);
 	padding: 0 var(--p-space-2);
 	border: var(--p-hairline) solid var(--p-line);
 	border-radius: var(--p-radius);

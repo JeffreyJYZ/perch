@@ -71,9 +71,19 @@
 .app .tab-strip.has-menu { overflow-x: auto; }
 
 .app .tab-overflow {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 	flex: 0 0 auto;
+	min-width: var(--p-row-sm);
+	min-height: var(--p-row-sm);
+	margin: 0;
+	padding: 0 var(--p-space-2);
 	max-inline-size: 100%;
 }
+
+/* The inspector counter is a flow item: the pane gap owns its spacing. */
+.app .p-session-count { margin-block-start: 0; }
 
 /* Composer meta row: wrap first, truncate the model chip and hint second.
    No child may fall off the viewport at the minimum window width. */
