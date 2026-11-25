@@ -1,7 +1,7 @@
 /** Pure rule checks against synthetic dumps; no app, no log, no focus. */
 import { expect, test } from "bun:test";
 import { parseColor, contrast } from "./color.ts";
-import { a11yHidden, hiddenSubtree, label, notATarget, parseDump, partitionRows, type ElementRecord, type Violation } from "./dump.ts";
+import { a11yHidden, hiddenSubtree, indexRows, label, notATarget, parseDump, partitionRows, type ElementRecord, type Violation } from "./dump.ts";
 import { gridEdgeBefore, layoutRules, sides } from "./layout.ts";
 import { typeContrastRules, unknownBackgrounds } from "./type-contrast.ts";
 
@@ -165,12 +165,22 @@ test("contrast skips hidden subtrees and reports gradient backdrops as unknown",
 test("hidden subtrees and non-targets are identified from dumped attributes", () => {
 	const parent = row({ i: 0, hidden: true });
 	const child = row({ i: 1, parent: 0 });
-	expect(hiddenSubtree([parent, child], 1)).toBe(true);
-	expect(hiddenSubtree([parent, child], 0)).toBe(true);
-	expect(hiddenSubtree([row({ i: 0 }), row({ i: 1, parent: 0 })], 1)).toBe(false);
+	expect(hiddenSubtree(indexRows([parent, child]), 1)).toBe(true);
+	expect(hiddenSubtree(indexRows([parent, child]), 0)).toBe(true);
+	expect(hiddenSubtree(indexRows([row({ i: 0 }), row({ i: 1, parent: 0 })]), 1)).toBe(false);
 	expect(notATarget(row({ disabled: true }))).toBe(true);
 	expect(notATarget(row({ tabindex: "-1" }))).toBe(true);
 	expect(notATarget(row())).toBe(false);
+});
+
+test("parent resolves by dump id after a hidden row shifts array positions", () => {
+	const hidden = row({ i: 0, classes: ["sr-only"] });
+	const parent = row({ i: 1, style: { ...row().style, padding: "0px", overflow: "hidden" }, rect: { x: 100, y: 0, w: 400, h: 200, right: 500, bottom: 200 } });
+	const child = row({ i: 2, parent: 1, rect: { x: 112, y: 10, w: 100, h: 30, right: 212, bottom: 40 } });
+	const { kept, ignored } = partitionRows([hidden, parent, child]);
+	expect(ignored).toBe(1);
+	expect(kept.map((item) => item.i)).toEqual([1, 2]);
+	expect(layoutRules("terminal", "dark", kept).map((item) => item.rule)).not.toContain("clipping");
 });
 
 test("terminal log write rows parse, the truncated page echo does not", () => {

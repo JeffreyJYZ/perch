@@ -40,13 +40,18 @@ export function a11yHidden(row: ElementRecord): boolean {
 	);
 }
 
+/** `i` is the stable dump identity; array positions change after filtering. */
+export function indexRows(rows: ElementRecord[]): Map<number, ElementRecord> {
+	return new Map(rows.map((row) => [row.i, row]));
+}
+
 /** A hidden attribute or aria-hidden on the element or any ancestor hides its whole subtree. */
-export function hiddenSubtree(rows: ElementRecord[], index: number): boolean {
-	let cursor = index;
+export function hiddenSubtree(byId: Map<number, ElementRecord>, i: number): boolean {
+	let cursor = i;
 	const seen = new Set<number>();
 	while (cursor >= 0 && !seen.has(cursor)) {
 		seen.add(cursor);
-		const row = rows[cursor];
+		const row = byId.get(cursor);
 		if (!row) return false;
 		if (row.hidden || row.ariaHidden.trim().toLowerCase() === "true") return true;
 		cursor = row.parent;

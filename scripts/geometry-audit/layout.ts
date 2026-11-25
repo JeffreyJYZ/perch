@@ -1,6 +1,6 @@
 /** Grid, alignment, spacing, overflow, hit-target and clipping rules over one dump. */
 import { GRID, GRID_EDGE_TOL, GRID_EXCEPTIONS, GRID_TOL, HIT, SPACE_TOKENS, TOL } from "./constants.ts";
-import { hiddenSubtree, label, notATarget, type ElementRecord, type Violation } from "./dump.ts";
+import { hiddenSubtree, indexRows, label, notATarget, type ElementRecord, type Violation } from "./dump.ts";
 
 const num = (value: string | undefined): number => Number.parseFloat(value ?? "");
 const fixed = (value: number): string => value.toFixed(2).replace(/\.00$/, "");
@@ -32,10 +32,10 @@ function interactive(row: ElementRecord): boolean {
 	);
 }
 
-function targetable(rows: ElementRecord[], row: ElementRecord): boolean {
+function targetable(byId: Map<number, ElementRecord>, row: ElementRecord): boolean {
 	return (
 		interactive(row) &&
-		!hiddenSubtree(rows, row.i) &&
+		!hiddenSubtree(byId, row.i) &&
 		!notATarget(row) &&
 		row.style.visibility !== "hidden"
 	);
@@ -93,13 +93,14 @@ function rhythm(list: ElementRecord[]): { measured: string; expected: string } |
 
 export function layoutRules(surface: string, theme: string, rows: ElementRecord[]): Violation[] {
 	const out: Violation[] = [];
+	const byId = indexRows(rows);
 	for (const row of rows) {
 		for (const key of ["padding", "margin", "gap"]) {
 			for (const value of sides(row.style[key])) {
 				if (!allowedGrid(value)) report(out, surface, theme, row, "grid", `${key} ${fixed(value)}px`, "multiple of 4px or named exception");
 			}
 		}
-		const parent = rows[row.parent];
+		const parent = row.parent >= 0 ? byId.get(row.parent) : undefined;
 		// Block children of a content column align to that column's own content box.
 		// Inline text runs inside a centred container are not columns and are skipped.
 		if (parent && isColumn(parent) && BLOCK_CONTAINERS.has((row.style.display ?? "").trim().toLowerCase()) && row.rect.w >= 20) {
@@ -119,7 +120,7 @@ export function layoutRules(surface: string, theme: string, rows: ElementRecord[
 		};
 		scroll("w", "cw", "X");
 		scroll("h", "ch", "Y");
-		if (targetable(rows, row) && (row.rect.w < HIT || row.rect.h < HIT))
+		if (targetable(byId, row) && (row.rect.w < HIT || row.rect.h < HIT))
 			report(out, surface, theme, row, "hit-target", `${fixed(row.rect.w)}x${fixed(row.rect.h)}`, `>= ${HIT}x${HIT}`);
 		if (!parent || /(absolute|fixed)/.test(row.style.position ?? "")) continue;
 		const pad = sides(parent.style.padding);
@@ -140,7 +141,7 @@ export function layoutRules(surface: string, theme: string, rows: ElementRecord[
 		for (let i = 1; i < sorted.length; i += 1) {
 			const a = sorted[i - 1];
 			const b = sorted[i];
-			if (!targetable(rows, a) || !targetable(rows, b) || a.align || b.align) continue;
+			if (!targetable(byId, a) || !targetable(byId, b) || a.align || b.align) continue;
 			const overlap = Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.y, b.rect.y);
 			const half = Math.min(a.rect.h, b.rect.h) / 2;
 			if (overlap < half) continue;

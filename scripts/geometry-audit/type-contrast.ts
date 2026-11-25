@@ -10,13 +10,14 @@ import {
 	TYPE_LADDER,
 } from "./constants.ts";
 import { backdrop, contrast, over, parseColor } from "./color.ts";
-import { hiddenSubtree, label, type ElementRecord, type Violation } from "./dump.ts";
+import { hiddenSubtree, indexRows, label, type ElementRecord, type Violation } from "./dump.ts";
 
 const num = (value: string | undefined): number => Number.parseFloat(value ?? "");
 
 export function typeContrastRules(surface: string, theme: string, rows: ElementRecord[]): Violation[] {
 	const out: Violation[] = [];
 	const sizes = new Set<number>();
+	const byId = indexRows(rows);
 	for (const row of rows) {
 		const size = num(row.style.fontSize);
 		if (Number.isFinite(size) && size > 0) {
@@ -27,9 +28,9 @@ export function typeContrastRules(surface: string, theme: string, rows: ElementR
 			if (row.text.length >= PROSE_CHARS && Number.isFinite(line) && line > 0 && line / size < PROSE_MIN)
 				out.push({ surface, theme, element: label(row), rule: "type-line", measured: `${(line / size).toFixed(2)}`, expected: `>= ${PROSE_MIN}` });
 		}
-		if (!row.text || hiddenSubtree(rows, row.i)) continue;
+		if (!row.text || hiddenSubtree(byId, row.i)) continue;
 		const foreground = parseColor(row.style.color);
-		const found = backdrop(rows, row.i);
+		const found = backdrop(byId, row.i);
 		if (!foreground || !found || "unknown" in found) continue;
 		const background = found.color;
 		const ratio = contrast(over(foreground, background), background);
@@ -53,10 +54,11 @@ export function typeContrastRules(surface: string, theme: string, rows: ElementR
 /** Text over a gradient/backdrop ancestor is indeterminate, not a contrast failure. */
 export function unknownBackgrounds(rows: ElementRecord[]): string[] {
 	const found = new Set<string>();
+	const byId = indexRows(rows);
 	for (const row of rows) {
-		if (!row.text || hiddenSubtree(rows, row.i)) continue;
-		const backdropValue = backdrop(rows, row.i);
-		if (backdropValue && "unknown" in backdropValue) found.add(label(rows[backdropValue.unknown] ?? row));
+		if (!row.text || hiddenSubtree(byId, row.i)) continue;
+		const backdropValue = backdrop(byId, row.i);
+		if (backdropValue && "unknown" in backdropValue) found.add(label(byId.get(backdropValue.unknown) ?? row));
 	}
 	return [...found];
 }

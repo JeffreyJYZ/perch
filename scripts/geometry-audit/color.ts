@@ -1,4 +1,6 @@
 /** Colour arithmetic for the contrast rule. Computed styles are rgb()/rgba() on this host. */
+import type { ElementRecord } from "./dump.ts";
+
 export type RGBA = { r: number; g: number; b: number; a: number };
 
 export function parseColor(value: string | undefined): RGBA | undefined {
@@ -60,12 +62,12 @@ function indeterminate(row: { style: Record<string, string> }): boolean {
  * Walk recorded ancestors to the first opaque background. A gradient or backdrop
  * encountered first is reported as unknown, never guessed as a flat colour.
  */
-export function backdrop(rows: Array<{ parent: number; style: Record<string, string> }>, index: number): Backdrop {
-	let cursor = index;
+export function backdrop(byId: Map<number, ElementRecord>, i: number): Backdrop {
+	let cursor = i;
 	const seen = new Set<number>();
 	while (cursor >= 0 && !seen.has(cursor)) {
 		seen.add(cursor);
-		const row = rows[cursor];
+		const row = byId.get(cursor);
 		if (!row) return undefined;
 		if (indeterminate(row)) return { unknown: cursor };
 		const color = parseColor(row.style.backgroundColor);
