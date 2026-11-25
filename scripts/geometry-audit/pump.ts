@@ -10,15 +10,19 @@ import { join } from "node:path";
 export const PUMP_FILE = "geometry-pump.js";
 
 const SCRIPT = `// Probe-only: drain the same mailbox the window's own tick drains.
+const say = (m) => void window.crust?.invoke?.("logging", "write", { level: "info", message: "geometry-pump " + m });
+say("start crust=" + Boolean(window.crust));
 window.crust?.ready?.then(async () => {
+  say("ready");
   const { controls } = await import("/ui/app.js");
+  say("mounted tick=" + Boolean(controls.stateTick));
   let count = 0;
   const pump = setInterval(() => {
     void controls.stateTick?.tick?.();
     count += 1;
     if (count >= 90) clearInterval(pump);
   }, 500);
-});
+}).catch((error) => say("failed " + String(error)));
 `;
 
 export function installPump(worktree: string): void {
