@@ -80,7 +80,7 @@ test("a refusal reads as title, reason and one outlined action on one line", () 
 	const action = rule(REFUSAL, ".app .notice-action");
 	expect(action).toContain("background: var(--p-none)");
 	expect(action).toContain("border: var(--p-hairline) solid var(--p-accent)");
-	expect(action).toContain("color: var(--p-accent)");
+	expect(action).toContain("color: var(--p-fg-1)"); // AA on the raised notice; accent stays on the border
 	const box = rule(REFUSAL, ".app .notice-refusal");
 	expect(box).toContain("grid-template-columns: auto minmax(0, 1fr) auto");
 	expect(box).toContain("column-gap: var(--p-space-4)");

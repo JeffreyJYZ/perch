@@ -163,7 +163,7 @@ test("the band and its action each carry one semantic family", () => {
 	expect(reason).toContain("color: var(--p-fg-3)");
 	const action = rule(".app .notice-action");
 	expect(action).toContain("border: var(--p-hairline) solid var(--p-accent)");
-	expect(action).toContain("color: var(--p-accent)");
+	expect(action).toContain("color: var(--p-fg-1)"); // AA on the raised notice; accent stays on the border
 	const hover = rule(".app .notice-action:hover");
 	expect(hover).toContain("var(--p-accent-soft)");
 	const families = (text) => ["warning", "danger", "accent"].filter((f) => text.includes(`--p-${f}`));
