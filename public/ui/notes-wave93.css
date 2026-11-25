@@ -57,7 +57,6 @@
 	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
 	color: var(--p-fg-3);
 }
-.notes-dialog.notes-edit .notes-count { margin-inline-start: auto; }
 .notes-dialog .notes-done {
 	min-block-size: var(--p-row-md);
 	padding: 0 var(--p-space-3);

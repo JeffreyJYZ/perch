@@ -18,7 +18,7 @@ dialog.session-search-dialog::backdrop {
 .session-search-input {
 	width: 100%;
 	box-sizing: border-box;
-	padding: 9px 11px;
+	padding: var(--p-space-2) var(--p-space-3);
 	color: inherit;
 	background: var(--canvas);
 	border: 1px solid var(--line-strong);

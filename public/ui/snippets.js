@@ -26,9 +26,10 @@ export function insertAtCaret(value, start, end, snippet, replace) {
 
 export function mount(root, ctx, ta) {
 	const document = doc(root);
+	const { button, dialog, list, save, saveRow, name, confirm, noteNode } = build(document, root);
+	// The polish sheet loads after the picker sheet, so its spacing wins.
 	ensureStyles(document);
 	ensureDialogChrome(document);
-	const { button, dialog, list, save, saveRow, name, confirm, noteNode } = build(document, root);
 	const { head, close: closeButton } = dialogHead(
 		document,
 		"Snippets",

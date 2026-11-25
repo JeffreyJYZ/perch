@@ -15,6 +15,7 @@ dialog.snippets-dialog::backdrop {
 .snippets-row {
 	min-block-size: calc(34px * var(--scale));
 	align-items: center;
+	padding: var(--p-space-2);
 }
 .snippets-empty {
 	padding: calc(12px * var(--scale)) 0;
