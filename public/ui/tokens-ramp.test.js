@@ -104,7 +104,7 @@ test("legacy light text aliases and syntax comments follow the ramp", () => {
 	const extra = block('[data-theme="light"]', EXTRA);
 	const light = THEMES[1].table;
 	expect(extra.get("--p-base-text-muted")).toBe(light.get("--p-color-text-2"));
-	expect(extra.get("--p-base-text-faint")).toBe(light.get("--p-color-text-3"));
+	expect(extra.get("--p-base-text-faint")).toBe("var(--p-fg-3)");
 	expect(light.get("--p-color-syntax-comment")).toBe(light.get("--p-color-text-3"));
 });
 

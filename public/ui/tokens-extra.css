@@ -10,7 +10,7 @@
 	--p-base-active: #3a3a3a;
 	--p-base-text: #f5f5f5;
 	--p-base-text-muted: #a3a3a3;
-	--p-base-text-faint: #737373;
+	--p-base-text-faint: var(--p-fg-3);
 	--p-base-line: #404040;
 	--p-base-line-strong: #525252;
 	/* Wave 101: legacy accent aliases follow the chosen hue; decoration does not. */
@@ -68,7 +68,7 @@
 	--p-base-active: #d5dce8;
 	--p-base-text: #101521;
 	--p-base-text-muted: #2f3948;
-	--p-base-text-faint: #495463;
+	--p-base-text-faint: var(--p-fg-3);
 	--p-base-line: #c6cedb;
 	--p-base-line-strong: #9ba6b8;
 	--p-base-accent: var(--p-color-accent);
