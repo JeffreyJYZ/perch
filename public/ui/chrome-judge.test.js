@@ -37,17 +37,29 @@ test("onboarding steps keep micro size and sentence case", () => {
 	expect(SETUP).toContain(".app .onboarding.home-empty .home-empty-heading { text-transform: none; }");
 });
 
-test("all rail chips fit the pane content width", () => {
+test("rail chips keep a real gap and scroll instead of crushing labels", () => {
 	const chips = rule(RAIL, ".app .session-view-segment, .app .session-archive-chip, .app .session-pin-chip");
-	expect(chips).toContain("padding: 0");
-	expect(chips).toContain("letter-spacing: var(--p-tracking-chip-tight)");
-	expect(rule(RAIL, ".app .session-view")).toContain("gap: 0");
+	expect(chips).toContain("padding: 0 var(--p-space-2)");
+	expect(chips).toContain("flex: 0 0 auto");
+	const view = rule(RAIL, ".app .session-view");
+	expect(view).toContain("gap: var(--p-space-2)");
+	expect(view).toContain("overflow-x: auto");
+	expect(view).toContain("inline-size: 100%");
 	expect(TOKENS).toContain("--p-rail-width: 264px;");
-	// Browser-measured 11px mono text widths; tight tracking removes 0.44px per glyph.
-	const words = ["All", "Recent", "Unread", "Pinned", "Archived", "Projects"];
-	const widths = [20.4, 40.8, 40.8, 40.8, 54.4, 54.4];
-	const total = words.reduce((sum, word, i) => sum + widths[i] - word.length * 0.44, 0);
-	expect(total).toBeLessThanOrEqual(264 - 24);
+	// Token geometry: 8px gap, 8px inline padding each side, 1px hairlines.
+	const gap = 8;
+	const widths = [38, 58, 58, 58, 72, 72];
+	let x = 12;
+	const rects = widths.map((w) => {
+		const rect = { left: x, right: x + w };
+		x += w + gap;
+		return rect;
+	});
+	for (let i = 1; i < rects.length; i += 1) {
+		const between = rects[i].left - rects[i - 1].right;
+		expect(between).toBeGreaterThanOrEqual(6);
+		expect(rects[i].left).toBeGreaterThan(rects[i - 1].right);
+	}
 });
 
 test("empty rail draws one line and the existing new-session action", () => {

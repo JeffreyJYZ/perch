@@ -148,7 +148,6 @@ test("last audit rows: one gap, token meter margin, button-sized targets", () =>
 });
 
 test("chrome styles use only --p- tokens for colour, size and radius", () => {
-	expect(css("./chrome-tokens.css")).toContain("--p-tracking-chip-tight: -0.04em;");
 	for (const name of [
 		"./chrome.css",
 		"./chrome-rail.css",
