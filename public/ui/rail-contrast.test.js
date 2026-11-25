@@ -5,6 +5,7 @@ import { contrast, over, parseColor } from "../../scripts/geometry-audit/color.t
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
 const RAIL = read("./chrome-rail.css");
+const BASE = read("../style.css");
 const SUB = read("./session-sub.css");
 const TOKENS = read("./tokens.css");
 const EXTRA = read("./tokens-extra.css");
@@ -40,6 +41,10 @@ test("rail text uses ramp steps, not the faint legacy colour", () => {
 	expect(SUB).toContain("color: var(--p-fg-3);");
 	expect(RAIL).toContain("color: var(--p-fg-3); }");
 	expect(RAIL).toContain("color: var(--p-accent-line);");
+});
+
+test("disabled controls keep a non-colour cue", () => {
+	expect(BASE).toContain("button:disabled { color: var(--text-faint); cursor: default; opacity: var(--p-disabled-opacity); }");
 });
 
 test("dark rail secondary, action and selected text all clear 4.5:1", () => {

@@ -96,7 +96,7 @@ button:active:not(:disabled) { background: var(--bg-active); }
 button.primary { background: var(--text-base); color: var(--bg-base); }
 button.primary:hover:not(:disabled),
 button.primary:active:not(:disabled) { background: var(--text-base); }
-button:disabled { color: var(--text-faint); cursor: default; }
+button:disabled { color: var(--text-faint); cursor: default; opacity: var(--p-disabled-opacity); }
 
 input,
 textarea {
