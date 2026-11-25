@@ -10,6 +10,8 @@
 	align-items: center;
 	justify-content: flex-start;
 	gap: 8px;
+	/* Wave 110: a tool head is a real target, never a 23px text run. */
+	min-height: var(--p-row-sm);
 	width: 100%;
 	text-align: left;
 	border: 0;
