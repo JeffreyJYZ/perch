@@ -9,6 +9,7 @@ import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { assertNoActivation, frontmost } from "./capture-surfaces/activation.ts";
 import { bootSurface, LAUNCHER, waitForLog } from "./capture-surfaces/boot.ts";
+import { CaptureLock } from "./capture-surfaces/lock.ts";
 import { RuntimeGuard, systemProcesses } from "./capture-surfaces/processes.ts";
 import { NATIVE_PANEL, SURFACES } from "./capture-surfaces/surfaces.ts";
 import { run } from "./capture-surfaces/util.ts";
@@ -24,6 +25,7 @@ const RUN = `${Date.now()}-${process.pid}`;
 const CACHE = join(homedir(), "Library", "Caches", "perch-geometry", RUN);
 const WORKTREE = join(homedir(), "dev", "worktrees", "perch-crust", `geometry-${RUN}`);
 const REPORT = join(REPO, "docs", "design", "geometry-report.md");
+const LOCK_PATH = join(homedir(), "Library", "Caches", "perch-capture", ".lock");
 const slug = (name: string): string => name.replace(/\s+/g, "-");
 const OPTIONS = (() => {
 	try {
@@ -41,7 +43,7 @@ function finding(surface: string, theme: string, rule: string, measured: string,
 	return { surface, theme, element: "<probe>", rule, measured, expected };
 }
 
-async function main(): Promise<number> {
+async function runLocked(lock: CaptureLock): Promise<number> {
 	mkdirSync(CACHE, { recursive: true });
 	mkdirSync(join(CACHE, "logs"), { recursive: true });
 	mkdirSync(dirname(WORKTREE), { recursive: true });
@@ -57,7 +59,7 @@ async function main(): Promise<number> {
 			.filter((line) => line.includes(WORKTREE) || line.includes(CACHE))
 			.join("\n");
 	const guard = new RuntimeGuard("geometry audit process leak");
-	guard.install();
+	guard.install(() => lock.release());
 	const baseline = await guard.baseline(ownProcesses);
 	console.log(`processes in this run: baseline ${baseline}`);
 	await run("git", ["-C", REPO, "worktree", "add", "--detach", WORKTREE, COMMIT]);
@@ -107,7 +109,6 @@ async function main(): Promise<number> {
 				track: (pid) => guard.track(pid),
 				trackGroup: (pid) => guard.trackGroup(pid),
 			});
-			// A 500-element dump can take longer than 20s under sibling load.
 			const dumped = await waitForLog(log, "geometry dump ", 60_000);
 			const alive = await boot.close();
 			const text = await Bun.file(log).text();
@@ -142,6 +143,7 @@ async function main(): Promise<number> {
 	} finally {
 		await guard.cleanup();
 		await run("git", ["-C", REPO, "worktree", "remove", "--force", WORKTREE]);
+		lock.release();
 	}
 	const clean = await guard.assertClean(ownProcesses);
 	console.log(`processes in this run: baseline ${baseline} after ${clean.after}`);
@@ -163,6 +165,35 @@ async function main(): Promise<number> {
 	console.log(`focus changed: ${focusStart === focusEnd ? "no" : `yes (${focusStart} -> ${focusEnd})`}`);
 	console.log(`exit ${total ? 1 : 0}`);
 	return total ? 1 : 0;
+}
+
+async function main(): Promise<number> {
+	mkdirSync(dirname(LOCK_PATH), { recursive: true });
+	let waiting = false;
+	const lock = new CaptureLock({
+		path: LOCK_PATH,
+		label: `geometry-${RUN}`,
+		pid: process.pid,
+		timeoutMs: 180_000,
+		onMessage: (message) => {
+			if (!waiting && message.startsWith("capture locked by")) {
+				console.log("audit waiting for capture lock");
+				waiting = true;
+			}
+			console.log(message);
+		},
+	});
+	try {
+		await lock.acquire();
+	} catch (error) {
+		console.error(String(error));
+		return 1;
+	}
+	try {
+		return await runLocked(lock);
+	} finally {
+		lock.release();
+	}
 }
 
 const code = await main();
