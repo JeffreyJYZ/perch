@@ -58,7 +58,9 @@
 	background: var(--p-none);
 	font-family: var(--p-font-mono);
 	font-size: var(--p-type-xs-size);
-	color: var(--p-accent);
+	/* The accent fill reads 4.07:1 on the raised notice; fg-1 keeps the action
+	   legible on both themes while the hairline still carries the accent. */
+	color: var(--p-fg-1);
 	cursor: pointer;
 }
 .app .notice-action:hover { background: var(--p-accent-soft); }
