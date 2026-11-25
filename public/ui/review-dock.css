@@ -4,6 +4,7 @@
 .review-row {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) calc(var(--p-space-8) * 8);
+	align-items: stretch;
 	flex: 1 1 auto;
 	min-inline-size: 0;
 	min-block-size: 0;
@@ -21,12 +22,16 @@
 	position: static;
 	display: flex;
 	flex-direction: column;
+	align-self: stretch;
 	inline-size: auto;
 	min-inline-size: 0;
+	margin: 0;
 	padding: 0;
 	overflow: hidden;
+	border-block: 0;
+	border-inline-end: 0;
 	border-inline-start: var(--p-hairline) solid var(--p-line);
-	background: var(--p-bg-panel);
+	background: var(--p-bg-canvas);
 	color: var(--p-fg-1);
 }
 
@@ -68,8 +73,10 @@
 .rp-nosession,
 .rp-empty {
 	margin: 0;
-	padding: 0 var(--p-space-3);
+	padding: 0 var(--p-space-2);
 	text-align: center;
+	text-wrap: balance;
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-sans);
 }
 
 .rp-empty-action {

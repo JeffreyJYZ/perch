@@ -20,7 +20,7 @@
 
 .pick-variant {
 	display: flex;
-	align-items: center;
+	align-items: baseline;
 	gap: var(--p-space-1);
 	min-height: var(--p-row-md);
 	padding: var(--p-space-1) var(--p-space-3);
@@ -29,7 +29,8 @@
 }
 
 .pick-variant-caption {
-	flex: 1 1 auto;
+	flex: none;
+	margin-inline-end: var(--p-space-2);
 	color: var(--p-fg-3);
 	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
 }
@@ -93,7 +94,7 @@
 	padding: 0 var(--p-space-2);
 	border: 0;
 	background: none;
-	color: var(--p-danger);
+	color: var(--p-fg-2);
 	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
 	text-decoration: underline;
 	cursor: pointer;
@@ -103,7 +104,7 @@
 .pick-notice {
 	display: grid;
 	gap: var(--p-space-2);
-	padding: var(--p-space-4) var(--p-space-3);
+	padding: var(--p-space-3) var(--p-space-3) var(--p-space-2);
 }
 .pick-notice-copy {
 	display: grid;

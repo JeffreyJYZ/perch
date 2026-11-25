@@ -54,6 +54,10 @@
 .shortcuts-dialog-body {
 	overflow-y: auto;
 	max-height: 60vh;
+	scroll-padding-block: calc(var(--p-space-6) * 2);
+}
+.shortcuts-dialog-body.shortcuts-scrolls {
+	mask-image: linear-gradient(to bottom, var(--p-fg-1) calc(100% - var(--p-space-6)), var(--p-none));
 }
 .shortcuts-group {
 	margin: var(--p-space-3) 0 0;
@@ -74,7 +78,11 @@
 	font-size: var(--p-type-sm-size);
 }
 .shortcuts-action {
-	color: var(--p-dialog-line-strong);
+	color: var(--p-fg-2);
+}
+.shortcuts-chord.is-unbound {
+	color: var(--p-fg-3);
+	font-style: italic;
 }
 .shortcuts-chord {
 	font-family: var(--p-font-mono);

@@ -45,12 +45,15 @@ export function mountVariant(ctx, onChange, onTabBack) {
 
 	function draw(next) {
 		current = next;
+		// With nothing saved the control still rests on one segment; the middle is the
+		// provider default and the stored value (null) stays what the request carries.
+		const shown = current ?? "medium";
 		for (const { id, button } of choices) {
-			const on = id === current;
+			const on = id === shown;
 			button.className = on ? "pick-variant-btn is-active" : "pick-variant-btn";
 			button.setAttribute("aria-pressed", String(on));
 			// A roving tab stop keeps the group one stop in the tab order.
-			button.tabIndex = on || (!current && id === VARIANTS[0]) ? 0 : -1;
+			button.tabIndex = on ? 0 : -1;
 		}
 		row.setAttribute("data-variant", current ?? "");
 	}

@@ -56,6 +56,23 @@ test("both scroll regions are independent and the empty body centres", () => {
 	expect(DOCK).toContain("justify-content: center");
 });
 
+test("the rail is flush to the column edges and shares its canvas", () => {
+	expect(rule(".review-row")).toContain("align-items: stretch");
+	expect(rule(".review-pane")).toContain("align-self: stretch");
+	expect(rule(".review-pane")).toContain("margin: 0");
+	expect(rule(".review-pane")).toContain("background: var(--p-bg-canvas)");
+	expect(rule(".review-pane")).toContain("border-block: 0");
+	expect(rule(".review-pane")).toContain("border-inline-end: 0");
+});
+
+test("empty copy has a balanced measure and a token gap to its action", () => {
+	const copy = rule(".rp-nosession,\n.rp-empty");
+	expect(copy).toContain("text-wrap: balance");
+	expect(copy).toContain("var(--p-type-xs-size)");
+	expect(copy).toContain("var(--p-font-sans)");
+	expect(rule(".rp-empty-action")).toContain("margin-block-start: var(--p-space-3)");
+});
+
 test("below 1024 the rail becomes a bottom sheet", () => {
 	expect(DOCK).toContain("@media (max-width: 1023px)");
 	const sheet = DOCK.slice(DOCK.indexOf("@media (max-width: 1023px)"));

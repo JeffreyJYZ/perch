@@ -104,6 +104,6 @@ export function extremeIndex(entries, last) {
 }
 
 /** The list fades its bottom edge only while its content overflows the viewport. */
-export function trackOverflow(list) {
-	list.classList.toggle("pick-scrolls", list.scrollHeight > list.clientHeight + 1);
+export function trackOverflow(list, cls = "pick-scrolls") {
+	list.classList.toggle(cls, list.scrollHeight > list.clientHeight + 1);
 }

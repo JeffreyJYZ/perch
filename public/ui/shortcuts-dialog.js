@@ -4,6 +4,7 @@
 
 import { CATEGORIES, DEFAULT_CHORDS, chordText } from "./keymap-catalog.js";
 import { formatChord } from "./keymap-glyphs.js";
+import { trackOverflow } from "./palette-rows.js";
 
 const STYLE_ID = "shortcuts-dialog-styles";
 export const DIALOG_ID = "shortcuts-dialog";
@@ -114,6 +115,7 @@ export function mountShortcuts(ctx) {
 				const label = part(doc, "span", "shortcuts-action");
 				label.textContent = text;
 				const value = part(doc, "span", "shortcuts-chord");
+				if (chord === "unbound") value.className = "shortcuts-chord is-unbound";
 				value.textContent = chord; // the binding in keycaps, from the one formatter
 				row.append(label, value);
 				rows.push(row);
@@ -125,6 +127,7 @@ export function mountShortcuts(ctx) {
 			group.append(title, ...rows);
 			body.appendChild(group);
 		}
+		trackOverflow(body, "shortcuts-scrolls");
 	}
 
 	const isOpen = () => Boolean(dialog.open);

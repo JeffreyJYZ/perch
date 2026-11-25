@@ -5,7 +5,7 @@ import { textOf } from "./test-dom.js";
 
 const models = [{ id: "z-ai/glm" }, { id: "openai/gpt" }];
 
-test("no variant is chosen by default: three unpressed buttons and no save on open", async () => {
+test("no variant saved rests on Medium without saving anything", async () => {
 	const h = await harness(models);
 	try {
 		await h.open();
@@ -14,10 +14,12 @@ test("no variant is chosen by default: three unpressed buttons and no save on op
 			"Medium",
 			"High",
 		]);
-		for (const button of h.picker.variant.buttons) {
-			expect(button.getAttribute("aria-pressed")).toBe("false");
-		}
-		expect(textOf(h.picker.rows()[0])).not.toContain("HIGH");
+		const pressed = h.picker.variant.buttons.filter(
+			(button) => button.getAttribute("aria-pressed") === "true",
+		);
+		expect(pressed.map((button) => button.textContent)).toEqual(["Medium"]);
+		expect(h.picker.variant.variant()).toBe(null);
+		expect(textOf(h.picker.rows()[0])).not.toContain("MEDIUM");
 		expect(h.commands).toHaveLength(0);
 	} finally {
 		h.restore();
