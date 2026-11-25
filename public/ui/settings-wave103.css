@@ -143,3 +143,24 @@
 	min-width: var(--p-row-sm);
 	min-height: var(--p-row-sm);
 }
+
+/* Wave 107 — one type step for every settings label, and the rail's selected
+   treatment from the tab strip: foreground plus an accent rule, never a box. */
+#settings .settings .field-label,
+#settings .settings .label,
+#settings .settings .mcp-target-label,
+#settings .settings .skills-count {
+	font-size: var(--p-type-micro-size);
+}
+
+#settings .settings .settings-index-link[aria-current="true"] {
+	border-inline-start: calc(var(--p-hairline) * 2) solid var(--p-accent);
+	color: var(--p-fg-1);
+}
+
+/* Header stays one header-height band; its name reads as a sentence. */
+#settings .settings-head .eyebrow {
+	font-size: var(--p-type-sm-size);
+	text-transform: none;
+	color: var(--p-fg-1);
+}
