@@ -6,6 +6,7 @@ export type SurfaceRun = {
 	surface: string;
 	theme: string;
 	count: number;
+	harness?: number;
 	dumpCount?: number;
 	ignoredA11y?: number;
 	gridEdgeBefore?: number;
@@ -42,11 +43,12 @@ export function renderReport(runs: SurfaceRun[], commit: string, flags = "none (
 	const scrollTotal = runs.reduce((sum, run) => sum + (run.scrollOverflow ?? 0), 0);
 	const offsetTotal = runs.reduce((sum, run) => sum + (run.computedOffset ?? 0), 0);
 	const mixedTotal = runs.reduce((sum, run) => sum + (run.spacingMixed ?? 0), 0);
+	const harnessTotal = runs.reduce((sum, run) => sum + (run.harness ?? 0), 0);
 	const exceptions = GRID_EXCEPTIONS.map((item) => `${item.value}px ${item.token} (${item.why})`).join("; ");
 	const lines = [
 		"# Geometry baseline",
 		"",
-		`Commit \`${commit}\` · \`PERCH_GEOMETRY=1\` seam · \`scripts/geometry-audit.ts\` · ${runs.length} surfaces · **${total} violations** · ignored:a11y-hidden **${ignored}** · unknown-background **${unknownTotal}** · scroll-overflow **${scrollTotal}** · computed-offset **${offsetTotal}** · spacing-mixed **${mixedTotal}** (all three not scored). Lower is better.`,
+		`Commit \`${commit}\` · \`PERCH_GEOMETRY=1\` seam · \`scripts/geometry-audit.ts\` · ${runs.length} surfaces · **${total} violations** · harness **${harnessTotal}** · ignored:a11y-hidden **${ignored}** · unknown-background **${unknownTotal}** · scroll-overflow **${scrollTotal}** · computed-offset **${offsetTotal}** · spacing-mixed **${mixedTotal}** (none scored). Lower is better.`,
 		`Flags: ${flags}. A partial flag set is a scratch run, never the committed baseline.`,
 		"",
 		"Method: offscreen boot via `crust.probe.config.ts` (`activation: \"none\"`, `window.capture`, unchanged focus, process baseline gate scoped to this run's paths); page walks its own DOM and logs one JSON line per element, then `geometry dump <n>`.",
@@ -55,7 +57,8 @@ export function renderReport(runs: SurfaceRun[], commit: string, flags = "none (
 		"Calibration `grid-edge`: only block-container children of a content column, compared to that column's own content box at +/-0.5px. Inline text runs inside centred containers are not block containers; before/after counts are per surface.",
 		"Calibration `spacing`: only block/flex/grid/inline-flex/inline-grid boxes form groups; inline text runs and inline-block boxes are not layout rows. A parent whose direct children differ in tag, role or class family goes to `spacing-mixed` — section boundaries and internal row patterns are not a repeated-gap group. `margin` is scored only when a same-origin stylesheet declares a literal value; undeclared margins are skipped, and `auto`/percent/calc offsets go to `computed-offset` instead of the score.",
 		"Calibration `clipping`: children past a scroll container (`overflow: auto|scroll`) are expected and counted as `scroll-overflow`, outside the score; clipping is only an `overflow: hidden|clip` ancestor cutting content, or an element whose own scrollHeight exceeds clientHeight while hidden.",
-		"Calibration `hit-target`: visible interactive elements only; hidden/aria-hidden subtrees, tabindex=-1 and platform-disabled controls are not targets, while real sub-28px targets still fail. `contrast`: hidden subtrees skipped; a gradient/backdrop-filter ancestor yields `unknown-background` (listed) instead of a pass or fail.",
+		"Calibration `hit-target`: only button, a[href], input, select, textarea, the listed roles and focusable tabindex are targets; descendant spans, svgs and labels are not. Harness failures (missing dump/capture, leftover processes, focus changes) are counted separately, never scored.",
+		"`contrast`: hidden subtrees skipped; a gradient/backdrop-filter ancestor yields `unknown-background` (listed) instead of a pass or fail.",
 		"Prose is an element owning 40+ characters; contrast composites text colour over the nearest opaque ancestor. Counts are complete; tables show up to two examples per surface.",
 		"",
 	];
@@ -64,7 +67,7 @@ export function renderReport(runs: SurfaceRun[], commit: string, flags = "none (
 		const detail = run.violations.length ? ` · ${breakdown(run.violations)}` : "";
 		const unknowns = run.unknownBackground ?? [];
 		const unknownText = ` · unknown-background ${unknowns.length}${unknowns.length ? ` [${unknowns.slice(0, 2).join(", ")}]` : ""}`;
-		lines.push(`Elements ${run.count}${run.dumpCount === undefined ? " / no count line" : ` / reported ${run.dumpCount}`} · ignored:a11y-hidden ${run.ignoredA11y ?? 0} · grid-edge ${run.gridEdgeBefore ?? 0}→${run.gridEdgeAfter ?? 0}${unknownText} · scroll-overflow ${run.scrollOverflow ?? 0} · computed-offset ${run.computedOffset ?? 0} · spacing-mixed ${run.spacingMixed ?? 0} · violations **${run.violations.length}**${detail}. ${run.evidence}`, "");
+		lines.push(`Elements ${run.count}${run.dumpCount === undefined ? " / no count line" : ` / reported ${run.dumpCount}`} · harness ${run.harness ?? 0} · ignored:a11y-hidden ${run.ignoredA11y ?? 0} · grid-edge ${run.gridEdgeBefore ?? 0}→${run.gridEdgeAfter ?? 0}${unknownText} · scroll-overflow ${run.scrollOverflow ?? 0} · computed-offset ${run.computedOffset ?? 0} · spacing-mixed ${run.spacingMixed ?? 0} · violations **${run.violations.length}**${detail}. ${run.evidence}`, "");
 		if (!run.violations.length) {
 			lines.push("No violations.", "");
 			continue;

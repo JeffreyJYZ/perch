@@ -14,6 +14,7 @@ function row(overrides: Partial<ElementRecord> = {}): ElementRecord {
 		id: "",
 		classes: [],
 		role: "",
+		href: "",
 		align: "",
 		hidden: false,
 		ariaHidden: "",

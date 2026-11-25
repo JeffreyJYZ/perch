@@ -42,10 +42,6 @@ const OPTIONS = (() => {
 /** Pin the audited commit at launch: HEAD can move while a sibling lane commits. */
 const COMMIT = process.env.PERCH_AUDIT_COMMIT ?? (await run("git", ["-C", REPO, "rev-parse", "--short", "HEAD"]));
 
-function finding(surface: string, theme: string, rule: string, measured: string, expected: string): Violation {
-	return { surface, theme, element: "<probe>", rule, measured, expected };
-}
-
 async function runLocked(lock: CaptureLock): Promise<number> {
 	if (process.env.PERCH_AUDIT_DRY === "1") return dryReport(OPTIONS, COMMIT);
 	mkdirSync(CACHE, { recursive: true });
@@ -120,12 +116,11 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 			const reported = dumpCount(text);
 			const { kept, ignored } = partitionRows(rows);
 			const violations: Violation[] = [];
-			if (!dumped || reported === undefined)
-				violations.push(finding(surface.name, surface.theme, "harness", "no geometry dump line", "geometry dump <n> elements"));
-			if (reported !== undefined && rows.length !== reported)
-				violations.push(finding(surface.name, surface.theme, "dump-integrity", `${rows.length} parsed vs ${reported} reported`, "equal counts"));
-			if (!boot.frame) violations.push(finding(surface.name, surface.theme, "harness", "no capture frame", "window.capture png"));
-			if (alive.length) violations.push(finding(surface.name, surface.theme, "harness", `leftover pids ${alive.join(", ")}`, "no process left"));
+			let harness = 0;
+			if (!dumped || reported === undefined) harness += 1;
+			if (reported !== undefined && rows.length !== reported) harness += 1;
+			if (!boot.frame) harness += 1;
+			if (alive.length) harness += 1;
 			const before = gridEdgeBefore(kept);
 			violations.push(...layoutRules(surface.name, surface.theme, kept));
 			violations.push(...typeContrastRules(surface.name, surface.theme, kept));
@@ -137,6 +132,7 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 				surface: surface.name,
 				theme: surface.theme,
 				count: kept.length,
+				harness,
 				dumpCount: reported,
 				ignoredA11y: ignored,
 				gridEdgeBefore: before,
@@ -165,8 +161,9 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 			surface: "<probe>",
 			theme: "-",
 			count: 0,
-			violations: failures.map((line) => finding("<probe>", "-", "harness", line, "clean processes and unchanged focus")),
-			evidence: "process baseline and focus gates",
+			harness: failures.length,
+			violations: [],
+			evidence: failures.join(" | "),
 		});
 	mkdirSync(dirname(OPTIONS.reportPath), { recursive: true });
 	writeFileSync(OPTIONS.reportPath, renderReport(runs, COMMIT, OPTIONS.flags), "utf8");

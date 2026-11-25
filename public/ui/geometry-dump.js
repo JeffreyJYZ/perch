@@ -85,6 +85,7 @@ export function collectGeometry(root = globalThis.document) {
 					? element.className.trim().split(/\s+/).filter(Boolean)
 					: [],
 			role: element.getAttribute?.("role") ?? "",
+			href: element.getAttribute?.("href") ?? "",
 			align: element.getAttribute?.("data-align") ?? "",
 			hidden: element.hasAttribute?.("hidden") === true,
 			ariaHidden: element.getAttribute?.("aria-hidden") ?? "",

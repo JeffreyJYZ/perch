@@ -14,8 +14,8 @@ const allowedGrid = (value: number): boolean =>
 	multiple(value) || GRID_EXCEPTIONS.some((entry) => Math.abs(value - entry.value) <= GRID_TOL);
 const inTokens = (value: number): boolean => SPACE_TOKENS.some((token) => Math.abs(value - token) <= TOL);
 
-const INTERACTIVE_TAGS = new Set(["button", "a", "input", "select", "textarea"]);
-const INTERACTIVE_ROLES = new Set(["button", "tab", "checkbox", "switch", "menuitem", "link"]);
+const INTERACTIVE_TAGS = new Set(["button", "input", "select", "textarea"]);
+const INTERACTIVE_ROLES = new Set(["button", "link", "tab", "menuitem", "option", "checkbox"]);
 const BLOCK_CONTAINERS = new Set(["block", "flex", "grid", "flow-root", "list-item", "table", "table-cell"]);
 const COLUMN_IDS = new Set(["transcript", "session-pane", "file-pane", "sources-pane", "settings", "pane-host", "home-host"]);
 const COLUMN_CLASSES = new Set(["main", "rail-pane"]);
@@ -39,12 +39,13 @@ export function spacingMixedCount(rows: ElementRecord[]): number {
 	}, 0);
 }
 
+/** Only the control itself is a target; its spans, svgs and labels never are. */
 function interactive(row: ElementRecord): boolean {
-	return (
-		INTERACTIVE_TAGS.has(row.tag) ||
-		INTERACTIVE_ROLES.has(row.role.toLowerCase()) ||
-		row.classes.some((item) => /(?:^|-)(?:btn|button|tab|icon|chip|send|attach)(?:$|-)/.test(item.toLowerCase()))
-	);
+	if (row.tag === "a") return Boolean(row.href);
+	if (INTERACTIVE_TAGS.has(row.tag)) return true;
+	if (INTERACTIVE_ROLES.has(row.role.toLowerCase())) return true;
+	const tabindex = row.tabindex.trim();
+	return tabindex !== "" && tabindex !== "-1";
 }
 
 function targetable(byId: Map<number, ElementRecord>, row: ElementRecord): boolean {

@@ -12,6 +12,7 @@ export type ElementRecord = {
 	id: string;
 	classes: string[];
 	role: string;
+	href: string;
 	align: string;
 	hidden: boolean;
 	ariaHidden: string;
