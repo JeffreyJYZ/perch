@@ -55,3 +55,10 @@
 #settings .settings .appearance-accent-label {
 	display: block;
 }
+
+/* Navigation is navigation: match the tab strip's sentence case. The accent
+   bar and the row height stay; field micro-labels keep their uppercase token
+   in the pane sheet. */
+#settings .settings .settings-index-link {
+	text-transform: none;
+}

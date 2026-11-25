@@ -2,11 +2,34 @@
 // bar, and cards are hairline panels with no dead paint step.
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
+import { all, make } from "./test-dom.js";
+import { mount } from "./settings.js";
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
 const WAVE103 = read("./settings-wave103.css");
+const WAVE107 = read("./settings-wave107.css");
+const WAVE93 = read("./settings-wave93.css");
+const PANE = read("./settings-pane.css");
 const INDEX = read("./settings-index.css");
 const JS = read("./settings-index.js");
+
+let savedDocument;
+let savedWindow;
+function withForm(fn) {
+	savedDocument = globalThis.document;
+	savedWindow = globalThis.window;
+	globalThis.document = { documentElement: make("html"), activeElement: null, createElement: make };
+	globalThis.window = { matchMedia: () => ({ matches: false }), addEventListener() {}, removeEventListener() {} };
+	try {
+		const root = make("div");
+		const state = { settings: { baseUrl: "https://x.test/v1", model: "m", theme: "dark", keyStored: false, mcpServers: [], keybinds: { chords: {}, refusals: [] } } };
+		mount(root, { state, subscribe() {}, command() {}, invoke: () => Promise.resolve() });
+		fn(root.children[0]);
+	} finally {
+		globalThis.document = savedDocument;
+		globalThis.window = savedWindow;
+	}
+}
 
 function block(css, selector) {
 	const at = css.indexOf(`${selector} {`);
@@ -36,4 +59,30 @@ test("card decision is a hairline panel with no fill in either theme", () => {
 	expect(section).not.toContain("background");
 	const field = block(WAVE103, "#settings .settings .field");
 	expect(field).not.toContain("background");
+});
+
+test("nav is sentence case; its accent bar and row height stay", () => {
+	const nav = block(WAVE107, "#settings .settings .settings-index-link");
+	expect(nav).toContain("text-transform: none");
+	const selected = block(WAVE103, '#settings .settings .settings-index-link[aria-current="true"]');
+	expect(selected).toContain("border-inline-start: calc(var(--p-hairline) * 2) solid var(--p-accent)");
+	expect(INDEX).toContain("min-height: 30px");
+
+	withForm((form) => {
+		const links = all(form, "settings-index-link");
+		expect(links.length).toBeGreaterThan(0);
+		// A three-letter acronym keeps its capitalisation; no shouted word remains.
+		const shouted = links
+			.flatMap((link) => String(link.textContent ?? "").split(/\s+/))
+			.filter((word) => /^[A-Z]{4,}$/.test(word));
+		expect(shouted).toEqual([]);
+	});
+});
+
+test("field micro-labels keep their uppercase token", () => {
+	const field = block(PANE, ".settings .field-label,\n.settings .label");
+	expect(field).toContain("text-transform: uppercase");
+	const head = block(WAVE93, ".settings-root .settings > section > .field-label,\n.settings-root .settings > .field > .field-label");
+	expect(head).toContain("font-size: var(--p-type-micro-size)");
+	expect(head).toContain("text-transform: uppercase");
 });
