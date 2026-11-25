@@ -1,0 +1,54 @@
+// The composition the palette frames pin: a flat selected row (raised fill + bar, no
+// box), a plain group head, a quiet filter underline, and one surface step for the panel.
+
+import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+
+const CSS = readFileSync(new URL("./overlay-palette.css", import.meta.url), "utf8");
+
+/** The declarations between the first `{` after `selector` and its closing `}`. */
+function block(selector) {
+	const at = CSS.indexOf(selector);
+	expect(at).toBeGreaterThanOrEqual(0);
+	const open = CSS.indexOf("{", at);
+	const close = CSS.indexOf("}", open);
+	return CSS.slice(open + 1, close);
+}
+
+test("the selected row is the raised step plus the accent bar, with no box", () => {
+	const selected = block('.pick-row[aria-selected="true"] {');
+	expect(selected).toContain("background: var(--p-bg-raised)");
+	expect(selected).not.toContain("outline");
+	expect(selected).not.toContain("border");
+	expect(selected).not.toContain("accent-soft");
+	const bar = block(".pick-accent-bar::before {");
+	expect(bar).toContain("inset-block: 0");
+	expect(bar).toContain("inline-size: calc(var(--p-hairline) * 2)");
+	expect(bar).toContain("background: var(--p-accent)");
+	expect(bar).not.toContain("border-radius");
+});
+
+test("hover is the raised fill and nothing else", () => {
+	expect(block(".pick-row:hover {").trim()).toBe("background: var(--p-bg-raised);");
+});
+
+test("a group head is a plain micro label with no fill and no rule", () => {
+	const head = block(".pick-section,");
+	expect(head).not.toContain("background");
+	expect(head).not.toContain("border");
+	expect(head).toContain("var(--p-type-micro-size)");
+});
+
+test("the filter underline rests at reduced accent and goes full only on focus", () => {
+	const input = block(".pick-input {");
+	expect(input).toContain("color-mix(in srgb, var(--p-accent) 45%, var(--p-none))");
+	expect(input).not.toContain("solid var(--p-line)");
+	expect(block(".pick-input:focus,")).toContain("border-bottom-color: var(--p-accent)");
+});
+
+test("the panel is one surface step plus the hairline, never a shadow", () => {
+	const panel = block(".pick-dialog {");
+	expect(panel).toContain("background: var(--p-bg-panel)");
+	expect(panel).toContain("border: var(--p-hairline) solid var(--p-line)");
+	expect(panel).not.toContain("box-shadow");
+});

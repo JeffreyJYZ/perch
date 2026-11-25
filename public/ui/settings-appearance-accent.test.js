@@ -52,6 +52,27 @@ test("five swatches plus system default are labelled radios", () => {
 	}
 });
 
+test("a live HTMLCollection head children list mounts without a throw", () => {
+	const previous = globalThis.document;
+	// What the real document gives us: array-like, iterable, no `some` method.
+	const head = make("head");
+	const meta = make("meta");
+	head.append(meta);
+	head.children.some = undefined;
+	globalThis.document = {
+		documentElement: make("html"),
+		head,
+		createElement: (tag) => make(tag),
+	};
+	const ctx = { state: { settings: {} }, subscribe() {}, get() {}, command() {} };
+	try {
+		expect(() => mountAccentPicker(ctx)).not.toThrow();
+		expect(head.children.length).toBe(2);
+	} finally {
+		globalThis.document = previous;
+	}
+});
+
 test("picking a swatch persists one key and paints the root attribute", () => {
 	const h = harness();
 	try {

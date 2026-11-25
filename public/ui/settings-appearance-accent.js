@@ -31,7 +31,8 @@ export function applyAccent(value) {
 function ensureSheet() {
 	const head = globalThis.document?.head;
 	if (!head || !globalThis.document?.createElement) return;
-	if ((head.children || []).some((node) => node.href === SHEET)) return;
+	// head.children is a live HTMLCollection in a document, not an Array: it has no `some`.
+	if (Array.from(head.children ?? []).some((node) => node.href === SHEET)) return;
 	const link = globalThis.document.createElement("link");
 	link.rel = "stylesheet";
 	link.href = SHEET;

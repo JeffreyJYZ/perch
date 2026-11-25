@@ -38,6 +38,7 @@ import { invoke as bridgeInvoke, note as bridgeNote, applyTheme, setLocale } fro
 import { createHistory } from "./history.js";
 import { makeHomeToggle } from "./home-toggle.js";
 import { createSessionBoot } from "./session-boot.js";
+import { reportError } from "./page-error-report.js";
 
 // One session-history recorder for the whole window; travel does not feed it.
 export const sessionHistory = createHistory();
@@ -195,5 +196,5 @@ export async function boot() {
 
 // A page load starts the app; a test imports the same module and calls boot() with its own DOM.
 if (!globalThis.__PERCH_NO_BOOT__) {
-	void boot().catch((error) => note(`Startup failed: ${String(error?.message ?? error)}`));
+	void boot().catch((error) => { reportError(error); note(`Startup failed: ${String(error?.message ?? error)}`); });
 }

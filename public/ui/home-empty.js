@@ -61,16 +61,23 @@ export function stepList() {
 	return list;
 }
 
-/** Key/model refusal, attached to the step that can fix it. No action button:
-    the welcome already owns the one primary on this view. */
-export function stepNotice(notice) {
-	const box = element("p", "home-step-notice");
+/** Key/model refusal, attached to the step that can fix it. Its action is a
+    text link: the filled primary stays on the welcome below the steps. */
+export function stepNotice(notice, onAction) {
+	const box = element("div", "home-step-notice");
 	box.setAttribute("role", "status");
 	const title = element("span", "home-step-notice-title");
 	title.textContent = String(notice?.title ?? "Couldn't finish that request");
 	const reason = element("span", "home-step-notice-reason");
 	reason.textContent = String(notice?.reason ?? "");
 	box.append(title, reason);
+	if (typeof onAction === "function") {
+		const action = element("button", "home-step-notice-action");
+		action.type = "button";
+		action.textContent = String(notice?.action ?? "Open settings");
+		action.addEventListener?.("click", onAction);
+		box.append(action);
+	}
 	return box;
 }
 

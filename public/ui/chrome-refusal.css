@@ -11,8 +11,8 @@
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr) auto;
 	align-items: center;
-	column-gap: var(--p-space-3);
-	row-gap: 0;
+	column-gap: var(--p-space-4);
+	row-gap: var(--p-space-2);
 	height: auto;
 	min-height: 0;
 	margin: 0 auto;
@@ -30,8 +30,8 @@
 	font-family: var(--p-font-mono);
 	font-size: var(--p-type-xs-size);
 	line-height: var(--p-type-xs-line);
-	font-weight: 600;
-	color: var(--p-warning);
+	font-weight: var(--p-weight-medium);
+	color: var(--p-fg-1);
 }
 
 .app .notice-reason {
@@ -41,9 +41,9 @@
 	text-overflow: ellipsis;
 	white-space: nowrap;
 	font-family: var(--p-font-mono);
-	font-size: var(--p-type-xs-size);
-	line-height: var(--p-type-xs-line);
-	color: var(--p-fg-2);
+	font-size: var(--p-type-micro-size);
+	line-height: var(--p-type-micro-line);
+	color: var(--p-fg-3);
 }
 
 .app .notice-action {
@@ -53,11 +53,13 @@
 	padding: 0 var(--p-space-3);
 	border: var(--p-hairline) solid var(--p-accent);
 	border-radius: var(--p-radius);
-	background: var(--p-accent);
+	background: var(--p-none);
 	font-family: var(--p-font-mono);
 	font-size: var(--p-type-xs-size);
-	color: var(--p-on-accent);
+	color: var(--p-accent);
+	cursor: pointer;
 }
+.app .notice-action:hover { background: var(--p-accent-soft); }
 
 /* Below the window minimum the banner stacks; still in flow, still auto height. */
 @media (max-width: 1023px) {

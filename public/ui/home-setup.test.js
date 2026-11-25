@@ -46,7 +46,10 @@ test("the setup sheet is token-only and owns the three frame fixes", () => {
 	expect(SETUP).not.toMatch(/box-shadow|text-shadow/);
 	expect(SETUP).toContain("align-content: center");
 	expect(SETUP).toContain("inline-size: 100%");
-	expect(SETUP).toContain(".app:has(.onboarding) .refusal-host { display: none; }");
+	expect(SETUP).toContain(".app:has(.onboarding) > .main > .refusal-host:not([hidden]) { display: none; }");
+	expect(SETUP).toContain("grid-template-columns: var(--p-space-5) minmax(0, 1fr)");
+	expect(SETUP).toContain("overflow-wrap: anywhere");
+	expect(SETUP).toContain("background: var(--p-none)");
 	expect(SETUP).toContain("min-block-size: var(--p-row-sm)");
 	expect(SETUP).toContain("margin-block-start: var(--p-space-5)");
 	expect(SETUP).toContain("var(--p-type-micro-size)/var(--p-type-micro-line)");
@@ -58,10 +61,13 @@ test("one primary action survives the key refusal", async () => {
 	const panel = find(h.root, "onboarding");
 	expect(all(panel, "onboarding-action")).toHaveLength(1);
 	expect(find(panel, "onboarding-action").textContent).toBe("Open settings");
-	// The notice is words only; its old second Open settings button is gone.
-	expect(buttons(panel).filter((b) => b.textContent === "Open settings")).toHaveLength(1);
-	expect(buttons(find(panel, "home-step-notice"))).toHaveLength(0);
-	expect(find(panel, "home-step-notice")).not.toBeNull();
+	// One filled primary: the notice action is a text link, never a second fill.
+	expect(all(panel, "primary")).toHaveLength(1);
+	const noticeAction = buttons(find(panel, "home-step-notice"))[0];
+	expect(noticeAction).toBeDefined();
+	expect(noticeAction.className).not.toContain("primary");
+	noticeAction.click();
+	expect(h.commands).toEqual(["settings.open"]);
 });
 
 test("the key notice is attached to the model step, not the page foot", async () => {
@@ -69,6 +75,10 @@ test("the key notice is attached to the model step, not the page foot", async ()
 	await flush();
 	const steps = all(h.root, "home-empty-step");
 	expect(steps).toHaveLength(3);
+	// Exactly one notice, and it belongs to step 02 — never to the page foot.
+	expect(all(h.root, "home-step-notice")).toHaveLength(1);
+	expect(all(h.root, "notice-refusal")).toHaveLength(0);
+	expect(find(steps[1], "home-step-notice").parent).toBe(steps[1]);
 	expect(find(steps[1], "home-step-notice")).not.toBeNull();
 	expect(find(steps[0], "home-step-notice")).toBeNull();
 	expect(find(steps[2], "home-step-notice")).toBeNull();
@@ -104,9 +114,12 @@ test("placeholder and hint say different things", () => {
 	expect(DISABLED_HINT.toLowerCase()).not.toContain("write");
 });
 
-test("the notice builder never adds an action button", () => {
-	const notice = stepNotice(KEY_REFUSAL);
-	expect(buttons(notice)).toHaveLength(0);
-	expect(all(notice, "home-step-notice-title")).toHaveLength(1);
-	expect(all(notice, "home-step-notice-reason")).toHaveLength(1);
+test("the notice builder adds only a requested, text-style action", () => {
+	const quiet = stepNotice(KEY_REFUSAL);
+	expect(buttons(quiet)).toHaveLength(0);
+	const active = stepNotice(KEY_REFUSAL, () => {});
+	expect(buttons(active)).toHaveLength(1);
+	expect(buttons(active)[0].className).toBe("home-step-notice-action");
+	expect(all(active, "home-step-notice-title")).toHaveLength(1);
+	expect(all(active, "home-step-notice-reason")).toHaveLength(1);
 });

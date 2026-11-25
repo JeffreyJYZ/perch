@@ -96,14 +96,12 @@
 	min-width: 0;
 }
 
-.app .composer-model,
-.app .composer-hint {
+.app .composer-model {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+	max-inline-size: var(--p-model-chip-max);
 }
-
-.app .composer-model { max-inline-size: var(--p-model-chip-max); }
 
 .app .composer-send { margin-inline-start: auto; }
 

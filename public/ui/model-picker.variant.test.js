@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { harness } from "./model-picker.harness.js";
 import { textOf } from "./test-dom.js";
 
@@ -9,9 +10,9 @@ test("no variant is chosen by default: three unpressed buttons and no save on op
 	try {
 		await h.open();
 		expect(h.picker.variant.buttons.map((button) => button.textContent)).toEqual([
-			"LOW",
-			"MEDIUM",
-			"HIGH",
+			"Low",
+			"Medium",
+			"High",
 		]);
 		for (const button of h.picker.variant.buttons) {
 			expect(button.getAttribute("aria-pressed")).toBe("false");
@@ -84,6 +85,25 @@ test("ArrowRight moves focus inside the row without saving anything", async () =
 		h.picker.variant.buttons[0].fire("keydown", { key: "ArrowRight" });
 		expect(h.doc.activeElement).toBe(h.picker.variant.buttons[1]);
 		expect(h.commands).toHaveLength(0);
+	} finally {
+		h.restore();
+	}
+});
+
+test("the segmented control has one selected segment, sentence case and one height", async () => {
+	const h = await harness(models, { model: "z-ai/glm", variant: "high" });
+	try {
+		await h.open();
+		const pressed = h.picker.variant.buttons.filter(
+			(button) => button.getAttribute("aria-pressed") === "true",
+		);
+		expect(pressed.map((button) => button.textContent)).toEqual(["High"]);
+		const css = readFileSync(new URL("./model-picker.css", import.meta.url), "utf8");
+		const at = css.indexOf(".pick-variant-btn {");
+		const block = css.slice(at, css.indexOf("}", at));
+		expect(block).toContain("min-height: var(--p-row-sm)");
+		expect(block).toContain("border: 0");
+		expect(block).not.toContain("text-transform");
 	} finally {
 		h.restore();
 	}

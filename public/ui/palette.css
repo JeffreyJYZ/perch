@@ -10,7 +10,8 @@
 	display: flex;
 	align-items: flex-start;
 	justify-content: center;
-	padding-top: 12vh;
+	/* 12vh resolved to a fractional offset; three steps of 32 is the same place on grid. */
+	padding-top: calc(var(--p-space-8) * 3);
 }
 
 .pick-dialog {

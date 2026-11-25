@@ -7,6 +7,7 @@
 	align-items: center;
 	gap: var(--p-space-1);
 	flex-shrink: 0;
+	height: var(--p-row-sm);
 	max-inline-size: var(--p-model-chip-max);
 	padding: 0;
 	border: 0;
@@ -37,18 +38,23 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-width: var(--p-row-sm);
+	flex-shrink: 0;
+	width: var(--p-row-sm);
 	height: var(--p-row-sm);
 	padding: 0;
 	border: 0;
+	border-radius: var(--p-radius);
 	background: var(--p-none);
 	font-family: var(--p-font-mono);
-	font-size: var(--p-type-md-size);
-	line-height: var(--p-type-md-line);
+	font-size: var(--p-type-lg-size);
+	line-height: var(--p-type-lg-line);
 	color: var(--p-fg-3);
 	cursor: pointer;
 }
-.app .composer-overflow:hover { color: var(--p-fg-2); }
+.app .composer-overflow:hover {
+	background: var(--p-bg-raised);
+	color: var(--p-fg-2);
+}
 
 /* The shortcut hint is outside the bar and fades once. */
 .app .composer-tip {

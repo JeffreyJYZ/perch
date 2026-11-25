@@ -33,7 +33,8 @@ export function mountVariant(ctx, onChange, onTabBack) {
 	// reopen before the next settings read must not paint the old choice as current.
 	let saved = null;
 	const choices = VARIANTS.map((id) => {
-		const button = el("button", "pick-variant-btn", id.toUpperCase());
+		const label = id.charAt(0).toUpperCase() + id.slice(1);
+		const button = el("button", "pick-variant-btn", label);
 		button.type = "button";
 		button.setAttribute("aria-pressed", "false");
 		button.addEventListener("click", () => choose(id));

@@ -36,15 +36,16 @@ test("the current model is marked and Enter saves the chosen id exactly once", a
 	}
 });
 
-test("a refused call draws the backend sentence verbatim, never 'no models'", async () => {
+test("a refused call draws a designed notice, never the raw sentence", async () => {
 	const h = await harness(new Error("provider key is not set"));
 	try {
 		await h.open();
-		const refusal = "model.list refused: provider key is not set";
-		expect(textOf(find(h.host, "pick-status-text"))).toBe(refusal);
-		expect(find(h.host, "pick-error")).toBeTruthy();
+		expect(textOf(find(h.host, "pick-notice-title"))).toBe("No provider key");
+		expect(textOf(find(h.host, "pick-notice-reason"))).toBe("provider key is not set");
+		expect(textOf(h.host)).not.toContain("refused:");
 		expect(h.picker.rows()).toHaveLength(0);
-		expect(textOf(h.host)).not.toContain("no models");
+		find(h.host, "pick-notice-action").fire("click");
+		expect(h.commands).toContainEqual(["settings.open", { section: "models" }]);
 	} finally {
 		h.restore();
 	}
@@ -57,7 +58,8 @@ test("a refusal is also handed to the settings pane line", async () => {
 		h.ctx.settingsNote = (text) => pane.push(text);
 		await h.open();
 		expect(pane).toEqual(["model.list refused: provider key is not set"]);
-		expect(textOf(find(h.host, "pick-status-text"))).toBe(pane[0]);
+		expect(textOf(find(h.host, "pick-notice-title"))).toBe("No provider key");
+		expect(textOf(find(h.host, "pick-notice-reason"))).toBe("provider key is not set");
 	} finally {
 		h.restore();
 	}

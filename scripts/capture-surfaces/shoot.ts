@@ -29,6 +29,7 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 		return {
 			surface: surface.name,
 			theme: surface.theme,
+			accent: surface.accent ?? "green",
 			path: "—",
 			bytes: "—",
 			dims: "—",
@@ -66,6 +67,14 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 		trackGroup: options.trackGroup,
 	});
 	const alive = await boot.close();
+	if (boot.error) {
+		// Fail fast and say why: one line on stderr, one row, then the next surface.
+		const evidence = boot.error.startsWith("boot timeout:")
+			? boot.error
+			: `page error: ${boot.error}`;
+		console.error(`${surface.name} ${surface.theme}: ${evidence}`);
+		return row(surface, evidence);
+	}
 	const shot = await png(frame);
 	const metrics = readMetrics(boot.logText);
 	const seam = surface.seed ? ["session.select", ...parked] : parked;

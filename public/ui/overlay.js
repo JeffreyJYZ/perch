@@ -17,7 +17,10 @@ export const DIALOGS = {
 function linkStyles(doc) {
 	const head = doc?.head;
 	if (!head) return;
-	const found = (head.children || []).some((node) => node.id === OVERLAY_LINK || node.attributes?.id === OVERLAY_LINK);
+	// head.children is an HTMLCollection: iterable, but without Array's `some`.
+	const found = Array.from(head.children || []).some(
+		(node) => node.id === OVERLAY_LINK || node.attributes?.id === OVERLAY_LINK,
+	);
 	if (found) return;
 	const link = doc.createElement("link");
 	link.setAttribute("id", OVERLAY_LINK);

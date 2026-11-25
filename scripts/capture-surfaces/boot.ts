@@ -5,10 +5,13 @@
  */
 import { openSync } from "node:fs";
 import { frontmost } from "./activation.ts";
+import { BOOT_TIMEOUT_MS, waitForBoot } from "./boot-wait.ts";
 
 export type Boot = {
 	log: string;
 	frame: string;
+	/** The first page error or the named 8 s boot timeout; empty on a clean boot. */
+	error: string;
 	logText: string;
 	focusChanged: boolean;
 	focusBefore: string;
@@ -116,6 +119,7 @@ export async function bootSurface(options: {
 	frame: string;
 	env: Record<string, string>;
 	captureMs: number;
+	bootTimeoutMs?: number;
 	track?: (pid: number) => void;
 	trackGroup?: (pid: number) => void;
 }): Promise<Boot> {
@@ -134,14 +138,16 @@ export async function bootSurface(options: {
 		},
 	});
 	options.track?.(proc.pid);
-	const ready = await waitForLog(log, "app.ready ready with", 20_000);
 	try {
 		options.trackGroup?.(await readPid(childFile));
 	} catch {
 		// The launcher may not have written the child PID yet; `close` re-reads it.
 	}
+	// One bounded wait: ui.state is the boot proof, a page error is the reason,
+	// and neither one means the 30 s frame poll never starts.
+	const boot = await waitForBoot(log, options.bootTimeoutMs ?? BOOT_TIMEOUT_MS);
 	const focusDuring = await frontmost();
-	const written = ready && (await waitForPng(frame, 30_000));
+	const written = boot.state && (await waitForPng(frame, 30_000));
 	const close = async (): Promise<string[]> => {
 		try {
 			process.kill(await readPid(pidFile), "SIGTERM");
@@ -179,6 +185,7 @@ export async function bootSurface(options: {
 	return {
 		log,
 		frame: written ? frame : "",
+		error: boot.state ? "" : boot.error,
 		logText: await Bun.file(log).text(),
 		focusChanged: focusBefore !== focusDuring || focusBefore !== focusAfter,
 		focusBefore,

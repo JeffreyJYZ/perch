@@ -3,7 +3,7 @@
 
 import { groupHead, modelRow, noMatch } from "./model-picker-rows.js";
 import { createFocusReturn } from "./model-picker-focus.js";
-import { statusRow, PENDING_LINE, EMPTY_LINE } from "./model-picker-status.js";
+import { noticeRow, statusRow, PENDING_LINE, EMPTY_LINE } from "./model-picker-status.js";
 import { currentLabels, mountVariant } from "./model-variant.js";
 import { ensurePaletteStyles } from "./palette-sheet.js";
 export { PENDING_LINE, EMPTY_LINE };
@@ -53,7 +53,6 @@ export function mount(host, ctx) {
 	function mark() {
 		rowEls.forEach((row, index) => {
 			const on = index === selected;
-			// Same left-edge bar the palette uses, so both overlays state the same thing.
 			row.className = on
 				? "pick-row pick-model pick-active pick-accent-bar"
 				: "pick-row pick-model";
@@ -93,7 +92,8 @@ export function mount(host, ctx) {
 		const nodes = [];
 		if (phase === "pending") nodes.push(statusRow("pick-pending", PENDING_LINE));
 		else if (phase === "empty") nodes.push(statusRow("pick-empty", EMPTY_LINE));
-		else if (phase === "error") nodes.push(statusRow("pick-error", failure, () => void load()));
+		else if (phase === "error")
+			nodes.push(noticeRow(failure, () => { close(); void ctx.command("settings.open", { section: "models" }); }, () => void load()));
 		else {
 			const query = input.value;
 			const needle = query.toLowerCase();

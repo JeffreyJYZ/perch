@@ -38,15 +38,19 @@ export function printTable(rows: Row[]): void {
 	console.log(header);
 	console.log("-".repeat(Math.min(header.length, 180)));
 	for (const row of rows) {
+		// A native panel has no accent or path; a failed boot has no frame. Every
+		// column survives an absent value instead of throwing mid-table.
+		const cell = (value: string | undefined, width: number) =>
+			String(value ?? "—").padEnd(width);
 		console.log(
-			row.surface.padEnd(18) +
-				row.theme.padEnd(7) +
-				row.accent.padEnd(9) +
-				row.path.padEnd(46) +
-				row.bytes.padEnd(8) +
-				row.dims.padEnd(12) +
-				String(row.luminance ?? "—").padEnd(6) +
-				row.evidence,
+			cell(row.surface, 18) +
+				cell(row.theme, 7) +
+				cell(row.accent, 9) +
+				cell(row.path, 46) +
+				cell(row.bytes, 8) +
+				cell(row.dims, 12) +
+				cell(row.luminance === undefined ? undefined : String(row.luminance), 6) +
+				cell(row.evidence, 0),
 		);
 	}
 }

@@ -3,6 +3,7 @@
 // One `diff {id}` ask per open and per session switch, plus the comments for those
 // files and one read-only repo check; a refusal is the backend's own sentence.
 import { keysInclude } from "./state-keys.js";
+import { ensureReviewStyles } from "./review-skin.js";
 import {
 	buildGitControl,
 	buildPane,
@@ -23,6 +24,9 @@ function linkStyles(doc) {
 	link.setAttribute("rel", "stylesheet");
 	link.setAttribute("href", "/ui/review-pane.css");
 	doc.head.appendChild(link);
+	// The wave 93i/109 sheet loads second, so its token values override the old
+	// review-pane.css rules without editing that tracked sheet.
+	ensureReviewStyles(doc);
 }
 
 /** Move the transcript into a new flex row and put the pane beside it. Reversible. */
@@ -81,9 +85,7 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 		});
 	}
 
-	async function invoke(name, args) {
-		return await ctx?.invoke?.(name, args);
-	}
+	async function invoke(name, args) { return await ctx?.invoke?.(name, args); }
 
 	async function addComment(id, path, text) {
 		const answer = await invoke("review.comments", { id, path, op: "add", text });
@@ -96,11 +98,7 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 	async function confirmInit() {
 		const id = ctx?.state?.get?.("activeId") ?? null;
 		if (!id) return;
-		try {
-			await invoke("git.init", { id });
-		} catch {
-			// a refusal is redrawn by the refresh below as the button's own state
-		}
+		try { await invoke("git.init", { id }); } catch { /* refusal redrawn by refresh */ }
 		await refresh();
 	}
 

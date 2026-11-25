@@ -18,7 +18,8 @@
 	inline-size: 100%;
 	max-inline-size: 100%;
 }
-.app:has(.onboarding) .refusal-host { display: none; }
+/* Beat the page-foot banner's :not([hidden]) rule on the home view only. */
+.app:has(.onboarding) > .main > .refusal-host:not([hidden]) { display: none; }
 
 /* The quiet action is still a real target, not a short text run. */
 .app .onboarding .home-empty-draft {
@@ -27,19 +28,55 @@
 	min-block-size: var(--p-row-sm);
 }
 
-/* One primary on this view: the inline notice carries words only, never a button. */
+/* Step 02 owns the notice: it flows in the second column, under the instruction,
+   inside the same measure. It never becomes a flex sibling of the step number. */
+.app .onboarding .home-empty-step {
+	display: grid;
+	grid-template-columns: var(--p-space-5) minmax(0, 1fr);
+	align-items: baseline;
+	column-gap: var(--p-space-3);
+	row-gap: var(--p-space-2);
+}
+
+/* One filled primary on this view: the notice action is a text-style control. */
 .app .onboarding .home-step-notice {
-	display: flex;
-	flex-direction: column;
-	gap: var(--p-space-1);
-	margin-block-start: var(--p-space-2);
+	grid-column: 2;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	column-gap: var(--p-space-3);
+	row-gap: var(--p-space-1);
+	inline-size: 100%;
+	max-inline-size: 100%;
+	overflow-wrap: anywhere;
+	margin-block-start: 0;
 	padding: var(--p-space-2) var(--p-space-3);
 	border-inline-start: var(--p-space-1) solid var(--p-danger);
 	background: var(--p-danger-soft);
 	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
 }
-.app .onboarding .home-step-notice-title { color: var(--p-danger); }
-.app .onboarding .home-step-notice-reason { color: var(--p-fg-2); }
+.app .onboarding .home-step-notice-title {
+	grid-column: 1;
+	grid-row: 1;
+	color: var(--p-danger);
+}
+.app .onboarding .home-step-notice-reason {
+	grid-column: 1;
+	grid-row: 2;
+	color: var(--p-fg-2);
+}
+.app .onboarding .home-step-notice-action {
+	grid-column: 2;
+	grid-row: 1 / span 2;
+	min-block-size: var(--p-row-sm);
+	padding: 0;
+	border: 0;
+	background: var(--p-none);
+	color: var(--p-accent);
+	font: inherit;
+	cursor: pointer;
+}
+.app .onboarding .home-step-notice-action:hover { text-decoration: underline; }
 
 /* Projects, when present, sit below the steps under their own head. */
 .app .onboarding .onboarding-projects {

@@ -38,7 +38,7 @@ test("composer meta row wraps and truncates by token before it can overflow", ()
 	expect(foot).toContain("height: auto");
 	expect(foot).toContain("overflow: hidden");
 	expect(rule(LAYOUT, ".app .composer-foot > *")).toContain("max-inline-size: 100%");
-	const model = rule(LAYOUT, ".app .composer-model, .app .composer-hint");
+	const model = rule(LAYOUT, ".app .composer-model");
 	expect(model).toContain("text-overflow: ellipsis");
 	expect(rule(LAYOUT, ".app .composer-model")).toContain(
 		"max-inline-size: var(--p-model-chip-max)",

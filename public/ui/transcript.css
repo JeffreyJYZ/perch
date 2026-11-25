@@ -20,6 +20,11 @@
 	flex: 1;
 	min-height: 0;
 	overflow-y: auto;
+	/* Wave 110: this is a scroll box, never a centred welcome column. The setup
+	   surface owns align-content: center; it must never reach a session's rows. */
+	display: block;
+	align-content: normal;
+	justify-content: normal;
 	box-sizing: border-box;
 	width: 100%;
 	max-width: calc(var(--tr-column) + 2 * var(--tr-gutter));
@@ -31,6 +36,13 @@
 	overscroll-behavior: contain;
 	position: relative;
 }
+/* Wave 110: the header/tab strip owns the session name. Any copy placed inside
+   the scroll box is a duplicate, so it never paints here. */
+.transcript > .tr-session-title,
+.transcript > .session-title,
+.transcript > h1,
+.transcript > h2 { display: none; }
+
 /* Raised background: the transcript column becomes a hairline card on the deep
    layer. Canvas keeps the flat look above, with no background or border. */
 .transcript.transcript-panel {

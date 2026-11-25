@@ -71,14 +71,15 @@ test("a resolved empty list shows one muted status row and no selectable rows", 
 	}
 });
 
-test("failure shows the refusal row and Retry re-invokes model.list", async () => {
+test("failure shows the designed notice and Retry re-invokes model.list", async () => {
 	let attempt = 0;
 	const h = await harness(() =>
 		attempt++ === 0 ? new Error("provider key is not set") : [{ id: "acme/only" }],
 	);
 	try {
 		await h.open();
-		expect(textOf(find(h.host, "pick-status-text"))).toBe("model.list refused: provider key is not set");
+		expect(textOf(find(h.host, "pick-notice-title"))).toBe("No provider key");
+		expect(textOf(find(h.host, "pick-notice-reason"))).toBe("provider key is not set");
 		expect(wireModels(h)).toHaveLength(1);
 		expect(h.picker.rows()).toHaveLength(0);
 
@@ -95,7 +96,7 @@ test("failure shows the refusal row and Retry re-invokes model.list", async () =
 
 const reasoning = (h) => {
 	expect(find(h.host, "pick-variant")).toBeTruthy();
-	expect(h.picker.variant.buttons.map((button) => button.textContent)).toEqual(["LOW", "MEDIUM", "HIGH"]);
+	expect(h.picker.variant.buttons.map((button) => button.textContent)).toEqual(["Low", "Medium", "High"]);
 	h.picker.variant.buttons[2].fire("click");
 	expect(h.picker.variant.variant()).toBe("high");
 	expect(h.commands.at(-1)).toEqual(["settings.save", { variant: "high" }]);

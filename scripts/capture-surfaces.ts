@@ -38,6 +38,10 @@ const SEAM_FILES = [
 	"public/ui/settings-appearance.js",
 	"public/ui/settings-appearance-accent.js",
 	"public/ui/settings-appearance.css",
+	// Wave 108: the swallowed boot error is now logged, so a probe can read it.
+	"public/ui/app.js",
+	"public/ui/page-error-report.js",
+	"public/ui/overlay.js",
 	"src/accent-effective.ts",
 	"src/accent-seam.ts",
 	"src/protocol.ts",
@@ -134,6 +138,11 @@ async function main(): Promise<number> {
 			rows.push(row);
 			if (row.path === "—" && row.evidence.startsWith("theme-pixel"))
 				failures.push(row.evidence);
+			else if (
+				row.path === "—" &&
+				(row.evidence.startsWith("page error:") || row.evidence.startsWith("boot timeout:"))
+			)
+				failures.push(`${row.surface} ${row.theme}: ${row.evidence}`);
 			else if (
 				row.path === "—" &&
 				!row.evidence.startsWith("no-seam:") &&

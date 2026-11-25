@@ -11,7 +11,7 @@
 .pick-input {
 	padding: var(--p-space-2) var(--p-space-3);
 	background: var(--p-bg-panel);
-	border-bottom: var(--p-hairline) solid var(--p-line);
+	border-bottom: var(--p-hairline) solid color-mix(in srgb, var(--p-accent) 45%, var(--p-none));
 	color: var(--p-fg-1);
 	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-mono);
 }
@@ -28,13 +28,11 @@
 	outline-offset: calc(var(--p-hairline) * -1);
 }
 
-/* A group head opens its run of rows: space above, the label, air below. The first
-   head sits flush under the filter, so the panel never starts with a gap. */
+/* A group head is a plain micro label over group spacing: no band, no rule, no fill. */
 .pick-section,
 .pick-section-label {
 	margin: var(--p-space-3) 0 0;
 	padding: 0 var(--p-space-3) var(--p-space-1);
-	border-bottom: 0;
 	color: var(--p-fg-3);
 	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
 	letter-spacing: 0.1em;
@@ -62,13 +60,13 @@
 	min-width: 0;
 }
 .pick-label {
+	flex: 1 1 auto;
 	min-width: 0;
 	overflow: hidden;
 	white-space: nowrap;
 	text-overflow: ellipsis;
 }
 .pick-key {
-	margin-left: auto;
 	color: var(--p-fg-3);
 	font: var(--p-type-micro-size)/var(--p-type-sm-line) var(--p-font-mono);
 	font-variant-numeric: tabular-nums;
@@ -88,24 +86,19 @@
 	text-transform: uppercase;
 }
 
-/* Hover is one surface step; the selected row is the accent's, so the two never
-   read as the same state. The bar is the rail's own left-edge cue. */
+/* Hover is one surface step. The selected row is the same step plus the accent bar,
+   never a tinted box or an outline. */
 .pick-row:hover { background: var(--p-bg-raised); }
-.pick-row[aria-selected="true"] {
-	background: var(--p-accent-soft);
-	outline: var(--p-hairline) solid var(--p-accent);
-	outline-offset: calc(var(--p-hairline) * -1);
-}
+.pick-row[aria-selected="true"] { background: var(--p-bg-raised); }
 .pick-row[aria-selected="true"] .pick-key,
 .pick-row[aria-selected="true"] .pick-desc { color: var(--p-fg-2); }
 .pick-accent-bar::before {
 	content: "";
 	position: absolute;
-	inset-block: var(--p-space-1);
+	inset-block: 0;
 	inset-inline-start: 0;
 	inline-size: calc(var(--p-hairline) * 2);
 	background: var(--p-accent);
-	border-radius: var(--p-radius);
 }
 
 /* Model rows stay one line: star, id, then the current and effort labels. */

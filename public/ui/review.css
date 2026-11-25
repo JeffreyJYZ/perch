@@ -125,3 +125,15 @@
 	margin: 0;
 	border-block: var(--p-hairline) solid var(--p-line);
 }
+
+/* Wave 109 geometry: the real review pane's label and close control. Loaded
+   after review-pane.css by review-pane.js, so these token values win by order. */
+.rp-title {
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+	color: var(--p-fg-3);
+}
+
+.rp-close {
+	min-width: var(--p-row-sm);
+	min-height: var(--p-row-sm);
+}

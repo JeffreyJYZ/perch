@@ -1,8 +1,12 @@
-/* Cheat sheet: a native dialog in the app's neutral dark canvas. */
+/* Cheat sheet: a native dialog in the app's neutral canvas. Values are --p-* tokens;
+   the dialog is a top sheet so its horizontal margin is the only auto offset. */
 .shortcuts-dialog {
 	width: min(720px, 90vw);
 	max-height: 82vh;
-	padding: 20px 24px 24px;
+	padding: var(--p-space-5) var(--p-space-6) var(--p-space-6);
+	inset-block: var(--p-space-8) auto;
+	margin-block: 0;
+	margin-inline: auto;
 }
 .shortcuts-dialog:modal { overscroll-behavior: contain; }
 .shortcuts-dialog::backdrop {
@@ -13,36 +17,38 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 16px;
+	gap: var(--p-space-4);
 }
 .shortcuts-dialog .eyebrow {
 	margin: 0;
-	font-size: 11px;
+	font-size: var(--p-type-micro-size);
 	letter-spacing: 0.16em;
 	text-transform: uppercase;
 	color: var(--p-dialog-muted);
 }
 .shortcuts-dialog-close {
-	border: 1px solid var(--p-dialog-line);
-	border-radius: 6px;
+	min-height: var(--p-row-sm);
+	border: var(--p-hairline) solid var(--p-dialog-line);
+	border-radius: var(--p-radius);
 	background: var(--p-none);
 	color: var(--p-dialog-fg);
-	padding: 4px 10px;
+	padding: var(--p-space-1) var(--p-space-2);
+	font-size: var(--p-type-sm-size);
 	cursor: pointer;
 }
 .shortcuts-dialog-close:hover {
-	border-color: var(--p-accent-alt);
+	border-color: var(--p-accent);
 	color: var(--p-dialog-on-accent);
 }
 .shortcuts-filter {
 	width: 100%;
-	margin: 16px 0 8px;
+	margin: var(--p-space-4) 0;
 	box-sizing: border-box;
-	border: 1px solid var(--p-dialog-line);
-	border-radius: 6px;
+	border: var(--p-hairline) solid var(--p-dialog-line);
+	border-radius: var(--p-radius);
 	background: var(--p-dialog-sheet);
 	color: var(--p-dialog-fg-strong);
-	padding: 8px 10px;
+	padding: var(--p-space-2) var(--p-space-3);
 	font: inherit;
 }
 .shortcuts-dialog-body {
@@ -50,11 +56,11 @@
 	max-height: 60vh;
 }
 .shortcuts-group {
-	margin: 14px 0 0;
+	margin: var(--p-space-3) 0 0;
 }
 .shortcuts-group-title {
-	margin: 0 0 6px;
-	font-size: 11px;
+	margin: 0;
+	font-size: var(--p-type-micro-size);
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	color: var(--p-dialog-faint);
@@ -63,16 +69,16 @@
 	display: flex;
 	align-items: baseline;
 	justify-content: space-between;
-	gap: 16px;
-	padding: 3px 0;
-	font-size: 13px;
+	gap: var(--p-space-4);
+	padding: var(--p-space-1) 0;
+	font-size: var(--p-type-sm-size);
 }
 .shortcuts-action {
 	color: var(--p-dialog-line-strong);
 }
 .shortcuts-chord {
-	font-family: ui-monospace, monospace;
-	font-size: 12px;
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
 	color: var(--p-dialog-accent-text);
 	white-space: nowrap;
 }

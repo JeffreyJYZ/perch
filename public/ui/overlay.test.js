@@ -37,6 +37,15 @@ test("the overlay stylesheet is inserted once across two mounts", () => {
 	} finally { r.restore(); }
 });
 
+test("a live HTMLCollection head still gets one stylesheet", () => {
+	const r = rig();
+	try {
+		r.doc.head.children.some = undefined;
+		expect(() => createOverlay(r.doc)).not.toThrow();
+		expect(r.doc.head.children.filter((node) => node.id === OVERLAY_LINK)).toHaveLength(1);
+	} finally { r.restore(); }
+});
+
 test("open focuses the close control; Tab, Escape and backdrop all close out", () => {
 	const r = rig();
 	try {

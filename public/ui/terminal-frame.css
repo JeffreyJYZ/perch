@@ -67,18 +67,28 @@
 	color: var(--p-fg-2);
 	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
 	font-variant-numeric: tabular-nums;
-	white-space: pre;
+	white-space: pre-wrap;
 	tab-size: 8;
 }
 
+/* Long pty lines wrap inside the log. The negative text-indent keeps the first
+   line flush with the gutter and the wrapped remainder in a hanging indent, so
+   a continuation never reads as a new output line. */
 #terminal-dock .terminal-line {
 	display: block;
 	min-height: var(--p-type-code-line);
+	padding-left: var(--p-space-4);
+	text-indent: calc(-1 * var(--p-space-4));
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
 }
 
 #terminal-dock .terminal-line--command { color: var(--p-fg-1); }
 #terminal-dock .terminal-line--stdout { color: var(--p-fg-2); }
-#terminal-dock .terminal-line--stderr { color: var(--p-danger); }
+#terminal-dock .terminal-line--stderr {
+	color: var(--p-danger);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+}
 
 #terminal-dock .terminal-empty {
 	display: flex;
