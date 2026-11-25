@@ -20,4 +20,12 @@
 	--p-mode-prefix-width: 5ch;
 	--p-z-composer-menu: 30;
 	--p-pane-width: 288px;
+
+	/* Wave 111 — one scrollbar, selection and pressed-state scale for both themes. */
+	--p-scroll-size: 8px;
+	--p-scroll-thumb: var(--p-line);
+	--p-scroll-thumb-hover: var(--p-line-strong);
+	--p-scroll-track: var(--p-none);
+	--p-pressed-shift: 1px;
+	--p-pressed-shade: var(--p-shadow-soft);
 }

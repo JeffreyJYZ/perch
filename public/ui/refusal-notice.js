@@ -19,6 +19,9 @@ export function refusalFor(raw) {
     reason,
     action: "Open settings",
     command: "settings.open",
+    // The refused command is the condition; the action is the way out. A later
+    // success on either clears the dock.
+    source: command,
     raw: text,
   };
 }

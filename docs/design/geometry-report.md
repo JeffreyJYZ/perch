@@ -1,6 +1,6 @@
 # Geometry baseline
 
-Commit `876cbdd` · `PERCH_GEOMETRY=1` seam · `scripts/geometry-audit.ts` · 21 surfaces · **0 violations** · harness **3** · ignored:a11y-hidden **121** · unknown-background **1504** · scroll-overflow **1023** · computed-offset **4** · spacing-mixed **873** (none scored). Lower is better.
+Commit `471d0e3` · `PERCH_GEOMETRY=1` seam · `scripts/geometry-audit.ts` · 21 surfaces · **0 violations** · harness **2** · ignored:a11y-hidden **128** · unknown-background **1550** · scroll-overflow **1022** · computed-offset **4** · spacing-mixed **919** (none scored). Lower is better.
 Flags: none (full baseline). A partial flag set is a scratch run, never the committed baseline.
 
 Method: offscreen boot via `crust.probe.config.ts` (`activation: "none"`, `window.capture`, unchanged focus, process baseline gate scoped to this run's paths); page walks its own DOM and logs one JSON line per element, then `geometry dump <n>`.
@@ -15,13 +15,13 @@ Prose is an element owning 40+ characters; contrast composites text colour over 
 
 ## transcript (dark)
 
-Elements 220 / reported 227 · harness 0 · ignored:a11y-hidden 7 · grid-edge 182→0 · unknown-background 107 [#rail-sessions, #rail-files] · scroll-overflow 55 · computed-offset 1 · spacing-mixed 45 · violations **0**. capture ok, parsed 227/227
+Elements 221 / reported 228 · harness 0 · ignored:a11y-hidden 7 · grid-edge 182→0 · unknown-background 107 [#rail-sessions, #rail-files] · scroll-overflow 56 · computed-offset 1 · spacing-mixed 45 · violations **0**. capture ok, parsed 228/228
 
 No violations.
 
 ## transcript-bottom (dark)
 
-Elements 220 / reported 227 · harness 0 · ignored:a11y-hidden 7 · grid-edge 182→0 · unknown-background 107 [#rail-sessions, #rail-files] · scroll-overflow 21 · computed-offset 1 · spacing-mixed 45 · violations **0**. capture ok, parsed 227/227
+Elements 221 / reported 228 · harness 0 · ignored:a11y-hidden 7 · grid-edge 182→0 · unknown-background 107 [#rail-sessions, #rail-files] · scroll-overflow 21 · computed-offset 1 · spacing-mixed 45 · violations **0**. capture ok, parsed 228/228
 
 No violations.
 
@@ -33,13 +33,13 @@ No violations.
 
 ## settings (dark)
 
-Elements 501 / reported 509 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 192 [#rail-sessions, #rail-files] · scroll-overflow 343 · computed-offset 0 · spacing-mixed 107 · violations **0**. capture ok, parsed 509/509
+Elements 455 / no count line · harness 1 · ignored:a11y-hidden 8 · grid-edge 394→0 · unknown-background 166 [#rail-sessions, #rail-files] · scroll-overflow 297 · computed-offset 0 · spacing-mixed 94 · violations **0**. capture ok, parsed 463/—
 
 No violations.
 
 ## palette (dark)
 
-Elements 5 / no count line · harness 1 · ignored:a11y-hidden 0 · grid-edge 0→0 · unknown-background 0 · scroll-overflow 0 · computed-offset 0 · spacing-mixed 0 · violations **0**. capture ok, parsed 5/—
+Elements 185 / reported 192 · harness 0 · ignored:a11y-hidden 7 · grid-edge 128→0 · unknown-background 70 [#rail-sessions, #rail-files] · scroll-overflow 37 · computed-offset 0 · spacing-mixed 58 · violations **0**. capture ok, parsed 192/192
 
 No violations.
 
@@ -51,7 +51,7 @@ No violations.
 
 ## review (dark)
 
-Elements 108 / reported 115 · harness 0 · ignored:a11y-hidden 7 · grid-edge 50→0 · unknown-background 49 [#rail-sessions, #rail-files] · scroll-overflow 8 · computed-offset 0 · spacing-mixed 35 · violations **0**. capture ok, parsed 115/115
+Elements 108 / reported 115 · harness 0 · ignored:a11y-hidden 7 · grid-edge 50→0 · unknown-background 49 [#rail-sessions, #rail-files] · scroll-overflow 10 · computed-offset 0 · spacing-mixed 35 · violations **0**. capture ok, parsed 115/115
 
 No violations.
 
@@ -75,13 +75,13 @@ No violations.
 
 ## transcript (light)
 
-Elements 220 / reported 227 · harness 0 · ignored:a11y-hidden 7 · grid-edge 182→0 · unknown-background 107 [#rail-sessions, #rail-files] · scroll-overflow 55 · computed-offset 1 · spacing-mixed 45 · violations **0**. capture ok, parsed 227/227
+Elements 221 / reported 228 · harness 0 · ignored:a11y-hidden 7 · grid-edge 182→0 · unknown-background 107 [#rail-sessions, #rail-files] · scroll-overflow 56 · computed-offset 1 · spacing-mixed 45 · violations **0**. capture ok, parsed 228/228
 
 No violations.
 
 ## transcript-bottom (light)
 
-Elements 220 / reported 227 · harness 0 · ignored:a11y-hidden 7 · grid-edge 182→0 · unknown-background 107 [#rail-sessions, #rail-files] · scroll-overflow 21 · computed-offset 1 · spacing-mixed 45 · violations **0**. capture ok, parsed 227/227
+Elements 221 / reported 228 · harness 0 · ignored:a11y-hidden 7 · grid-edge 182→0 · unknown-background 107 [#rail-sessions, #rail-files] · scroll-overflow 21 · computed-offset 1 · spacing-mixed 45 · violations **0**. capture ok, parsed 228/228
 
 No violations.
 
@@ -93,7 +93,7 @@ No violations.
 
 ## settings (light)
 
-Elements 499 / no count line · harness 1 · ignored:a11y-hidden 8 · grid-edge 446→0 · unknown-background 190 [#rail-sessions, #rail-files] · scroll-overflow 341 · computed-offset 0 · spacing-mixed 106 · violations **0**. capture ok, parsed 507/—
+Elements 501 / reported 509 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 192 [#rail-sessions, #rail-files] · scroll-overflow 343 · computed-offset 0 · spacing-mixed 107 · violations **0**. capture ok, parsed 509/509
 
 No violations.
 
@@ -111,7 +111,7 @@ No violations.
 
 ## review (light)
 
-Elements 108 / reported 115 · harness 0 · ignored:a11y-hidden 7 · grid-edge 50→0 · unknown-background 49 [#rail-sessions, #rail-files] · scroll-overflow 8 · computed-offset 0 · spacing-mixed 35 · violations **0**. capture ok, parsed 115/115
+Elements 108 / reported 115 · harness 0 · ignored:a11y-hidden 7 · grid-edge 50→0 · unknown-background 49 [#rail-sessions, #rail-files] · scroll-overflow 10 · computed-offset 0 · spacing-mixed 35 · violations **0**. capture ok, parsed 115/115
 
 No violations.
 

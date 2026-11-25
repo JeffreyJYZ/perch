@@ -17,6 +17,15 @@ export function refusedNote(ctx, text) {
   ctx.state?.set?.("notice", notice);
 }
 
+/** A notice is a live condition: a successful retry or a saved fix clears it. */
+export function clearRefusal(ctx, name) {
+  const notice = ctx.state?.get?.("notice");
+  if (!notice) return false;
+  if (name !== "settings.save" && notice.source !== name) return false;
+  ctx.state?.set?.("notice", null);
+  return true;
+}
+
 /** The app's own sentence from a bridge error: crust wraps a handler throw in a prefix and a
  *  parenthetical origin note, which describe the plumbing rather than the failure. */
 export function appSentence(message) {
@@ -39,6 +48,7 @@ export async function invoke(ctx, name, args = {}, options = {}) {
     // instead and asks for `app.<name>`, a command no app registers — every call came back
     // `unknown-command` while the bridge, the grants and the handlers were all fine.
     const answer = await window.crust.invoke(name, args);
+    clearRefusal(ctx, name);
     // Every resolved create/open registers here, before any strip exists: both boot
     // creates can resolve while the page is still mounting.
     trackOpenedSession(name, answer);

@@ -1,5 +1,5 @@
-/* Refusals are a compact inline banner: title + reason on one line, action right.
-   It takes its own place in the main column flow; never absolute, never overlapping. Tokens only. */
+/* Refusals are a docked state, not a second error: neutral surface, warning bar,
+   accent action. It takes its own place above the composer, never absolute. Tokens only. */
 .app .refusal-host:not([hidden]) {
 	display: flex;
 	flex: 0 0 auto;
@@ -19,9 +19,11 @@
 	padding: var(--p-space-2) var(--p-space-3);
 	max-inline-size: calc(var(--tr-column, 48rem) + 2 * var(--tr-gutter, var(--p-space-6)));
 	border: var(--p-hairline) solid var(--p-line);
+	/* The bar carries the state; the surface stays neutral so the accent action
+	   is the only semantic colour inside the band. */
 	border-left: var(--p-marker-width) solid var(--p-warning);
 	border-radius: var(--p-radius);
-	background: var(--p-warning-soft);
+	background: var(--p-bg-raised);
 }
 
 .app .notice-title {
