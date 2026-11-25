@@ -1,18 +1,14 @@
 /* Wave 93d — rail chips, rows, footer identity and focus ring. Tokens only.
-   Chips keep a real gap; the row scrolls rather than crushing labels together. */
+   Chips keep a real gap and wrap: every label stays readable, none is clipped. */
 .app .session-view {
 	display: flex;
 	inline-size: 100%; max-inline-size: 100%; min-inline-size: 0;
-	flex-wrap: nowrap;
-	gap: var(--p-space-2);
-	overflow-x: auto;
-	overflow-y: hidden;
-	scrollbar-width: none;
+	flex-wrap: wrap;
+	gap: var(--p-space-1) var(--p-space-2);
 	margin: 0 0 var(--p-space-2);
 	padding: 0 var(--p-space-3);
 	border: 0;
 }
-.app .session-view::-webkit-scrollbar { display: none; }
 .app .session-view-segment,
 .app .session-archive-chip,
 .app .session-pin-chip {

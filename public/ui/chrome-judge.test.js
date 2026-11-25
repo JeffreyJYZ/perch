@@ -37,29 +37,35 @@ test("onboarding steps keep micro size and sentence case", () => {
 	expect(SETUP).toContain(".app .onboarding.home-empty .home-empty-heading { text-transform: none; }");
 });
 
-test("rail chips keep a real gap and scroll instead of crushing labels", () => {
+test("rail chips wrap into two rows and never exceed the pane content box", () => {
 	const chips = rule(RAIL, ".app .session-view-segment, .app .session-archive-chip, .app .session-pin-chip");
 	expect(chips).toContain("padding: 0 var(--p-space-2)");
 	expect(chips).toContain("flex: 0 0 auto");
 	const view = rule(RAIL, ".app .session-view");
-	expect(view).toContain("gap: var(--p-space-2)");
-	expect(view).toContain("overflow-x: auto");
+	expect(view).toContain("flex-wrap: wrap");
+	expect(view).toContain("gap: var(--p-space-1) var(--p-space-2)");
+	expect(view).not.toContain("overflow-x: auto");
 	expect(view).toContain("inline-size: 100%");
 	expect(TOKENS).toContain("--p-rail-width: 264px;");
-	// Token geometry: 8px gap, 8px inline padding each side, 1px hairlines.
-	const gap = 8;
-	const widths = [38, 58, 58, 58, 72, 72];
+	// Rail width 264, 12px inset each side; measured chip widths with token padding.
+	const contentRight = 264 - 12;
+	const columnGap = 8;
+	const rowAdvance = 28 + 4;
+	const widths = [40, 63, 63, 63, 78, 78];
 	let x = 12;
-	const rects = widths.map((w) => {
-		const rect = { left: x, right: x + w };
-		x += w + gap;
+	let y = 0;
+	const rects = widths.map((width) => {
+		if (x + width > contentRight) {
+			x = 12;
+			y += rowAdvance;
+		}
+		const rect = { left: x, right: x + width, y };
+		x += width + columnGap;
+		expect(rect.right, "chip must stay inside the pane content box").toBeLessThanOrEqual(contentRight);
 		return rect;
 	});
-	for (let i = 1; i < rects.length; i += 1) {
-		const between = rects[i].left - rects[i - 1].right;
-		expect(between).toBeGreaterThanOrEqual(6);
-		expect(rects[i].left).toBeGreaterThan(rects[i - 1].right);
-	}
+	expect(new Set(rects.map((r) => r.y)).size).toBe(2);
+	for (const rect of rects) expect(rect.right).toBeLessThanOrEqual(contentRight);
 });
 
 test("empty rail draws one line and the existing new-session action", () => {
