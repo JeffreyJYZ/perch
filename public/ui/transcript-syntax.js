@@ -22,6 +22,11 @@ function span(doc, cls, text) {
 	return node;
 }
 
+/** Plain runs are text nodes, not elements: no stray inline boxes in layout audits. */
+function plain(doc, text) {
+	return typeof doc.createTextNode === "function" ? doc.createTextNode(text) : span(doc, "", text);
+}
+
 /** Highlight one line. Returns DOM nodes; text between tokens is a plain span. */
 export function highlightLine(line, doc = globalThis.document) {
 	const out = [];
@@ -29,7 +34,7 @@ export function highlightLine(line, doc = globalThis.document) {
 	let last = 0;
 	let match;
 	while ((match = re.exec(line))) {
-		if (match.index > last) out.push(span(doc, "", line.slice(last, match.index)));
+		if (match.index > last) out.push(plain(doc, line.slice(last, match.index)));
 		let cls = "";
 		for (let i = 1; i < CLASS.length + 1; i++) {
 			if (match[i]) {
@@ -40,7 +45,7 @@ export function highlightLine(line, doc = globalThis.document) {
 		out.push(span(doc, cls, match[0]));
 		last = match.index + match[0].length;
 	}
-	if (last < line.length) out.push(span(doc, "", line.slice(last)));
+	if (last < line.length) out.push(plain(doc, line.slice(last)));
 	return out;
 }
 
@@ -50,7 +55,7 @@ export function highlightBlock(code, doc = globalThis.document) {
 	return lines.map((line, index) => {
 		const row = span(doc, "trs-code-line");
 		const parts = highlightLine(line, doc);
-		if (index < lines.length - 1) parts.push(span(doc, "", "\n"));
+		if (index < lines.length - 1) parts.push(plain(doc, "\n"));
 		row.replaceChildren(...parts);
 		return row;
 	});

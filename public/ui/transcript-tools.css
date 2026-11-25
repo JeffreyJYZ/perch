@@ -34,11 +34,12 @@
 	content: "▾ ";
 }
 .tr-tool-meta {
-	display: inline-flex; margin-left: auto;
-	gap: 6px;
+	display: inline-flex;
+	gap: var(--p-space-1);
 	flex-shrink: 0;
 }
 .tr-tool-name {
+	flex: 1;
 	font-family: var(--mono);
 	color: var(--text-muted);
 	min-width: 0;

@@ -10,8 +10,9 @@
    The composer shares the column tokens. index.html loads composer.css after this file,
    so the parent selector keeps the override ahead of `.composer` in the cascade. */
 .main {
-	--tr-gutter: 24px;
-	--tr-column: min(var(--transcript-width, 48rem), 760px);
+	--tr-gutter: var(--p-space-6);
+	--tr-column: min(var(--transcript-width, 48rem), var(--p-transcript-column));
+	--tr-user-cap: 100%;
 }
 .main .composer {
 	max-width: calc(var(--tr-column) + 2 * var(--tr-gutter));
@@ -27,10 +28,11 @@
 	justify-content: normal;
 	box-sizing: border-box;
 	width: 100%;
-	max-width: calc(var(--tr-column) + 2 * var(--tr-gutter));
-	margin: 0 auto;
+	/* Wave 110: the scroll box is the main column, not a centred island. */
+	max-width: none;
+	margin: 0;
 	padding: var(--tr-gutter);
-	font-size: calc(14px * var(--scale));
+	font-size: var(--p-type-sm-size);
 	line-height: var(--density-line-height, 1.5);
 	scrollbar-width: thin;
 	overscroll-behavior: contain;
@@ -63,12 +65,12 @@
 	box-sizing: border-box;
 	max-width: 100%;
 	padding: var(--density-gap, 8px) 12px;
-	border-radius: 10px;
+	border-radius: var(--p-radius);
 }
 .tr-user {
-	margin-left: auto;
+	margin-left: 0;
 	margin-right: 0;
-	max-width: min(620px, 100%);
+	max-width: var(--tr-user-cap);
 	background: var(--user-fill, var(--p-base-user-fill));
 }
 .tr-assistant {
@@ -92,7 +94,7 @@
 .tr-label {
 	display: block;
 	margin-bottom: calc(var(--density-gap, 8px) / 2);
-	font-size: calc(11px * var(--scale));
+	font-size: var(--p-type-micro-size);
 	line-height: var(--density-line-height, 1.5);
 	letter-spacing: 0.1em;
 	text-transform: uppercase;

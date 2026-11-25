@@ -100,29 +100,45 @@ test("the four header rows stay under 120px including the SESSION label", () => 
 	expect(total).toBeLessThanOrEqual(120);
 });
 
-test("the transcript column is 760px wide on a 24px gutter", () => {
+// Live token values: the test names the token, never repeats its number.
+const tokenPx = (name) =>
+	Number(new RegExp(`--${name}:\\s*([\\d.]+)px`).exec(css("./tokens.css"))[1]);
+
+test("the transcript measure and gutter come from tokens", () => {
 	const tr = css("./transcript.css");
+	const tokens = css("./tokens.css");
+	const gutter = tokenPx("p-space-6");
+	const measure = tokenPx("p-transcript-column");
+	expect(gutter).toBeGreaterThan(0);
+	expect(measure).toBeGreaterThan(gutter);
+	expect(tokens).toContain("--p-space-6:");
+	expect(tokens).toContain("--p-transcript-column:");
 	const main = rule(tr, ".main");
-	expect(main).toContain("--tr-gutter: 24px");
-	expect(main).toContain("--tr-column: min(var(--transcript-width, 48rem), 760px)");
+	expect(main).toContain("--tr-gutter: var(--p-space-6)");
+	expect(main).toContain("--tr-column: min(var(--transcript-width, 48rem), var(--p-transcript-column))");
 	const column = rule(tr, ".transcript");
-	expect(column).toContain("max-width: calc(var(--tr-column) + 2 * var(--tr-gutter))");
+	expect(column).toContain("max-width: none");
 	expect(column).toContain("padding: var(--tr-gutter)");
-	expect(column).toContain("font-size: calc(14px * var(--scale))");
-	expect(column).toContain("margin: 0 auto");
+	expect(column).toContain("font-size: var(--p-type-sm-size)");
+	expect(column).toContain("margin: 0");
 	expect(rule(tr, ".main .composer")).toContain(
 		"max-width: calc(var(--tr-column) + 2 * var(--tr-gutter))",
 	);
 });
 
-test("cards: assistant fills, user caps at 620, 10px radius, 11px labels", () => {
+test("cards: assistant fills, user caps, radius and labels use tokens", () => {
 	const tr = css("./transcript.css");
+	const radius = tokenPx("p-radius");
+	const micro = tokenPx("p-type-micro-size");
+	expect(radius).toBeGreaterThan(0);
+	expect(micro).toBeGreaterThan(0);
 	const card = rule(tr, ".tr-user, .tr-assistant, .tr-reasoning, .tr-note");
 	expect(card).toContain("max-width: 100%");
-	expect(card).toContain("border-radius: 10px");
+	expect(card).toContain(`border-radius: var(--p-radius)`);
 	expect(card).not.toContain("80%");
-	const user = rule(tr, ".tr-user");
-	expect(user).toContain("max-width: min(620px, 100%)");
-	expect(user).toContain("margin-left: auto");
-	expect(rule(tr, ".tr-label")).toContain("font-size: calc(11px * var(--scale))");
+	// The cap is its own token; the assistant fills the same measure uncapped.
+	expect(rule(tr, ".main")).toContain("--tr-user-cap:");
+	expect(rule(tr, ".tr-user")).toContain("max-width: var(--tr-user-cap)");
+	expect(rule(tr, ".tr-assistant")).toContain("margin-right: auto");
+	expect(rule(tr, ".tr-label")).toContain("font-size: var(--p-type-micro-size)");
 });

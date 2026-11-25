@@ -9,8 +9,10 @@ import { scrollTranscriptBottom } from "./transcript-bottom.js";
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
 const SHEET = read("transcript.css");
+const TOKENS = read("tokens.css");
 const ROOT_TOP = 120;
-const PAD = Number(/--tr-gutter:\s*(\d+)px/.exec(SHEET)[1]);
+// The gutter is a token reference now; read its live number from the token sheet.
+const PAD = Number(/--p-space-6:\s*(\d+)px/.exec(TOKENS)[1]);
 
 function harness(theme = "dark") {
 	const previous = globalThis.document;
