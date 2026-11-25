@@ -1,22 +1,26 @@
 // Global session search overlay. The native <dialog> owns the top layer, Esc and
 // focus return; the backend owns the cap and the "N more" count. No fake rows.
+import { dialogHead, ensureDialogChrome } from "./dialog-chrome.js";
 import { drawResults, ensureStyles, reason } from "./session-search-dom.js";
 
 export function mount(ctx, controls = {}) {
 	const doc = globalThis.document;
 	ensureStyles(doc);
+	ensureDialogChrome(doc);
 	const dialog = doc.createElement("dialog");
 	dialog.className = "session-search-dialog";
-	const title = doc.createElement("h2");
-	title.id = "session-search-title";
-	title.className = "eyebrow";
-	title.textContent = "Search all sessions";
+	const { head, title, close: closeButton } = dialogHead(
+		doc,
+		"Search all sessions",
+		"session-search-title",
+		() => close(),
+	);
 	dialog.setAttribute("aria-labelledby", title.id);
 	const input = doc.createElement("input");
 	input.type = "search";
 	input.className = "session-search-input";
-	input.placeholder = "Search all sessions";
-	input.setAttribute("aria-label", "Search all sessions");
+	input.placeholder = "Search titles, messages and notes";
+	input.setAttribute("aria-label", "Search titles, messages and notes");
 	input.autofocus = true;
 	const status = doc.createElement("p");
 	status.className = "session-search-status";
@@ -27,11 +31,10 @@ export function mount(ctx, controls = {}) {
 	more.hidden = true;
 	const results = doc.createElement("div");
 	results.className = "session-search-results";
-	const closeButton = doc.createElement("button");
-	closeButton.type = "button";
-	closeButton.className = "session-search-close";
-	closeButton.textContent = "Close";
-	dialog.append(title, input, status, more, results, closeButton);
+	const body = doc.createElement("div");
+	body.className = "p-dialog-body";
+	body.append(input, status, more, results);
+	dialog.append(head, body);
 	(doc.body ?? doc.documentElement).appendChild(dialog);
 
 	let hits = [];
@@ -81,7 +84,7 @@ export function mount(ctx, controls = {}) {
 		const mine = generation;
 		if (timer !== null) clearTimeout(timer);
 		if (!query) {
-			clear("Enter text to search every session.");
+			clear("");
 			return;
 		}
 		clear("Searching…");
@@ -127,14 +130,13 @@ export function mount(ctx, controls = {}) {
 		returnTo = doc.activeElement ?? null;
 		input.value = "";
 		generation += 1;
-		clear("Enter text to search every session.");
+		clear("");
 		if (typeof dialog.showModal === "function") dialog.showModal();
 		else dialog.open = true;
 		input.focus?.();
 	}
 
 	input.addEventListener("input", () => void search());
-	closeButton.addEventListener("click", close);
 	input.addEventListener("keydown", (event) => {
 		if (event.key === "ArrowDown" || event.key === "ArrowUp") {
 			event.preventDefault?.();

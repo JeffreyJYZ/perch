@@ -1,6 +1,7 @@
 // Saved prompt snippets in a small native <dialog>. The picker edits the draft at
 // the caret — inserting never sends a turn and never clears the rest of the draft.
 
+import { dialogHead, ensureDialogChrome } from "./dialog-chrome.js";
 import { build, doc, el } from "./snippets-dom.js";
 
 const EMPTY = "No snippets yet — save a draft with the action below.";
@@ -15,16 +16,6 @@ function ensureStyles(document) {
 	document.head.append(link);
 }
 
-/** Reparent a node in both the browser and the minimal test DOM. */
-function move(node, into) {
-	const prior = node.parentNode;
-	if (Array.isArray(prior?.children)) {
-		const at = prior.children.indexOf(node);
-		if (at >= 0) prior.children.splice(at, 1);
-	}
-	into.append(node);
-}
-
 /** Pure caret edit: insert splices at the selection and keeps the rest; replace swaps all. */
 export function insertAtCaret(value, start, end, snippet, replace) {
 	if (replace) return { value: snippet, caret: snippet.length };
@@ -36,15 +27,18 @@ export function insertAtCaret(value, start, end, snippet, replace) {
 export function mount(root, ctx, ta) {
 	const document = doc(root);
 	ensureStyles(document);
+	ensureDialogChrome(document);
 	const { button, dialog, list, save, saveRow, name, confirm, noteNode } = build(document, root);
-	const footer = el(document, "div", "snippets-footer");
-	const closeButton = el(document, "button", "snippets-close", "Close");
-	closeButton.type = "button";
-	closeButton.setAttribute?.("aria-label", "Close snippets");
-	closeButton.addEventListener?.("click", close);
-	move(save, footer);
-	footer.append(closeButton);
-	dialog.append(footer);
+	const { head, close: closeButton } = dialogHead(
+		document,
+		"Snippets",
+		"snippets-title",
+		() => close(),
+	);
+	dialog.setAttribute?.("aria-labelledby", "snippets-title");
+	const body = el(document, "div", "p-dialog-body");
+	body.append(list, save, saveRow);
+	dialog.append(head, body);
 	const setNote = (line) => {
 		if (noteNode) noteNode.textContent = line;
 	};
@@ -173,7 +167,7 @@ export function mount(root, ctx, ta) {
 	refresh();
 
 	return {
-		open, close, dialog, button, footer, closeButton,
+		open, close, dialog, button, body, closeButton,
 		rows: () => rows.slice(), items: () => items.slice(), apply, beginSave, confirmSave,
 	};
 }

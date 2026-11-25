@@ -1,8 +1,9 @@
-/* Quick-open file dialog. Dark-first, matching the app tokens; light follows the app theme. */
+/* Quick-open file dialog. Dark-first, matching the app tokens; light follows the app theme.
+   The head and body inset come from dialog-chrome.css. */
 dialog.file-quick-open-dialog {
 	width: min(620px, 90vw);
 	max-height: min(70vh, 560px);
-	padding: 18px 22px;
+	padding: var(--p-space-3) var(--p-space-4) 0;
 	overflow: auto;
 }
 
@@ -13,10 +14,6 @@ dialog.file-quick-open-dialog:modal {
 dialog.file-quick-open-dialog::backdrop {
 	overflow: hidden;
 	overscroll-behavior: contain;
-}
-
-.file-quick-open-dialog h2 {
-	margin: 0 0 12px;
 }
 
 .file-quick-open-input {
@@ -71,13 +68,4 @@ dialog.file-quick-open-dialog::backdrop {
 .file-quick-open-hit {
 	background: var(--p-accent-tint);
 	border-bottom: 1px solid var(--accent);
-}
-
-.file-quick-open-close {
-	padding: 6px 12px;
-	color: inherit;
-	background: var(--canvas);
-	border: 1px solid var(--line-strong);
-	border-radius: 5px;
-	cursor: pointer;
 }

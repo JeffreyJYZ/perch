@@ -1,44 +1,31 @@
-/* Seven-day digest: labelled totals per local day, only for fields that exist. */
+/* Seven-day digest: labelled totals per local day, only for fields that exist.
+   The head and body inset come from dialog-chrome.css. */
 .digest-dialog {
 	width: min(600px, calc(100vw - 48px));
 	max-height: 82vh;
-	padding: 20px 24px 24px;
+	padding: var(--p-space-3) var(--p-space-4) 0;
 }
 .digest-dialog:modal { overscroll-behavior: contain; }
 .digest-dialog::backdrop {
 	overflow: hidden;
 	overscroll-behavior: contain;
 }
-.digest-dialog-head {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-}
-.digest-dialog .eyebrow {
-	margin: 0;
-	font-size: 11px;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
-	color: var(--p-dialog-muted);
-}
-.digest-dialog-close {
-	border: 1px solid var(--p-dialog-line);
-	border-radius: 6px;
-	background: var(--p-none);
-	color: var(--p-dialog-fg);
-	padding: 4px 10px;
-	cursor: pointer;
-}
-.digest-dialog-close:hover {
-	border-color: var(--p-accent-alt);
-	color: var(--p-dialog-on-accent);
-}
 .digest-dialog-body {
 	overflow-y: auto;
 	max-height: 60vh;
-	margin-top: 14px;
 }
+.digest-more {
+	display: block;
+	width: 100%;
+	min-height: var(--p-row-md);
+	margin-block-end: var(--p-space-4);
+	border: 0;
+	background: none;
+	color: var(--p-fg-3);
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
+	cursor: pointer;
+}
+.digest-more:hover { color: var(--p-fg-1); }
 .digest-day {
 	border-top: 1px solid var(--p-dialog-rule);
 	padding: 8px 0 10px;

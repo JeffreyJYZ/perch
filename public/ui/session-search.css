@@ -2,7 +2,7 @@
 dialog.session-search-dialog {
 	width: min(720px, 90vw);
 	max-height: min(70vh, 640px);
-	padding: 18px 22px;
+	padding: var(--p-space-3) var(--p-space-4) 0;
 	overflow: auto;
 }
 
@@ -13,10 +13,6 @@ dialog.session-search-dialog:modal {
 dialog.session-search-dialog::backdrop {
 	overflow: hidden;
 	overscroll-behavior: contain;
-}
-
-.session-search-dialog h2 {
-	margin: 0 0 12px;
 }
 
 .session-search-input {
@@ -78,13 +74,4 @@ dialog.session-search-dialog::backdrop {
 .session-search-hit {
 	background: var(--p-accent-tint);
 	border-bottom: 1px solid var(--accent);
-}
-
-.session-search-close {
-	padding: 6px 12px;
-	color: inherit;
-	background: var(--canvas);
-	border: 1px solid var(--line-strong);
-	border-radius: 5px;
-	cursor: pointer;
 }

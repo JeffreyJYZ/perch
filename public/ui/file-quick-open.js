@@ -1,5 +1,6 @@
 // Quick-open dialog: a native <dialog> over the real files.search, preview via file-preview.
 import { createPreview } from "./file-preview.js";
+import { dialogHead, ensureDialogChrome } from "./dialog-chrome.js";
 import { highlight } from "./palette-files.js";
 
 const STYLE_ID = "file-quick-open-styles";
@@ -15,24 +16,26 @@ function ensureStyles(doc) {
 	doc.head.appendChild(link);
 }
 
-const reason = (value) =>
-	value == null ? "Search failed." : typeof value === "string" ? value : value.message || String(value);
+const reason = (value) => value == null ? "Search failed." : typeof value === "string" ? value : value.message || String(value);
 
 export function mount(host, ctx) {
 	const doc = globalThis.document;
 	ensureStyles(doc);
+	ensureDialogChrome(doc);
 	const dialog = doc.createElement("dialog");
 	dialog.className = "file-quick-open-dialog";
-	const title = doc.createElement("h2");
-	title.id = "file-quick-open-title";
-	title.className = "eyebrow";
-	title.textContent = "Go to file";
+	const { head, title, close: closeButton } = dialogHead(
+		doc,
+		"Go to file",
+		"file-quick-open-title",
+		() => close(),
+	);
 	dialog.setAttribute("aria-labelledby", title.id);
 	const input = doc.createElement("input");
 	input.type = "search";
 	input.className = "file-quick-open-input";
-	input.placeholder = "File name in this session";
-	input.setAttribute("aria-label", "File name in this session");
+	input.placeholder = "Search files in this session";
+	input.setAttribute("aria-label", "Search files in this session");
 	input.setAttribute("role", "combobox");
 	input.setAttribute("aria-expanded", "false");
 	input.autofocus = true;
@@ -46,11 +49,10 @@ export function mount(host, ctx) {
 	const more = doc.createElement("p");
 	more.className = "file-quick-open-more";
 	more.hidden = true;
-	const closeButton = doc.createElement("button");
-	closeButton.type = "button";
-	closeButton.className = "file-quick-open-close";
-	closeButton.textContent = "Close";
-	dialog.append(title, input, status, results, more, closeButton);
+	const body = doc.createElement("div");
+	body.className = "p-dialog-body";
+	body.append(input, status, results, more);
+	dialog.append(head, body);
 	(host ?? doc.body ?? doc.documentElement).appendChild(dialog);
 
 	let paths = [];
@@ -63,8 +65,7 @@ export function mount(host, ctx) {
 	let shownBefore = false;
 
 	const activeId = () => ctx.state?.get?.("activeId");
-	const worktree = () =>
-		(ctx.state?.get?.("sessions") ?? []).find((s) => s?.id === activeId())?.worktree;
+	const worktree = () => (ctx.state?.get?.("sessions") ?? []).find((s) => s?.id === activeId())?.worktree;
 
 	function paint() {
 		rowEls.forEach((row, i) => {
@@ -168,14 +169,13 @@ export function mount(host, ctx) {
 		returnTo = doc.activeElement ?? null;
 		input.value = "";
 		generation += 1;
-		clear(activeId() ? "Enter a file name to search." : "Open a session first.");
+		clear(activeId() ? "" : "Open a session first.");
 		if (typeof dialog.showModal === "function") dialog.showModal();
 		else dialog.open = true;
 		input.focus?.();
 	}
 
 	input.addEventListener("input", () => void search());
-	closeButton.addEventListener("click", close);
 	input.addEventListener("keydown", (event) => {
 		if (event.key === "ArrowDown" || event.key === "ArrowUp") {
 			event.preventDefault?.();

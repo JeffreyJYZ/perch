@@ -105,6 +105,17 @@ test("drawDays leaves out absent fields on a bare object too", () => {
 	} finally { globalThis.document = previous; }
 });
 
+test("a day with no stored field renders no group at all", () => {
+	const previous = globalThis.document;
+	globalThis.document = { createElement: make };
+	try {
+		const body = make("div");
+		drawDays(globalThis.document, body, [{ date: "2026-01-01" }]);
+		expect(all(body, "digest-day")).toHaveLength(0);
+		expect(textOf(body)).toBe("");
+	} finally { globalThis.document = previous; }
+});
+
 const zeroWeek = () => Array.from({ length: ZERO_WEEK_DAYS }, (_, i) => ({
 	date: `2026-01-${String(i + 1).padStart(2, "0")}`,
 	sessions: 0, userTurns: 0, assistantTurns: 0,
@@ -163,8 +174,8 @@ test("open focuses Close with preventScroll, never the heading; Esc left to the 
 	try {
 		r.digest.dialog.scrollTop = 80;
 		r.digest.open();
-		const heading = find(r.digest.dialog, "eyebrow");
-		const close = find(r.digest.dialog, "digest-dialog-close");
+		const heading = find(r.digest.dialog, "p-dialog-title");
+		const close = find(r.digest.dialog, "p-dialog-close");
 		expect(r.digest.dialog.open).toBe(true);
 		expect(r.digest.dialog.methods).toContain("showModal");
 		expect(close.focusedWith).toEqual({ preventScroll: true });

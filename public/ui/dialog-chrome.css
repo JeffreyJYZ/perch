@@ -1,0 +1,46 @@
+/* Shared dialog chrome. A title reads as a sentence at the settings-header step, the
+   Close is one 28px icon at the top right, and every body carries the same inset.
+   Colour and space are tokens; the focus ring appears only for keyboard focus. */
+
+.p-dialog-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--p-space-4);
+	min-height: var(--p-row-md);
+}
+
+.p-dialog-title {
+	margin: 0;
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-mono);
+	letter-spacing: 0.1em;
+	text-transform: none;
+	color: var(--p-fg-1);
+}
+
+.p-dialog-close {
+	display: grid;
+	place-items: center;
+	flex: none;
+	inline-size: var(--p-row-sm);
+	block-size: var(--p-row-sm);
+	min-height: var(--p-row-sm);
+	padding: 0;
+	border: 0;
+	border-radius: var(--p-radius);
+	background: var(--p-none);
+	color: var(--p-fg-2);
+	font: var(--p-type-lg-size)/var(--p-type-lg-line) var(--p-font-mono);
+	cursor: pointer;
+}
+.p-dialog-close:hover {
+	background: var(--p-bg-raised);
+	color: var(--p-fg-1);
+}
+.p-dialog-close:focus { outline: none; }
+.p-dialog-close:focus-visible { outline: var(--p-hairline) solid var(--p-accent); }
+
+.p-dialog-body {
+	padding-block: var(--p-space-4);
+}
+.p-dialog-body > :last-child { margin-block-end: 0; }

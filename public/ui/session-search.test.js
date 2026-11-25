@@ -130,7 +130,7 @@ test("an empty query asks nothing and a pending query shows Searching", async ()
 		empty.overlay.open();
 		empty.overlay.input.fire("input");
 		await Bun.sleep(5);
-		expect(textOf(empty.overlay.status)).toBe("Enter text to search every session.");
+		expect(textOf(empty.overlay.status)).toBe("");
 		expect(empty.calls).toHaveLength(0);
 		expect(empty.overlay.rows()).toHaveLength(0);
 	} finally {

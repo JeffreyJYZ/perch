@@ -95,18 +95,30 @@ test("notes save debounced, not on every keystroke", async () => {
 	}
 });
 
-test("the dialog is 560px with 24px padding and a 220px resizable textarea", () => {
+test("the dialog is 560px with the shared inset and a 220px resizable textarea", () => {
 	const dialog = rule("dialog.project-dialog.notes-dialog");
 	expect(dialog).toContain("width: min(560px, calc(100vw - 48px))");
-	expect(dialog).toContain("padding: calc(24px * var(--scale))");
+	expect(dialog).toContain("padding: var(--p-space-3) var(--p-space-4) 0");
 	const textarea = rule(".notes-input");
 	expect(textarea).toContain("min-height: calc(220px * var(--scale))");
 	expect(textarea).toContain("resize: vertical");
-	const eyebrow = rule(".project-dialog.notes-dialog .eyebrow");
-	expect(eyebrow).toContain("font-size: calc(10px * var(--scale))");
-	expect(eyebrow).toContain("letter-spacing: 0.1em");
 	expect(rule(".notes-footer")).toContain("justify-content: space-between");
 	expect(rule(".notes-done")).toContain("min-block-size: calc(30px * var(--scale))");
+	const h = harness();
+	try {
+		expect(find(h.dialog, "p-dialog-title").textContent).toBe("Notes");
+	} finally {
+		h.restore();
+	}
+});
+
+test("the textarea invites a note", () => {
+	const h = harness();
+	try {
+		expect(h.textarea.placeholder).toBe("Write a note for this session…");
+	} finally {
+		h.restore();
+	}
 });
 
 test("the word count and Done share one footer row", () => {

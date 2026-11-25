@@ -1,5 +1,6 @@
 // Per-worktree scratchpad in localStorage. The Notes action opens a native dialog;
 // text saves debounced, Esc/Done flush it, and the prompt draft is never touched.
+import { dialogHead, ensureDialogChrome } from "./dialog-chrome.js";
 
 export const NOTE_SAVE_MS = 400;
 export const NOTES_KEY = "perch.notes.v1";
@@ -65,6 +66,7 @@ export function countWords(text) {
 /** Adds the Notes header action and its dialog to the session menu row. */
 export function mountNotes(row, ctx, keyOf) {
 	ensureStyles(document);
+	ensureDialogChrome(document);
 	const button = document.createElement("button");
 	button.type = "button";
 	button.className = "session-notes";
@@ -78,15 +80,13 @@ export function mountNotes(row, ctx, keyOf) {
 	dialog.className = "project-dialog notes-dialog";
 	// Idle has no field chrome; focus switches to the edit frame. Wave 93k skin.
 	dialog.classList.add("notes-idle");
-	const heading = document.createElement("h2");
-	heading.id = "notes-title";
-	heading.className = "eyebrow";
-	heading.textContent = "Notes";
-	dialog.setAttribute("aria-labelledby", heading.id);
+	const { head, close: closeIcon } = dialogHead(document, "Notes", "notes-title", () => close());
+	dialog.setAttribute("aria-labelledby", "notes-title");
 	const textarea = document.createElement("textarea");
 	textarea.className = "notes-input";
 	textarea.rows = 12;
 	textarea.autofocus = true;
+	textarea.placeholder = "Write a note for this session…";
 	textarea.setAttribute("aria-label", "Worktree notes");
 	const count = document.createElement("p");
 	count.className = "notes-count";
@@ -98,7 +98,10 @@ export function mountNotes(row, ctx, keyOf) {
 	const footer = document.createElement("div");
 	footer.className = "notes-footer";
 	footer.append(count, done);
-	dialog.append(heading, textarea, footer);
+	const body = document.createElement("div");
+	body.className = "p-dialog-body";
+	body.append(textarea, footer);
+	dialog.append(head, body);
 	row.append(dialog);
 
 	let timer = null;

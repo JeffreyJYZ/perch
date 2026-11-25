@@ -45,9 +45,6 @@ export function build(document, root) {
 	button.setAttribute?.("aria-expanded", "false");
 
 	const dialog = el(document, "dialog", "snippets-dialog");
-	const heading = el(document, "h2", "eyebrow", "Snippets");
-	heading.id = "snippets-title";
-	dialog.setAttribute?.("aria-labelledby", heading.id);
 	const list = el(document, "div", "snippets-list");
 	list.setAttribute?.("role", "listbox");
 	list.setAttribute?.("aria-label", "Saved snippets");
@@ -62,7 +59,6 @@ export function build(document, root) {
 	confirm.type = "button";
 	saveRow.append(name, confirm);
 	saveRow.hidden = true;
-	dialog.append(heading, list, save, saveRow);
 	root?.append?.(dialog);
 
 	return { button, dialog, list, save, saveRow, name, confirm, noteNode: byId(root, "composer-note") };

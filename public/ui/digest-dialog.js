@@ -1,6 +1,7 @@
 // Seven-day digest dialog. Each row is a labelled total from `stats.daily`, read once
 // per open. A field the journal never stored has no row at all, so a missing price
 // never becomes a printed $0.00. Home works: the command needs no active session.
+import { dialogHead, ensureDialogChrome } from "./dialog-chrome.js";
 
 const STYLE_ID = "digest-dialog-styles";
 export const DIALOG_ID = "digest-dialog";
@@ -54,7 +55,7 @@ export function drawDays(doc, body, days) {
 		const group = part(doc, "section", "digest-day");
 		const title = part(doc, "h3", "digest-day-title");
 		title.textContent = typeof day.date === "string" ? day.date : "";
-		group.appendChild(title);
+		const rows = [];
 		for (const [key, label] of FIELDS) {
 			const shown = number(day[key]);
 			if (shown === undefined) continue; // absent means the journal never stored it
@@ -64,8 +65,11 @@ export function drawDays(doc, body, days) {
 			const value = part(doc, "span", "digest-value");
 			value.textContent = shown;
 			row.append(name, value);
-			group.appendChild(row);
+			rows.push(row);
 		}
+		// A day with no stored field is not a group: a title alone would draw an empty band.
+		if (rows.length === 0) continue;
+		group.append(title, ...rows);
 		body.appendChild(group);
 	}
 }
@@ -73,23 +77,51 @@ export function drawDays(doc, body, days) {
 export function mountDigest(ctx) {
 	const doc = globalThis.document;
 	ensureStyles(doc);
+	ensureDialogChrome(doc);
 	const dialog = part(doc, "dialog", "digest-dialog");
 	dialog.id = DIALOG_ID;
+	const { head, close: closeButton } = dialogHead(
+		doc,
+		"Daily digest",
+		`${DIALOG_ID}-title`,
+		() => close(),
+	);
 	dialog.setAttribute("aria-labelledby", `${DIALOG_ID}-title`);
 
-	const head = part(doc, "div", "digest-dialog-head");
-	const heading = part(doc, "h2", "eyebrow");
-	heading.id = `${DIALOG_ID}-title`;
-	heading.textContent = "Daily digest";
-	const closeButton = part(doc, "button", "digest-dialog-close");
-	closeButton.type = "button";
-	closeButton.textContent = "Close";
-	head.append(heading, closeButton);
-
-	const body = part(doc, "div", "digest-dialog-body");
+	const body = part(doc, "div", "p-dialog-body");
+	body.classList.add("digest-dialog-body");
 	const error = part(doc, "p", "digest-dialog-error");
 	error.setAttribute("aria-live", "polite");
-	dialog.append(head, body, error);
+	body.append(error);
+	const moreDays = part(doc, "button", "digest-more");
+	moreDays.type = "button";
+	moreDays.hidden = true;
+	dialog.append(head, body, moreDays);
+
+	/** Hide trailing groups that would be cut, and offer them behind one action. */
+	function fit() {
+		const groups = [...(body.querySelectorAll?.(".digest-day") ?? [])];
+		for (const group of groups) group.hidden = false;
+		moreDays.hidden = true;
+		body.style.overflow = "hidden";
+		if (!body.clientHeight) return; // the test DOM has no layout
+		let hidden = 0;
+		for (let at = groups.length - 1; at >= 0; at -= 1) {
+			if (body.scrollHeight <= body.clientHeight + 1) break;
+			groups[at].hidden = true;
+			hidden += 1;
+		}
+		if (!hidden) return;
+		moreDays.textContent = `Show ${hidden} earlier ${hidden === 1 ? "day" : "days"}`;
+		moreDays.hidden = false;
+	}
+	function expand() {
+		for (const group of body.querySelectorAll?.(".digest-day") ?? []) group.hidden = false;
+		body.style.overflow = "";
+		body.style.maxHeight = "none";
+		moreDays.hidden = true;
+	}
+	moreDays.addEventListener("click", expand);
 
 	let token = 0;
 	const isOpen = () => Boolean(dialog.open);
@@ -111,21 +143,25 @@ export function mountDigest(ctx) {
 				},
 			}),
 		).then((answer) => {
-			if (isOpen() && token === mine && answer) drawDays(doc, body, answer.days);
+			if (!(isOpen() && token === mine && answer)) return;
+			const days = Array.isArray(answer.days) ? [...answer.days].reverse() : [];
+			drawDays(doc, body, days); // newest first, so a truncated tail is the older half
+			fit();
 		});
 	}
 	function open() {
 		if (isOpen()) return;
 		token += 1;
 		error.textContent = "";
-		body.replaceChildren();
+		body.style.overflow = "";
+		body.style.maxHeight = "";
+		body.replaceChildren(error);
 		if (typeof dialog.showModal === "function") dialog.showModal();
 		else dialog.open = true;
 		closeButton.focus({ preventScroll: true }); // its only control, not the heading
 		dialog.scrollTop = 0;
 		load();
 	}
-	closeButton.addEventListener("click", close);
 	dialog.addEventListener("close", () => {
 		token += 1;
 		error.textContent = "";

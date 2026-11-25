@@ -4,20 +4,12 @@
 dialog.snippets-dialog {
 	width: min(480px, calc(100vw - 48px));
 	max-inline-size: calc(480px * var(--scale));
-	padding: calc(24px * var(--scale));
+	padding: var(--p-space-3) var(--p-space-4) 0;
 }
 dialog.snippets-dialog:modal { overscroll-behavior: contain; }
 dialog.snippets-dialog::backdrop {
 	overflow: hidden;
 	overscroll-behavior: contain;
-}
-.snippets-dialog .eyebrow {
-	padding: 0 0 calc(12px * var(--scale));
-	border: 0;
-	font-size: calc(10px * var(--scale));
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-	color: var(--text-faint);
 }
 .snippets-list { padding: 0; }
 .snippets-row {
@@ -29,33 +21,12 @@ dialog.snippets-dialog::backdrop {
 	font-size: calc(13px * var(--scale));
 	line-height: normal;
 }
-.snippets-footer {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: calc(8px * var(--scale));
-	margin-block-start: calc(8px * var(--scale));
-}
 .snippets-save {
-	flex: 1;
+	flex: none;
 	inline-size: auto;
-	min-inline-size: 0;
+	min-block-size: var(--p-row-md);
 	margin: 0;
+	padding: 0 var(--p-space-3);
+	text-align: initial;
 }
-.snippets-save-row { margin: calc(8px * var(--scale)) 0 0; }
-.snippets-close {
-	min-block-size: calc(30px * var(--scale));
-	padding: 0 calc(10px * var(--scale));
-	border: 1px solid var(--line);
-	border-radius: var(--radius, 4px);
-	background: var(--p-none);
-	color: var(--text-muted);
-	font: inherit;
-	font-size: calc(13px * var(--scale));
-	cursor: pointer;
-}
-.snippets-close:hover,
-.snippets-close:focus-visible {
-	border-color: var(--line-strong);
-	color: var(--text-base);
-}
+.snippets-save-row { margin: var(--p-space-2) 0 0; }

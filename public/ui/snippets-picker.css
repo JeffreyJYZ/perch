@@ -9,12 +9,7 @@ dialog.snippets-dialog {
 dialog.snippets-dialog:modal { overscroll-behavior: contain; }
 dialog.snippets-dialog[open] { display: block; }
 
-.snippets-dialog .eyebrow {
-    margin: 0;
-    padding: calc(12px * var(--scale)) calc(14px * var(--scale));
-    border-block-end: 1px solid var(--line);
-}
-.snippets-list {
+.snippets-dialog .snippets-list {
     max-block-size: calc(260px * var(--scale));
     overflow-y: auto;
     padding: calc(6px * var(--scale));

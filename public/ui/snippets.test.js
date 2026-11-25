@@ -153,13 +153,14 @@ test("Save draft as snippet names it, keeps the draft and redraws the list", asy
 	expect(picker.items()).toEqual([{ name: "old", text: "OLD" }]);
 });
 
-test("Close sits beside Save draft in the footer and closes without touching the draft", async () => {
+test("Close sits in the head and closes without touching the draft", async () => {
 	globalThis.document = { createElement: make, head: make("head"), getElementById: () => null };
 	const { root, ta, picker } = harness([{ name: "one", text: "ONE" }]);
 	await picker.open();
-	const close = find(picker.dialog, "snippets-close");
-	expect(find(picker.dialog, "snippets-footer").children).toEqual([find(root, "snippets-save"), close]);
-	expect(close.textContent).toBe("Close");
+	const close = find(picker.dialog, "p-dialog-close");
+	expect(find(picker.dialog, "p-dialog-head")).toBeTruthy();
+	expect(close["aria-label"]).toBe("Close");
+	expect(find(root, "snippets-save")).toBeTruthy();
 	ta.value = "keep me";
 	close.fire("click");
 	expect(picker.dialog.open).toBe(false);
@@ -167,16 +168,14 @@ test("Close sits beside Save draft in the footer and closes without touching the
 	expect(ta.focused).toBe(true);
 });
 
-test("the dialog is 480px with 24px padding, 34px rows and a 13px empty state", () => {
+test("the dialog is 480px with the shared inset, 34px rows and a 13px empty state", () => {
 	const dialog = rule("dialog.snippets-dialog");
 	expect(dialog).toContain("width: min(480px, calc(100vw - 48px))");
-	expect(dialog).toContain("padding: calc(24px * var(--scale))");
+	expect(dialog).toContain("padding: var(--p-space-3) var(--p-space-4) 0");
 	expect(rule(".snippets-row")).toContain("min-block-size: calc(34px * var(--scale))");
 	const empty = rule(".snippets-empty");
 	expect(empty).toContain("font-size: calc(13px * var(--scale))");
 	expect(empty).toContain("line-height: normal");
-	expect(rule(".snippets-footer")).toContain("justify-content: space-between");
-	expect(rule(".snippets-close")).toContain("min-block-size: calc(30px * var(--scale))");
 });
 
 test("empty list is explicit and no session disables the action", async () => {

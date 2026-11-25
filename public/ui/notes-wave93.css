@@ -5,17 +5,10 @@
 .project-dialog.notes-dialog {
 	inline-size: min(35rem, calc(100vw - var(--p-space-6)));
 	max-inline-size: calc(35rem * var(--scale));
-	padding: var(--p-space-6);
+	padding: var(--p-space-3) var(--p-space-4) 0;
 	background: var(--p-bg-panel);
 	border: var(--p-hairline) solid var(--p-line);
 	color: var(--p-fg-2);
-}
-.project-dialog.notes-dialog .eyebrow {
-	padding-block-end: var(--p-space-3);
-	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: var(--p-fg-3);
 }
 
 /* Readable prose column. Idle is plain text; the field border appears on edit. */
