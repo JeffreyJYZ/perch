@@ -2,6 +2,7 @@
 import { overflowAncestor, outsideContentBox } from "./clipping.ts";
 import { GRID, GRID_EDGE_TOL, GRID_EXCEPTIONS, GRID_TOL, HIT, SPACE_TOKENS, TOL } from "./constants.ts";
 import { hiddenSubtree, indexRows, label, notATarget, type ElementRecord, type Violation } from "./dump.ts";
+import { marginVerdict } from "./margins.ts";
 import { sides } from "./styles.ts";
 
 export { sides };
@@ -18,6 +19,7 @@ const INTERACTIVE_ROLES = new Set(["button", "tab", "checkbox", "switch", "menui
 const BLOCK_CONTAINERS = new Set(["block", "flex", "grid", "flow-root", "list-item", "table", "table-cell"]);
 const COLUMN_IDS = new Set(["transcript", "session-pane", "file-pane", "sources-pane", "settings", "pane-host", "home-host"]);
 const COLUMN_CLASSES = new Set(["main", "rail-pane"]);
+const LAYOUT_DISPLAYS = new Set(["block", "flex", "grid", "inline-flex", "inline-grid"]);
 
 function interactive(row: ElementRecord): boolean {
 	return (
@@ -91,6 +93,7 @@ export function layoutRules(surface: string, theme: string, rows: ElementRecord[
 	const byId = indexRows(rows);
 	for (const row of rows) {
 		for (const key of ["padding", "margin", "gap"]) {
+			if (key === "margin" && marginVerdict(row) !== "literal") continue;
 			for (const value of sides(row.style[key])) {
 				if (!allowedGrid(value)) report(out, surface, theme, row, "grid", `${key} ${fixed(value)}px`, "multiple of 4px or named exception");
 			}
@@ -138,8 +141,9 @@ export function layoutRules(surface: string, theme: string, rows: ElementRecord[
 			const diff = Math.abs(a.rect.y + a.rect.h / 2 - (b.rect.y + b.rect.h / 2));
 			if (diff > TOL) report(out, surface, theme, b, "alignment", `centre delta ${fixed(diff)}px`, "shared row centre line");
 		}
-		const gap = rhythm(list);
-		if (gap) report(out, surface, theme, list[0], "spacing", gap.measured, gap.expected);
+		const boxes = list.filter((item) => LAYOUT_DISPLAYS.has((item.style.display ?? "").trim().toLowerCase()));
+		const gap = rhythm(boxes);
+		if (gap) report(out, surface, theme, boxes[0], "spacing", gap.measured, gap.expected);
 	}
 	return out;
 }

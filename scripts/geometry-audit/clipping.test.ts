@@ -17,6 +17,7 @@ function row(overrides: Partial<ElementRecord> = {}): ElementRecord {
 		ariaHidden: "",
 		tabindex: "",
 		disabled: false,
+		authoredMargin: "0px",
 		text: "",
 		rect: { x: 0, y: 0, w: 100, h: 100, right: 100, bottom: 100 },
 		scroll: { w: 100, h: 100, cw: 100, ch: 100 },

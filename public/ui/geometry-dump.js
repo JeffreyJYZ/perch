@@ -29,6 +29,28 @@ const STYLE_KEYS = [
 
 const round = (value) => Math.round(value * 100) / 100;
 
+/** Authored margin declarations from same-origin CSS; computed px alone cannot tell `auto` from a token. */
+function authoredMargin(element) {
+	let text = "";
+	const walk = (rules) => {
+		for (const rule of rules ?? []) {
+			if (rule.cssRules) walk(rule.cssRules);
+			if (rule.selectorText && rule.style?.margin !== undefined) {
+				if (typeof element.matches === "function" && element.matches(rule.selectorText))
+					text += ` ${rule.style.margin} ${rule.style.marginLeft ?? ""} ${rule.style.marginRight ?? ""}`;
+			}
+		}
+	};
+	for (const sheet of globalThis.document?.styleSheets ?? []) {
+		try {
+			walk(sheet.cssRules);
+		} catch {
+			// A cross-origin sheet has no readable rules; absence is not a declaration.
+		}
+	}
+	return text.trim();
+}
+
 /** Text owned by this element, not text inherited from descendants. */
 function ownText(element) {
 	let text = "";
@@ -68,6 +90,7 @@ export function collectGeometry(root = globalThis.document) {
 			ariaHidden: element.getAttribute?.("aria-hidden") ?? "",
 			tabindex: element.getAttribute?.("tabindex") ?? "",
 			disabled: element.disabled === true || element.hasAttribute?.("disabled") === true,
+			authoredMargin: authoredMargin(element),
 			text: ownText(element),
 			rect: {
 				x: round(rect.x),

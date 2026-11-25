@@ -17,6 +17,7 @@ export type ElementRecord = {
 	ariaHidden: string;
 	tabindex: string;
 	disabled: boolean;
+	authoredMargin: string;
 	text: string;
 	rect: Rect;
 	scroll: Scroll;

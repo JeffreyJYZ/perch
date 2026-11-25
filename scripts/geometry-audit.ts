@@ -18,6 +18,7 @@ import { scrollOverflowCount } from "./geometry-audit/clipping.ts";
 import { dumpCount, parseDump, partitionRows, type Violation } from "./geometry-audit/dump.ts";
 import { gridEdgeBefore, layoutRules } from "./geometry-audit/layout.ts";
 import { createLock } from "./geometry-audit/lock-seam.ts";
+import { computedOffsetCount } from "./geometry-audit/margins.ts";
 import { parseOptions } from "./geometry-audit/options.ts";
 import { installPump } from "./geometry-audit/pump.ts";
 import { renderReport, type SurfaceRun } from "./geometry-audit/report.ts";
@@ -130,6 +131,7 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 			violations.push(...typeContrastRules(surface.name, surface.theme, kept));
 			const unknown = unknownBackgrounds(kept);
 			const scrollOverflow = scrollOverflowCount(kept);
+			const computedOffset = computedOffsetCount(kept);
 			runs.push({
 				surface: surface.name,
 				theme: surface.theme,
@@ -140,6 +142,7 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 				gridEdgeAfter: violations.filter((item) => item.rule === "grid-edge").length,
 				unknownBackground: unknown,
 				scrollOverflow,
+				computedOffset,
 				violations,
 				evidence: `capture ${boot.frame ? "ok" : "missing"}, parsed ${rows.length}/${reported ?? "—"}`,
 			});
