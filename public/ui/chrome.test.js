@@ -97,6 +97,29 @@ test("the turn chip toggles its semantic class on keyboard-visible state changes
 	}
 });
 
+test("rail ancestors are flat token surfaces, never gradients", () => {
+	const head = rule(CHROME, ".app .sidebar, .app .sidebar-head, .app .rail-tabs, .app .rail-pane");
+	expect(head).toContain("background-color: var(--p-bg-panel)");
+	expect(head).toContain("background-image: none");
+	expect(rule(CHROME, ".app .rail-tab")).toContain("height: var(--p-row-md)");
+});
+
+test("session and file rows use token geometry only", () => {
+	for (const selector of [
+		".app .session-action",
+		".app .session-move-path",
+		".app .file-list",
+		".app .file-row",
+		".app .file-caret",
+		".app .file-empty, .app .file-note",
+	]) {
+		const body = rule(RAIL, selector);
+		expect(body, `${selector} has a literal size`).not.toMatch(/\d+px/);
+	}
+	expect(rule(RAIL, ".app .file-row")).toContain("padding: var(--p-space-1) var(--p-space-2)");
+	expect(rule(RAIL, ".app .file-row")).toContain("gap: var(--p-space-2)");
+});
+
 test("chrome styles use only --p- tokens for colour, size and radius", () => {
 	for (const name of [
 		"./chrome.css",

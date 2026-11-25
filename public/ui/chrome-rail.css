@@ -94,6 +94,47 @@
 	color: var(--p-fg-3);
 }
 
+/* ── session and file rows: token-only geometry ─────────────────────────── */
+.app .session-action {
+	min-height: var(--p-row-sm);
+	padding: 0 var(--p-space-2);
+	font-size: var(--p-type-xs-size);
+}
+
+.app .unread-count { font-size: var(--p-type-micro-size); }
+
+.app .session-move-path {
+	inline-size: calc(var(--p-space-8) * 6);
+	max-inline-size: 100%;
+	padding: var(--p-space-1) var(--p-space-2);
+	border-radius: var(--p-radius);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+}
+
+.app .file-list { padding: 0 var(--p-space-2); }
+.app .file-list .file-list { padding-left: var(--p-space-3); }
+
+.app .file-row {
+	gap: var(--p-space-2);
+	min-height: var(--p-row-sm);
+	padding: var(--p-space-1) var(--p-space-2);
+	font-size: var(--p-type-xs-size);
+}
+
+.app .file-caret {
+	flex-basis: var(--p-space-3);
+	width: var(--p-space-3);
+	font-size: var(--p-type-micro-size);
+}
+
+.app .file-empty,
+.app .file-note {
+	padding: var(--p-space-2);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+}
+
 /* ── rail footer identity ───────────────────────────────────────────────── */
 .app .sidebar-foot {
 	display: flex;

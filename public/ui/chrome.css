@@ -80,8 +80,17 @@
 }
 
 /* ── rail frame ─────────────────────────────────────────────────────────── */
+/* Flat token surfaces, never gradients: the rail, its head, tabs and panes each
+   stop the backdrop walk at an opaque token colour so contrast stays measurable. */
+.app .sidebar,
+.app .sidebar-head,
+.app .rail-tabs,
+.app .rail-pane {
+	background-color: var(--p-bg-panel);
+	background-image: none;
+}
+
 .app .sidebar {
-	background: var(--p-bg-panel);
 	border-right: var(--p-hairline) solid var(--p-line);
 }
 
