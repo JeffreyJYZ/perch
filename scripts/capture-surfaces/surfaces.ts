@@ -22,10 +22,14 @@ export type Surface = {
 	nativePanel?: string;
 	/** The pick seam resolves PERCH_PICK_DIR to the capture worktree, never a native panel. */
 	pickDir?: boolean;
+	/** A modal top-layer dialog the capture cannot judge by corner luminance. */
+	noDialog?: string;
 };
 
 /** The matrix marker for a native surface no webview capture can see. */
 export const NATIVE_PANEL = "native-panel:";
+/** The matrix marker for a modal surface whose frame is not a valid theme proof. */
+export const NO_DIALOG = "no-dialog:";
 
 type Base = Omit<Surface, "theme" | "out"> & { out: string };
 
@@ -79,6 +83,8 @@ const BASE: Base[] = [
 		out: "pick",
 		captureMs: 4000,
 		pickDir: true,
+		noDialog:
+			"the chooser is a modal top-layer dialog; window.capture renders only its scrim, so corner luminance cannot prove the theme",
 	},
 	{ name: "browser", screen: "browser", out: "browser", captureMs: 3000 },
 	{ name: "tabs", screen: "tabs", out: "tabs", captureMs: 3500 },

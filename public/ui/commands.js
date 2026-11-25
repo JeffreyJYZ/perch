@@ -35,12 +35,19 @@ export function createCommander({
 		const active = () => payload.id ?? ctx.state.get("activeId");
 		switch (name) {
 			case "session.new": {
-				const picked = await invoke("worktree.pick");
-				if (!picked?.path) {
+				// A parked seam action carries its worktree and human title. The picker is
+				// only the person's own New session path, never a replacement for that payload.
+				const seededWorktree = typeof payload.worktree === "string" ? payload.worktree.trim() : "";
+				const worktree = seededWorktree || (await invoke("worktree.pick"))?.path;
+				if (!worktree) {
 					note("No project chosen. No session was created.");
 					return;
 				}
-				const meta = await invoke("session.new", { worktree: picked.path });
+				const args = { worktree };
+				if (typeof payload.title === "string" && payload.title.trim()) {
+					args.title = payload.title.trim();
+				}
+				const meta = await invoke("session.new", args);
 				if (!meta) return;
 				await refreshSessions();
 				await openSession(meta.id);

@@ -87,10 +87,19 @@ test("no branch never prints the block label as data", () => {
 		expect(view.branch.name.textContent).toBe("—");
 		expect(textOf(view.branch.root)).not.toBe("BRANCH");
 		expect(view.branch.name.textContent).not.toMatch(/branch/i);
-		// A caller that still passes the sentinel is neutralised by the renderer too.
+		// A caller that still passes either sentinel is neutralised by the renderer too.
 		const direct = mountInspector(make("div"), { state: { get() { return undefined; } }, subscribe() {} });
 		direct.branch.render({ name: "Branch" });
 		expect(direct.branch.name.textContent).toBe("—");
+		direct.branch.render({ name: "(no branch)" });
+		expect(direct.branch.name.textContent).toBe("—");
+		const prose = { state: { get(key) {
+			if (key === "sessions") return [bare];
+			if (key === "activeId") return "s1";
+			if (key === "branch") return "(no branch)";
+			return undefined;
+		} }, subscribe() {} };
+		expect(mountInspector(make("div"), prose).branch.name.textContent).toBe("—");
 		// Pins and todos have no fallback to their block labels, even when empty.
 		expect(inspectorData(probe).files).toEqual([]);
 		expect(inspectorData(probe).todo).toEqual([]);

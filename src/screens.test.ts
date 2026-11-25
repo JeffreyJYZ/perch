@@ -170,3 +170,20 @@ test("in dev the guard parks the same action the pure mapping returns", () => {
 	}
 });
 
+test("no seeded session title is a harness run id", () => {
+	const names = [
+		"session", "snippets", "notes", "quick-open", "tabs",
+		"home", "settings", "palette", "search-all", "shortcuts", "digest",
+		"model", "pick", "terminal", "browser", "review", "transcript-bottom",
+		"appearance", "extensions", "about", "light", "dark", "keyboard", "queue",
+	];
+	const seeded = names
+		.flatMap((name) => screenActions(name, WORKTREE))
+		.filter((item) => item.action === "session.new")
+		.map((item) => String(item.args?.title ?? ""));
+	expect(seeded.length).toBeGreaterThan(0);
+	for (const title of seeded) {
+		expect(title).not.toMatch(/capture-\d|^[0-9]{10}-/);
+	}
+});
+

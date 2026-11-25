@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 import { screenActions } from "../../src/screens.ts";
-import { DISTINCT, NATIVE_PANEL, SURFACES } from "./surfaces.ts";
+import { DISTINCT, NATIVE_PANEL, NO_DIALOG, SURFACES } from "./surfaces.ts";
 
 const WORKTREE = "/work/perch";
 
@@ -18,6 +18,17 @@ test("preview is a native panel in both themes, never a no-seam row or a fake fr
 	}
 	expect(NATIVE_PANEL).toBe("native-panel:");
 	expect(DISTINCT).not.toContain("preview");
+});
+
+test("pick is reported no-dialog in both themes, never a luminance fake", () => {
+	const rows = SURFACES.filter((surface) => surface.name === "pick");
+	expect(rows).toHaveLength(2);
+	for (const row of rows) {
+		expect(row.pickDir).toBe(true);
+		expect(row.noDialog).toContain("modal top-layer dialog");
+		expect(row.noDialog).toContain("corner luminance");
+	}
+	expect(NO_DIALOG).toBe("no-dialog:");
 });
 
 test("every frame carries the default green accent into the capture seam", () => {

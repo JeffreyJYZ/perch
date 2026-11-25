@@ -71,6 +71,32 @@ test("the two overlay cases call their control once when present, nothing when a
 	});
 });
 
+test("a seeded session.new keeps the parked worktree and human title", async () => {
+	await withDoc(async () => {
+		const h = harness({
+			"worktree.pick": { path: "/w/capture-1795581264389-57660" },
+			"session.new": { id: "s9", title: "Capture walkthrough" },
+		});
+		// This is the exact payload state-tick forwards from screens.seeded(title).
+		await h.command("session.new", { worktree: "/w/notes", title: "Capture walkthrough" });
+		expect(h.calls.find((call) => call.name === "session.new")?.args).toEqual({
+			worktree: "/w/notes",
+			title: "Capture walkthrough",
+		});
+	});
+});
+
+test("an unsourced New session still asks the picker", async () => {
+	await withDoc(async () => {
+		const h = harness({ "worktree.pick": { path: "/w/person" }, "session.new": { id: "s2" } });
+		await h.command("session.new");
+		expect(h.calls).toEqual([
+			{ name: "worktree.pick", args: undefined },
+			{ name: "session.new", args: { worktree: "/w/person" } },
+		]);
+	});
+});
+
 test("mode.cycle applies the backend's saved view to the one settings state", async () => {
 	await withDoc(async () => {
 		const h = harness({ "mode.cycle": { mode: "plan", theme: "dark" } });

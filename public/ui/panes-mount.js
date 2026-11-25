@@ -31,7 +31,8 @@ function branchName(ctx, meta) {
 		? shared.trim()
 		: meta.branch || meta.worktree?.split(/[\\/]/).pop() || "";
 	// The header's no-git sentinel is its button label; never reuse it as pane data.
-	return raw && !/^branch$/i.test(raw) ? raw : "—";
+	const neutral = /^(?:branch|\(no branch\))$/i.test(raw);
+	return raw && !neutral ? raw : "—";
 }
 
 export function inspectorData(ctx) {

@@ -111,7 +111,8 @@ export function buildBranch(doc, data = {}) {
 	function render(value = {}) {
 		const raw = typeof value.name === "string" ? value.name : "";
 		// Never let the block's own label stand in for missing data.
-		name.textContent = raw && raw.toUpperCase() !== "BRANCH" ? raw : "—";
+		const neutral = /^(?:branch|\(no branch\))$/i.test(raw);
+		name.textContent = raw && !neutral ? raw : "—";
 		const parts = [];
 		if (typeof value.sha === "string" && value.sha) parts.push(value.sha);
 		if (Number.isFinite(value.ahead) || Number.isFinite(value.behind)) {
