@@ -17,11 +17,12 @@ function literals(source) {
 		for (const match of line.matchAll(QUOTED)) {
 			const text = match[2].replace(/\\n/g, " ").replace(/\\"/g, '"').replace(/\$\{[^}]*\}/g, "…");
 			if (!/[A-Za-z]/.test(text) || text.length > 120) continue;
-			if (!/\s/.test(text) && !ACTION_CONTEXT.test(line)) continue;
+			if (!/\s/.test(text) && !ACTION_CONTEXT.test(line) && !/(?:label|figure|title|head|value)\(/i.test(line))
+			continue;
 			if (/[{}<>;=+?/]/.test(text)) continue;
 			if (/^[a-z0-9][a-z0-9-]*(?:\s+[a-z0-9][a-z0-9-]*)+$/.test(text) && /-/.test(text)) continue;
 			if (/^[a-z][A-Za-z]*\.[a-zA-Z.]+$/.test(text)) continue;
-			out.push({ text, line: i + 1, lineText: line });
+			out.push({ text, line: i + 1, lineText: line, at: match.index, prefix: line.slice(0, match.index) });
 		}
 	}
 	return out;
@@ -33,6 +34,35 @@ function isAction(entry) {
 
 function isEmpty(entry) {
 	return EMPTY_CONTEXT.test(entry.lineText) && /^(no|nothing|empty)\b/i.test(entry.text) && /\.$/.test(entry.text);
+}
+
+const allCaps = (text) => /[A-Za-z]/.test(text) && text === text.toUpperCase();
+const labelShape = (entry) =>
+	entry.prefix
+		.replace(/^\s*(?:const|let|var)\s+[A-Za-z_$][\w$]*\s*=\s*/, "")
+		.replace(/^\s*[A-Za-z_$][\w$]*\.(?:append|appendChild)\(/, "")
+		.trim();
+const LABEL_SHAPE = /(label|figure|title|head|value)\(/i;
+const isLabel = (text) => text.length <= 40 && !/[.!?…]/.test(text) && /^[\w\s·/+-]+$/.test(text);
+
+/** Sibling labels drawn in one row must share a case: `Used / Limit / COST` fails. */
+function mixedLabelCase(entries, report) {
+	const seen = new Set();
+	for (let a = 0; a < entries.length; a++) {
+		for (let b = a + 1; b < entries.length; b++) {
+			const one = entries[a];
+			const two = entries[b];
+			if (two.line - one.line > 2) break;
+			const shape = labelShape(one);
+			if (shape !== labelShape(two) || !LABEL_SHAPE.test(shape)) continue;
+			if (!isLabel(one.text) || !isLabel(two.text)) continue;
+			if (allCaps(one.text) === allCaps(two.text)) continue;
+			const key = `${one.line}-${two.line}`;
+			if (seen.has(key)) continue;
+			seen.add(key);
+			report("label-case-mismatch", two, `sibling labels disagree: "${one.text}" / "${two.text}"`);
+		}
+	}
 }
 
 /** Return every copy defect in one source file. Rule names are stable test surface. */
@@ -55,6 +85,7 @@ export function findCopyIssues(source, surface = "unknown") {
 	const keyNames = all.replace(/\bapi keys?\b/g, "");
 	if (/\bapi keys?\b/.test(all) && /\bkeys?\b/.test(keyNames))
 		report("concept-double-name", { line: 0, text: "key/API key" }, "one name per concept");
+	mixedLabelCase(entries, report);
 	return issues;
 }
 
@@ -64,4 +95,5 @@ export const COPY_RULES = [
 	"dot-ellipsis",
 	"concept-double-name",
 	"weak-empty",
+	"label-case-mismatch",
 ];

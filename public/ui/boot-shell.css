@@ -1,0 +1,12 @@
+/* The boot frame is the real shell: same rail, header and composer, one muted line
+   in the transcript. No skeleton rectangles, no spinner, no extra layer. The line is
+   removed on mount, never faded; the transcript is a flex:1 scroll box, so adding or
+   removing a line never moves the composer. Colour follows the blocking data-theme
+   attribute through the same --bg-base / --text-faint tokens the mounted UI uses. */
+.boot-shell {
+	margin: 0;
+	background: var(--bg-base);
+	color: var(--text-faint);
+	font: calc(12px * var(--scale))/1.5 var(--ui);
+	letter-spacing: 0.02em;
+}

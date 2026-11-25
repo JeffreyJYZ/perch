@@ -84,6 +84,9 @@ function travel(direction) {
 }
 
 export async function boot() {
+	// The boot line is real DOM, not a veil: remove it as soon as mounting starts so the
+	// mounted transcript owns the scroll box and nothing shifts around it.
+	document.getElementById("boot-shell")?.remove();
 	bootSessions.reset();
 	setLocale();
 	mountState(document.body, ctx);

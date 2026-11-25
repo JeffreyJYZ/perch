@@ -5,13 +5,14 @@ import { COPY_RULES, findCopyIssues } from "./copy-lint.js";
 const root = new URL("../../", import.meta.url).pathname;
 const rulesOf = (source, surface) => [...new Set(findCopyIssues(source, surface).map((issue) => issue.rule))];
 
-test("the five copy rules are distinct and named", () => {
+test("the six copy rules are distinct and named", () => {
 	expect(COPY_RULES).toEqual([
 		"action-period",
 		"action-title-case",
 		"dot-ellipsis",
 		"concept-double-name",
 		"weak-empty",
+		"label-case-mismatch",
 	]);
 });
 
@@ -36,6 +37,24 @@ test("two names for one concept in one surface fail", () => {
 
 test("a negating empty state without an instruction fails", () => {
 	expect(rulesOf('const EMPTY_LINE = "No projects yet.";', "synthetic")).toContain("weak-empty");
+});
+
+test("sibling labels on one row must share a case: Used / Limit / COST fails", () => {
+	const source = [
+		'const used = figure(doc, "Used");',
+		'const limit = figure(doc, "Limit");',
+		'const cost = figure(doc, "COST");',
+	].join("\n");
+	expect(rulesOf(source, "synthetic")).toContain("label-case-mismatch");
+});
+
+test("a uniform sentence-case sibling row passes", () => {
+	const source = [
+		'const used = figure(doc, "Used");',
+		'const limit = figure(doc, "Limit");',
+		'const cost = figure(doc, "Cost");',
+	].join("\n");
+	expect(findCopyIssues(source, "synthetic")).toEqual([]);
 });
 
 test("the corrected forms pass every rule", () => {

@@ -53,6 +53,8 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 	};
 	if (surface.screen) env.PERCH_SCREEN = surface.screen;
 	if (surface.seed) env.PERCH_SEED_SESSION = surface.seed;
+	// The pick seam must resolve against this launch's worktree, never a native panel.
+	if (surface.pickDir) env.PERCH_PICK_DIR = worktree;
 	const boot: Boot = await bootSurface({
 		launcher: join(cache, "launcher.ts"),
 		log: join(cache, "logs", `${name}.log`),

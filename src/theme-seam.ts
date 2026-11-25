@@ -21,10 +21,18 @@ export function themeFromEnv(value: string | undefined, bundleMarker?: string): 
 	return { theme: value };
 }
 
-/** One blocking classic script: both attributes are set while the head parses, before CSS paints. */
-export function themeBootScript(theme: Theme, accent?: Accent): string {
+/**
+ * One blocking classic script: both attributes are set while the head parses, before CSS
+ * paints. `frame` is the dev-only boot-frame probe spec (`<delay>|<path>`); it travels in
+ * the same script so a page can arm a capture before the app module mounts, and a bundle
+ * keeps the inert stub with no marker at all.
+ */
+export function themeBootScript(theme: Theme, accent?: Accent, frame?: string): string {
 	const themeLine = `document.documentElement.setAttribute("data-theme", ${JSON.stringify(theme)});\n`;
-	return accent ? themeLine + accentBootScript(accent) : themeLine;
+	const frameLine = frame
+		? `document.documentElement.setAttribute("data-boot-frame", ${JSON.stringify(frame)});\n`
+		: "";
+	return themeLine + (accent ? accentBootScript(accent) : "") + frameLine;
 }
 
 export type ThemeWrite = (path: string, contents: string) => void;
@@ -36,6 +44,8 @@ export type ThemeBootOptions = {
 	/** The accent seam rides in the same blocking script, so first paint sees both. */
 	accentEnv?: string;
 	storedAccent?: string;
+	/** Dev-only boot-frame spec, written with the same blocking script. */
+	frame?: string;
 	path: string;
 	write: ThemeWrite;
 	note: ThemeNote;
@@ -70,7 +80,7 @@ export function installThemeBoot(options: ThemeBootOptions): ThemeBootResult {
 	});
 	if (accentDecision.refusal) options.note("warn", `accent seam refused: ${accentDecision.refusal}`);
 	const appliedAccent = accentDecision.applied;
-	options.write(options.path, themeBootScript(applied, appliedAccent));
+	options.write(options.path, themeBootScript(applied, appliedAccent, options.frame));
 	options.note("info", `theme boot ${applied} (${decision.theme ? "env" : "stored"})`);
 	if (appliedAccent)
 		options.note(

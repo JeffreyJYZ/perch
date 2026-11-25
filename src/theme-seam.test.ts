@@ -75,3 +75,13 @@ test("a malformed stored preference falls back to dark", () => {
 	expect(result.applied).toBe("dark");
 	expect(writes[0]?.contents).toBe(themeBootScript("dark"));
 });
+
+test("the boot-frame probe spec rides only in the dev blocking script", () => {
+	const spec = "120|/tmp/frame.png";
+	expect(themeBootScript("dark")).not.toContain("data-boot-frame");
+	expect(themeBootScript("dark", undefined, spec)).toContain(
+		`setAttribute("data-boot-frame", ${JSON.stringify(spec)})`,
+	);
+	const bundled = rig({ env: "dark", bundleMarker: ".app/Contents/MacOS/" });
+	expect(bundled.writes).toEqual([]);
+});

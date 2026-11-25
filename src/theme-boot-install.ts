@@ -24,6 +24,7 @@ export function installAppThemeBoot(): void {
 		stored: readSettings().theme,
 		accentEnv: process.env.PERCH_ACCENT,
 		storedAccent: readSettings().accent,
+		frame: process.env.PERCH_BOOT_FRAME,
 		path,
 		write: (target, contents) => writeFileSync(target, contents),
 		note: (level, line) => log[level](line),

@@ -3,6 +3,7 @@ import { expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { SURFACES } from "../capture-surfaces/surfaces.ts";
 import { VALID_SURFACES, parseOptions } from "./options.ts";
 
 const ROOT = resolve(import.meta.dir, "..", "..");
@@ -31,7 +32,7 @@ async function spawnAudit(args: string[], env: Record<string, string>) {
 
 test("default selects every surface and the committed baseline", () => {
 	const options = parseOptions(argv(), BASELINE, ROOT);
-	expect(options.surfaces.length).toBe(20);
+	expect(options.surfaces.length).toBe(SURFACES.length);
 	expect(options.reportPath).toBe(BASELINE);
 	expect(options.flags).toBe("none (full baseline)");
 });

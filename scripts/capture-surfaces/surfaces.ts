@@ -20,6 +20,8 @@ export type Surface = {
 	noSeam?: string;
 	/** A native surface invisible to an offscreen webview capture: recorded, never faked. */
 	nativePanel?: string;
+	/** The pick seam resolves PERCH_PICK_DIR to the capture worktree, never a native panel. */
+	pickDir?: boolean;
 };
 
 /** The matrix marker for a native surface no webview capture can see. */
@@ -38,7 +40,17 @@ const BASE: Base[] = [
 	},
 	{ name: "home", screen: "home", out: "home", captureMs: 4000 },
 	{ name: "settings", screen: "settings", out: "settings", captureMs: 2500 },
+	{ name: "appearance", screen: "appearance", out: "appearance", captureMs: 2500 },
+	{ name: "extensions", screen: "extensions", out: "extensions", captureMs: 2500 },
+	{ name: "about", screen: "about", out: "about", captureMs: 2500 },
 	{ name: "palette", screen: "palette", out: "palette", captureMs: 2500 },
+	{
+		name: "search-all",
+		screen: "search-all",
+		seed: "transcript",
+		out: "search-all",
+		captureMs: 3000,
+	},
 	{ name: "model picker", screen: "model", out: "model-picker", captureMs: 3500 },
 	{ name: "review", screen: "review", out: "review", captureMs: 2500 },
 	{ name: "terminal", screen: "terminal", out: "terminal", captureMs: 3000 },
@@ -51,6 +63,25 @@ const BASE: Base[] = [
 			"the preview panel is native, so it cannot be captured offscreen; no frame is fabricated",
 	},
 	{ name: "shortcuts", screen: "shortcuts", out: "shortcuts", captureMs: 2500 },
+	{
+		name: "digest",
+		screen: "digest",
+		seed: "transcript",
+		out: "digest",
+		captureMs: 3000,
+	},
+	{ name: "snippets", screen: "snippets", out: "snippets", captureMs: 3500 },
+	{ name: "notes", screen: "notes", out: "notes", captureMs: 3500 },
+	{ name: "quick-open", screen: "quick-open", out: "quick-open", captureMs: 3500 },
+	{
+		name: "pick",
+		screen: "pick",
+		out: "pick",
+		captureMs: 4000,
+		pickDir: true,
+	},
+	{ name: "browser", screen: "browser", out: "browser", captureMs: 3000 },
+	{ name: "tabs", screen: "tabs", out: "tabs", captureMs: 3500 },
 ];
 
 export const THEMES: Theme[] = ["dark", "light"];

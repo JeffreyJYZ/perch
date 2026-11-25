@@ -71,7 +71,7 @@ export function buildMeter(doc, data = {}) {
 	const figures = el(doc, "div", "p-meter-figures");
 	const used = figure(doc, "Used");
 	const limit = figure(doc, "Limit");
-	const cost = figure(doc, "COST");
+	const cost = figure(doc, "Cost");
 	figures.append(used.root, limit.root, cost.root);
 	root.append(head, track, figures);
 
@@ -107,7 +107,7 @@ export function buildBranch(doc, data = {}) {
 	const root = el(doc, "section", "p-branch");
 	const name = el(doc, "span", "p-branch-name", "—");
 	const status = el(doc, "span", "p-branch-status", "");
-	root.append(el(doc, "span", "p-label", "BRANCH"), name, status);
+	root.append(el(doc, "span", "p-label", "Branch"), name, status);
 	function render(value = {}) {
 		const raw = typeof value.name === "string" ? value.name : "";
 		// Never let the block's own label stand in for missing data.

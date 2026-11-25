@@ -5,6 +5,7 @@
 import { keysInclude } from "./state-keys.js";
 import { ensureReviewStyles } from "./review-skin.js";
 import { drawEmpty } from "./review-empty.js";
+import { resetReviewScroll } from "./review-scroll.js";
 import {
 	buildGitControl,
 	buildPane,
@@ -90,9 +91,8 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 
 	async function addComment(id, path, text) {
 		const answer = await invoke("review.comments", { id, path, op: "add", text });
-		if (!answer || answer.ok === false || !Array.isArray(answer.comments)) {
+		if (!answer || answer.ok === false || !Array.isArray(answer.comments))
 			throw new Error(String(answer?.reason ?? "review.comments refused"));
-		}
 		return answer.comments;
 	}
 
@@ -165,12 +165,14 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 		}
 	}
 
-	function show() {
-		if (visible) return Promise.resolve();
+	async function show() {
+		if (visible) return;
 		visible = true;
 		ensure();
 		listen();
-		return refresh();
+		resetReviewScroll(doc);
+		await refresh();
+		resetReviewScroll(doc); // the grid change must not leave a scroll offset
 	}
 
 	function close() {

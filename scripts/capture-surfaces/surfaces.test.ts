@@ -1,4 +1,5 @@
-/** The surface table records native panels honestly and keeps the home seam real. */
+/** The surface table records native panels honestly and covers every real seam. */
+import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 import { screenActions } from "../../src/screens.ts";
 import { DISTINCT, NATIVE_PANEL, SURFACES } from "./surfaces.ts";
@@ -20,7 +21,7 @@ test("preview is a native panel in both themes, never a no-seam row or a fake fr
 });
 
 test("every frame carries the default green accent into the capture seam", () => {
-	expect(SURFACES).toHaveLength(20);
+	expect(SURFACES).toHaveLength(42);
 	for (const surface of SURFACES) expect(surface.accent).toBe("green");
 });
 
@@ -30,4 +31,57 @@ test("home has a real action seam, not the old welcome-by-default workaround", (
 		expect(Object.hasOwn(row, "welcome")).toBe(false);
 		expect(row.noSeam).toBeUndefined();
 	}
+});
+
+test("every real screen seam has one row per theme; light/dark/keyboard/queue stay out", () => {
+	const source = readFileSync(new URL("../../src/screens.ts", import.meta.url), "utf8");
+	const devOnly = new Set(["light", "dark", "keyboard", "queue"]);
+	const seams = [...source.matchAll(/case "([a-z-]+)":/g)]
+		.map((match) => match[1])
+		.filter((name) => !devOnly.has(name) && name !== "session");
+	const screens = new Set(
+		SURFACES.map((surface) => surface.screen).filter((name): name is string => Boolean(name)),
+	);
+	expect([...screens].sort()).toEqual([...seams, "preview"].sort());
+	const transcript = SURFACES.filter((surface) => surface.name === "transcript");
+	expect(transcript).toHaveLength(2);
+	for (const row of transcript) {
+		expect(row.screen).toBeUndefined();
+		expect(row.seed).toBe("transcript");
+	}
+});
+
+test("the eleven new surfaces name their seam and carry a bounded capture delay", () => {
+	const expected = [
+		["appearance", "appearance", 2500],
+		["extensions", "extensions", 2500],
+		["about", "about", 2500],
+		["search-all", "search-all", 3000],
+		["digest", "digest", 3000],
+		["snippets", "snippets", 3500],
+		["notes", "notes", 3500],
+		["quick-open", "quick-open", 3500],
+		["pick", "pick", 4000],
+		["browser", "browser", 3000],
+		["tabs", "tabs", 3500],
+	] as const;
+	for (const [name, screen, captureMs] of expected) {
+		const rows = SURFACES.filter((surface) => surface.name === name);
+		expect(rows).toHaveLength(2);
+		for (const row of rows) {
+			expect(row.screen).toBe(screen);
+			expect(row.captureMs).toBe(captureMs);
+			expect(row.out).toBe(`${name}-${row.theme}-real.png`);
+		}
+	}
+});
+
+test("seeded rows keep the transcript fixture and only pick resolves a folder", () => {
+	const seeded = SURFACES.filter((surface) => surface.seed === "transcript").map(
+		(surface) => surface.name,
+	);
+	expect([...new Set(seeded)].sort()).toEqual(
+		["digest", "search-all", "transcript", "transcript-bottom"].sort(),
+	);
+	for (const row of SURFACES) expect(Boolean(row.pickDir)).toBe(row.name === "pick");
 });

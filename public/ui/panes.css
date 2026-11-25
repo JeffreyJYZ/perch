@@ -16,7 +16,6 @@
 .p-label {
 	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
 	letter-spacing: 0.08em;
-	text-transform: uppercase;
 	color: var(--p-fg-3);
 }
 
