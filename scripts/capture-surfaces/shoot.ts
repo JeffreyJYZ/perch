@@ -105,7 +105,7 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 
 	let sampled: ThemeSurface;
 	try {
-		sampled = await themeSurface(frame);
+		sampled = await themeSurface(frame, surface.theme);
 	} catch (error) {
 		return row(surface, `theme-pixel ${surface.name} ${surface.theme}: unreadable frame (${String(error)})`);
 	}
@@ -113,7 +113,7 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 	if (!themeSurfaceOk(surface.theme, sampled)) {
 		const expected = surface.theme === "light" ? ">= 80" : "<= 60";
 		return {
-			...row(surface, `theme-pixel ${surface.name} ${surface.theme}: measured luminance ${luminance} (corner mean ${sampled.mean}), expected ${expected}`),
+			...row(surface, `theme-pixel ${surface.name} ${surface.theme}: measured median ${luminance} · mean ${sampled.mean}, expected ${expected}`),
 			luminance,
 		};
 	}
@@ -125,7 +125,7 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 		path: `${options.previewLabel ?? "docs/design/preview"}/${surface.out}`,
 		bytes: String(Bun.file(frame).size),
 		dims: `${shot.width}x${shot.height}`,
-		evidence: `${noSeam ? `${reason} | ` : ""}${evidence} | theme-pixel ${surface.theme} ${luminance}`,
+		evidence: `${noSeam ? `${reason} | ` : ""}${evidence} | theme-pixel ${surface.theme} median ${luminance} mean ${sampled.mean}`,
 		luminance,
 		hash: shot.hash,
 		metrics,

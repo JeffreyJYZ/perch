@@ -77,7 +77,7 @@ test("corner sampler matches the whole-frame verdict except on scrim surfaces", 
 			const frame = frames[i]!;
 			const theme = frame.includes("-dark-real.png") ? "dark" : "light";
 			const before = verdict(await medianLuminance(paths[i]!), theme);
-			const sampled = await themeSurface(paths[i]!);
+			const sampled = await themeSurface(paths[i]!, theme);
 			const after: Verdict = {
 				band: sampled.median <= DARK_MAX ? "dark" : sampled.median >= LIGHT_MIN ? "light" : "between",
 				pass: themeSurfaceOk(theme, sampled),
@@ -109,9 +109,26 @@ test("a veiled dialog passes light where the whole-frame median fails", async ()
 		await Bun.write(frame, png(400, 400, (x, y) =>
 			x >= 100 && x < 300 && y >= 100 && y < 300 ? 246 : 50));
 		expect(await medianLuminance(frame)).toBeLessThan(LIGHT_MIN);
-		const sampled = await themeSurface(frame);
+		const sampled = await themeSurface(frame, "light");
 		expect(sampled.median).toBeGreaterThanOrEqual(LIGHT_MIN);
 		expect(themeSurfaceOk("light", sampled)).toBe(true);
+	} finally {
+		cleanDir(dir);
+	}
+});
+
+test("a dark canvas with a lighter card in the middle uses the window corners", async () => {
+	const dir = tempDir("perch-canvas-");
+	try {
+		const frame = `${dir}/canvas.png`;
+		await Bun.write(frame, png(400, 400, (x, y) => {
+			if (x >= 100 && x < 300 && y >= 100 && y < 300) return x % 40 < 12 ? 200 : 48;
+			return 10;
+		}));
+		const sampled = await themeSurface(frame, "dark");
+		expect(sampled.median).toBeLessThanOrEqual(DARK_MAX);
+		expect(sampled.mean).toBeLessThanOrEqual(DARK_MAX);
+		expect(sampled.median).toBeLessThan(40);
 	} finally {
 		cleanDir(dir);
 	}

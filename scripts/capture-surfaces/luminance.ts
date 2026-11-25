@@ -82,14 +82,23 @@ function surfaceLevel(values: number[]): number {
 export type ThemeSurface = { median: number; mean: number };
 
 /**
- * Sample a fixed 8x8 corner of the topmost undimmed surface: the dialog's own
- * canvas when one is open (nothing covers it), else the window corners. Takes
- * the top-left-most block matching the surface level. Two readings, two checks.
+ * Pick the region that actually carries the theme. Window corners are the
+ * canvas when they are in band — cards, buttons and title bars in the middle
+ * are not canvas. Under a modal scrim the corners fall out of band, so switch
+ * to the dialog's own undimmed 8x8 corner (nothing covers it).
  */
-export async function themeSurface(path: string): Promise<ThemeSurface> {
+export async function themeSurface(path: string, theme: "light" | "dark"): Promise<ThemeSurface> {
 	const png = await resampledPng(path);
 	const level = surfaceLevel(sample(png, 1));
 	const { width, height } = png;
+	const xs = [0, width - CORNER], ys = [0, height - CORNER];
+	const corners = ys.flatMap((y) => xs.map((x) => cornerValues(png, x, y)));
+	const window: ThemeSurface = {
+		median: median(corners.map((values) => median([...values], path)), path),
+		mean: Math.round(mean(corners.map(mean))),
+	};
+	if (themeLuminanceOk(theme, window.median) && themeLuminanceOk(theme, window.mean))
+		return window;
 	for (let y = 0; y + CORNER <= height; y += 1) {
 		for (let x = 0; x + CORNER <= width; x += 1) {
 			const values = cornerValues(png, x, y);
@@ -98,9 +107,7 @@ export async function themeSurface(path: string): Promise<ThemeSurface> {
 				return { median: mid, mean: Math.round(mean(values)) };
 		}
 	}
-	const xs = [0, width - CORNER], ys = [0, height - CORNER];
-	const values = ys.flatMap((y) => xs.flatMap((x) => cornerValues(png, x, y)));
-	return { median: median([...values], path), mean: Math.round(mean(values)) };
+	return window;
 }
 
 /** Measured bands: dark <= 23, light >= 111. Margins cover both buttons and veils. */
