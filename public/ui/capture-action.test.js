@@ -1,7 +1,7 @@
 // The dev capture branch in isolation. A recording bridge proves the raise/clear order without
 // a real window, and no test writes a file: `fs.writeBinary` is only recorded.
 import { expect, test } from "bun:test";
-import { createCaptureAction, RAISE_REASON } from "./capture-action.js";
+import { createCaptureAction, IGNORE_OCCLUSION_REASON, RAISE_REASON } from "./capture-action.js";
 
 const PATH = "/tmp/shot.png";
 const PNG = "iVBORw0KGgo=";
@@ -45,15 +45,26 @@ test("probe capture raises, captures, writes, then clears in that order", async 
 		"window:setAlwaysOnTop",
 	]);
 	expect(r.calls[0][2]).toEqual({ label: "main", value: true });
+	expect(r.calls[1][2]).toEqual({ label: "main", ignoreOcclusion: true });
 	expect(r.calls[3][2]).toEqual({ label: "main", value: false });
-	expect(lines(r)).toEqual([`capture wrote ${PATH}`]);
+	expect(lines(r)).toEqual([IGNORE_OCCLUSION_REASON, `capture wrote ${PATH}`]);
 });
 
-test("a dev run without the probe flag never raises", async () => {
+test("a dev run without the probe flag never raises and sends no flag", async () => {
 	const r = rig({ probe: false });
 	await r.run();
 	expect(verbs(r)).not.toContain("window:setAlwaysOnTop");
 	expect(verbs(r)).toEqual(["window:capture", "fs:writeBinary"]);
+	expect(r.calls[0][2]).toEqual({ label: "main" });
+	expect(lines(r)).toEqual([`capture wrote ${PATH}`]);
+});
+
+test("a bundle marker forces the plain capture call", async () => {
+	// captureProbe() refuses to arm under a bundle marker, so the page always sees probe: false.
+	const r = rig({ probe: false });
+	await r.run();
+	expect(r.calls[0][2]).toEqual({ label: "main" });
+	expect(lines(r)).not.toContain(IGNORE_OCCLUSION_REASON);
 });
 
 test("no png retries exactly once, re-raising first, and clears after the write", async () => {
@@ -67,15 +78,22 @@ test("no png retries exactly once, re-raising first, and clears after the write"
 		"fs:writeBinary",
 		"window:setAlwaysOnTop",
 	]);
-	expect(r.calls.filter(([, cmd]) => cmd === "capture")).toHaveLength(2);
-	expect(lines(r)).toEqual([RAISE_REASON, `capture wrote ${PATH}`]);
+	expect(r.calls.filter(([, cmd]) => cmd === "capture").map(([, , args]) => args)).toEqual([
+		{ label: "main", ignoreOcclusion: true },
+		{ label: "main", ignoreOcclusion: true },
+	]);
+	expect(lines(r)).toEqual([IGNORE_OCCLUSION_REASON, RAISE_REASON, `capture wrote ${PATH}`]);
 });
 
 test("no png on both attempts logs the reason once and still clears", async () => {
 	const r = rig({ answers: [null, null] });
 	await r.run();
 	expect(r.calls.filter(([, cmd]) => cmd === "capture")).toHaveLength(2);
-	expect(lines(r)).toEqual([RAISE_REASON, "capture failed: window.capture answered no png"]);
+	expect(lines(r)).toEqual([
+		IGNORE_OCCLUSION_REASON,
+		RAISE_REASON,
+		"capture failed: window.capture answered no png",
+	]);
 	expect(verbs(r).at(-1)).toBe("window:setAlwaysOnTop");
 	expect(r.calls.at(-1)[2]).toEqual({ label: "main", value: false });
 });
@@ -83,11 +101,15 @@ test("no png on both attempts logs the reason once and still clears", async () =
 test("a refused capture and a refused write both end with a clear", async () => {
 	const refused = rig({ captureError: "forbidden" });
 	await refused.run();
-	expect(lines(refused)).toEqual(["capture failed: window.capture refused: forbidden"]);
+	expect(lines(refused)).toEqual([
+		IGNORE_OCCLUSION_REASON,
+		"capture failed: window.capture refused: forbidden",
+	]);
 	expect(verbs(refused).at(-1)).toBe("window:setAlwaysOnTop");
 	const write = rig({ writeError: "outside-scope: /tmp/shot.png" });
 	await write.run();
 	expect(lines(write)).toEqual([
+		IGNORE_OCCLUSION_REASON,
 		"capture failed: fs.writeBinary refused: outside-scope: /tmp/shot.png",
 	]);
 	expect(verbs(write).at(-1)).toBe("window:setAlwaysOnTop");
@@ -113,6 +135,7 @@ test("a refused clear logs its own reason without hiding the capture result", as
 	});
 	await action({ path: PATH, probe: true });
 	expect(logged.map(([, message]) => message)).toEqual([
+		IGNORE_OCCLUSION_REASON,
 		`capture wrote ${PATH}`,
 		"capture failed: setAlwaysOnTop clear refused: forbidden",
 	]);

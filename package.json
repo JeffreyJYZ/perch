@@ -8,7 +8,7 @@
 		"build": "crust build"
 	},
 	"dependencies": {
-		"crust": "github:JeffreyJYZ/crust#v0.2.20"
+		"crust": "github:JeffreyJYZ/crust#v0.2.21"
 	},
 	"devDependencies": {
 		"@types/bun": "^1.4.5"

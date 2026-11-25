@@ -13,6 +13,7 @@ export const SEAM_FILES = [
 	"public/ui/settings-appearance.css",
 	// Wave 108: the swallowed boot error is now logged, so a probe can read it.
 	"public/ui/app.js",
+	"public/ui/capture-action.js",
 	"public/ui/page-error-report.js",
 	"public/ui/overlay.js",
 	"src/accent-effective.ts",

@@ -5,7 +5,7 @@
     "": {
       "name": "perch-crust",
       "dependencies": {
-        "crust": "github:JeffreyJYZ/crust#v0.2.20",
+        "crust": "github:JeffreyJYZ/crust#v0.2.21",
       },
       "devDependencies": {
         "@types/bun": "^1.4.5",
@@ -21,7 +21,7 @@
 
     "cac": ["cac@7.1.0", "", {}, "sha512-LMDU/U2yA4IPIY8KT0NsNPWEYZvAMkbgyspxJ6btJaYV+WMDOHAZCmB0lsTObiHaRS1V/ztKAl7+TSkTqXyeoA=="],
 
-    "crust": ["crust@github:JeffreyJYZ/crust#a338cec", { "dependencies": { "cac": "^7.1.0" }, "bin": { "crust": "src/cli/index.ts" } }, "JeffreyJYZ-crust-a338cec", "sha512-YePUpO64/HoFI0gGUa7BIGB7pIc/DxhkpGKk92xBm3xSeHiDdXnYZtC4DhNefnAPNBovJ6/4BOMonPic0/ywKA=="],
+    "crust": ["crust@github:JeffreyJYZ/crust#7fd3c3b", { "dependencies": { "cac": "^7.1.0" }, "bin": { "crust": "src/cli/index.ts" } }, "JeffreyJYZ-crust-7fd3c3b", "sha512-+Vw4B+y1EYCHwHRd12doonrk8hdSRAtFKXvwpweH3bAc9gvkokuF2dhdS+NcmH9KkvvTBOqXIRxyzSeKV2gv4A=="],
 
     "undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
   }
