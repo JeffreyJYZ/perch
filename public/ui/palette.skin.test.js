@@ -46,6 +46,15 @@ test("the filter underline rests at reduced accent and goes full only on focus",
 	expect(block(".pick-input:focus,")).toContain("border-bottom-color: var(--p-accent)");
 });
 
+test("the list keeps one row of scroll padding and fades an overflowing edge", () => {
+	const list = block(".pick-list {");
+	expect(list).toContain("scroll-padding-block: calc(var(--p-space-6) * 2)");
+	const fade = block(".pick-list.pick-scrolls {");
+	expect(fade).toContain("mask-image: linear-gradient");
+	expect(fade).toContain("calc(100% - var(--p-space-6))");
+	expect(fade).toContain("var(--p-none)");
+});
+
 test("the panel is one surface step plus the hairline, never a shadow", () => {
 	const panel = block(".pick-dialog {");
 	expect(panel).toContain("background: var(--p-bg-panel)");

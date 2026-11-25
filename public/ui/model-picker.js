@@ -5,6 +5,7 @@ import { groupHead, modelRow, noMatch } from "./model-picker-rows.js";
 import { createFocusReturn } from "./model-picker-focus.js";
 import { noticeRow, statusRow, PENDING_LINE, EMPTY_LINE } from "./model-picker-status.js";
 import { currentLabels, mountVariant } from "./model-variant.js";
+import { trackOverflow } from "./palette-rows.js";
 import { ensurePaletteStyles } from "./palette-sheet.js";
 export { PENDING_LINE, EMPTY_LINE };
 
@@ -20,7 +21,6 @@ function el(tag, cls, text) {
 }
 
 export function mount(host, ctx) {
-	// One overlay sheet for the palette and this picker; the link is idempotent.
 	ensurePaletteStyles(globalThis.document);
 	const focusReturn = createFocusReturn(globalThis.document);
 	const dialog = el("div", "pick-dialog");
@@ -111,6 +111,7 @@ export function mount(host, ctx) {
 		}
 		list.replaceChildren(...nodes);
 		mark();
+		trackOverflow(list);
 	}
 	async function load() {
 		if (!loaded) {
@@ -149,7 +150,6 @@ export function mount(host, ctx) {
 		input.value = "";
 		focusReturn.restore();
 	}
-	// Escape is a dialog-level close: focus may sit on a row or its star.
 	function onEscape(event) {
 		if (host.hidden || event.key !== "Escape") return;
 		event.preventDefault?.();

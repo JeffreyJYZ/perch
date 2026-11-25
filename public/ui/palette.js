@@ -9,7 +9,7 @@ import { ACTIONS, chordFor } from "./palette-actions.js";
 import { createCommandSearch } from "./palette-commands.js";
 import { runEffect } from "./palette-effect.js";
 import { createFileSearch, fileEntries } from "./palette-files.js";
-import { drawRows, extremeIndex } from "./palette-rows.js";
+import { drawRows, extremeIndex, trackOverflow } from "./palette-rows.js";
 import { ensurePaletteStyles } from "./palette-sheet.js";
 import { mount as mountSessionSearch } from "./session-search.js";
 
@@ -86,6 +86,7 @@ export function mount(host, ctx) {
 			}
 		});
 		input.setAttribute("aria-activedescendant", rowEls[selected]?.id ?? "");
+		rowEls[selected]?.scrollIntoView?.({ block: "nearest" });
 	}
 
 	function draw() {
@@ -107,6 +108,7 @@ export function mount(host, ctx) {
 			void run();
 		});
 		mark();
+		trackOverflow(list);
 	}
 
 	function close() {

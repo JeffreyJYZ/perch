@@ -104,6 +104,22 @@ test("each section opens with exactly one head, in first-seen order", () => {
 	}
 });
 
+test("the list fades only while it overflows", () => {
+	const h = harness();
+	try {
+		const list = find(h.host, "pick-list");
+		list.scrollHeight = 900;
+		list.clientHeight = 400;
+		h.palette.input.fire("input");
+		expect(has(list, "pick-scrolls")).toBe(true);
+		list.scrollHeight = 300;
+		h.palette.input.fire("input");
+		expect(has(list, "pick-scrolls")).toBe(false);
+	} finally {
+		h.restore();
+	}
+});
+
 test("End selects the last row and Home selects the first", () => {
 	const h = harness();
 	try {

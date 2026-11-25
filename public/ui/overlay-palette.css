@@ -22,6 +22,12 @@
 .pick-list {
 	max-height: min(560px, 64vh);
 	padding: var(--p-space-1) 0;
+	/* One row of scroll padding at each end, so a row never stops against the edge. */
+	scroll-padding-block: calc(var(--p-space-6) * 2);
+}
+.pick-list.pick-scrolls {
+	/* While the list overflows, its bottom edge fades instead of cutting a row in half. */
+	mask-image: linear-gradient(to bottom, var(--p-fg-1) calc(100% - var(--p-space-6)), var(--p-none));
 }
 .pick-list:focus-visible {
 	outline: var(--p-hairline) solid var(--p-accent);
@@ -38,8 +44,6 @@
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 }
-.pick-list > :first-child.pick-section,
-.pick-list > :first-child.pick-section-label { margin-top: 0; }
 
 .pick-row {
 	position: relative;
