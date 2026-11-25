@@ -81,11 +81,18 @@ function fileRow(doc, file, state, index) {
 	return row;
 }
 
-function note(doc, cls, text, hint, action) {
+function note(doc, cls, text, hint, action, onOpen) {
 	const box = el(doc, "div", cls);
 	box.append(el(doc, "p", "rv-line", text));
 	if (hint) box.append(el(doc, "p", "rv-hint", hint));
-	if (action) box.append(el(doc, "button", "rv-action", action));
+	if (action) {
+		const button = el(doc, "button", "rv-action", action);
+		button.type = "button";
+		button.addEventListener?.("click", () => {
+			void Promise.resolve(onOpen?.()).catch(() => {});
+		});
+		box.append(button);
+	}
 	return box;
 }
 
@@ -107,7 +114,7 @@ export function renderReview(root, state = {}, doc = root?.ownerDocument) {
 		const cls = state.reason ? "rv-refusal" : "rv-empty";
 		const line = state.reason || "No changes in this session yet. Run a turn to see changes here.";
 		const hint = state.reason ? "Open a session or run another turn to review." : "Review appears here after a turn writes files.";
-		root.replaceChildren(note(doc, cls, line, hint, state.reason ? "Open a session" : ""));
+		root.replaceChildren(note(doc, cls, line, hint, "Open a session", state.onOpen));
 		return root;
 	}
 	root.replaceChildren(...files.map((file, index) => fileRow(doc, file, state, index)));
@@ -117,7 +124,8 @@ export function renderReview(root, state = {}, doc = root?.ownerDocument) {
 export function mount(root, ctx) {
 	const draw = () => {
 		const state = ctx?.state?.get?.() ?? ctx?.state ?? {};
-		return renderReview(root, state, root?.ownerDocument ?? globalThis.document);
+		const withOpen = { ...state, onOpen: state.onOpen ?? (() => ctx?.invoke?.("session.new", {})) };
+		return renderReview(root, withOpen, root?.ownerDocument ?? globalThis.document);
 	};
 	const view = draw();
 	ctx?.subscribe?.(draw);

@@ -26,13 +26,21 @@ test("two review mounts leave one id'd stylesheet link", () => {
 	}
 });
 
-test("review empty state says why and offers no action", () => {
+test("review empty state says why and offers one accent outline action", () => {
 	const h = panesHarness();
+	const opened = [];
 	try {
-		renderReview(h.root, {});
+		renderReview(h.root, { onOpen: () => opened.push("session.new") });
 		expect(find(h.root, "rv-empty")).not.toBeNull();
 		expect(textOf(h.root)).toContain("No changes in this session yet. Run a turn to see changes here.");
-		expect(all(h.root, "rv-action")).toHaveLength(0);
+		expect(all(h.root, "rv-action")).toHaveLength(1);
+		const action = find(h.root, "rv-action");
+		expect(textOf(action)).toBe("Open a session");
+		const rule = CSS.slice(CSS.indexOf(".rv-action {"), CSS.indexOf("}", CSS.indexOf(".rv-action {")));
+		expect(rule).toContain("border: var(--p-hairline) solid var(--p-accent)");
+		expect(rule).toContain("background: none");
+		action.click();
+		expect(opened).toEqual(["session.new"]);
 	} finally {
 		h.restore();
 	}

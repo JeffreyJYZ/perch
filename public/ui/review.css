@@ -45,12 +45,13 @@
 	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-sans);
 }
 
+/* Accent outline, never a filled primary: the composer owns that weight. */
 .rv-action {
 	min-height: var(--p-row-sm);
 	padding: 0 var(--p-space-3);
-	border: var(--p-hairline) solid var(--p-line-strong);
+	border: var(--p-hairline) solid var(--p-accent);
 	border-radius: var(--p-radius);
-	background: var(--p-bg-raised);
+	background: none;
 	color: var(--p-accent);
 	font: inherit;
 	cursor: pointer;
