@@ -11,10 +11,12 @@ import { assertNoActivation, frontmost } from "./capture-surfaces/activation.ts"
 import { bootSurface, LAUNCHER, waitForLog } from "./capture-surfaces/boot.ts";
 import { CaptureLock } from "./capture-surfaces/lock.ts";
 import { RuntimeGuard, systemProcesses } from "./capture-surfaces/processes.ts";
+import { dryReport } from "./geometry-audit/dry.ts";
 import { NATIVE_PANEL, SURFACES } from "./capture-surfaces/surfaces.ts";
 import { run } from "./capture-surfaces/util.ts";
 import { dumpCount, parseDump, partitionRows, type Violation } from "./geometry-audit/dump.ts";
 import { gridEdgeBefore, layoutRules } from "./geometry-audit/layout.ts";
+import { createLock } from "./geometry-audit/lock-seam.ts";
 import { parseOptions } from "./geometry-audit/options.ts";
 import { installPump } from "./geometry-audit/pump.ts";
 import { renderReport, type SurfaceRun } from "./geometry-audit/report.ts";
@@ -25,7 +27,6 @@ const RUN = `${Date.now()}-${process.pid}`;
 const CACHE = join(homedir(), "Library", "Caches", "perch-geometry", RUN);
 const WORKTREE = join(homedir(), "dev", "worktrees", "perch-crust", `geometry-${RUN}`);
 const REPORT = join(REPO, "docs", "design", "geometry-report.md");
-const LOCK_PATH = join(homedir(), "Library", "Caches", "perch-capture", ".lock");
 const slug = (name: string): string => name.replace(/\s+/g, "-");
 const OPTIONS = (() => {
 	try {
@@ -44,6 +45,7 @@ function finding(surface: string, theme: string, rule: string, measured: string,
 }
 
 async function runLocked(lock: CaptureLock): Promise<number> {
+	if (process.env.PERCH_AUDIT_DRY === "1") return dryReport(OPTIONS, COMMIT);
 	mkdirSync(CACHE, { recursive: true });
 	mkdirSync(join(CACHE, "logs"), { recursive: true });
 	mkdirSync(dirname(WORKTREE), { recursive: true });
@@ -168,21 +170,7 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 }
 
 async function main(): Promise<number> {
-	mkdirSync(dirname(LOCK_PATH), { recursive: true });
-	let waiting = false;
-	const lock = new CaptureLock({
-		path: LOCK_PATH,
-		label: `geometry-${RUN}`,
-		pid: process.pid,
-		timeoutMs: 180_000,
-		onMessage: (message) => {
-			if (!waiting && message.startsWith("capture locked by")) {
-				console.log("audit waiting for capture lock");
-				waiting = true;
-			}
-			console.log(message);
-		},
-	});
+	const lock = createLock(`geometry-${RUN}`);
 	try {
 		await lock.acquire();
 	} catch (error) {
