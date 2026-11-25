@@ -33,7 +33,7 @@
 .app .session-pin-chip.is-selected {
 	border-color: var(--p-accent);
 	background: var(--p-accent-soft);
-	color: var(--p-accent);
+	color: var(--p-accent-line);
 }
 .app .session-list {
 	display: flex;
@@ -99,7 +99,7 @@
 }
 
 /* ── session and file rows: token-only geometry ─────────────────────────── */
-.app .session-action { min-height: var(--p-row-sm); padding: 0 var(--p-space-2); font-size: var(--p-type-xs-size); }
+.app .session-action { min-height: var(--p-row-sm); padding: 0 var(--p-space-2); font-size: var(--p-type-xs-size); color: var(--p-fg-3); }
 .app .unread-count { font-size: var(--p-type-micro-size); }
 .app .session-move-path {
 	inline-size: calc(var(--p-space-8) * 6);

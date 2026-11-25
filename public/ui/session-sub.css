@@ -16,7 +16,7 @@
 .session-sub {
 	max-inline-size: 100%;
 	overflow: hidden;
-	color: var(--text-faint);
+	color: var(--p-fg-3);
 	font-size: var(--p-type-micro-size);
 	font-weight: 400;
 	line-height: var(--p-type-micro-line);
