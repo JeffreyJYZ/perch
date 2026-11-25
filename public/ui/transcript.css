@@ -98,7 +98,8 @@
 	line-height: var(--density-line-height, 1.5);
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
-	color: var(--text-faint);
+	/* Role labels sit below body text but must clear AA on both bubbles. */
+	color: var(--p-fg-3);
 }
 .tr-body {
 	white-space: pre-wrap;
