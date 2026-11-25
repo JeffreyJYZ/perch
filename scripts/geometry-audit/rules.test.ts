@@ -2,6 +2,7 @@
 import { expect, test } from "bun:test";
 import { parseColor, contrast } from "./color.ts";
 import { a11yHidden, hiddenSubtree, indexRows, label, notATarget, parseDump, partitionRows, type ElementRecord, type Violation } from "./dump.ts";
+import { scrollOverflowCount } from "./clipping.ts";
 import { gridEdgeBefore, layoutRules, sides } from "./layout.ts";
 import { typeContrastRules, unknownBackgrounds } from "./type-contrast.ts";
 
@@ -78,10 +79,13 @@ test("overflow is a finding only without scroll or ellipsis", () => {
 test("hit targets below 28px and clipping past a clipped parent are findings", () => {
 	const tiny = row({ tag: "button", rect: { x: 0, y: 0, w: 20, h: 20, right: 20, bottom: 20 } });
 	expect(rules([tiny])).toContain("hit-target");
-	const parent = row({ i: 0, style: { ...row().style, overflow: "hidden" } });
+	const hidden = { overflow: "hidden", overflowX: "hidden", overflowY: "hidden" };
+	const parent = row({ i: 0, style: { ...row().style, ...hidden } });
 	const child = row({ i: 1, parent: 0, rect: { x: 60, y: 0, w: 40, h: 20, right: 100, bottom: 20 } });
 	expect(rules([parent, child])).toContain("clipping");
-	expect(rules([parent, { ...child, style: { ...child.style, position: "absolute" } }])).not.toContain("clipping");
+	const scroller = row({ i: 0, style: { ...row().style, overflow: "auto", overflowX: "auto", overflowY: "auto" } });
+	expect(rules([scroller, child])).not.toContain("clipping");
+	expect(scrollOverflowCount([scroller, child])).toBe(1);
 });
 
 test("unequal sibling gaps break the spacing rhythm", () => {

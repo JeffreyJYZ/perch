@@ -1,6 +1,10 @@
 /** Grid, alignment, spacing, overflow, hit-target and clipping rules over one dump. */
+import { overflowAncestor, outsideContentBox } from "./clipping.ts";
 import { GRID, GRID_EDGE_TOL, GRID_EXCEPTIONS, GRID_TOL, HIT, SPACE_TOKENS, TOL } from "./constants.ts";
 import { hiddenSubtree, indexRows, label, notATarget, type ElementRecord, type Violation } from "./dump.ts";
+import { sides } from "./styles.ts";
+
+export { sides };
 
 const num = (value: string | undefined): number => Number.parseFloat(value ?? "");
 const fixed = (value: number): string => value.toFixed(2).replace(/\.00$/, "");
@@ -8,15 +12,6 @@ const multiple = (value: number): boolean => Math.abs(value / GRID - Math.round(
 const allowedGrid = (value: number): boolean =>
 	multiple(value) || GRID_EXCEPTIONS.some((entry) => Math.abs(value - entry.value) <= GRID_TOL);
 const inTokens = (value: number): boolean => SPACE_TOKENS.some((token) => Math.abs(value - token) <= TOL);
-
-/** Expand a CSS shorthand into [top, right, bottom, left]; "normal" has no sides. */
-export function sides(value: string | undefined): number[] {
-	const parts = (value ?? "").split(/\s+/).map(Number.parseFloat).filter(Number.isFinite);
-	if (parts.length === 1) return [parts[0], parts[0], parts[0], parts[0]];
-	if (parts.length === 2) return [parts[0], parts[1], parts[0], parts[1]];
-	if (parts.length === 3) return [parts[0], parts[1], parts[2], parts[1]];
-	return parts.length === 4 ? parts : [0, 0, 0, 0];
-}
 
 const INTERACTIVE_TAGS = new Set(["button", "a", "input", "select", "textarea"]);
 const INTERACTIVE_ROLES = new Set(["button", "tab", "checkbox", "switch", "menuitem", "link"]);
@@ -122,19 +117,14 @@ export function layoutRules(surface: string, theme: string, rows: ElementRecord[
 		scroll("h", "ch", "Y");
 		if (targetable(byId, row) && (row.rect.w < HIT || row.rect.h < HIT))
 			report(out, surface, theme, row, "hit-target", `${fixed(row.rect.w)}x${fixed(row.rect.h)}`, `>= ${HIT}x${HIT}`);
-		if (!parent || /(absolute|fixed)/.test(row.style.position ?? "")) continue;
-		const pad = sides(parent.style.padding);
-		const left = parent.rect.x + pad[3];
-		const right = parent.rect.right - pad[1];
-		const top = parent.rect.y + pad[0];
-		const bottom = parent.rect.bottom - pad[2];
-		const clipX = /(hidden|clip|auto|scroll)/.test(`${parent.style.overflowX ?? ""} ${parent.style.overflow ?? ""}`);
-		const clipY = /(hidden|clip|auto|scroll)/.test(`${parent.style.overflowY ?? ""} ${parent.style.overflow ?? ""}`);
-		if ((clipX && (row.rect.x < left - TOL || row.rect.right > right + TOL)) ||
-			(clipY && (row.rect.y < top - TOL || row.rect.bottom > bottom + TOL)))
-			report(out, surface, theme, row, "clipping", `child [${fixed(row.rect.x)},${fixed(row.rect.right)}] x [${fixed(row.rect.y)},${fixed(row.rect.bottom)}] vs content [${fixed(left)},${fixed(right)}] x [${fixed(top)},${fixed(bottom)}]`, "inside parent content box");
-		if (parent.scroll.h > parent.scroll.ch + 1 && /(hidden|clip)/.test(`${parent.style.overflowY ?? ""} ${parent.style.overflow ?? ""}`))
-			report(out, surface, theme, parent, "clipping-fixed", `scrollHeight ${parent.scroll.h} vs clientHeight ${parent.scroll.ch}`, "no clipped taller child");
+		const ancestor = overflowAncestor(byId, row);
+		if (ancestor?.kind === "clip" && outsideContentBox(ancestor.row, row)) {
+			const box = ancestor.row;
+			const pad = sides(box.style.padding);
+			report(out, surface, theme, row, "clipping", `child [${fixed(row.rect.x)},${fixed(row.rect.right)}] x [${fixed(row.rect.y)},${fixed(row.rect.bottom)}] vs content [${fixed(box.rect.x + pad[3])},${fixed(box.rect.right - pad[1])}] x [${fixed(box.rect.y + pad[0])},${fixed(box.rect.bottom - pad[2])}]`, "inside clipping ancestor content box");
+		}
+		if (row.scroll.h > row.scroll.ch + 1 && /(hidden|clip)/.test(`${row.style.overflowY ?? ""} ${row.style.overflow ?? ""}`))
+			report(out, surface, theme, row, "clipping-fixed", `scrollHeight ${row.scroll.h} vs clientHeight ${row.scroll.ch}`, "no clipped taller child");
 	}
 	for (const list of groups(rows)) {
 		const sorted = [...list].sort((a, b) => a.rect.y - b.rect.y);
