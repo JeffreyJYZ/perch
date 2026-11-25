@@ -36,7 +36,7 @@ test("composer meta row wraps and truncates by token before it can overflow", ()
 	const foot = rule(LAYOUT, ".app .composer-foot");
 	expect(foot).toContain("flex-wrap: wrap");
 	expect(foot).toContain("height: auto");
-	expect(foot).toContain("overflow: hidden");
+	expect(foot).toContain("overflow: visible");
 	expect(rule(LAYOUT, ".app .composer-foot > *")).toContain("max-inline-size: 100%");
 	const model = rule(LAYOUT, ".app .composer-model");
 	expect(model).toContain("text-overflow: ellipsis");

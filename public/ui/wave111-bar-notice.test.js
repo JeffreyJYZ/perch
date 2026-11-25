@@ -9,6 +9,8 @@ const LAYOUT = css("./chrome-layout.css");
 const TOKENS = css("./chrome-tokens.css");
 const REFUSAL = css("./chrome-refusal.css");
 const TRANSCRIPT = css("./transcript.css");
+const FIT = css("./composer-send-fit.css");
+const MENU = css("./composer-menu.css");
 
 function rule(text, selector) {
 	const clean = text.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -52,6 +54,22 @@ test("nothing in the row clips mid-word at the 1024 minimum", () => {
 		expect(sheet).not.toMatch(/word-break:\s*break-all|overflow-wrap:\s*anywhere/);
 	}
 	// Pixel proof at 1024 and 1440 belongs to the coordinator's frames: needs frame.
+});
+
+test("form, menu and Send are never height-clipped", () => {
+	expect(rule(CHROME, ".app .composer")).toContain("height: auto");
+	expect(rule(CHROME, ".app .composer")).toContain("overflow: visible");
+	const foot = rule(FIT, ".app .composer-root .composer .composer-foot");
+	expect(foot).toContain("height: auto");
+	expect(foot).toContain("min-height: var(--p-composer-meta-height)");
+	expect(foot).toContain("overflow: visible");
+	const send = rule(FIT, ".app .composer-root .composer button.composer-send.primary");
+	expect(send).toContain("height: var(--p-row-sm)");
+	expect(send).toContain("max-inline-size: 100%");
+	const menu = rule(MENU, ".app .composer-menu");
+	expect(menu).toContain("position: absolute");
+	expect(menu).toContain("max-height: none");
+	expect(menu).toContain("overflow: visible");
 });
 
 test("a refusal reads as title, reason and one outlined action on one line", () => {

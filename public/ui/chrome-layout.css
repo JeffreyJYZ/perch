@@ -98,7 +98,7 @@
 	flex-wrap: wrap;
 	row-gap: var(--p-space-1);
 	padding-block: var(--p-space-1);
-	overflow: hidden;
+	overflow: visible;
 }
 
 .app .composer-foot > * {

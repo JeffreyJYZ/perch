@@ -39,7 +39,7 @@ test("composer box, meta row and primary action all come from tokens", () => {
 	expect(box).toContain("border: var(--p-hairline) solid var(--p-line)");
 	expect(rule(COMPOSER, ".app .composer:focus-within")).toContain("border-color: var(--p-accent)");
 	const foot = rule(COMPOSER, ".app .composer-foot");
-	expect(foot).toContain("height: var(--p-composer-meta-height)");
+	expect(foot).toContain("min-height: var(--p-composer-meta-height)");
 	expect(rule(COMPOSER, ".app button.composer-send.primary")).toContain(
 		"background: var(--p-accent)",
 	);

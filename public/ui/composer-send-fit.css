@@ -2,7 +2,7 @@
    Higher specificity than chrome-layout.css so the fixed meta height wins. */
 .app .composer-root .composer .composer-foot {
 	box-sizing: border-box;
-	height: var(--p-composer-meta-height);
+	height: auto;
 	min-height: var(--p-composer-meta-height);
 	flex-wrap: nowrap;
 	overflow: visible;
@@ -14,6 +14,7 @@
 	height: var(--p-row-sm);
 	min-height: var(--p-row-sm);
 	max-height: var(--p-composer-meta-height);
+	max-inline-size: 100%;
 }
 
 /* Disabled outranks the primary fill: a live blue Send with no model is a lie. */

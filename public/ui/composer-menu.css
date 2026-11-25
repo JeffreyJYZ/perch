@@ -7,6 +7,8 @@
 	inset-inline-end: var(--p-space-3);
 	z-index: var(--p-z-composer-menu);
 	min-inline-size: calc(24ch + var(--p-space-8));
+	max-height: none;
+	overflow: visible;
 	padding: var(--p-space-1);
 	border: var(--p-hairline) solid var(--p-line);
 	border-radius: var(--p-radius);
