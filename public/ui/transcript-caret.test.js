@@ -10,12 +10,18 @@ const read = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
 const TOKENS = read("tokens.css");
 const STATES = read("transcript-wave93-states.css");
 
-const token = (name) => {
+const token = (raw) => {
+	const name = raw.replace(/^--/, "");
 	const hit = new RegExp(`--${name}:\\s*([^;]+);`).exec(TOKENS);
 	expect(hit, name).not.toBeNull();
 	return hit[1].trim();
 };
-const px = (name) => Number(token(name).match(/([\d.]+)px/)[1]);
+const resolve = (name) => {
+	const value = token(name);
+	const nested = /^var\((--[\w-]+)\)$/.exec(value);
+	return nested ? resolve(nested[1]) : value;
+};
+const px = (name) => Number(resolve(name).match(/([\d.]+)px/)[1]);
 
 function rule(css, selector) {
 	const hit = new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`).exec(css);
@@ -51,8 +57,11 @@ test("the streaming caret sits immediately after the last text run", () => {
 		expect(caret).not.toBeNull();
 		const prose = find(h.root, "tr-body");
 		const parent = caret.parent;
-		expect(parent).toBe(prose);
-		expect(parent.lastChild).toBe(caret);
+		let owner = parent;
+		while (owner && owner !== prose) owner = owner.parent;
+		expect(owner, "caret stays inside the prose block").toBe(prose);
+		const last = parent.children[parent.children.length - 1];
+		expect(last, "caret follows the last text run").toBe(caret);
 		expect(textOf(parent)).toContain("the last piece is the");
 	} finally {
 		h.restore();
@@ -67,7 +76,7 @@ test("the caret's computed size and colour come from the accent token", () => {
 	expect(css).toContain("height: var(--p-type-prose-line)");
 	const declared = /background:\s*var\((--p-accent)\)/.exec(css);
 	expect(declared).not.toBeNull();
-	expect(token(declared[1])).toBe(token("p-color-accent"));
+	expect(resolve(declared[1])).toBe(resolve("p-color-accent"));
 });
 
 test("the caret gap is 1–2px and blink is gated by reduced motion", () => {

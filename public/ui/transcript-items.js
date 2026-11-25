@@ -21,6 +21,20 @@ function label(text) {
 	return el;
 }
 
+// Streaming caret lives inside the last text block, never beside it.
+function placeCaret(body, item) {
+	if (!body) return;
+	for (const node of [...(body.children ?? [])]) {
+		if (node.className === "trs-caret") node.remove?.();
+	}
+	if (!item?.streaming) return;
+	const caret = document.createElement("span");
+	caret.className = "trs-caret";
+	caret.setAttribute?.("aria-hidden", "true");
+	const last = body.children?.[body.children.length - 1] ?? body;
+	last.appendChild(caret);
+}
+
 function textBody(item, cls) {
 	const body = document.createElement("div");
 	body.className = "tr-body " + cls;
@@ -109,6 +123,7 @@ export function buildItem(item) {
 			rec.body = document.createElement("div");
 			rec.body.className = "tr-body tr-markdown";
 			renderMarkdown(rec.body, item.text ?? "");
+			placeCaret(rec.body, item);
 			rec.node.appendChild(rec.body);
 			rec.text = item.text ?? "";
 			break;
@@ -121,6 +136,7 @@ export function buildItem(item) {
 			rec.body = document.createElement("div");
 			rec.body.className = "tr-body tr-markdown";
 			renderMarkdown(rec.body, item.text ?? "");
+			placeCaret(rec.body, item);
 			rec.node.appendChild(rec.body);
 			rec.text = item.text ?? "";
 			break;
@@ -179,4 +195,5 @@ export function updateItem(rec, item) {
 	rec.text = text;
 	if (item.kind === "user" || item.kind === "note") rec.body.textContent = text;
 	else renderMarkdown(rec.body, text);
+	placeCaret(rec.body, item);
 }
