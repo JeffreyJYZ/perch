@@ -6,6 +6,7 @@
 import { writeSync } from "node:fs";
 import { MAX_ATTEMPTS, runAttempts } from "./attempt.ts";
 import type { CaptureLock } from "./lock.ts";
+import { failureLine, failureReason } from "./failure.ts";
 import { shoot } from "./shoot.ts";
 import { NATIVE_PANEL, type Surface } from "./surfaces.ts";
 import { failedRow, rowFailure, type Row } from "./util.ts";
@@ -36,7 +37,7 @@ export async function shootSurface(options: ShotSurfaceOptions): Promise<{ row: 
 		progress,
 		success: (row) =>
 			row.path !== "—" || row.evidence.startsWith(NATIVE_PANEL) || row.evidence.startsWith("no-seam:"),
-		reason: (row) => row.evidence || "no frame",
+		reason: (row) => failureReason(row.evidence),
 		onTimeout: () => {
 			for (const pgid of groups) {
 				try {
@@ -70,9 +71,12 @@ export async function shootSurface(options: ShotSurfaceOptions): Promise<{ row: 
 	});
 	lock.assertHeld();
 	const row = result.value ?? failedRow(surface, `no result: ${result.reason}`);
-	const failure = result.reason
-		? `FAIL ${label}: ${result.reason} (${result.attempts}/${MAX_ATTEMPTS} attempts, ${result.elapsedMs}ms)`
-		: rowFailure(row);
+	const reason = result.value ? failureReason(result.value.evidence) : result.reason;
+	const failure = reason && result.value
+		? failureLine(label, result.value.evidence, result.attempts, result.elapsedMs)
+		: reason
+			? `FAIL ${label}: ${reason} (${result.attempts}/${MAX_ATTEMPTS} attempts, ${result.elapsedMs}ms)`
+			: rowFailure(row);
 	if (failure) progress(failure);
 	return { row, failure };
 }

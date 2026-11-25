@@ -32,7 +32,7 @@ function rig({ probe = true, answers = [PNG], writeError = null, captureError = 
 	return { calls, logged, warns, action, run: async () => action({ path: PATH, probe }) };
 }
 
-const verbs = (r) => r.calls.map(([ns, cmd]) => `${ns}:${cmd}`);
+const verbs = (r) => r.calls.map(([ns, cmd]) => (typeof cmd === "string" ? `${ns}:${cmd}` : ns));
 const lines = (r) => r.logged.map(([, message]) => message);
 
 test("probe capture raises, captures, writes, then clears in that order", async () => {

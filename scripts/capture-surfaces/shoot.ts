@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { bootSurface, png, type Boot } from "./boot.ts";
 import { convergenceFailure, requiredDispatches } from "./boot-wait.ts";
 import { seamEvidence } from "./evidence.ts";
+import { OFF_SPACE, offActiveSpace } from "./failure.ts";
 import { themeSurface, themeSurfaceOk, type ThemeSurface } from "./luminance.ts";
 import { readMetrics } from "./metrics.ts";
 import { NATIVE_PANEL, type Surface } from "./surfaces.ts";
@@ -77,12 +78,13 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 		trackGroup: options.trackGroup,
 	});
 	const alive = await boot.close();
+	const space = offActiveSpace(boot.logText) ? `${OFF_SPACE} | ` : "";
 	if (boot.error) {
 		// The attempt wrapper prints the one progress line; this row carries the reason.
 		const evidence = boot.error.startsWith("boot timeout:")
 			? boot.error
 			: `page error: ${boot.error}`;
-		return row(surface, evidence);
+		return row(surface, `${space}${evidence}`);
 	}
 	// A two-session surface must not report a frame taken before both opens landed.
 	const convergence = convergenceFailure(boot.logText, required);
@@ -95,7 +97,11 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 	// A transient frontmost change is the human moving apps, not this capture taking focus.
 	if (boot.logText.includes("needs-activation"))
 		return row(surface, "needs-activation: capture would take focus");
-	if (!shot) return row(surface, `${noSeam ? `${reason} | ` : ""}${evidence || "no frame; no seam lines"}`);
+	if (!shot)
+		return row(
+			surface,
+			`${space}capture failed: window.capture answered no png | ${noSeam ? `${reason} | ` : ""}${evidence || "no seam lines"}`,
+		);
 
 	let sampled: ThemeSurface;
 	try {
