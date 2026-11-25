@@ -1,6 +1,7 @@
 # Geometry baseline
 
-Commit `0b006ee` · `PERCH_GEOMETRY=1` seam · `scripts/geometry-audit.ts` · 21 surfaces · **998 violations** · ignored:a11y-hidden **109** · unknown-background **1462**. Lower is better.
+Commit `527f458` · `PERCH_GEOMETRY=1` seam · `scripts/geometry-audit.ts` · 21 surfaces · **288 violations** · ignored:a11y-hidden **127** · unknown-background **1542**. Lower is better.
+Flags: none (full baseline). A partial flag set is a scratch run, never the committed baseline.
 
 Method: offscreen boot via `crust.probe.config.ts` (`activation: "none"`, `window.capture`, unchanged focus, process baseline gate scoped to this run's paths); page walks its own DOM and logs one JSON line per element, then `geometry dump <n>`.
 Exclusion `ignored:a11y-hidden`: a <=1px box in both axes, a `clip`/`clip-path` mask, or `sr-only`/`visually-hidden` is the standard a11y hiding idiom. It renders no visual geometry, so its offscreen box and -1px margin cannot break grid, spacing, hit-target, overflow, clipping, contrast or type rules. Counted separately, never as a violation or a measured element.
@@ -11,75 +12,75 @@ Prose is an element owning 40+ characters; contrast composites text colour over 
 
 ## transcript (dark)
 
-Elements 258 / reported 264 · ignored:a11y-hidden 6 · grid-edge 199→8 · unknown-background 122 [#rail-sessions, #rail-files] · violations **53** · hit-target 17, grid-edge 8, clipping 18, grid 6, spacing 3, type-count 1. capture ok, parsed 264/264
+Elements 255 / reported 262 · ignored:a11y-hidden 7 · grid-edge 192→7 · unknown-background 120 [#rail-sessions, #rail-files] · violations **29** · grid-edge 7, hit-target 7, grid 6, clipping 5, spacing 3, type-count 1. capture ok, parsed 262/262
 
 | surface | element | rule | measured | expected |
 | --- | --- | --- | --- | --- |
-| transcript (dark) | #rail-sessions | hit-target | 63.20x20 | >= 28x28 |
-| transcript (dark) | #rail-files | hit-target | 39.50x20 | >= 28x28 |
+| transcript (dark) | input.session-filter | grid-edge | left 12px vs 0px | column edge +/-0.5px |
+| transcript (dark) | input.session-filter | grid-edge | right 251px vs 263px | column edge +/-0.5px |
 
 ## transcript-bottom (dark)
 
-Elements 258 / reported 264 · ignored:a11y-hidden 6 · grid-edge 199→8 · unknown-background 122 [#rail-sessions, #rail-files] · violations **53** · hit-target 17, grid-edge 8, clipping 18, grid 6, spacing 3, type-count 1. capture ok, parsed 264/264
+Elements 255 / reported 262 · ignored:a11y-hidden 7 · grid-edge 192→7 · unknown-background 120 [#rail-sessions, #rail-files] · violations **28** · grid-edge 7, hit-target 7, grid 6, clipping 4, spacing 3, type-count 1. capture ok, parsed 262/262
 
 | surface | element | rule | measured | expected |
 | --- | --- | --- | --- | --- |
-| transcript-bottom (dark) | #rail-sessions | hit-target | 63.20x20 | >= 28x28 |
-| transcript-bottom (dark) | #rail-files | hit-target | 39.50x20 | >= 28x28 |
+| transcript-bottom (dark) | input.session-filter | grid-edge | left 12px vs 0px | column edge +/-0.5px |
+| transcript-bottom (dark) | input.session-filter | grid-edge | right 251px vs 263px | column edge +/-0.5px |
 
 ## home (dark)
 
-Elements 108 / reported 114 · ignored:a11y-hidden 6 · grid-edge 71→4 · unknown-background 44 [#rail-sessions, #rail-files] · violations **29** · hit-target 10, grid-edge 4, grid 5, clipping 6, spacing 2, type-ladder 1, type-count 1. capture ok, parsed 114/114
+Elements 100 / reported 107 · ignored:a11y-hidden 7 · grid-edge 50→4 · unknown-background 46 [#rail-sessions, #rail-files] · violations **10** · grid-edge 4, hit-target 3, grid 2, spacing 1. capture ok, parsed 107/107
 
 | surface | element | rule | measured | expected |
 | --- | --- | --- | --- | --- |
-| home (dark) | #rail-sessions | hit-target | 63.20x20 | >= 28x28 |
-| home (dark) | #rail-files | hit-target | 39.50x20 | >= 28x28 |
+| home (dark) | input.session-filter | grid-edge | left 12px vs 0px | column edge +/-0.5px |
+| home (dark) | input.session-filter | grid-edge | right 251px vs 263px | column edge +/-0.5px |
 
 ## settings (dark)
 
-Elements 500 / reported 507 · ignored:a11y-hidden 7 · grid-edge 362→4 · unknown-background 177 [#rail-sessions, #rail-files] · violations **124** · hit-target 22, grid-edge 4, grid 5, clipping 6, overflow 8, spacing 18, type-ladder 60, type-count 1. capture ok, parsed 507/507
+Elements 159 / no count line · ignored:a11y-hidden 7 · grid-edge 82→4 · unknown-background 78 [#rail-sessions, #rail-files] · violations **12** · harness 1, grid-edge 4, hit-target 3, grid 2, clipping 1, spacing 1. capture ok, parsed 166/—
 
 | surface | element | rule | measured | expected |
 | --- | --- | --- | --- | --- |
-| settings (dark) | #rail-sessions | hit-target | 63.20x20 | >= 28x28 |
-| settings (dark) | #rail-files | hit-target | 39.50x20 | >= 28x28 |
+| settings (dark) | <probe> | harness | no geometry dump line | geometry dump <n> elements |
+| settings (dark) | input.session-filter | grid-edge | left 12px vs 0px | column edge +/-0.5px |
 
 ## palette (dark)
 
-Elements 195 / reported 201 · ignored:a11y-hidden 6 · grid-edge 153→4 · unknown-background 45 [#rail-sessions, #rail-files] · violations **101** · hit-target 10, grid-edge 4, grid 10, clipping 73, spacing 2, type-ladder 1, type-count 1. capture ok, parsed 201/201
+Elements 187 / reported 194 · ignored:a11y-hidden 7 · grid-edge 132→4 · unknown-background 72 [#rail-sessions, #rail-files] · violations **19** · grid-edge 4, hit-target 3, grid 2, clipping 9, spacing 1. capture ok, parsed 194/194
 
 | surface | element | rule | measured | expected |
 | --- | --- | --- | --- | --- |
-| palette (dark) | #rail-sessions | hit-target | 63.20x20 | >= 28x28 |
-| palette (dark) | #rail-files | hit-target | 39.50x20 | >= 28x28 |
+| palette (dark) | input.session-filter | grid-edge | left 12px vs 0px | column edge +/-0.5px |
+| palette (dark) | input.session-filter | grid-edge | right 251px vs 263px | column edge +/-0.5px |
 
 ## model picker (dark)
 
-Elements 120 / reported 126 · ignored:a11y-hidden 6 · grid-edge 82→4 · unknown-background 51 [#rail-sessions, #rail-files] · violations **39** · hit-target 12, grid-edge 4, grid 8, clipping 6, spacing 3, type-ladder 5, type-count 1. capture ok, parsed 126/126
+Elements 116 / reported 123 · ignored:a11y-hidden 7 · grid-edge 66→4 · unknown-background 54 [#rail-sessions, #rail-files] · violations **10** · grid-edge 4, hit-target 3, grid 2, spacing 1. capture ok, parsed 123/123
 
 | surface | element | rule | measured | expected |
 | --- | --- | --- | --- | --- |
-| model picker (dark) | #rail-sessions | hit-target | 63.20x20 | >= 28x28 |
-| model picker (dark) | #rail-files | hit-target | 39.50x20 | >= 28x28 |
+| model picker (dark) | input.session-filter | grid-edge | left 12px vs 0px | column edge +/-0.5px |
+| model picker (dark) | input.session-filter | grid-edge | right 251px vs 263px | column edge +/-0.5px |
 
 ## review (dark)
 
-Elements 117 / reported 123 · ignored:a11y-hidden 6 · grid-edge 77→4 · unknown-background 48 [#rail-sessions, #rail-files] · violations **32** · hit-target 11, grid-edge 4, grid 5, clipping 7, spacing 2, type-ladder 2, type-count 1. capture ok, parsed 123/123
+Elements 110 / reported 117 · ignored:a11y-hidden 7 · grid-edge 54→4 · unknown-background 51 [#rail-sessions, #rail-files] · violations **12** · grid-edge 4, hit-target 3, clipping 1, grid 2, spacing 1, type-count 1. capture ok, parsed 117/117
 
 | surface | element | rule | measured | expected |
 | --- | --- | --- | --- | --- |
-| review (dark) | #rail-sessions | hit-target | 63.20x20 | >= 28x28 |
-| review (dark) | #rail-files | hit-target | 39.50x20 | >= 28x28 |
+| review (dark) | input.session-filter | grid-edge | left 12px vs 0px | column edge +/-0.5px |
+| review (dark) | input.session-filter | grid-edge | right 251px vs 263px | column edge +/-0.5px |
 
 ## terminal (dark)
 
-Elements 114 / reported 120 · ignored:a11y-hidden 6 · grid-edge 73→4 · unknown-background 47 [#rail-sessions, #rail-files] · violations **32** · hit-target 11, grid-edge 4, grid 5, clipping 6, spacing 3, type-ladder 2, type-count 1. capture ok, parsed 120/120
+Elements 111 / reported 118 · ignored:a11y-hidden 7 · grid-edge 58→4 · unknown-background 50 [#rail-sessions, #rail-files] · violations **10** · grid-edge 4, hit-target 3, grid 2, spacing 1. capture ok, parsed 118/118
 
 | surface | element | rule | measured | expected |
 | --- | --- | --- | --- | --- |
-| terminal (dark) | #rail-sessions | hit-target | 63.20x20 | >= 28x28 |
-| terminal (dark) | #rail-files | hit-target | 39.50x20 | >= 28x28 |
+| terminal (dark) | input.session-filter | grid-edge | left 12px vs 0px | column edge +/-0.5px |
+| terminal (dark) | input.session-filter | grid-edge | right 251px vs 263px | column edge +/-0.5px |
 
 ## preview (dark)
 
@@ -89,84 +90,84 @@ No violations.
 
 ## shortcuts (dark)
 
-Elements 228 / reported 234 · ignored:a11y-hidden 6 · grid-edge 174→4 · unknown-background 112 [#rail-sessions, #rail-files] · violations **44** · hit-target 10, grid-edge 4, grid 13, clipping 6, spacing 9, type-ladder 1, type-count 1. capture ok, parsed 234/234
+Elements 220 / reported 227 · ignored:a11y-hidden 7 · grid-edge 154→4 · unknown-background 122 [#rail-sessions, #rail-files] · violations **14** · grid-edge 4, hit-target 3, grid 2, clipping 4, spacing 1. capture ok, parsed 227/227
 
 | surface | element | rule | measured | expected |
 | --- | --- | --- | --- | --- |
-| shortcuts (dark) | #rail-sessions | hit-target | 63.20x20 | >= 28x28 |
-| shortcuts (dark) | #rail-files | hit-target | 39.50x20 | >= 28x28 |
+| shortcuts (dark) | input.session-filter | grid-edge | left 12px vs 0px | column edge +/-0.5px |
+| shortcuts (dark) | input.session-filter | grid-edge | right 251px vs 263px | column edge +/-0.5px |
 
 ## transcript (light)
 
-Elements 258 / reported 264 · ignored:a11y-hidden 6 · grid-edge 199→8 · unknown-background 122 [#rail-sessions, #rail-files] · violations **54** · harness 1, hit-target 17, grid-edge 8, clipping 18, grid 6, spacing 3, type-count 1. capture missing, parsed 264/264
+Elements 255 / reported 262 · ignored:a11y-hidden 7 · grid-edge 192→7 · unknown-background 120 [#rail-sessions, #rail-files] · violations **29** · grid-edge 7, hit-target 7, grid 6, clipping 5, spacing 3, type-count 1. capture ok, parsed 262/262
 
 | surface | element | rule | measured | expected |
 | --- | --- | --- | --- | --- |
-| transcript (light) | <probe> | harness | no capture frame | window.capture png |
-| transcript (light) | #rail-sessions | hit-target | 63.20x20 | >= 28x28 |
+| transcript (light) | input.session-filter | grid-edge | left 12px vs 0px | column edge +/-0.5px |
+| transcript (light) | input.session-filter | grid-edge | right 251px vs 263px | column edge +/-0.5px |
 
 ## transcript-bottom (light)
 
-Elements 91 / no count line · ignored:a11y-hidden 5 · grid-edge 71→8 · unknown-background 48 [#rail-sessions, #rail-files] · violations **35** · harness 1, hit-target 12, grid-edge 8, clipping 9, grid 3, spacing 1, type-count 1. capture ok, parsed 96/—
+Elements 255 / reported 262 · ignored:a11y-hidden 7 · grid-edge 192→7 · unknown-background 120 [#rail-sessions, #rail-files] · violations **28** · grid-edge 7, hit-target 7, grid 6, clipping 4, spacing 3, type-count 1. capture ok, parsed 262/262
 
 | surface | element | rule | measured | expected |
 | --- | --- | --- | --- | --- |
-| transcript-bottom (light) | <probe> | harness | no geometry dump line | geometry dump <n> elements |
-| transcript-bottom (light) | #rail-sessions | hit-target | 63.20x20 | >= 28x28 |
+| transcript-bottom (light) | input.session-filter | grid-edge | left 12px vs 0px | column edge +/-0.5px |
+| transcript-bottom (light) | input.session-filter | grid-edge | right 251px vs 263px | column edge +/-0.5px |
 
 ## home (light)
 
-Elements 108 / reported 114 · ignored:a11y-hidden 6 · grid-edge 71→4 · unknown-background 44 [#rail-sessions, #rail-files] · violations **29** · hit-target 10, grid-edge 4, grid 5, clipping 6, spacing 2, type-ladder 1, type-count 1. capture ok, parsed 114/114
+Elements 100 / reported 107 · ignored:a11y-hidden 7 · grid-edge 50→4 · unknown-background 46 [#rail-sessions, #rail-files] · violations **10** · grid-edge 4, hit-target 3, grid 2, spacing 1. capture ok, parsed 107/107
 
 | surface | element | rule | measured | expected |
 | --- | --- | --- | --- | --- |
-| home (light) | #rail-sessions | hit-target | 63.20x20 | >= 28x28 |
-| home (light) | #rail-files | hit-target | 39.50x20 | >= 28x28 |
+| home (light) | input.session-filter | grid-edge | left 12px vs 0px | column edge +/-0.5px |
+| home (light) | input.session-filter | grid-edge | right 251px vs 263px | column edge +/-0.5px |
 
 ## settings (light)
 
-Elements 500 / reported 507 · ignored:a11y-hidden 7 · grid-edge 362→4 · unknown-background 177 [#rail-sessions, #rail-files] · violations **124** · hit-target 22, grid-edge 4, grid 5, clipping 6, overflow 8, spacing 18, type-ladder 60, type-count 1. capture ok, parsed 507/507
+Elements 503 / reported 511 · ignored:a11y-hidden 8 · grid-edge 454→4 · unknown-background 194 [#rail-sessions, #rail-files] · violations **11** · grid-edge 4, hit-target 3, grid 2, clipping 1, spacing 1. capture ok, parsed 511/511
 
 | surface | element | rule | measured | expected |
 | --- | --- | --- | --- | --- |
-| settings (light) | #rail-sessions | hit-target | 63.20x20 | >= 28x28 |
-| settings (light) | #rail-files | hit-target | 39.50x20 | >= 28x28 |
+| settings (light) | input.session-filter | grid-edge | left 12px vs 0px | column edge +/-0.5px |
+| settings (light) | input.session-filter | grid-edge | right 251px vs 263px | column edge +/-0.5px |
 
 ## palette (light)
 
-Elements 195 / reported 201 · ignored:a11y-hidden 6 · grid-edge 153→4 · unknown-background 45 [#rail-sessions, #rail-files] · violations **101** · hit-target 10, grid-edge 4, grid 10, clipping 73, spacing 2, type-ladder 1, type-count 1. capture ok, parsed 201/201
+Elements 187 / reported 194 · ignored:a11y-hidden 7 · grid-edge 132→4 · unknown-background 72 [#rail-sessions, #rail-files] · violations **19** · grid-edge 4, hit-target 3, grid 2, clipping 9, spacing 1. capture ok, parsed 194/194
 
 | surface | element | rule | measured | expected |
 | --- | --- | --- | --- | --- |
-| palette (light) | #rail-sessions | hit-target | 63.20x20 | >= 28x28 |
-| palette (light) | #rail-files | hit-target | 39.50x20 | >= 28x28 |
+| palette (light) | input.session-filter | grid-edge | left 12px vs 0px | column edge +/-0.5px |
+| palette (light) | input.session-filter | grid-edge | right 251px vs 263px | column edge +/-0.5px |
 
 ## model picker (light)
 
-Elements 120 / reported 126 · ignored:a11y-hidden 6 · grid-edge 82→4 · unknown-background 51 [#rail-sessions, #rail-files] · violations **39** · hit-target 12, grid-edge 4, grid 8, clipping 6, spacing 3, type-ladder 5, type-count 1. capture ok, parsed 126/126
+Elements 116 / reported 123 · ignored:a11y-hidden 7 · grid-edge 66→4 · unknown-background 54 [#rail-sessions, #rail-files] · violations **10** · grid-edge 4, hit-target 3, grid 2, spacing 1. capture ok, parsed 123/123
 
 | surface | element | rule | measured | expected |
 | --- | --- | --- | --- | --- |
-| model picker (light) | #rail-sessions | hit-target | 63.20x20 | >= 28x28 |
-| model picker (light) | #rail-files | hit-target | 39.50x20 | >= 28x28 |
+| model picker (light) | input.session-filter | grid-edge | left 12px vs 0px | column edge +/-0.5px |
+| model picker (light) | input.session-filter | grid-edge | right 251px vs 263px | column edge +/-0.5px |
 
 ## review (light)
 
-Elements 117 / reported 123 · ignored:a11y-hidden 6 · grid-edge 77→4 · unknown-background 48 [#rail-sessions, #rail-files] · violations **32** · hit-target 11, grid-edge 4, grid 5, clipping 7, spacing 2, type-ladder 2, type-count 1. capture ok, parsed 123/123
+Elements 110 / reported 117 · ignored:a11y-hidden 7 · grid-edge 54→4 · unknown-background 51 [#rail-sessions, #rail-files] · violations **12** · grid-edge 4, hit-target 3, clipping 1, grid 2, spacing 1, type-count 1. capture ok, parsed 117/117
 
 | surface | element | rule | measured | expected |
 | --- | --- | --- | --- | --- |
-| review (light) | #rail-sessions | hit-target | 63.20x20 | >= 28x28 |
-| review (light) | #rail-files | hit-target | 39.50x20 | >= 28x28 |
+| review (light) | input.session-filter | grid-edge | left 12px vs 0px | column edge +/-0.5px |
+| review (light) | input.session-filter | grid-edge | right 251px vs 263px | column edge +/-0.5px |
 
 ## terminal (light)
 
-Elements 114 / reported 120 · ignored:a11y-hidden 6 · grid-edge 73→4 · unknown-background 47 [#rail-sessions, #rail-files] · violations **32** · hit-target 11, grid-edge 4, grid 5, clipping 6, spacing 3, type-ladder 2, type-count 1. capture ok, parsed 120/120
+Elements 111 / reported 118 · ignored:a11y-hidden 7 · grid-edge 58→4 · unknown-background 50 [#rail-sessions, #rail-files] · violations **10** · grid-edge 4, hit-target 3, grid 2, spacing 1. capture ok, parsed 118/118
 
 | surface | element | rule | measured | expected |
 | --- | --- | --- | --- | --- |
-| terminal (light) | #rail-sessions | hit-target | 63.20x20 | >= 28x28 |
-| terminal (light) | #rail-files | hit-target | 39.50x20 | >= 28x28 |
+| terminal (light) | input.session-filter | grid-edge | left 12px vs 0px | column edge +/-0.5px |
+| terminal (light) | input.session-filter | grid-edge | right 251px vs 263px | column edge +/-0.5px |
 
 ## preview (light)
 
@@ -176,12 +177,12 @@ No violations.
 
 ## shortcuts (light)
 
-Elements 228 / reported 234 · ignored:a11y-hidden 6 · grid-edge 174→4 · unknown-background 112 [#rail-sessions, #rail-files] · violations **44** · hit-target 10, grid-edge 4, grid 13, clipping 6, spacing 9, type-ladder 1, type-count 1. capture ok, parsed 234/234
+Elements 220 / reported 227 · ignored:a11y-hidden 7 · grid-edge 154→4 · unknown-background 122 [#rail-sessions, #rail-files] · violations **14** · grid-edge 4, hit-target 3, grid 2, clipping 4, spacing 1. capture ok, parsed 227/227
 
 | surface | element | rule | measured | expected |
 | --- | --- | --- | --- | --- |
-| shortcuts (light) | #rail-sessions | hit-target | 63.20x20 | >= 28x28 |
-| shortcuts (light) | #rail-files | hit-target | 39.50x20 | >= 28x28 |
+| shortcuts (light) | input.session-filter | grid-edge | left 12px vs 0px | column edge +/-0.5px |
+| shortcuts (light) | input.session-filter | grid-edge | right 251px vs 263px | column edge +/-0.5px |
 
 ## <probe> (-)
 
@@ -189,5 +190,5 @@ Elements 0 / no count line · ignored:a11y-hidden 0 · grid-edge 0→0 · unknow
 
 | surface | element | rule | measured | expected |
 | --- | --- | --- | --- | --- |
-| <probe> (-) | <probe> | harness | focus changed: ASN:0x0-0x1001: -> ASN:0x0-0x91091: | clean processes and unchanged focus |
+| <probe> (-) | <probe> | harness | focus changed: ASN:0x0-0x3b7eb7b: -> ASN:0x0-0x91091: | clean processes and unchanged focus |
 
