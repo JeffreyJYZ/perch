@@ -14,7 +14,6 @@
 #settings .settings .provider-accounts {
 	border: 0;
 	padding: 0;
-	background: var(--p-none);
 }
 
 /* A group is a hairline plus the rhythm gap, never a second bordered card. */

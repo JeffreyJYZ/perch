@@ -21,7 +21,6 @@
 	padding: var(--sw103-inset);
 	border: var(--p-hairline) solid var(--p-line);
 	border-radius: var(--p-radius);
-	background: var(--p-bg-panel);
 }
 
 /* A section head owns its band; the first control never touches it. */
@@ -40,7 +39,6 @@
 	padding: var(--p-space-3);
 	border: var(--p-hairline) solid var(--p-line);
 	border-radius: var(--p-radius);
-	background: var(--p-bg-canvas);
 }
 
 #settings .settings .field-label,

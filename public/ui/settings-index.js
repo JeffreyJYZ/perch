@@ -169,6 +169,9 @@ export function mountIndex(form) {
 	if (onForm) form.addEventListener("scroll", update, { passive: true });
 	if (win?.addEventListener) win.addEventListener("resize", onResize);
 	buttons.forEach((button, i) => button.addEventListener?.("click", () => activate(i)));
+	// The first section is current as soon as the nav mounts. A hidden or
+	// throttled webview may never deliver the rAF that refines it, so mark here.
+	mark(0);
 	const frame = afterLayout();
 	queueMicrotask?.(syncOverflow);
 
