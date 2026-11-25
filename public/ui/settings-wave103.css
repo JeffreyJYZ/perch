@@ -6,10 +6,10 @@
 #settings .settings {
 	/* label → field, field → field, group → group, section → section:
 	   one scale, all built from the space ramp. */
-	--sw103-label-gap: calc(var(--p-space-2) - var(--p-space-1) / 2);
+	--sw103-label-gap: var(--p-space-2);
 	--sw103-field-gap: var(--p-space-3);
-	--sw103-group-gap: calc(var(--p-space-6) + var(--p-space-1));
-	--sw103-section-gap: calc(var(--p-space-8) + var(--p-space-1));
+	--sw103-group-gap: var(--p-space-6);
+	--sw103-section-gap: var(--p-space-8);
 	--sw103-control-height: calc(var(--p-row-md) + var(--p-space-1));
 	--sw103-inset: var(--p-space-6);
 	padding: var(--sw103-inset);

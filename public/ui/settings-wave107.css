@@ -1,0 +1,40 @@
+/* Wave 107 — composition. One container per section, one label pattern and
+   hairlines between groups. Every value is a token or token arithmetic. */
+
+/* Nested cards are not this language: the section keeps its one inset box and
+   every inner group becomes a hairline-separated run with its own space. */
+#settings .settings .field,
+#settings .settings .field-presets,
+#settings .settings .field-check-row,
+#settings .settings .model-enabled-list:not(:empty),
+#settings .settings .worktree-list:not(:empty),
+#settings .settings .mcp-list:not(:empty),
+#settings .settings .skills-rows,
+#settings .settings .appearance-rail-rows,
+#settings .settings .provider-accounts {
+	border: 0;
+	padding: 0;
+	background: var(--p-none);
+}
+
+/* A group is a hairline plus the rhythm gap, never a second bordered card. */
+#settings .settings > :not(.settings-index) > :not(:first-child) {
+	border-top: var(--p-hairline) solid var(--p-line);
+	padding-top: var(--sw103-field-gap);
+}
+
+/* Single-control rows: label in a fixed column of three space-8 units,
+   control after it. Taller fields keep their stacked label above the control. */
+#settings .settings .provider-accounts {
+	display: grid;
+	grid-template-columns: calc(var(--p-space-8) * 3) minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: var(--sw103-field-gap);
+}
+
+/* One repeated gap under a section head, not a head gap plus a field gap. */
+#settings .settings > :not(.settings-index) > .field-label,
+#settings .settings > :not(.settings-index) > .label,
+#settings .settings > :not(.settings-index) > h3.field-label {
+	margin: 0 0 var(--sw103-field-gap);
+}
