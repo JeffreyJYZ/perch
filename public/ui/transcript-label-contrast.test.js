@@ -34,6 +34,12 @@ test("the role label uses the fg-3 step, not the faintest step", () => {
 	expect(rule).toContain("color: var(--p-fg-3)");
 });
 
+test("tool status and target share the same AA-safe step", () => {
+	const tools = read("transcript-tools.css");
+	const rule = /\.tr-tool-status,\s*\.tr-tool-target\s*\{([^}]*)\}/.exec(tools)[1];
+	expect(rule).toContain("color: var(--p-fg-3)");
+});
+
 test("fg-3 clears 4.5:1 on the assistant bubble and the tinted user bubble", () => {
 	const fg = hex(token("p-color-text-3"));
 	const extra = read("tokens-extra.css");

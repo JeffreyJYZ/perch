@@ -49,7 +49,7 @@
 }
 .tr-tool-status,
 .tr-tool-target {
-	color: var(--text-faint);
+	color: var(--p-fg-3);
 	text-transform: lowercase;
 }
 .tr-tool[data-status="failed"] .tr-tool-status,
