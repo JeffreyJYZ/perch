@@ -15,12 +15,12 @@ say("start crust=" + Boolean(window.crust));
 window.crust?.ready?.then(async () => {
   say("ready");
   const { controls } = await import("/ui/app.js");
-  say("mounted tick=" + Boolean(controls.stateTick));
-  let count = 0;
+  let attempts = 0;
   const pump = setInterval(() => {
-    void controls.stateTick?.tick?.();
-    count += 1;
-    if (count >= 90) clearInterval(pump);
+    // app.js boots asynchronously: controls.stateTick is assigned after awaits.
+    if (controls.stateTick) void controls.stateTick.tick();
+    attempts += 1;
+    if (attempts >= 90) clearInterval(pump);
   }, 500);
 }).catch((error) => say("failed " + String(error)));
 `;
