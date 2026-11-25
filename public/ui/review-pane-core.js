@@ -39,7 +39,7 @@ export function buildPane(doc) {
 	const close = doc.createElement("button");
 	close.type = "button";
 	close.className = "rp-close";
-	close.textContent = "Close";
+	close.textContent = "×";
 	close.setAttribute("aria-label", "Close review pane");
 	head.append(title, close);
 

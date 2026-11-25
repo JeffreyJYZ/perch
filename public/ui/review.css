@@ -1,3 +1,4 @@
+@import url("./review-dock.css");
 /* Wave 93i review skin. Loaded by review-skin.js under id perch-review-css.
    Token-only: no literal colour or size, no shadows. The per-line add/delete,
    gutter glyph and hunk tints come from the transcript's .trs-diff-* rules;
@@ -137,3 +138,4 @@
 	min-width: var(--p-row-sm);
 	min-height: var(--p-row-sm);
 }
+

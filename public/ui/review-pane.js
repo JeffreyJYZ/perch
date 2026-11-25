@@ -4,6 +4,7 @@
 // files and one read-only repo check; a refusal is the backend's own sentence.
 import { keysInclude } from "./state-keys.js";
 import { ensureReviewStyles } from "./review-skin.js";
+import { drawEmpty } from "./review-empty.js";
 import {
 	buildGitControl,
 	buildPane,
@@ -110,7 +111,7 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 		const mine = ++ticket;
 		// No session is an empty state: say so without a request or red diagnostic.
 		if (id == null) {
-			drawLine(doc, pane.list, "rp-nosession", NO_SESSION_LINE);
+			drawEmpty(doc, pane.list, "rp-nosession", NO_SESSION_LINE, () => ctx?.invoke?.("session.new", {}));
 			return;
 		}
 		drawLine(doc, pane.list, "rp-loading", LOADING_LINE);
@@ -124,7 +125,8 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 		if (answer && answer.ok === false) {
 			const reason = String(answer.reason ?? "diff refused");
 			const none = reason === NO_FILES_REASON;
-			drawLine(doc, pane.list, none ? "rp-empty" : "rp-refusal", none ? EMPTY_LINE : reason);
+			if (none) drawEmpty(doc, pane.list, "rp-empty", EMPTY_LINE, () => ctx?.invoke?.("session.new", {}));
+			else drawLine(doc, pane.list, "rp-refusal", reason);
 			return;
 		}
 		// The app bridge swallows a thrown refusal into a note and answers undefined.
