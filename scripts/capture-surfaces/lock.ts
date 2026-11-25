@@ -13,6 +13,7 @@ export type LockOptions = {
 	pid: number;
 	timeoutMs?: number;
 	pollMs?: number;
+	progressMs?: number;
 	sleep?: (ms: number) => Promise<void>;
 	isAlive?: (pid: number) => boolean;
 	now?: () => string;
@@ -50,13 +51,17 @@ export class CaptureLock {
 	private readonly pollMs: number;
 
 	constructor(private readonly options: LockOptions) {
-		this.timeoutMs = options.timeoutMs ?? 180_000;
+		// A full 20-surface capture takes ~4 minutes; both waiters must outlast it.
+		this.timeoutMs = options.timeoutMs ?? 600_000;
 		this.pollMs = options.pollMs ?? 2_000;
 	}
 
 	/** Block until this run owns the lock, or throw `capture still locked`. */
 	async acquire(): Promise<void> {
-		const deadline = Date.now() + this.timeoutMs;
+		const started = Date.now();
+		const deadline = started + this.timeoutMs;
+		const progressMs = this.options.progressMs ?? 15_000;
+		let nextProgress = started;
 		for (;;) {
 			try {
 				const fd = openSync(this.options.path, "wx");
@@ -81,10 +86,25 @@ export class CaptureLock {
 				this.options.onMessage?.("took over stale lock");
 				continue;
 			}
-			this.options.onMessage?.(
-				`capture locked by ${existing.label} pid ${existing.pid} since ${existing.since}`,
-			);
-			if (Date.now() >= deadline) throw new Error("capture still locked");
+			const owner = `capture locked by ${existing.label} pid ${existing.pid} since ${existing.since}`;
+			const now = Date.now();
+			if (now >= nextProgress) {
+				const held = Number.isFinite(Date.parse(existing.since))
+					? Math.round((now - Date.parse(existing.since)) / 1000)
+					: -1;
+				this.options.onMessage?.(
+					`${owner} · waited ${Math.round((now - started) / 1000)}s · held ${held < 0 ? "unknown" : `${held}s`}`,
+				);
+				nextProgress = now + progressMs;
+			}
+			if (now >= deadline) {
+				const held = Number.isFinite(Date.parse(existing.since))
+					? Math.round((now - Date.parse(existing.since)) / 1000)
+					: -1;
+				throw new Error(
+					`capture still locked by ${existing.label} pid ${existing.pid} for ${held < 0 ? "unknown" : `${held}s`} after waiting ${Math.round(this.timeoutMs / 1000)}s`,
+				);
+			}
 			await (this.options.sleep ?? ((ms: number) => Bun.sleep(ms)))(this.pollMs);
 		}
 	}

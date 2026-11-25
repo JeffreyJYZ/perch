@@ -39,6 +39,7 @@ test("a second run waits, prints the owner, times out, and never launches", asyn
 		pid: 222,
 		timeoutMs: 40,
 		pollMs: 10,
+		progressMs: 0,
 		isAlive: () => true,
 		sleep: async () => void (polls += 1),
 		onMessage: (message) => void messages.push(message),
@@ -47,11 +48,13 @@ test("a second run waits, prints the owner, times out, and never launches", asyn
 		await second.acquire();
 		launched = true;
 	} catch (error) {
-		expect(String(error)).toContain("capture still locked");
+		expect(String(error)).toContain("capture still locked by capture-run-b pid 111 for");
+		expect(String(error)).toContain("after waiting 0s");
 	}
 	expect(launched).toBe(false);
 	expect(polls).toBeGreaterThan(1);
 	expect(messages[0]).toContain("capture locked by capture-run-b pid 111 since 2026-11-24");
+	expect(messages.some((message) => message.includes("waited 0s") && message.includes("held"))).toBe(true);
 	expect(readLock(target)?.pid).toBe(111);
 });
 
