@@ -13,7 +13,7 @@
 	z-index: 2;
 	overflow-y: auto;
 	overscroll-behavior: contain;
-	scroll-padding-top: 56px;
+	scroll-padding-top: var(--p-head-height);
 	background: var(--bg-base);
 }
 

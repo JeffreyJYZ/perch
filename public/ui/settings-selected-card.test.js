@@ -83,6 +83,8 @@ test("one 40px band: sticky head and every scroll target reserve it", () => {
 	const PANE_CSS = read("./settings-pane.css");
 	const targets = block(PANE_CSS, '.settings > [id^="section-"]');
 	expect(targets).toContain("scroll-margin-top: var(--p-head-height)");
+	expect(block(PANE_CSS, ".settings-root")).toContain("scroll-padding-top: var(--p-head-height)");
+	expect(block(PANE_CSS, ".settings-head")).toContain("background: var(--bg-base)");
 	expect(PANE_CSS).not.toContain(".settings > section {");
 });
 
