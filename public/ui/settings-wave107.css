@@ -88,8 +88,8 @@
    list padding. The section's own inset supplies the one body inset. */
 #settings .settings .skills-list {
 	display: block;
-	padding: var(--p-none);
-	margin: var(--p-none);
+	padding: var(--p-none) !important;
+	margin: var(--p-none) !important;
 }
 
 #settings .settings .skills-rows:empty {
