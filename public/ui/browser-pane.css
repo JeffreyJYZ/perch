@@ -129,7 +129,6 @@ main:has(> .browser-pane) #banner { display: none; }
 }
 .browser-placeholder-loading { display: none; }
 .browser-surface.is-loading .browser-placeholder-copy { display: none; }
-.browser-surface.is-loading .browser-placeholder-loading { display: block; }
 
 /* Designed empty viewport: canvas surface, one line and its load action. */
 .browser-empty {

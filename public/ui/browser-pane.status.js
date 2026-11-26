@@ -32,7 +32,8 @@ export function paint(view, phase, detail = {}) {
 	if (view.empty) view.empty.hidden = phase !== "empty";
 	const name = host || hostOf(view.input?.value ?? "");
 	if (view.placeholderName) view.placeholderName.textContent = name;
-	if (view.placeholderLoading) view.placeholderLoading.textContent = name ? loadingText(name) : "Loading the native view…";
+	// The status strip owns the loading sentence; the viewport shows only the host.
+	if (view.placeholderLoading) view.placeholderLoading.textContent = "";
 	if (view.placeholder) view.placeholder.hidden = attached && phase === "ready";
 	switch (phase) {
 		case "loading":

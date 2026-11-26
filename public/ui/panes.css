@@ -108,9 +108,14 @@
 	align-items: flex-start;
 	gap: var(--p-space-2);
 	min-block-size: var(--p-row-sm);
+	/* The padding is the strike's clearance from this row's own divider. */
+	padding-block: var(--p-space-1);
+	border-bottom: var(--p-hairline) solid var(--p-line);
 }
 .p-todo-check {
 	flex: none;
+	align-self: flex-start;
+	margin-block-start: var(--p-space-1);
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -124,7 +129,9 @@
 .p-todo-check.is-checked { background: var(--p-accent); border-color: var(--p-accent); }
 .p-todo-label {
 	min-inline-size: 0;
+	padding-block: var(--p-space-1);
 	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-mono);
+	line-height: var(--p-type-sm-line);
 	color: var(--p-fg-2);
 	overflow-wrap: anywhere;
 }

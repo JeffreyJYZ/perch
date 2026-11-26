@@ -14,18 +14,29 @@
 	overflow-y: auto;
 	max-height: 60vh;
 }
+/* A secondary action, not a caption: fg-2, hover underline, focus ring, 28px target. */
 .digest-more {
-	display: block;
-	width: 100%;
-	min-height: var(--p-row-md);
+	display: inline-block;
+	align-self: flex-start;
+	min-inline-size: var(--p-row-sm);
+	min-block-size: var(--p-row-sm);
 	margin-block-end: var(--p-space-4);
 	border: 0;
 	background: none;
-	color: var(--p-fg-3);
+	color: var(--p-fg-2);
 	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
+	text-align: start;
+	text-underline-offset: var(--p-space-1);
 	cursor: pointer;
 }
-.digest-more:hover { color: var(--p-fg-1); }
+.digest-more:hover {
+	color: var(--p-fg-1);
+	text-decoration: underline;
+}
+.digest-more:focus-visible {
+	outline: thick solid var(--p-accent);
+	outline-offset: var(--p-space-1);
+}
 .digest-day {
 	border-top: 1px solid var(--p-dialog-rule);
 	padding: 8px 0 10px;

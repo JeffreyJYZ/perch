@@ -17,6 +17,29 @@ const parts = (row) => {
 	const label = row.children.find((node) => node.className.includes("p-todo-label"));
 	return { check, label, line: label.children[0] };
 };
+const TOKENS = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
+const tokenPx = (name) =>
+	Number(TOKENS.match(new RegExp(`${name}: ([^;]+);`))?.[1].match(/([\d.]+)px/)?.[1]);
+const declaration = (selector, prop) =>
+	rule(selector).match(new RegExp(`\\b${prop}: ([^;]+);`))?.[1]?.trim() ?? "";
+const cssPx = (value) =>
+	value.includes("var(") ? tokenPx(value.match(/var\((--[\w-]+)\)/)?.[1]) : Number(value.match(/([\d.]+)px/)?.[1]);
+/** Boxes from the CSS: row padding holds the strike clear of the row's own divider. */
+function geometry(lines, done = false) {
+	const selector = done && CSS.includes(".p-todo-row.is-done {") ? ".p-todo-row.is-done" : ".p-todo-row";
+	const rowPad = cssPx(declaration(selector, "padding-block"));
+	const labelPad = cssPx(declaration(".p-todo-label", "padding-block"));
+	const line = cssPx(declaration(".p-todo-label", "line-height"));
+	const labelHeight = 2 * labelPad + lines * line;
+	return {
+		contentTop: rowPad,
+		contentBottom: rowPad + labelHeight,
+		strikeTop: rowPad + labelPad,
+		strikeBottom: rowPad + labelPad + lines * line,
+		height: 2 * rowPad + labelHeight + tokenPx("--p-hairline"),
+		labelPad,
+	};
+}
 
 test("empty lists show one line of copy plus a quiet hint", () => {
 	const files = fileList(testDoc(), []);
@@ -81,13 +104,30 @@ test("checked and unchecked rows share height; checkbox aligns to the first line
 	expect(rule(".p-todo-row")).toContain("min-block-size: var(--p-row-sm)");
 	expect(CSS).not.toMatch(/\.p-todo-row\.is-done[^{]*\{[^}]*block-size/);
 	expect(parts(done).label.className).toBe(parts(open).label.className);
-	// flex-start pins both children to the row's content top: check top == first line top.
+	// The check's top inset equals the label's: it aligns to the first line box, not the border.
 	expect(rule(".p-todo-row")).toContain("align-items: flex-start");
-	expect(rule(".p-todo-check")).not.toContain("margin-block-start");
+	expect(declaration(".p-todo-check", "margin-block-start")).toBe(
+		declaration(".p-todo-label", "padding-block-start") || declaration(".p-todo-label", "padding-block"),
+	);
 	expect(rule(".p-todo-check")).toContain("block-size: var(--p-row-sm)");
 	expect(rule(".p-todo-label")).toContain("var(--p-type-sm-line)");
 	expect(parts(done).check.parent).toBe(done);
 	expect(parts(done).line.parent).toBe(parts(done).label);
 	expect(done.children[0]).toBe(parts(done).check);
 	expect(done.children[1]).toBe(parts(done).label);
+});
+
+test("a done two-line strike sits inside its row box and keeps the open row's height", () => {
+	const box = geometry(2, true);
+	const open = geometry(2, false);
+	// Strict inset: neither the first nor the last strike touches the row's divider.
+	expect(box.strikeTop).toBeGreaterThan(box.contentTop);
+	expect(box.strikeBottom).toBeLessThan(box.contentBottom);
+	expect(box.contentBottom - box.strikeBottom).toBe(box.labelPad);
+	expect(rule(".p-todo-row")).toContain("border-bottom: var(--p-hairline) solid var(--p-line)");
+	// Equal line counts, equal total height; done adds no vertical geometry of its own.
+	expect(box.height).toBe(open.height);
+	expect(CSS).not.toMatch(/\.p-todo-row\.is-done\s*\{[^}]*(?:padding|margin|block-size|border)/);
+	expect(parts(todoList(testDoc(), [{ text: "x", done: true }]).list.children[0]).label.className)
+		.toBe(parts(todoList(testDoc(), [{ text: "x", done: false }]).list.children[0]).label.className);
 });

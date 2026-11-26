@@ -58,14 +58,17 @@ test("the dock fills its slot with no banner gap", () => {
 test("loading shows one muted status line without the placeholder block", async () => {
 	const h = harness({ rects: [{ ...RECT_A }, { ...RECT_A }] });
 	try {
-		const loading = h.pane.open();
+		const opening = h.pane.open();
 		all(h.doc.body, "browser-url")[0].value = DEFAULT_URL;
 		await Bun.sleep(0);
 		expect(find(h.doc.body, "browser-empty").hidden).toBe(true);
 		const status = find(h.doc.body, "browser-status");
-		expect(textOf(status)).toContain("Loading");
+		expect(textOf(status)).toBe("Loading github.com\u2026");
+		const loading = textOf(find(h.doc.body, "browser-pane")).match(/Loading github\.com\u2026/g) ?? [];
+		expect(loading).toHaveLength(1);
+		expect(textOf(find(h.doc.body, "browser-placeholder"))).not.toContain("Loading");
 		expect(find(h.doc.body, "browser-surface").className).toContain("is-loading");
-		await loading;
+		await opening;
 	} finally {
 		h.restore();
 	}
