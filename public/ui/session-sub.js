@@ -1,9 +1,10 @@
 // Secondary line for rail session rows: project plus relative time. Reuses the
 // picker's relative-time helper so the two surfaces never disagree on wording.
+import { worktreeName } from "./home-groups.js";
 import { relativeTime } from "./project-picker.js";
 
 export function sessionSub(session, now = Date.now()) {
-	const project = String(session?.worktree ?? "").split(/[\\/]/).filter(Boolean).pop() ?? "";
+	const project = worktreeName(session?.worktree);
 	const at = Number(session?.updatedAt ?? session?.createdAt ?? 0);
 	const time = at > 0 ? relativeTime(at, now) : "";
 	return [project, time].filter(Boolean).join(" · ");

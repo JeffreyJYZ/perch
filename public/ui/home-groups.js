@@ -61,9 +61,26 @@ export function basename(path) {
 	return clean ? (clean.split(/[\\/]/).pop() ?? "") : "";
 }
 
-/** Saved name wins; a missing or unnamed project reads as its folder basename. */
+const CAPTURE_DIR = /capture-\d+-\d+/i;
+
+/** A worktree is a harness detail, not a project name: strip capture folders and
+ *  `worktrees/<repo>/<branch>` down to the repository name. One helper, every label. */
+export function worktreeName(worktree) {
+	const parts = String(worktree ?? "")
+		.replace(/[\\/]+$/, "")
+		.split(/[\\/]/)
+		.filter(Boolean);
+	if (!parts.length) return "Other";
+	const capture = parts.findIndex((part) => CAPTURE_DIR.test(part));
+	if (capture > 0) return parts[capture - 1];
+	const worktrees = parts.lastIndexOf("worktrees");
+	if (worktrees > 0 && parts[worktrees + 1]) return parts[worktrees + 1];
+	return parts[parts.length - 1];
+}
+
+/** Saved name wins; a missing or unnamed project reads as its human worktree name. */
 export function projectName(worktree) {
-	return saved[worktree]?.name || basename(worktree) || "Other";
+	return saved[worktree]?.name || worktreeName(worktree);
 }
 
 export function projectColor(worktree) {

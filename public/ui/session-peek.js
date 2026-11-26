@@ -2,7 +2,7 @@
 // The popover is inert (pointer-events:none), never takes focus, and the row keeps
 // its title attribute; a refusal leaves the row exactly as it was.
 
-import { basename, relativeTime } from "./home.js";
+import { relativeTime, worktreeName } from "./home-groups.js";
 
 export const PEEK_ID = "session-peek";
 export const DELAY_MS = 500;
@@ -79,7 +79,7 @@ export function mountPeek(list, ctx, options = {}) {
 		if (mine !== gen || !answer || answer.ok === false) return;
 		if (shown && shown !== row) close();
 		title.textContent = typeof answer.title === "string" ? answer.title : "";
-		meta.textContent = [basename(answer.worktree), relativeTime(answer.updatedAt)]
+		meta.textContent = [worktreeName(answer.worktree), relativeTime(answer.updatedAt)]
 			.filter(Boolean)
 			.join(" · ");
 		last.textContent = typeof answer.last === "string" ? answer.last : "";

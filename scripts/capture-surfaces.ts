@@ -12,6 +12,7 @@ import { pathToFileURL } from "node:url";
 import { assertNoActivation, frontmost } from "./capture-surfaces/activation.ts";
 import { LAUNCHER } from "./capture-surfaces/boot.ts";
 import { shootAll } from "./capture-surfaces/loop.ts";
+import { createRestorer, recordFrontmost } from "./capture-surfaces/focus-restore.ts";
 import { CaptureLock } from "./capture-surfaces/lock.ts";
 import { installMetrics } from "./capture-surfaces/metrics.ts";
 import { optionsOrExit } from "./capture-surfaces/options.ts";
@@ -65,6 +66,14 @@ function overlayWorktree(): number {
 
 async function main(): Promise<number> {
 	const started = Date.now();
+	// Opt-in marker only: PERCH_ALLOW_ACTIVATION never changes this runner's default policy.
+	const allowActivation = process.env.PERCH_ALLOW_ACTIVATION === "1";
+	console.log(`activation flag ${allowActivation ? "set (owner-approved)" : "unset"}`);
+	const owner = await recordFrontmost();
+	const restorer = createRestorer(owner);
+	console.log(
+		`frontmost recorded ${owner?.name ?? "unknown"} (${owner?.bundleId ?? "no bundle id"})`,
+	);
 	mkdirSync(PREVIEW, { recursive: true });
 	// Lock before touching the worktree, cache or app port. A sibling's runtime is
 	// never ours to kill; waiting here is what keeps the two runs from clobbering.
@@ -92,7 +101,11 @@ async function main(): Promise<number> {
 	// Every launch below — each theme HOME and each seam overlay — goes through one
 	// guard, so the baseline/after pair covers all of them, not just the first frame.
 	const guard = new RuntimeGuard("crust/src/runtime after capture matrix");
-	guard.install(() => lock.release());
+	// Signal and uncaught-error handlers hand the owner's window back as well.
+	guard.install(async () => {
+		await restorer.restore();
+		lock.release();
+	});
 	const baselineCount = await guard.baseline();
 	console.log(`processes crust/src/runtime: baseline ${baselineCount}`);
 	await run("git", ["-C", REPO, "worktree", "add", "--detach", WORKTREE, "HEAD"]);
@@ -110,6 +123,7 @@ async function main(): Promise<number> {
 		actions,
 		lock,
 		guard,
+		restore: () => restorer.restore(),
 	});
 	// The lock must name this run until the last surface is finished and torn down.
 	try {
@@ -152,6 +166,9 @@ async function main(): Promise<number> {
 		`flags ${OPTIONS.flags}`,
 		`processes crust/src/runtime: baseline ${baselineCount} after ${afterCount}`,
 		`focus changed: ${focusStart === focusEnd ? "no" : `yes (${focusStart} -> ${focusEnd})`}`,
+		`surfaces ${OPTIONS.surfaces.length} (one boot per surface)`,
+		`restores ${restorer.restores} to frontmost ${owner?.name ?? "unknown"} (${restorer.activations} activations)`,
+		"note: one-boot-per-theme was tried and removed; a reused WKWebView composites one frame then suspends, so it cannot capture without an activated window. Default is one boot per surface.",
 		`wall ${Date.now() - started}ms for ${OPTIONS.surfaces.length} surfaces`,
 		`exit ${code} (${frames} frames)`,
 		"",

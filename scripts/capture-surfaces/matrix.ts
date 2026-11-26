@@ -4,12 +4,12 @@
  * kills only the PIDs this attempt recorded — never a sibling's runtime.
  */
 import { writeSync } from "node:fs";
-import { runAttempts } from "./attempt.ts";
+import { MAX_ATTEMPTS, runAttempts } from "./attempt.ts";
 import type { CaptureLock } from "./lock.ts";
 import { classifyFailure, failureReason, rowSucceeds } from "./failure.ts";
 import { shoot } from "./shoot.ts";
-import { type Surface } from "./surfaces.ts";
-import { failedRow, type Row } from "./util.ts";
+import { NATIVE_PANEL, type Surface } from "./surfaces.ts";
+import { failedRow, rowFailure, type Row } from "./util.ts";
 
 export const progress = (line: string): void =>
 	void writeSync(2, `${new Date().toISOString()} ${line}\n`);
@@ -26,21 +26,19 @@ export type ShotSurfaceOptions = {
 	trackGroup: (pid: number) => void;
 };
 
-export async function shootSurface(options: ShotSurfaceOptions): Promise<{ row: Row; failure: string }> {
+export async function shootSurface(
+	options: ShotSurfaceOptions,
+): Promise<{ row: Row; failure: string }> {
 	const { surface, lock } = options;
 	lock.assertHeldOrRenew();
 	const label = `${surface.name} ${surface.theme}`;
 	const launchers = new Set<number>();
 	const groups = new Set<number>();
-	let lastEvidence = "";
 	const result = await runAttempts<Row>({
 		label,
 		progress,
 		success: rowSucceeds,
-		reason: (row) => {
-			lastEvidence = row.evidence;
-			return failureReason(row.evidence);
-		},
+		reason: (row) => failureReason(row.evidence),
 		onTimeout: () => {
 			for (const pgid of groups) {
 				try {
@@ -53,8 +51,11 @@ export async function shootSurface(options: ShotSurfaceOptions): Promise<{ row: 
 				} catch {}
 			}
 		},
-		run: (attempt, remaining) =>
-			shoot({
+		run: (attempt, remaining) => {
+			progress(
+				`launch surface=${surface.name}-${surface.theme} attempt=${attempt} activation=none`,
+			);
+			return shoot({
 				cache: options.cache,
 				preview: options.preview,
 				previewLabel: options.previewLabel,
@@ -70,10 +71,11 @@ export async function shootSurface(options: ShotSurfaceOptions): Promise<{ row: 
 					groups.add(pid);
 					options.trackGroup(pid);
 				},
-			}),
+			});
+		},
 	});
 	lock.assertHeld();
-	const row = result.value ?? failedRow(surface, lastEvidence || `no result: ${result.reason}`);
+	const row = result.value ?? failedRow(surface, `no result: ${result.reason}`);
 	const failure = classifyFailure(label, row, result.reason, result.attempts, result.elapsedMs);
 	if (failure) progress(failure);
 	return { row, failure };

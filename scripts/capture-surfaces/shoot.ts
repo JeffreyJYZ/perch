@@ -44,7 +44,8 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 	}
 	const parked = surface.screen ? actions(surface.screen) : [];
 	// Home's welcome screen is real even though `screenActions("home")` parks nothing.
-	const noSeam = Boolean(surface.screen) && parked.length === 0 && !surface.seed && surface.name !== "home";
+	const noSeam =
+		Boolean(surface.screen) && parked.length === 0 && !surface.seed && surface.name !== "home";
 	const reason = `no-seam: ${surface.noSeam ?? `screenActions("${surface.screen}") parks no action`}`;
 	if (noSeam) return row(surface, reason);
 
@@ -107,13 +108,19 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 	try {
 		sampled = await themeSurface(frame, surface.theme);
 	} catch (error) {
-		return row(surface, `theme-pixel ${surface.name} ${surface.theme}: unreadable frame (${String(error)})`);
+		return row(
+			surface,
+			`theme-pixel ${surface.name} ${surface.theme}: unreadable frame (${String(error)})`,
+		);
 	}
 	const luminance = sampled.median;
 	if (!themeSurfaceOk(surface.theme, sampled)) {
 		const expected = surface.theme === "light" ? ">= 80" : "<= 60";
 		return {
-			...row(surface, `theme-pixel ${surface.name} ${surface.theme}: measured median ${luminance} · mean ${sampled.mean}, expected ${expected}`),
+			...row(
+				surface,
+				`theme-pixel ${surface.name} ${surface.theme}: measured median ${luminance} · mean ${sampled.mean}, expected ${expected}`,
+			),
 			luminance,
 		};
 	}
@@ -125,8 +132,7 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 		path: `${options.previewLabel ?? "docs/design/preview"}/${surface.out}`,
 		bytes: String(Bun.file(frame).size),
 		dims: `${shot.width}x${shot.height}`,
-		// A passing gate is reported as `pixel …`, never `theme-pixel …`: that prefix is reserved
-		// for failures, so a reason scan cannot mislabel a copied frame as FAIL.
+		// A passing gate is reported as `pixel …`; `theme-pixel …` names a failure only.
 		evidence: `${noSeam ? `${reason} | ` : ""}${evidence} | pixel ${surface.theme} median ${luminance} mean ${sampled.mean}`,
 		luminance,
 		hash: shot.hash,

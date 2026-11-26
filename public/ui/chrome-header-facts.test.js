@@ -22,7 +22,7 @@ function rule(text, selector) {
 test("project label is the worktree project, never the seed fixture id", () => {
 	const meta = { worktree: "/work/perch-crust", model: "seed/transcript" };
 	const label = projectLabel(meta);
-	expect(label).toBe("perch-crust · /work/perch-crust");
+	expect(label).toBe("perch-crust");
 	expect(label).not.toContain("seed/transcript");
 	expect(label).not.toBe("seed/transcript");
 	const savedDoc = globalThis.document;

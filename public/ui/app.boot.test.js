@@ -57,7 +57,7 @@ test("a restore that resolves after New session leaves the header and the prompt
 		await Bun.sleep(0);
 		expect(opened).toEqual([OLD.id, NEW.id]);
 		expect(h.nodes["session-title"].textContent).toBe(NEW.title);
-		expect(h.nodes["session-meta"].textContent).toContain("/w/new");
+		expect(h.nodes["session-meta"].textContent).toContain("new");
 		const polls = h.calls.filter(([ns, name]) => ns === "app.invoke" && name === "poll");
 		expect(polls.every(([, , args]) => args.id === NEW.id)).toBe(true);
 
@@ -132,7 +132,7 @@ test("session.new names the session in the header and the rail before any list r
 		await Bun.sleep(0);
 		await Bun.sleep(0);
 		expect(h.nodes["session-title"].textContent).toBe(FRESH.title);
-		expect(h.nodes["session-meta"].textContent).toContain(FRESH.worktree);
+		expect(h.nodes["session-meta"].textContent).toContain("fresh");
 		const rows = all(h.nodes.sidebar, "session-row").filter(
 			(row) => row.attributes["data-session-id"] === FRESH.id,
 		);

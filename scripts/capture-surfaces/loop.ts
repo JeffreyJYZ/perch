@@ -14,25 +14,31 @@ export type LoopOptions = {
 	actions: (name: string) => string[];
 	lock: CaptureLock;
 	guard: RuntimeGuard;
+	/** Hand the owner's window back after every surface, even after a failure. */
+	restore: () => Promise<boolean>;
 };
 
 export async function shootAll(options: LoopOptions): Promise<{ rows: Row[]; failures: string[] }> {
 	const rows: Row[] = [];
 	const failures: string[] = [];
 	for (const surface of options.surfaces) {
-		const shot = await shootSurface({
-			cache: options.cache,
-			preview: options.preview,
-			previewLabel: options.previewLabel,
-			worktree: options.worktree,
-			surface,
-			actions: options.actions,
-			lock: options.lock,
-			track: (pid) => options.guard.track(pid),
-			trackGroup: (pid) => options.guard.trackGroup(pid),
-		});
-		rows.push(shot.row);
-		if (shot.failure) failures.push(shot.failure);
+		try {
+			const shot = await shootSurface({
+				cache: options.cache,
+				preview: options.preview,
+				previewLabel: options.previewLabel,
+				worktree: options.worktree,
+				surface,
+				actions: options.actions,
+				lock: options.lock,
+				track: (pid) => options.guard.track(pid),
+				trackGroup: (pid) => options.guard.trackGroup(pid),
+			});
+			rows.push(shot.row);
+			if (shot.failure) failures.push(shot.failure);
+		} finally {
+			await options.restore();
+		}
 	}
 	return { rows, failures };
 }

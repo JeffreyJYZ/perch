@@ -15,8 +15,9 @@ function activeMeta(ctx) {
 /** Project label from the worktree, never from the session's model field. */
 export function projectLabel(meta) {
 	if (!meta) return "";
-	const name = projectName(meta.worktree);
-	return [name, meta.worktree].filter(Boolean).join(" · ");
+	// The worktree path is a harness detail for capture runs; the human project name
+	// is the whole label, never a raw path that can carry a run id.
+	return projectName(meta.worktree);
 }
 
 /** The branch chip publishes its answer here; every reader uses this one key. */

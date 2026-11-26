@@ -15,8 +15,7 @@ export function offActiveSpace(logText: string): boolean {
 const REASONS = [
 	/capture failed: [^|]+/,
 	new RegExp(OFF_SPACE.replace(/[()]/g, "\\$&")),
-	/theme-pixel [^|]+measured median [^|]+expected [^|]+/,
-	/theme-pixel [^|]+unreadable frame[^|]*/,
+	/theme-pixel [^|]+/,
 	/convergence: [^|]+/,
 	/boot timeout: [^|]+/,
 	/budget exhausted[^|]*/,
@@ -39,7 +38,9 @@ export function failureReason(evidence: string | undefined): string {
 
 /** A copied frame, or an intentional non-frame surface, succeeded whatever its evidence contains. */
 export function rowSucceeds(row: Row): boolean {
-	return row.path !== "—" || row.evidence.startsWith(NATIVE_PANEL) || row.evidence.startsWith("no-seam:");
+	return (
+		row.path !== "—" || row.evidence.startsWith(NATIVE_PANEL) || row.evidence.startsWith("no-seam:")
+	);
 }
 
 /** Classify one finished surface by its frame first; only a true failure gets a FAIL line. */

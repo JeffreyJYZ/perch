@@ -5,7 +5,7 @@ export const RECENT_LIMIT = 3;
 export const REFUSAL = "Recent projects could not be loaded.";
 export const ABOUT_REFUSAL = "The launch project could not be loaded.";
 
-const basename = (path) => path.split(/[\\/]/).filter(Boolean).pop() ?? path;
+import { worktreeName } from "./home-groups.js";
 
 /** First usable recent path, else the launch folder passed by the caller. */
 export function draftWorktree(entries, launchFolder = "") {
@@ -25,10 +25,10 @@ function button(className, label) {
 
 export function projectRow(worktree, start) {
 	const node = button("onboarding-project", "");
-	node.setAttribute("aria-label", `Start a draft session in ${worktree}`);
+	node.setAttribute("aria-label", `Start a draft session in ${worktreeName(worktree)}`);
 	const name = document.createElement("span");
 	name.className = "onboarding-project-name";
-	name.textContent = basename(worktree);
+	name.textContent = worktreeName(worktree);
 	const path = document.createElement("span");
 	path.className = "onboarding-project-path";
 	path.textContent = worktree;
