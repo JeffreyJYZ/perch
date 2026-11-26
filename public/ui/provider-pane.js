@@ -11,6 +11,7 @@ function msg(e) {
 export function mountProvider(ctx, onClear) {
 	const element = document.createElement("div");
 	element.className = "provider-pane";
+	element.id = "section-provider";
 
 	const baseLabel = document.createElement("label");
 	baseLabel.className = "field-label";

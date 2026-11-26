@@ -79,16 +79,17 @@ test("nav is sentence case; its accent bar and row height stay", () => {
 	});
 });
 
-test("the first section clears the sticky head at rest", () => {
+test("one 40px band: sticky head and every scroll target reserve it", () => {
 	const PANE_CSS = read("./settings-pane.css");
-	const sections = block(PANE_CSS, ".settings > section");
-	expect(sections).toContain("scroll-margin-top: var(--p-head-height)");
+	const targets = block(PANE_CSS, '.settings > [id^="section-"]');
+	expect(targets).toContain("scroll-margin-top: var(--p-head-height)");
+	expect(PANE_CSS).not.toContain(".settings > section {");
 });
 
-test("sticky head clears the scrolled-out section tail without a scroll child", () => {
+test("the covered band equals the reserved band: no extra shadow paint", () => {
 	const PANE_CSS = read("./settings-pane.css");
 	const head = block(PANE_CSS, ".settings-head");
-	expect(head).toContain("box-shadow: 0 var(--p-head-height) 0 var(--bg-base)");
+	expect(head).not.toContain("box-shadow");
 	expect(PANE_CSS).not.toContain(".settings-head::after");
 });
 

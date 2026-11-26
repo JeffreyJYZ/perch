@@ -67,13 +67,14 @@ function harness() {
 	};
 }
 
-test("Settings ends with the About section and the keybind section has a scroll id", () => {
+test("Settings ends with About and provider/keybind divs carry scroll ids", () => {
 	const h = harness();
 	try {
 		const form = h.root.children[0];
 		const classes = form.children.map((n) => n.className);
 		expect(classes.at(-1)).toContain("about");
 		expect(classes.some((c) => c.includes("keybinds"))).toBe(true);
+		expect(form.children.map((n) => n.id)).toContain("section-provider");
 	} finally {
 		h.restore();
 	}
