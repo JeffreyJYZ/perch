@@ -227,16 +227,35 @@ test("a missing crust version is dropped, never printed as undefined", async () 
 	}
 });
 
-test("a path breaks at its separators and keeps the exact text for Copy", async () => {
+test("a long path is one ellipsis line; title and Copy keep the full string", async () => {
+	const css = readFileSync(new URL("./about-pane.css", import.meta.url), "utf8");
+	const at = css.indexOf(".about-value {");
+	const rule = css.slice(at, css.indexOf("}", at) + 1);
+	expect(rule).toContain("white-space: nowrap");
+	expect(rule).toContain("overflow: hidden");
+	expect(rule).toContain("text-overflow: ellipsis");
 	const h = harness();
 	try {
 		await flush();
-		const values = all(h.root, "about-value");
-		const path = values.find((node) => textOf(node).includes("/tmp/perch-data"));
+		const path = all(h.root, "about-value").find((node) => textOf(node).includes("/tmp/perch-data"));
 		expect(path).toBeTruthy();
 		expect(textOf(path)).toBe(INFO.dataDir);
-		const breaks = path.children.filter((kid) => kid.tagName === "wbr");
-		expect(breaks.length).toBeGreaterThan(0);
+		expect(path.getAttribute("title")).toBe(INFO.dataDir);
+		expect(path.getAttribute("data-copy")).toBe(INFO.dataDir);
+		expect(path.children.filter((kid) => kid.tagName === "wbr")).toEqual([]);
+	} finally {
+		h.restore();
+	}
+});
+
+test("a short path is not truncated: its full text renders unchanged", async () => {
+	const h = harness({ info: { ...INFO, dataDir: "/data" } });
+	try {
+		await flush();
+		const path = all(h.root, "about-value").find((node) => node.getAttribute("title") === "/data");
+		expect(path).toBeTruthy();
+		expect(textOf(path)).toBe("/data");
+		expect(textOf(path)).not.toContain("…");
 	} finally {
 		h.restore();
 	}

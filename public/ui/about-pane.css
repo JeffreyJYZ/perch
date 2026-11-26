@@ -28,14 +28,15 @@
 	grid-column: 2;
 	grid-row: 1;
 	min-width: 0;
-	overflow-wrap: normal;
-	word-break: normal;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 	font-family: var(--mono);
 	color: var(--text-base);
 }
 
-/* Copy rows add a narrow track for the action so the path keeps the wide one:
-   the value wraps into two lines instead of a per-character tower. */
+/* Copy rows add a narrow track for the action; the value stays on one line and
+   clipped with an ellipsis, with the full path in title and the Copy payload. */
 .about-copy { grid-template-columns: minmax(96px, auto) minmax(0, 1fr) auto; }
 
 .about-copy-button {

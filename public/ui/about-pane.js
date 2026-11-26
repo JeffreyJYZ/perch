@@ -112,18 +112,12 @@ export function mount(ctx) {
 	line.setAttribute("aria-live", "polite");
 	element.append(line);
 
-	/** A path breaks at its separators, never mid-word: `<wbr>` adds a soft break, not text. */
+	/** One line with an ellipsis; the full path stays in the title and Copy payload. */
 	function drawPath(value, text) {
 		value.replaceChildren();
 		value.setAttribute?.("data-copy", text);
-		const parts = text.split("/");
-		parts.forEach((part, index) => {
-			if (part) value.append(document.createTextNode(part));
-			if (index < parts.length - 1) {
-				value.append(document.createTextNode("/"));
-				value.append(document.createElement("wbr"));
-			}
-		});
+		value.setAttribute?.("title", text);
+		value.textContent = text;
 	}
 
 	function draw(info) {

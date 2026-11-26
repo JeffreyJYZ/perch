@@ -76,12 +76,21 @@ test("two discovered skills draw two rows with their names and roots", async () 
 		expect(text).toContain("Deploy things");
 		expect(text).toContain("review");
 		expect(text).toContain("/proj/.perch/skills/review");
-		expect(textOf(find(h.root, "skills-count"))).toBe("Skills 2");
+		const count = find(h.root, "skills-count");
+		expect(textOf(count)).toBe("Skills2");
+		expect(count.children.map((kid) => textOf(kid))).toEqual(["Skills", "2"]);
+		expect(text).not.toMatch(/SKILLS\s+\d/);
 		expect(text).toContain("Extensions");
 		expect(h.calls[0]?.[0]).toBe("skills.list");
 	} finally {
 		h.restore();
 	}
+});
+
+test("skills head is sentence case; count is a separate muted value", () => {
+	const source = readFileSync(new URL("./settings-skills.js", import.meta.url), "utf8");
+	expect(source).toContain(".skills-pane .skills-count-value { color: var(--p-fg-3)");
+	expect(source).toMatch(/\.skills-pane \.skills-count \{[^}]*text-transform: none/);
 });
 
 test("the empty list draws the exact sentence and nothing else", async () => {

@@ -6,7 +6,8 @@ function linkStyles() {
 	styles = true;
 	const style = globalThis.document.createElement("style");
 	style.textContent = `
-.skills-pane .skills-count { font-size: calc(10px * var(--scale)); letter-spacing: .12em; text-transform: uppercase; color: var(--text-faint); }
+.skills-pane .skills-count { display: flex; align-items: baseline; gap: var(--p-space-2); font-size: var(--p-type-micro-size); letter-spacing: normal; text-transform: none; color: var(--p-fg-2); }
+.skills-pane .skills-count-value { color: var(--p-fg-3); font-family: var(--p-font-mono); }
 .skills-list { display: grid; gap: 8px; min-width: 0; }
 .skills-rows { display: grid; gap: 8px; min-width: 0; }
 .skills-row { display: grid; gap: 2px; min-width: 0; padding: 8px 12px; background: var(--bg-layer); border: 1px solid var(--line); border-radius: var(--radius, 4px); }
@@ -31,7 +32,12 @@ export function mountSkills(root, ctx) {
 	title.textContent = "Extensions";
 	const count = document.createElement("p");
 	count.className = "skills-count";
-	count.textContent = "Skills";
+	const countHead = document.createElement("span");
+	countHead.textContent = "Skills";
+	const countValue = document.createElement("span");
+	countValue.className = "skills-count-value";
+	countValue.textContent = "0";
+	count.append(countHead, countValue);
 	const list = document.createElement("div");
 	list.className = "skills-list";
 	// One polite live region for the section: its text changes, it is never created per error.
@@ -45,7 +51,7 @@ export function mountSkills(root, ctx) {
 	root.append(box);
 
 	function draw(skills) {
-		count.textContent = `Skills ${skills.length}`;
+		countValue.textContent = String(skills.length);
 		note.textContent = skills.length === 0 ? EMPTY_SKILLS : "";
 		const drawn = [];
 		for (const skill of skills) {
