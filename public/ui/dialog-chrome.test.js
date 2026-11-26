@@ -104,3 +104,19 @@ test("the palette carries the shared close, not just the shared head", () => {
 	expect(palette).toContain('aria-labelledby", "palette-title"');
 });
 
+test("the snippets shell adds no padding outside the shared head and body", () => {
+	const home = read("./home-wave93.css");
+	expect(block(home, "body dialog.snippets-dialog {")).not.toContain("padding");
+	const shell = block(read("./snippets.css"), "dialog.snippets-dialog {");
+	expect(shell).toContain("padding: var(--p-space-3) 0 0");
+});
+
+test("the notes close keeps the shared close font inside the menu row", () => {
+	const shared = block(CSS, ".p-dialog-close {");
+	const type = /font:\s*([^/\s]+)\/([^\s]+)\s/.exec(shared);
+	expect(type).not.toBeNull();
+	const notesClose = block(read("./notes.css"), ".notes-dialog .p-dialog-close {");
+	expect(notesClose).toContain(`font-size: ${type[1]}`);
+	expect(notesClose).toContain(`line-height: ${type[2]}`);
+});
+

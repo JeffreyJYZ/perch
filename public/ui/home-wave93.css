@@ -156,11 +156,11 @@
 }
 .app .goal-line-edit:focus { border-color: var(--p-accent); }
 
-/* Snippets picker: the dialog shell and its two mono text tiers. */
+/* Snippets picker: the dialog shell and its two mono text tiers. The shared
+   head and .p-dialog-body own the inset, so the shell adds no padding. */
 body dialog.snippets-dialog {
 	inline-size: min(30rem, calc(100vw - var(--p-space-6)));
 	max-inline-size: calc(30rem * var(--scale));
-	padding: var(--p-space-4);
 	background: var(--p-bg-panel);
 	border: var(--p-hairline) solid var(--p-line);
 	color: var(--p-fg-2);

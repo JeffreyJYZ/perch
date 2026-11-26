@@ -8,6 +8,16 @@ dialog.project-dialog.notes-dialog {
 	padding: var(--p-space-3) 0 0;
 	font: inherit;
 }
+/* The dialog lives inside .session-menu-row, whose 11px descendant button rule
+   would otherwise win over the shared close; keep the shared glyph and its box. */
+.notes-dialog .p-dialog-close {
+	display: grid;
+	place-items: center;
+	padding: 0;
+	font-size: var(--p-type-lg-size);
+	line-height: var(--p-type-lg-line);
+	font-family: var(--p-font-mono);
+}
 dialog.notes-dialog:modal { overscroll-behavior: contain; }
 dialog.notes-dialog::backdrop {
 	overflow: hidden;
