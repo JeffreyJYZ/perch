@@ -78,7 +78,7 @@ test("the welcome block renders the settings context under the heading", () => {
 
 test("step copy is one instruction in one voice, verbatim", () => {
 	expect(STEPS).toEqual([
-		["01", "Choose a project", "Choose a folder for the new session"],
+		["01", "Choose a project", "Choose a directory for the new session"],
 		["02", "Pick a model", "Choose a model in Settings"],
 		["03", "Send a prompt", "Type a prompt and press Enter"],
 	]);

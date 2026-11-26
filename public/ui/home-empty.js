@@ -3,7 +3,7 @@
 // Pure DOM; the caller wires the two actions and owns the project rows.
 
 export const STEPS = [
-	["01", "Choose a project", "Choose a folder for the new session"],
+	["01", "Choose a project", "Choose a directory for the new session"],
 	["02", "Pick a model", "Choose a model in Settings"],
 	["03", "Send a prompt", "Type a prompt and press Enter"],
 ];
