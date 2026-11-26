@@ -3,6 +3,7 @@
 
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import {
+	STEPS,
 	NO_KEY,
 	NO_PROJECTS,
 	contextLine,
@@ -75,6 +76,19 @@ test("the welcome block renders the settings context under the heading", () => {
 	);
 });
 
+test("step copy is one instruction in one voice, verbatim", () => {
+	expect(STEPS).toEqual([
+		["01", "Choose a project", "Choose a folder for the new session"],
+		["02", "Pick a model", "Choose a model in Settings"],
+		["03", "Send a prompt", "Type a prompt and press Enter"],
+	]);
+	for (const [, label, copy] of STEPS) {
+		expect(copy).toMatch(/^[A-Z]/);
+		expect(copy.endsWith(".")).toBe(false);
+		expect(label.endsWith(".")).toBe(false);
+	}
+});
+
 test("three steps are present in order", () => {
 	const h = harness();
 	expect(all(h.root, "home-empty-heading").map(textOf)).toEqual([
@@ -88,7 +102,7 @@ test("three steps are present in order", () => {
 test("step 02 points at the real model controls", () => {
 	const h = harness();
 	const texts = all(h.root, "home-empty-text").map(textOf);
-	expect(texts[1]).toBe("use Settings → Model → Choose…, or the palette's Model command");
+	expect(texts[1]).toBe("Choose a model in Settings");
 	expect(texts[1]).not.toContain("session title");
 });
 

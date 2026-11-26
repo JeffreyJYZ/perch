@@ -117,3 +117,29 @@
 	color: var(--p-fg-3);
 	cursor: default;
 }
+
+/* Zoom row: label left, value right-aligned against its action, one token gap.
+   Neither the value nor Reset is full-width. */
+#settings .settings .appearance-rail-row[data-page-zoom-row] {
+	display: flex;
+	align-items: baseline;
+	gap: var(--p-space-3);
+	min-height: var(--sw103-control-height);
+}
+
+#settings .settings .appearance-rail-row[data-page-zoom-row] > .field-label {
+	flex: 1 1 auto;
+	margin: var(--p-none);
+}
+
+#settings .settings .appearance-rail-row[data-page-zoom-row] > [data-page-zoom-value] {
+	margin-inline-start: auto;
+	text-align: end;
+	white-space: nowrap;
+}
+
+#settings .settings .appearance-rail-row[data-page-zoom-row] > .appearance-rail-move {
+	width: auto;
+	min-width: var(--p-row-md);
+	padding: var(--p-space-2) var(--p-space-3);
+}

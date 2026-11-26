@@ -47,6 +47,12 @@
 	padding: 24px 32px 64px;
 }
 
+/* A section scrolled to at rest clears the sticky head, including the first
+   one when Settings opens with no section requested. */
+.settings > section {
+	scroll-margin-top: var(--p-head-height);
+}
+
 /* A section head is an uppercase 10px label over a hairline. */
 .settings > .field,
 .settings > .provider-pane {

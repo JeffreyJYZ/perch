@@ -79,6 +79,12 @@ test("nav is sentence case; its accent bar and row height stay", () => {
 	});
 });
 
+test("the first section clears the sticky head at rest", () => {
+	const PANE_CSS = read("./settings-pane.css");
+	const sections = block(PANE_CSS, ".settings > section");
+	expect(sections).toContain("scroll-margin-top: var(--p-head-height)");
+});
+
 test("sticky head clears the scrolled-out section tail without a scroll child", () => {
 	const PANE_CSS = read("./settings-pane.css");
 	const head = block(PANE_CSS, ".settings-head");

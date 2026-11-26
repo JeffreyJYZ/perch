@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { make } from "./test-dom.js";
 import { ZOOM_DEFAULT, ZOOM_MAX, ZOOM_MIN, clampZoom, createPageZoom, mountPageZoom } from "./page-zoom.js";
 import { createCommander } from "./commands.js";
@@ -102,6 +103,23 @@ test("page zoom never writes font size or --scale", () => {
 	h.zoom.step(1);
 	expect(h.documentElement.style.fontSize).toBe(undefined);
 	expect(h.documentElement.style.getPropertyValue?.("--scale")).toBe(undefined);
+});
+
+test("zoom row separates value and action by one token gap, neither full-width", () => {
+	const css = readFileSync(new URL("./settings-appearance.css", import.meta.url), "utf8");
+	const rule = (selector) => {
+		const at = css.indexOf(`${selector} {`);
+		expect(at).toBeGreaterThanOrEqual(0);
+		return css.slice(at, css.indexOf("}", at) + 1);
+	};
+	const row = rule("#settings .settings .appearance-rail-row[data-page-zoom-row]");
+	const value = rule("#settings .settings .appearance-rail-row[data-page-zoom-row] > [data-page-zoom-value]");
+	const action = rule("#settings .settings .appearance-rail-row[data-page-zoom-row] > .appearance-rail-move");
+	expect(row).toContain("gap: var(--p-space-3)");
+	expect(value).toContain("margin-inline-start: auto");
+	expect(action).toContain("width: auto");
+	expect(action).toContain("min-width: var(--p-row-md)");
+	expect(`${value}${action}`).not.toContain("width: 100%");
 });
 
 test("Appearance holds a read-only value with a Reset button", () => {
