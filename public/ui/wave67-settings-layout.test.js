@@ -39,7 +39,7 @@ test("the header sticks over the scroll and the content column is centred", () =
 	expect(head).toContain("background: var(--bg-base)");
 	expect(head).toContain("border-bottom: 1px solid var(--line)");
 	// A focused field must clear the sticky bar when the root scrolls it into view.
-	expect(rule(pane, ".settings-root")).toContain("scroll-padding-top: 56px");
+	expect(rule(pane, ".settings-root")).toContain("scroll-padding-top: var(--p-head-height)");
 	const column = rule(pane, ".settings");
 	expect(column).toContain("max-width: 720px");
 	expect(column).toContain("margin: 0 auto");
