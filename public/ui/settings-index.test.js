@@ -68,7 +68,11 @@ function harness() {
 		entries: sectionsOf(form),
 		buttons: () => form.children.find((child) => child.id === "settings-index")
 			.children[0].children.map((item) => item.children[0]),
-		setTop: (heading, top) => tops.set(heading, top),
+		setTarget: (entry, top) => {
+			// The row's own anchor: a card boundary, or a sub-heading inside its card.
+			tops.set(entry.target, top);
+			if (entry.target === entry.section) tops.set(entry.heading, top + 60);
+		},
 		settle() { while (frames.length) frames.shift()(); },
 		fireResize() { for (const fn of listeners.resize || []) fn(); },
 		restore() {
@@ -94,7 +98,7 @@ test("no entry carries control text; labels are the section headings in DOM orde
 test("Provider is active at scrollTop zero after layout, even with temporary rects", () => {
 	const h = harness();
 	try {
-		for (const entry of h.entries) h.setTop(entry.heading, 0);
+		for (const entry of h.entries) h.setTarget(entry, 0);
 		h.settle();
 		const buttons = h.buttons();
 		expect(buttons[0].textContent).toBe("Provider");
@@ -109,7 +113,7 @@ test("scrolling to the About heading makes About active", () => {
 	const h = harness();
 	try {
 		h.container.scrollTop = 1000;
-		h.setTop(h.entries.at(-1).heading, 1004);
+		h.setTarget(h.entries.at(-1), 1004);
 		h.container.fire("scroll");
 		const buttons = h.buttons();
 		expect(buttons.at(-1).getAttribute("aria-current")).toBe("true");
@@ -126,12 +130,70 @@ test("the section under the sticky head owns the marker, not the one above it", 
 		expect(at).toBeGreaterThan(0);
 		h.container.scrollTop = 2000;
 		h.entries.forEach((entry, i) => {
-			h.setTop(entry.heading, i < at ? -1000 : i === at ? 2030 : 9000);
+			h.setTarget(entry, i < at ? -1000 : i === at ? 2030 : 9000);
 		});
 		h.container.fire("scroll");
 		const buttons = h.buttons();
 		expect(buttons[at].getAttribute("aria-current")).toBe("true");
 		expect(buttons[at - 1].getAttribute("aria-current")).toBeUndefined();
+	} finally {
+		h.restore();
+	}
+});
+
+test("a card boundary on the band owns the marker, not the section above", () => {
+	// The frame's shape: the parked section's top border lands exactly on the 40px
+	// band and its heading paints inside the card. The spy must read the card, not the head.
+	const h = harness();
+	try {
+		const at = h.entries.findIndex((entry) => entry.label === "Appearance");
+		h.container.scrollTop = 2000;
+		h.entries.forEach((entry, i) => {
+			h.setTarget(entry, i < at ? -1000 : i === at ? 2040 : 9000);
+		});
+		h.container.fire("scroll");
+		const buttons = h.buttons();
+		expect(buttons[at].getAttribute("aria-current")).toBe("true");
+		expect(buttons[at - 1].getAttribute("aria-current")).toBeUndefined();
+	} finally {
+		h.restore();
+	}
+});
+
+test("a card's sub-row takes the mark only once it crosses the band", () => {
+	const h = harness();
+	try {
+		const sub = h.entries.findIndex((entry) => entry.label === "Enabled models");
+		const card = h.entries[sub - 1];
+		expect(card.section).toBe(h.entries[sub].section);
+		h.container.scrollTop = 2000;
+		for (const entry of h.entries) h.setTarget(entry, 9000);
+		// Card boundary above the band, sub-heading still below it: the card row owns it.
+		h.setTarget(card, 1900);
+		h.setTarget(h.entries[sub], 2200);
+		h.container.fire("scroll");
+		expect(h.buttons()[sub - 1].getAttribute("aria-current")).toBe("true");
+		expect(h.buttons()[sub].getAttribute("aria-current")).toBeUndefined();
+		// Sub-heading reaches the band: it is its own anchor.
+		h.setTarget(h.entries[sub], 2040);
+		h.container.fire("scroll");
+		expect(h.buttons()[sub].getAttribute("aria-current")).toBe("true");
+		expect(h.buttons()[sub - 1].getAttribute("aria-current")).toBeUndefined();
+	} finally {
+		h.restore();
+	}
+});
+
+test("a half-pixel scroll landing still marks the card at the band", () => {
+	const h = harness();
+	try {
+		const at = h.entries.findIndex((entry) => entry.label === "Timeline");
+		h.container.scrollTop = 2000;
+		h.entries.forEach((entry, i) => {
+			h.setTarget(entry, i < at ? -1000 : i === at ? 2040.5 : 9000);
+		});
+		h.container.fire("scroll");
+		expect(h.buttons()[at].getAttribute("aria-current")).toBe("true");
 	} finally {
 		h.restore();
 	}
@@ -143,7 +205,7 @@ test("the last section stays active at the bottom of the scroll", () => {
 		h.container.scrollTop = 7200;
 		h.container.clientHeight = 800;
 		h.container.scrollHeight = 8000;
-		for (const entry of h.entries) h.setTop(entry.heading, -1000);
+		for (const entry of h.entries) h.setTarget(entry, -1000);
 		h.container.fire("scroll");
 		expect(h.buttons().at(-1).getAttribute("aria-current")).toBe("true");
 	} finally {
@@ -155,9 +217,9 @@ test("resize recomputes the active entry after layout settles", () => {
 	const h = harness();
 	try {
 		h.container.scrollTop = 1000;
-		h.setTop(h.entries[0].heading, 0);
-		h.setTop(h.entries[1].heading, 1004);
-		for (const entry of h.entries.slice(2)) h.setTop(entry.heading, 2000);
+		h.setTarget(h.entries[0], 0);
+		h.setTarget(h.entries[1], 1004);
+		for (const entry of h.entries.slice(2)) h.setTarget(entry, 2000);
 		h.fireResize();
 		h.settle();
 		expect(h.buttons()[1].getAttribute("aria-current")).toBe("true");
@@ -181,6 +243,51 @@ test("click focuses the entry heading with preventScroll and smooth scrolling", 
 	} finally {
 		h.restore();
 	}
+});
+
+test("a parked section scrolls and marks through the same path a click uses", () => {
+	const h = harness();
+	try {
+		const at = h.entries.findIndex((entry) => entry.label === "Extensions");
+		const calls = [];
+		for (const entry of h.entries) {
+			entry.section.scrollIntoView = (options) => calls.push([entry.section.id, options]);
+		}
+		h.form.__settingsIndex.select("skills");
+		expect(calls).toEqual([["section-skills", { block: "start" }]]);
+		expect(h.buttons()[at].getAttribute("aria-current")).toBe("true");
+		expect(h.buttons()[at - 1].getAttribute("aria-current")).toBeUndefined();
+	} finally {
+		h.restore();
+	}
+});
+
+test("a section id and a nav label both resolve to one marked entry", () => {
+	const h = harness();
+	try {
+		for (const [name, label] of [
+			["timeline", "Timeline"],
+			["Extensions", "Extensions"],
+			["about", "About"],
+		]) {
+			const at = h.entries.findIndex((entry) => entry.label === label);
+			h.form.__settingsIndex.select(name);
+			expect(h.buttons()[at].getAttribute("aria-current")).toBe("true");
+			const marked = h.buttons().filter((b) => b.getAttribute("aria-current") === "true");
+			expect(marked).toHaveLength(1);
+		}
+	} finally {
+		h.restore();
+	}
+});
+
+test("the spy's edge is the sticky band's own height token", () => {
+	const tokens = readFileSync(new URL("./chrome-tokens.css", import.meta.url), "utf8");
+	const head = Number(tokens.match(/--p-head-height:\s*(\d+)px/)?.[1]);
+	const js = readFileSync(new URL("./settings-index.js", import.meta.url), "utf8");
+	const edge = Number(js.match(/const EDGE = (\d+)/)?.[1]);
+	expect(head).toBeGreaterThan(0);
+	expect(edge).toBe(head);
 });
 
 test("rebuilding the pane still leaves exactly one index", () => {

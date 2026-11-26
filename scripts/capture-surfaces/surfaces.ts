@@ -43,6 +43,7 @@ const BASE: Base[] = [
 	{ name: "appearance", screen: "appearance", out: "appearance", captureMs: 2500 },
 	{ name: "extensions", screen: "extensions", out: "extensions", captureMs: 2500 },
 	{ name: "about", screen: "about", out: "about", captureMs: 2500 },
+	{ name: "timeline", screen: "timeline", out: "timeline", captureMs: 2500 },
 	{ name: "palette", screen: "palette", out: "palette", captureMs: 2500 },
 	{
 		name: "search-all",

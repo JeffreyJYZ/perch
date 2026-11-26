@@ -121,11 +121,10 @@ export function mount(root, ctx) {
 		}
 		permissions.render(s);
 		webSearch.render(s);
-		// A Help menu row parks a section on the state bus; scroll once, then clear it so
-		// reopening the same section still scrolls.
+		// A Help menu row or a capture seam parks the section on the state bus; the index
+		// scrolls and marks it once, then the key clears so the same section opens again.
 		const section = ctx.state?.get?.("settingsSection");
 		if (section) {
-			document.getElementById?.(`section-${section}`)?.scrollIntoView?.({ block: "start" });
 			index.select(section);
 			ctx.state?.set?.("settingsSection", "");
 		}

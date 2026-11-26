@@ -13,6 +13,7 @@ function harness() {
 	const node = (tag) => {
 		const n = make(tag);
 		n.scrollIntoView = (opts) => scrolled.push([n.id, opts?.block]);
+		Object.defineProperty(n, "parentElement", { get: () => n.parent });
 		return n;
 	};
 	globalThis.document = {
@@ -55,6 +56,7 @@ function harness() {
 		async invoke() {},
 	};
 	root = node("div");
+	root.scrollTop = 0; // a fresh open sits at the top, where the first section owns the mark
 	mount(root, ctx);
 	return {
 		root,
@@ -81,7 +83,11 @@ test("Settings ends with About and provider/keybind divs carry scroll ids", () =
 });
 
 test("programmatic opens mark the matching nav item for each section", () => {
+	// The five states the capture seams reach: settings with no section parks the pane
+	// at the top; each named section must mark its own row.
 	for (const [section, label] of [
+		["", "Provider"],
+		["timeline", "Timeline"],
 		["appearance", "Appearance"],
 		["skills", "Extensions"],
 		["about", "About"],

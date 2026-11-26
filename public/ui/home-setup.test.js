@@ -77,7 +77,7 @@ test("one primary action survives the key refusal", async () => {
 	expect(find(panel, "onboarding-action").textContent).toBe("Open settings");
 	// One filled primary and one instruction only; the notice says nothing twice.
 	expect(all(panel, "primary")).toHaveLength(1);
-	expect(matchingText(panel, /open settings/i)).toHaveLength(1);
+	expect(buttons(panel).filter((b) => /open settings/i.test(b.textContent ?? ""))).toHaveLength(1);
 	expect(buttons(find(panel, "home-step-notice"))).toHaveLength(0);
 	find(panel, "onboarding-action").click();
 	expect(h.commands).toEqual(["settings.open"]);

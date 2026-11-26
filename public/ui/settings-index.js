@@ -64,9 +64,15 @@ export function sectionsOf(form) {
 	const out = [];
 	for (const child of kids(form)) {
 		if (!isSectionRoot(child)) continue;
+		let head = true;
 		for (const heading of headingsOf(child)) {
 			const label = labelOf(heading);
-			if (label) out.push({ section: child, heading, label });
+			if (!label) continue;
+			// A card's first row is reached by the card's own boundary, which is what
+			// scroll-into-view aligns under the band. A sub-heading is its own anchor,
+			// so it is reached only once it crosses the band.
+			out.push({ section: child, heading, label, target: head ? child : heading });
+			head = false;
 		}
 	}
 	return out;
@@ -75,13 +81,18 @@ export function sectionsOf(form) {
 const topOf = (node) =>
 	(typeof node?.getBoundingClientRect === "function" ? node.getBoundingClientRect().top : null);
 
-/** The last heading at or above the scroll container's top, first one at the top. */
+/**
+ * The last entry whose anchor is at or above the sticky band's bottom. A card row
+ * is anchored by the card boundary scroll-into-view aligns; its heading sits lower,
+ * so anchoring on the heading would mark the card above it.
+ */
 function nearest(entries, container) {
 	const base = topOf(container) ?? 0;
 	let current = 0;
 	entries.forEach((entry, i) => {
-		const top = topOf(entry.heading) ?? topOf(entry.section);
-		if (top !== null && top - base <= EDGE) current = i;
+		const top = topOf(entry.target ?? entry.section) ?? topOf(entry.heading);
+		// One pixel covers a fractional scroll landing on a retina scrollport.
+		if (top !== null && top - base <= EDGE + 1) current = i;
 	});
 	return current;
 }
@@ -123,19 +134,34 @@ export function mountIndex(form) {
 		});
 	}
 
-	function activate(index) {
+	const win = typeof window === "undefined" ? null : window;
+	function reducedMotion() {
+		// A fake DOM may carry no matchMedia; an unknown preference is the moving default.
+		if (typeof win?.matchMedia !== "function") return false;
+		return win.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	}
+	/**
+	 * One path for a click and a parked section: align the target under the band, then
+	 * mark it. A click animates; a parked section lands at once, so a capture can never
+	 * frame a half-finished scroll.
+	 */
+	function go(index, animate) {
 		const entry = entries[index];
-		if (!entry) return;
+		if (!entry) return false;
 		const options = { block: "start" };
-		const win = typeof window === "undefined" ? null : window;
-		if (!win?.matchMedia?.("(prefers-reduced-motion: reduce)").matches) options.behavior = "smooth";
-		entry.section.scrollIntoView?.(options);
-		entry.heading.tabIndex = -1;
-		entry.heading.focus?.({ preventScroll: true });
+		if (animate && !reducedMotion()) options.behavior = "smooth";
+		(entry.target ?? entry.section).scrollIntoView?.(options);
 		mark(index);
+		return true;
 	}
 
-	const win = typeof window === "undefined" ? null : window;
+	function activate(index) {
+		const entry = entries[index];
+		if (!go(index, true)) return;
+		entry.heading.tabIndex = -1;
+		entry.heading.focus?.({ preventScroll: true });
+	}
+
 	const containerOf = () => form.parentElement || form.parentNode || form;
 	function atBottom(container) {
 		const height = container?.clientHeight;
@@ -148,7 +174,7 @@ export function mountIndex(form) {
 		const container = containerOf();
 		// At the very top the pane shows the first section; temporary pre-layout
 		// rects must never make a lower section win. At the very bottom the last
-		// section may be too short to carry its heading past the sticky band.
+		// section may be too short to carry its own boundary up to the band.
 		if (container?.scrollTop === 0) mark(0);
 		else if (atBottom(container)) mark(entries.length - 1);
 		else mark(nearest(entries, container));
@@ -188,13 +214,17 @@ export function mountIndex(form) {
 	const controller = {
 		entries,
 		update,
-		/** A programmatic open has no scroll event: mark the requested section directly. */
+		/**
+		 * The one call a rendered section goes through: it scrolls the card under the
+		 * band and marks it. A parked section, a Help menu row and the palette all
+		 * arrive here, so the mark can never lag the pane wherever it was opened from.
+		 */
 		select(sectionId) {
 			const at = entries.findIndex((entry) =>
 				entry.section.id === `section-${sectionId}` ||
 				String(entry.label).toLowerCase() === String(sectionId).toLowerCase(),
 			);
-			if (at >= 0) mark(at);
+			if (at >= 0) go(at, false);
 		},
 		destroy() {
 			if (onContainer) container.removeEventListener?.("scroll", update);

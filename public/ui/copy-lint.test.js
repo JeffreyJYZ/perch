@@ -5,7 +5,7 @@ import { COPY_RULES, findCopyIssues } from "./copy-lint.js";
 const root = new URL("../../", import.meta.url).pathname;
 const rulesOf = (source, surface) => [...new Set(findCopyIssues(source, surface).map((issue) => issue.rule))];
 
-test("the six copy rules are distinct and named", () => {
+test("the seven copy rules are distinct and named", () => {
 	expect(COPY_RULES).toEqual([
 		"action-period",
 		"action-title-case",
@@ -13,7 +13,13 @@ test("the six copy rules are distinct and named", () => {
 		"concept-double-name",
 		"weak-empty",
 		"label-case-mismatch",
+		"leading-verb-repeat",
 	]);
+});
+
+test("a heading and its instruction must not share a leading verb", () => {
+	const source = 'const step = ["01", "Choose a project", "Choose a directory"];';
+	expect(rulesOf(source, "synthetic")).toContain("leading-verb-repeat");
 });
 
 test("an action label ending in a period fails", () => {

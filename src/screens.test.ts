@@ -29,6 +29,9 @@ test("each screen maps to exactly one parked action", () => {
 	expect(screenActions("appearance", WORKTREE)).toEqual([
 		{ action: "settings.open", args: { section: "appearance" } },
 	]);
+	expect(screenActions("timeline", WORKTREE)).toEqual([
+		{ action: "settings.open", args: { section: "timeline" } },
+	]);
 	expect(screenActions("extensions", WORKTREE)).toEqual([
 		{ action: "settings.open", args: { section: "skills" } },
 	]);

@@ -21,7 +21,7 @@ test("preview is a native panel in both themes, never a no-seam row or a fake fr
 });
 
 test("every frame carries the default green accent into the capture seam", () => {
-	expect(SURFACES).toHaveLength(42);
+	expect(SURFACES).toHaveLength(44);
 	for (const surface of SURFACES) expect(surface.accent).toBe("green");
 });
 

@@ -84,10 +84,10 @@
 	min-height: var(--p-row-sm);
 	margin-block-start: var(--p-space-3);
 	padding: 0 var(--p-space-3);
-	border: var(--p-hairline) solid var(--p-line-strong);
+	border: var(--p-hairline) solid var(--p-accent-line);
 	border-radius: var(--p-radius);
-	background: var(--p-bg-raised);
-	color: var(--p-accent);
+	background: none;
+	color: var(--p-fg-1);
 	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
 	cursor: pointer;
 }

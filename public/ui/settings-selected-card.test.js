@@ -79,12 +79,13 @@ test("nav is sentence case; its accent bar and row height stay", () => {
 	});
 });
 
-test("one 40px band: sticky head and every scroll target reserve it", () => {
+test("one 40px band: the scrollport reserves it once, the targets add nothing", () => {
 	const PANE_CSS = read("./settings-pane.css");
-	const targets = block(PANE_CSS, '.settings > [id^="section-"]');
-	expect(targets).toContain("scroll-margin-top: var(--p-head-height)");
 	expect(block(PANE_CSS, ".settings-root")).toContain("scroll-padding-top: var(--p-head-height)");
 	expect(block(PANE_CSS, ".settings-head")).toContain("background: var(--bg-base)");
+	// A scroll-margin on the targets would stack with the scrollport's padding and
+	// land the card 40px lower, leaving the previous card's tail under the band.
+	expect(PANE_CSS).not.toContain("scroll-margin-top");
 	expect(PANE_CSS).not.toContain(".settings > section {");
 });
 

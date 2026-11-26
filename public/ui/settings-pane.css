@@ -13,6 +13,9 @@
 	z-index: 2;
 	overflow-y: auto;
 	overscroll-behavior: contain;
+	/* The one reservation for the sticky head. A scroll target is aligned to this
+	   scrollport's padding edge, so its top border lands exactly on the band's
+	   bottom edge: no card tail can paint under the header. */
 	scroll-padding-top: var(--p-head-height);
 	background: var(--bg-base);
 }
@@ -42,12 +45,6 @@
 	max-width: 720px;
 	margin: 0 auto;
 	padding: 24px 32px 64px;
-}
-
-/* Every real scroll target — section or provider-pane div — reserves exactly
-   the sticky head's height. No extra paint band, so covered equals reserved. */
-.settings > [id^="section-"] {
-	scroll-margin-top: var(--p-head-height);
 }
 
 /* A section head is an uppercase 10px label over a hairline. */

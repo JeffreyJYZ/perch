@@ -37,6 +37,8 @@ export function screenActions(name: string, worktree: string): ScreenAction[] {
 		// Help menu already passes. Sections are `section-<name>` in the pane.
 		case "appearance":
 			return [{ action: "settings.open", args: { section: "appearance" } }];
+		case "timeline":
+			return [{ action: "settings.open", args: { section: "timeline" } }];
 		case "extensions":
 			return [{ action: "settings.open", args: { section: "skills" } }];
 		case "about":

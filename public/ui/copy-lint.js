@@ -65,6 +65,21 @@ function mixedLabelCase(entries, report) {
 	}
 }
 
+/** A heading and the instruction beside it must not start with the same verb. */
+function repeatedLeadingVerb(entries, report) {
+	const STEP_ROW = /\[\s*["']\d{1,2}["']\s*,/;
+	for (let i = 0; i + 1 < entries.length; i += 1) {
+		const heading = entries[i];
+		const instruction = entries[i + 1];
+		if (heading.line !== instruction.line || !STEP_ROW.test(heading.lineText)) continue;
+		const verb = (text) => /^([A-Za-z]+)\b/.exec(text)?.[1]?.toLowerCase() ?? "";
+		const one = verb(heading.text);
+		const two = verb(instruction.text);
+		if (one && one === two && VERB.test(one))
+			report("leading-verb-repeat", instruction, `"${one}" starts both lines`);
+	}
+}
+
 /** Return every copy defect in one source file. Rule names are stable test surface. */
 export function findCopyIssues(source, surface = "unknown") {
 	const entries = literals(source);
@@ -86,6 +101,7 @@ export function findCopyIssues(source, surface = "unknown") {
 	if (/\bapi keys?\b/.test(all) && /\bkeys?\b/.test(keyNames))
 		report("concept-double-name", { line: 0, text: "key/API key" }, "one name per concept");
 	mixedLabelCase(entries, report);
+	repeatedLeadingVerb(entries, report);
 	return issues;
 }
 
@@ -96,4 +112,5 @@ export const COPY_RULES = [
 	"concept-double-name",
 	"weak-empty",
 	"label-case-mismatch",
+	"leading-verb-repeat",
 ];

@@ -78,9 +78,9 @@ test("the welcome block renders the settings context under the heading", () => {
 
 test("step copy is one instruction in one voice, verbatim", () => {
 	expect(STEPS).toEqual([
-		["01", "Choose a project", "Choose a directory for the new session"],
-		["02", "Pick a model", "Choose a model in Settings"],
-		["03", "Send a prompt", "Type a prompt and press Enter"],
+		["01", "Choose a project", "Set where this session runs"],
+		["02", "Pick a model", "Open Settings to choose one"],
+		["03", "Send a prompt", "Type below and press Enter"],
 	]);
 	for (const [, label, copy] of STEPS) {
 		expect(copy).toMatch(/^[A-Z]/);
@@ -102,7 +102,7 @@ test("three steps are present in order", () => {
 test("step 02 points at the real model controls", () => {
 	const h = harness();
 	const texts = all(h.root, "home-empty-text").map(textOf);
-	expect(texts[1]).toBe("Choose a model in Settings");
+	expect(texts[1]).toBe("Open Settings to choose one");
 	expect(texts[1]).not.toContain("session title");
 });
 
