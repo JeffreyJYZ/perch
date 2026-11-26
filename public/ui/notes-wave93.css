@@ -5,7 +5,7 @@
 .project-dialog.notes-dialog {
 	inline-size: min(35rem, calc(100vw - var(--p-space-6)));
 	max-inline-size: calc(35rem * var(--scale));
-	padding: var(--p-space-3) var(--p-space-4) 0;
+	padding: var(--p-space-3) 0 0;
 	background: var(--p-bg-panel);
 	border: var(--p-hairline) solid var(--p-line);
 	color: var(--p-fg-2);

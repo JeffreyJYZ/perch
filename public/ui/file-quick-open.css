@@ -3,7 +3,7 @@
 dialog.file-quick-open-dialog {
 	width: min(620px, 90vw);
 	max-height: min(70vh, 560px);
-	padding: var(--p-space-3) var(--p-space-4) 0;
+	padding: var(--p-space-3) 0 0;
 	overflow: auto;
 }
 

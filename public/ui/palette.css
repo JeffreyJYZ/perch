@@ -17,6 +17,7 @@
 .pick-dialog {
 	width: min(560px, calc(100% - 32px));
 	overflow: hidden;
+	padding: var(--p-space-3) 0 0;
 }
 
 .pick-input {

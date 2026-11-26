@@ -3,11 +3,12 @@
 .p-overlay .p-panel.project-panel {
 	inline-size: min(320px, calc(100vw - 32px));
 	max-inline-size: calc(320px * var(--scale));
+	padding-top: var(--p-space-3);
 }
 
 /* Head and close come from dialogHead; no shouty title or bespoke close here. */
 .p-panel.project-panel .p-panel-body {
-	padding: var(--p-space-3) var(--p-space-4);
+	padding: var(--p-space-4);
 }
 
 .p-panel.project-panel .p-panel-foot { display: none; }

@@ -16,6 +16,6 @@ test("an empty project list contributes no height", () => {
 
 test("one token gap before the action and one body inset below it", () => {
 	expect(rule(".project-folder")).toContain("margin: var(--p-space-3) 0 0");
-	expect(rule(".p-panel.project-panel .p-panel-body")).toContain("padding: var(--p-space-3) var(--p-space-4)");
+	expect(rule(".p-panel.project-panel .p-panel-body")).toContain("padding: var(--p-space-4)");
 	expect(rule(".project-folder")).toContain("inline-size: auto");
 });

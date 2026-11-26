@@ -4,7 +4,7 @@
 dialog.snippets-dialog {
 	width: min(480px, calc(100vw - 48px));
 	max-inline-size: calc(480px * var(--scale));
-	padding: var(--p-space-3) var(--p-space-4) 0;
+	padding: var(--p-space-3) 0 0;
 }
 dialog.snippets-dialog:modal { overscroll-behavior: contain; }
 dialog.snippets-dialog::backdrop {

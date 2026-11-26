@@ -59,6 +59,10 @@ test("a row states its label, its sentence, and the chord in force", () => {
 	const h = harness();
 	try {
 		const row = h.palette.rows()[0];
+		const panel = find(h.host, "pick-dialog");
+		expect(find(panel, "p-dialog-head")).toBeTruthy();
+		expect(find(panel, "p-dialog-title").textContent).toBe("Commands");
+		expect(find(panel, "p-dialog-close")).toBeTruthy();
 		expect(textOf(find(row, "pick-label"))).toBe("New session");
 		expect(textOf(find(row, "pick-desc"))).toBe("Start a session in this project");
 		expect(textOf(find(row, "pick-key"))).toBe("⌘T");

@@ -1,5 +1,5 @@
-/* Shared dialog chrome. A title reads as a sentence at the settings-header step, the
-   Close is one 28px icon at the top right, and every body carries the same inset.
+/* Shared dialog chrome. One head band of exactly --p-row-md, one title inset and one
+   28px icon Close at the same right inset; the body carries the same 16px inset.
    Colour and space are tokens; the focus ring appears only for keyboard focus. */
 
 .p-dialog-head {
@@ -7,7 +7,8 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--p-space-4);
-	min-height: var(--p-row-md);
+	height: var(--p-row-md);
+	padding-inline: var(--p-space-4);
 }
 
 .p-dialog-title {
@@ -41,6 +42,6 @@
 .p-dialog-close:focus-visible { outline: var(--p-hairline) solid var(--p-accent); }
 
 .p-dialog-body {
-	padding-block: var(--p-space-4);
+	padding: var(--p-space-4);
 }
 .p-dialog-body > :last-child { margin-block-end: 0; }

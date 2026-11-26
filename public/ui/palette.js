@@ -1,8 +1,8 @@
-// Command palette. A row never reimplements a button: it carries the command name
-// and payload that button already sends through ctx.command. The only keyboard
-// listener for the chord lives in keys.js; this file owns the dialog's own keys.
+// Command palette. A row carries the command name and payload that button already
+// sends through ctx.command; keys.js owns the chord and this file the dialog's keys.
 
 import { insertReference } from "./composer-reference.js";
+import { dialogHead, ensureDialogChrome } from "./dialog-chrome.js";
 import { mount as mountFileQuickOpen } from "./file-quick-open.js";
 import { mount as mountMcpDialog } from "./mcp-dialog.js";
 import { ACTIONS, chordFor } from "./palette-actions.js";
@@ -31,10 +31,9 @@ function entriesOf(ctx) {
 }
 
 export function mount(host, ctx) {
-	// The sheet mounts from here, not index.html: one id'd link for the whole overlay.
 	ensurePaletteStyles(globalThis.document);
-	// Native top-layer dialog: publish it on ctx so the commander's mcp.open case
-	// needs no app.js wiring. The palette stays open and is its focus return.
+	ensureDialogChrome(globalThis.document);
+	// Publish the MCP dialog on ctx so mcp.open needs no app.js wiring; it stays modal.
 	const mcpHost = globalThis.document?.body ?? host.parentNode ?? host;
 	const mcpDialog = mountMcpDialog(mcpHost, ctx);
 	ctx.mcpDialog = mcpDialog;
@@ -45,7 +44,8 @@ export function mount(host, ctx) {
 	dialog.className = "pick-dialog";
 	dialog.setAttribute("role", "dialog");
 	dialog.setAttribute("aria-modal", "true");
-	dialog.setAttribute("aria-label", "Command palette");
+	const { head } = dialogHead(globalThis.document, "Commands", "palette-title", () => close());
+	dialog.setAttribute("aria-labelledby", "palette-title");
 
 	const input = document.createElement("input");
 	input.type = "search";
@@ -63,7 +63,7 @@ export function mount(host, ctx) {
 	list.setAttribute("aria-label", "Commands and sessions");
 	input.setAttribute("aria-controls", list.id);
 
-	dialog.append(input, list);
+	dialog.append(head, input, list);
 	host.append(dialog);
 	host.hidden = true;
 

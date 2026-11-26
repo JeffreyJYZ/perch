@@ -98,7 +98,7 @@ test("notes save debounced, not on every keystroke", async () => {
 test("the dialog is 560px with the shared inset and a 220px resizable textarea", () => {
 	const dialog = rule("dialog.project-dialog.notes-dialog");
 	expect(dialog).toContain("width: min(560px, calc(100vw - 48px))");
-	expect(dialog).toContain("padding: var(--p-space-3) var(--p-space-4) 0");
+	expect(dialog).toContain("padding: var(--p-space-3) 0 0");
 	const textarea = rule(".notes-input");
 	expect(textarea).toContain("min-height: calc(220px * var(--scale))");
 	expect(textarea).toContain("resize: vertical");

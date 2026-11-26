@@ -2,7 +2,7 @@
 dialog.session-search-dialog {
 	width: min(720px, 90vw);
 	max-height: min(70vh, 640px);
-	padding: var(--p-space-3) var(--p-space-4) 0;
+	padding: var(--p-space-3) 0 0;
 	overflow: auto;
 }
 

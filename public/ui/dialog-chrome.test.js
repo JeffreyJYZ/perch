@@ -12,6 +12,8 @@ const MODULES = {
 	digest: read("./digest-dialog.js"),
 	snippets: read("./snippets.js"),
 	notes: read("./notes.js"),
+	palette: read("./palette.js"),
+	projectPicker: read("./project-picker.js"),
 };
 const SHEETS = [
 	read("./session-search.css"),
@@ -63,14 +65,16 @@ test("one 28px Close at the top right and one head row height", () => {
 	expect(block(CSS, ".p-dialog-close:focus-visible {")).toContain("outline: var(--p-hairline) solid var(--p-accent)");
 	const head = block(CSS, ".p-dialog-head {");
 	expect(head).toContain("justify-content: space-between");
-	expect(head).toContain("min-height: var(--p-row-md)");
+	expect(head).toContain("height: var(--p-row-md)");
+	expect(head).toContain("padding-inline: var(--p-space-4)");
+	expect(head).not.toContain("padding-block");
 });
 
 test("one body inset and no dialog carries its own bottom padding", () => {
 	const body = block(CSS, ".p-dialog-body {");
-	expect(body).toContain("padding-block: var(--p-space-4)");
+	expect(body).toContain("padding: var(--p-space-4)");
 	expect(block(CSS, ".p-dialog-body > :last-child {")).toContain("margin-block-end: 0");
-	for (const css of SHEETS) expect(css).toContain("padding: var(--p-space-3) var(--p-space-4) 0");
+	for (const css of SHEETS) expect(css).toContain("padding: var(--p-space-3) 0 0");
 });
 
 test("no panel label is written with three ASCII dots", () => {
@@ -78,3 +82,25 @@ test("no panel label is written with three ASCII dots", () => {
 		expect(source).not.toMatch(/["'][^"'\n]*\.\.\.["']/);
 	}
 });
+
+test("every dialog starts its first content at the same offset", () => {
+	// 12px dialog top + 32px head + 16px body top = the same 60px band in every panel.
+	const head = block(CSS, ".p-dialog-head {");
+	expect(head).toContain("height: var(--p-row-md)");
+	expect(head).toContain("padding-inline: var(--p-space-4)");
+	const palette = read("./palette.css");
+	expect(palette).toContain("padding: var(--p-space-3) 0 0");
+	const picker = read("./overlay-palette.css");
+	expect(block(picker, ".pick-dialog .pick-input {")).toContain("margin-top: var(--p-space-4)");
+	const pick = read("./project-picker.css");
+	expect(pick).toContain("padding-top: var(--p-space-3)");
+	expect(block(pick, ".p-panel.project-panel .p-panel-body {")).toContain("padding: var(--p-space-4)");
+	for (const css of SHEETS) expect(css).toContain("padding: var(--p-space-3) 0 0");
+});
+
+test("the palette carries the shared close, not just the shared head", () => {
+	const palette = read("./palette.js");
+	expect(palette).toContain('dialogHead(globalThis.document, "Commands"');
+	expect(palette).toContain('aria-labelledby", "palette-title"');
+});
+

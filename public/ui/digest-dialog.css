@@ -3,7 +3,7 @@
 .digest-dialog {
 	width: min(600px, calc(100vw - 48px));
 	max-height: 82vh;
-	padding: var(--p-space-3) var(--p-space-4) 0;
+	padding: var(--p-space-3) 0 0;
 }
 .digest-dialog:modal { overscroll-behavior: contain; }
 .digest-dialog::backdrop {

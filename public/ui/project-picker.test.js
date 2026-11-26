@@ -48,7 +48,8 @@ test("the chooser head is dialogHead: sentence case, 28px close, 32px row", () =
 	expect(heading.id).toBe("project-picker-title");
 	expect(CHROME).not.toMatch(/\.p-dialog-title[^}]*text-transform:\s*uppercase/);
 	expect(CHROME).toContain("inline-size: var(--p-row-sm)"); expect(CHROME).toContain("block-size: var(--p-row-sm)");
-	expect(CHROME).toContain("min-height: var(--p-row-md)");
+	expect(CHROME).toContain("height: var(--p-row-md)");	
+expect(CHROME).toContain("padding-inline: var(--p-space-4)");
 	expect(textOf(h.dialog)).toContain("Choose a project…");
 });
 

@@ -5,7 +5,7 @@
 dialog.project-dialog.notes-dialog {
 	width: min(560px, calc(100vw - 48px));
 	max-inline-size: calc(560px * var(--scale));
-	padding: var(--p-space-3) var(--p-space-4) 0;
+	padding: var(--p-space-3) 0 0;
 	font: inherit;
 }
 dialog.notes-dialog:modal { overscroll-behavior: contain; }
