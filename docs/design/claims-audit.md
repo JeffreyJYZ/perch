@@ -1,12 +1,13 @@
-# Pixel claims audit — HEAD `78b9a6c`
+# Pixel claims audit — HEAD `b21a94d` (source fix `7073f48`)
 
-Frames: 42 newest `-real.png` files in `docs/design/preview/` (21 surfaces × dark/light; mtimes 26 Nov 15:57–16:00, committed at `4602c27`). No app launch, no capture, no focus change, no source edit. Method: read frames, then read HEAD source and run headless checks — `bun scripts/ui-metrics.ts` (its HEAD-line rewrite was restored) and `bun test` on 5 claim-bearing test files, **40 pass / 0 fail**.
+Frames: 42 newest `-real.png` files in `docs/design/preview/` (21 surfaces × dark/light); re-shot 26 Nov 17:09–17:15 after `7073f48` (snippets outer shell padding removed, notes close glyph token restored), committed at `b21a94d`. No app launch, no capture, no focus change, no source edit. Method: read frames, then read HEAD source and run headless checks — `bun scripts/ui-metrics.ts` (its HEAD-line rewrite was restored) and `bun test` on 5 claim-bearing test files, **40 pass / 0 fail**.
 
 Verdicts:
 
 - **framed** — visible in a current frame; a frame may still leave a quantity to measurement.
 - **measured-only** — number, count or alias resolution computed headlessly; a frame cannot express the quantity.
 - **unprovable** — needs the built bundle or OS; no webview frame or headless module reaches the surface.
+- **finding** — pixels disprove the claim; a concrete inconsistency with a measured magnitude.
 
 `geometry-report.md` at `78b9a6c` is metric evidence, not a frame: 42 scored rows (21 surfaces × both themes), 0 violations. Its `preview` row is `native-panel`; no frame is fabricated.
 
@@ -22,9 +23,9 @@ Verdicts:
 | 6 | Zoom value | `appearance-dark-real.png`: `PAGE ZOOM` label, `100%` beside `Reset`, no glued string. `ui-metrics`: value `100%`, root `100%`. | framed |
 | 7 | Picker panel height | `model-picker-dark-real.png` shows the panel, not its height. `ui-metrics`: 171.0px = head 56 + rule 1 + copy 16 + gap 4 + hint 20 + inset 0 + action gap 12 + action 36 + body inset 24 + borders 2. | measured-only |
 | 8 | Session row height | Frames show two-line rows with no clipping. `ui-metrics`: dark/light 48.0 row / 26.60 content / +19.40 headroom, 1px border, 13×1.2 + 11×1. | measured-only |
-| 9 | Dialog head consistency | Frames show shared-looking heads, not uniformity. `dialog-chrome.css`: head min-height 32px, close 28px, body 16/16px; `dialog-chrome.test.js` asserts 7 builders import `dialogHead`. | measured-only |
+| 9 | Dialog head consistency | Head-only pixel measure on all 14 dialog frames (§2a): title inset 17, baseline 33.5 and close ink 6×7 in all seven; title ink top spans 23.5–25 (1.5px), driven by which letter carries the tallest mark, baselines identical. The snippets inset/baseline and notes close outliers are gone after `7073f48`. | framed |
 | 10 | Browser dock flushness | `browser-dark-real.png`: dock meets composer, no black strip. `browser-pane.css`: margin 0, flex `1 1 auto`, `main:has(> .browser-pane) #banner { display: none }`. | framed |
-| 11 | Terminal single surface | `terminal-dark-real.png` shows one outlined frame with head/log/input. Headless: one `.terminal-frame` and one `.terminal-log` in `terminal-dock-dom.js`, both `--p-bg-canvas`, 1px hairlines, 32px head/input. DOM count and token names are not readable from pixels. | measured-only |
+| 11 | Terminal single surface | `terminal-dark-real.png` settles it visually: one outer outline (x 526–2305, y 1132–1335 device px), uniform `0b0f16` fill, exactly two full-width internal rules (y 1196–1197, y 1270–1271) splitting head / log / input. No nested box outline anywhere in the shell. The one-frame/one-log DOM invariant is not pixel-visible, but the claim as written is a single visible surface, and the frame proves that. | framed |
 | 12 | Palette head gap | `palette-dark/light-real.png`: first `ACTIONS` head sits below the input rule. `overlay-palette.css`: `.pick-section { margin: var(--p-space-3) 0 0 }` = 12px, list top padding 0, no first-child override. | framed |
 | 13 | Palette tail fade | `palette-dark/light-real.png` end at a clipped last row; dedicated `palette-frame.png` shows the bottom `Diff` row fading on an overflowing list. `overlay-palette.css`: `.pick-scrolls` mask fades the last 24px to 40%. | framed |
 | 14 | Provider scroll clearance | `settings-dark-real.png`: Provider fully below the sticky head with accent bar. `settings-pane.css`: `.settings-root { scroll-padding-top: var(--p-head-height) }` = 40px; no `scroll-margin-top`, which would stack. | framed |
@@ -36,14 +37,38 @@ Verdicts:
 | 20 | Extensions card sizing | `extensions-dark-real.png` and light pair: card ends after Skills copy, no empty list box. `settings-wave107.css`: `.skills-list` zero padding/margin, `.skills-rows:empty { display: none }`. | framed |
 | 21 | Transparent settings rows | `settings-dark-real.png`, `about-dark-real.png` and light pairs: hairline rows on the card surface, no filled pills. `settings-wave107.css`: row `background: var(--p-none)`, `border: 0`, bottom hairline only. | framed |
 
+## 2a. Dialog head re-verdict from pixels
+
+All figures CSS px; device px = 2 × CSS. Every frame is 2880×1616 (`sips -g pixelWidth -g pixelHeight`). The seven dialogs' 14 frames are the dark/light `-real.png` pairs on disk, re-shot 26 Nov 17:09–17:15 after `7073f48`, committed at `b21a94d`. Every value below is a native pixel read on those PNGs — no app launch, capture, browser or CSS-derived number. Four head-only quantities: **title ink top** = topmost title pixel at 50% ink coverage to the panel's outer top border row; **title left ink** = leftmost title pixel to the panel's inner left border (contract 16 ±1); **title baseline** = modal bottom row of the title glyph columns to the same top border (descender columns cannot move the mode); **close ink** = 50%-coverage bounding box of the painted `×` glyph. The panel frame is the top border rod, read past the rounded corner; the light pair repeats every figure exactly, so one value is listed per dialog.
+
+The previous table measured panel top → first content rule. That rule lands on a filter input, body copy or an action depending on the dialog, so its 61–153 spread measured body starts, not the head; it is withdrawn.
+
+Old → new (CSS px; `7073f48` removed snippets' outer shell padding and restored notes' close glyph token):
+
+| dialog | title ink top | title left ink | title baseline | close ink |
+| --- | --- | --- | --- | --- |
+| model-picker | 24.5 → 24.5 | 17 → 17 | 33.5 → 33.5 | 6×7 → 6×7 |
+| palette | 24.5 → 24.5 | 17 → 17 | 33.5 → 33.5 | 6×7 → 6×7 |
+| notes | 25 → 25 | 17 → 17 | 33.5 → 33.5 | 4.5×4.5 → 6×7 |
+| snippets | 27.5 → 23.5 | 33 → 17 | 37.5 → 33.5 | 6×7 → 6×7 |
+| quick-open | 23.5 → 23.5 | 17 → 17 | 33.5 → 33.5 | 6×7 → 6×7 |
+| digest | 23.5 → 23.5 | 17 → 17 | 33.5 → 33.5 | 6×7 → 6×7 |
+| pick | 23.5 → 23.5 | 17 → 17 | 33.5 → 33.5 | 6×7 → 6×7 |
+
+Disagreement, measured after the re-shot:
+
+- Title ink top: five dialogs at 23.5, model-picker and palette 24.5, notes 25 — a 1.5px spread. All baselines are 33.5, so this is which letter carries the tallest mark (`d`/`l` ascender vs `N`/`t`), text not placement. Inside the 2px allowance, so not a finding.
+- Title left ink: 17 in all seven, inside 16 ±1. Snippets' 33 and its 43px close right inset are gone; removing the shell padding removed the extra 16px on both sides.
+- Title baseline: 33.5 in all seven. Snippets' 37.5 is gone.
+- Close ink: 6×7 (12×14 device) in all seven. Notes' 4.5×4.5 (9×9 device) is gone; the restored glyph token paints the shared `×` at the shared size.
+- Verdict: inset, baseline and close box agree across all seven. Claim 9 becomes **framed**; no pixel finding remains.
+
 ## 2. What a frame would add to each measured-only claim
 
 - 2: painted `YOU`/`ASSISTANT` colours sampled from the frame, so the ratio is computed from composited pixels instead of declared tokens.
 - 3: faint copy on both panel and raised surfaces at known scale, giving painted colours and a visible lift; token substitution cannot show the composite.
 - 7: painted panel top and bottom at known scale, giving rendered height; the 171.0px sum only adds declared box values.
 - 8: painted row edges and title/sub baselines at known scale, revealing real font-metric clipping; 48.0/26.60/+19.40 come from arithmetic.
-- 9: seven dialogs shot at one scale, so painted head heights and body insets can be compared; source shows only a shared rule and seven imports.
-- 11: pixel-measured terminal head/input bands and canvas fill at known scale; the frame proves one outline, not the one-frame/one-log DOM invariant.
 - 17: a disabled control composited over its real background, giving painted opacity and contrast; the emitter only knows the token and the 0.4 rule.
 - 18: the classified failure line rendered in its real row, showing where the FAIL count appears; the test only asserts function output on synthetic rows.
 
@@ -57,4 +82,4 @@ Only `dist/perch-crust-stable.app` can settle these. None is a defect; all are s
 | Real WebKit browser surface bounds | Frames show the harness URL row and `Allowed origins:` string, not a loaded native WebKit surface. `parity-after-rebuild.md` marks browser surface bounds native-only: only control/wiring is proven; the real WKWebView exists only in the built app. |
 | OS deep-link delivery | `public/ui/deeplink.js` has the page route, but OS delivery of the `perch` scheme is bundle-only; `src/bundle.ts` identifies `.app/Contents/MacOS/` as the built-bundle marker. Requires an OS-level open against the built app. |
 
-Counts: before **1 framed / 17 measured-only / 0 unprovable** (18 claims). After **13 framed / 8 measured-only / 3 unprovable** (24 claims): 9 former measured-only claims re-verdicts as framed (4–6, 10, 12–16), 3 new framed claims (19–21), 3 bundle-only claims recorded without fabricating evidence.
+Counts: before **1 framed / 17 measured-only / 0 unprovable** (18 claims). After **15 framed / 6 measured-only / 3 unprovable / 0 finding** (24 claims): 9 former measured-only claims re-verdicts as framed (4–6, 10, 12–16), 3 new framed claims (19–21), 3 bundle-only claims recorded without fabricating evidence; claim 11 re-verdicted framed from its committed frame; claim 9 re-verdicted framed from the seven dialog heads after the `7073f48` re-shot (§2a), no finding remains.
