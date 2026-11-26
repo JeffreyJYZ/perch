@@ -58,6 +58,9 @@ export type Restorer = {
 	readonly restores: number;
 	/** `open -a` calls this run actually made. */
 	readonly activations: number;
+	/** Human switches adopted this run; the last adopted app names the new owner. */
+	readonly switches: number;
+	readonly lastSwitchedTo: string | undefined;
 	restore: () => Promise<boolean>;
 };
 
@@ -71,6 +74,8 @@ export function createRestorer(
 	let lastSeen = seen;
 	let activations = 0;
 	let restores = 0;
+	let switches = 0;
+	let lastSwitchedTo: string | undefined;
 	return {
 		get owner() {
 			return current;
@@ -80,6 +85,12 @@ export function createRestorer(
 		},
 		get activations() {
 			return activations;
+		},
+		get switches() {
+			return switches;
+		},
+		get lastSwitchedTo() {
+			return lastSwitchedTo;
 		},
 		async restore(): Promise<boolean> {
 			if (!current || process.platform !== "darwin") return false;
@@ -103,6 +114,8 @@ export function createRestorer(
 			// Different from both: the human moved. Their choice becomes the new owner.
 			current = now;
 			lastSeen = now;
+			switches += 1;
+			lastSwitchedTo = now.name;
 			io.note(`owner switched to ${now.name}; not restoring`);
 			return false;
 		},

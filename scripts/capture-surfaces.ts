@@ -12,6 +12,7 @@ import { pathToFileURL } from "node:url";
 import { assertNoActivation, frontmost } from "./capture-surfaces/activation.ts";
 import { LAUNCHER } from "./capture-surfaces/boot.ts";
 import { shootAll } from "./capture-surfaces/loop.ts";
+import { classifyFocus } from "./capture-surfaces/focus-classify.ts";
 import { createRestorer, recordFrontmost } from "./capture-surfaces/focus-restore.ts";
 import { CaptureLock } from "./capture-surfaces/lock.ts";
 import { installMetrics } from "./capture-surfaces/metrics.ts";
@@ -143,7 +144,9 @@ async function main(): Promise<number> {
 	console.log(`processes crust/src/runtime: baseline ${baselineCount} after ${afterCount}`);
 	if (leak) failures.push(leak);
 	const focusEnd = await frontmost();
-	if (focusStart !== focusEnd) failures.push(`focus changed: ${focusStart} -> ${focusEnd}`);
+	const focus = classifyFocus(focusStart, focusEnd, restorer.switches, restorer.lastSwitchedTo);
+	if (focus.failed) failures.push(focus.line);
+	else console.log(focus.line);
 	const a = rows.find((row) => row.surface === "transcript");
 	const b = rows.find((row) => row.surface === "transcript-bottom");
 	if (a?.metrics && b?.metrics && a.metrics.scrollHeight <= a.metrics.clientHeight) {
@@ -165,7 +168,7 @@ async function main(): Promise<number> {
 	const summary = [
 		`flags ${OPTIONS.flags}`,
 		`processes crust/src/runtime: baseline ${baselineCount} after ${afterCount}`,
-		`focus changed: ${focusStart === focusEnd ? "no" : `yes (${focusStart} -> ${focusEnd})`}`,
+		focus.line,
 		`surfaces ${OPTIONS.surfaces.length} (one boot per surface)`,
 		`restores ${restorer.restores} to frontmost ${owner?.name ?? "unknown"} (${restorer.activations} activations)`,
 		"note: one-boot-per-theme was tried and removed; a reused WKWebView composites one frame then suspends, so it cannot capture without an activated window. Default is one boot per surface.",
