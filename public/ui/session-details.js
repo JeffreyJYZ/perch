@@ -3,6 +3,7 @@
 // Metrics come from one stats call per open; a refusal shows in the dialog's
 // own line. CSS is linked at runtime: index.html belongs to the app shell, not this lane.
 
+import { NO_BRANCH } from "./header-facts.js";
 import { copyText } from "./session-copy.js";
 
 const LINK_ID = "session-details-styles";
@@ -172,7 +173,7 @@ export function mountDetails(button, ctx, parent) {
 		const session = (ctx.state?.get("sessions") ?? []).find((s) => s.id === id) ?? {};
 		values.title.textContent = session.title ?? "";
 		values.id.textContent = id;
-		values.branch.textContent = "—";
+		values.branch.textContent = NO_BRANCH;
 		values.model.textContent = session.model || "—";
 		drawPath(document, values.worktree, raw, "worktree", session.worktree ?? "");
 		for (const value of Object.values(metrics)) value.textContent = "—";
@@ -189,7 +190,7 @@ export function mountDetails(button, ctx, parent) {
 		if (statsResult.status === "fulfilled") drawStats(statsResult.value);
 		else error.textContent = reason(statsResult.reason);
 		if (branch.status === "fulfilled") {
-			values.branch.textContent = branch.value?.branch || "—";
+			values.branch.textContent = branch.value?.branch || NO_BRANCH;
 		} else if (!error.textContent) {
 			error.textContent = reason(branch.reason);
 		}

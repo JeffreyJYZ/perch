@@ -40,10 +40,13 @@ test("a refused call draws a designed notice, never the raw sentence", async () 
 	const h = await harness(new Error("provider key is not set"));
 	try {
 		await h.open();
+		expect(textOf(find(h.host, "p-dialog-title"))).toBe("Choose a model");
+		expect(find(h.host, "pick-input")).toBeTruthy();
 		expect(textOf(find(h.host, "pick-notice-title"))).toBe("No API key");
 		expect(textOf(find(h.host, "pick-notice-reason"))).toBe("provider key is not set");
 		expect(textOf(h.host)).not.toContain("refused:");
 		expect(h.picker.rows()).toHaveLength(0);
+		expect(find(h.host, "pick-notice").parent).toBe(find(h.host, "pick-list"));
 		find(h.host, "pick-notice-action").fire("click");
 		expect(h.commands).toContainEqual(["settings.open", { section: "models" }]);
 	} finally {

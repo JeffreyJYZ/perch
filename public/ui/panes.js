@@ -1,6 +1,7 @@
 // Wave 93f — right pane: context meter, branch, pinned files, todo, session counter.
 // Builds DOM with a p- vocabulary; panes.css skins it. Colour only through --p- tokens.
 
+import { NO_BRANCH } from "./header-facts.js";
 import { fileList, todoList } from "./panes-lists.js";
 import { compact as shorten, formatCost as money, formatPercent as pct } from "./usage-format.js";
 
@@ -105,14 +106,14 @@ export function buildMeter(doc, data = {}) {
 
 export function buildBranch(doc, data = {}) {
 	const root = el(doc, "section", "p-branch");
-	const name = el(doc, "span", "p-branch-name", "—");
+	const name = el(doc, "span", "p-branch-name", NO_BRANCH);
 	const status = el(doc, "span", "p-branch-status", "");
 	root.append(el(doc, "span", "p-label", "Branch"), name, status);
 	function render(value = {}) {
 		const raw = typeof value.name === "string" ? value.name : "";
 		// Never let the block's own label stand in for missing data.
 		const neutral = /^(?:branch|\(no branch\))$/i.test(raw);
-		name.textContent = raw && !neutral ? raw : "—";
+		name.textContent = raw && !neutral ? raw : NO_BRANCH;
 		const parts = [];
 		if (typeof value.sha === "string" && value.sha) parts.push(value.sha);
 		if (Number.isFinite(value.ahead) || Number.isFinite(value.behind)) {

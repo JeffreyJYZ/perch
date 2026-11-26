@@ -1,6 +1,6 @@
-// Model picker. The list is always the backend's `model.list` answer; favorites and
-// recents are short lists saved through settings.save and render above the full list.
+// Model picker over the backend's `model.list` answer; favorites and recents render above it.
 
+import { dialogHead, ensureDialogChrome } from "./dialog-chrome.js";
 import { groupHead, modelRow, noMatch } from "./model-picker-rows.js";
 import { createFocusReturn } from "./model-picker-focus.js";
 import { noticeRow, statusRow, PENDING_LINE, EMPTY_LINE } from "./model-picker-status.js";
@@ -20,13 +20,19 @@ function el(tag, cls, text) {
 	return node;
 }
 
+/** Unique non-empty string ids from a settings list. */
+const ids = (value) =>
+	Array.isArray(value) ? [...new Set(value.filter((id) => typeof id === "string" && id))] : [];
+
 export function mount(host, ctx) {
 	ensurePaletteStyles(globalThis.document);
+	ensureDialogChrome(globalThis.document);
 	const focusReturn = createFocusReturn(globalThis.document);
 	const dialog = el("div", "pick-dialog");
 	dialog.setAttribute("role", "dialog");
 	dialog.setAttribute("aria-modal", "true");
-	dialog.setAttribute("aria-label", "Choose a model");
+	const { head } = dialogHead(globalThis.document, "Choose a model", "model-picker-title", () => close());
+	dialog.setAttribute("aria-labelledby", "model-picker-title");
 	const input = el("input", "pick-input");
 	input.type = "search";
 	input.placeholder = "Filter provider/model ids";
@@ -40,16 +46,13 @@ export function mount(host, ctx) {
 	list.setAttribute("aria-label", "Available models");
 	input.setAttribute("aria-controls", list.id);
 	const variant = mountVariant(ctx, () => draw(), () => input.focus?.());
-	dialog.append(input, variant.row, list);
+	dialog.append(head, input, variant.row, list);
 	host.append(dialog);
 	host.hidden = true;
 
 	let entries = [], shown = [], favorites = [], recents = [], enabled = null;
 	let rowEls = [], entryOf = [], selected = 0, loaded = false, phase = "idle", failure = "";
 
-	function ids(value) {
-		return Array.isArray(value) ? [...new Set(value.filter((id) => typeof id === "string" && id))] : [];
-	}
 	function mark() {
 		rowEls.forEach((row, index) => {
 			const on = index === selected;
@@ -85,7 +88,6 @@ export function mount(host, ctx) {
 		for (const id of here) push(entries.find((candidate) => candidate.id === id), nodes);
 	}
 	function draw() {
-		// Status rows live in the list but never in rowEls: they are not options.
 		selected = 0;
 		rowEls = [];
 		entryOf = [];
@@ -97,14 +99,12 @@ export function mount(host, ctx) {
 		else {
 			const query = input.value;
 			const needle = query.toLowerCase();
-			// An empty query lists only enabled models; typing widens it so a disabled id stays reachable.
 			shown = entries.filter(
 				(entry) => entry.id.toLowerCase().includes(needle) && (needle !== "" || enabled === null || enabled.includes(entry.id)),
 			);
 			section(FAVORITE_LABEL, favorites, nodes);
 			section(RECENT_LABEL, recents.filter((id) => !favorites.includes(id)), nodes);
 			for (const entry of shown) push(entry, nodes);
-			// An unmatched filter says so; with no filter there is nothing enabled to show.
 			if (!shown.length) {
 				nodes.push(query.trim() ? noMatch(query) : statusRow("pick-empty", EMPTY_LINE));
 			}

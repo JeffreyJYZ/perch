@@ -15,6 +15,8 @@
 	color: var(--p-fg-1);
 	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-mono);
 }
+/* The model picker carries a panel head above its filter; the palette does not. */
+.pick-dialog .p-dialog-head { padding: var(--p-space-2) var(--p-space-3) 0; }
 .pick-input::placeholder { color: var(--p-fg-3); }
 .pick-input:focus,
 .pick-input:focus-visible { border-bottom-color: var(--p-accent); outline: none; }

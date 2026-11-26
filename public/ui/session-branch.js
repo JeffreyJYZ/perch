@@ -2,10 +2,10 @@
 // containment and Esc dismissal; every refusal comes from the backend and is
 // drawn verbatim in the menu note. The dialog reuses the picker's styled rows.
 
+import { NO_BRANCH } from "./header-facts.js";
 import { keysInclude } from "./state-keys.js";
 
 const RUNNING = "a turn is running";
-const NO_BRANCH = "—";
 
 /** One mapping from the answer to the button: an empty branch is a state, not a failure. */
 function label(answer) {

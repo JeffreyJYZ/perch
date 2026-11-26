@@ -1,6 +1,7 @@
 // Wave 93s — the inspector reads the session it is showing, not a constant.
 // Stored usage arrives with session.open; pins/todos/branch come from that session's
 // meta in shared state. Live turn state is the fallback while a turn is running.
+import { NO_BRANCH } from "./header-facts.js";
 import { meterValues, mount } from "./panes.js";
 
 function active(ctx) {
@@ -32,7 +33,7 @@ function branchName(ctx, meta) {
 		: meta.branch || meta.worktree?.split(/[\\/]/).pop() || "";
 	// The header's no-git sentinel is its button label; never reuse it as pane data.
 	const neutral = /^(?:branch|\(no branch\))$/i.test(raw);
-	return raw && !neutral ? raw : "—";
+	return raw && !neutral ? raw : NO_BRANCH;
 }
 
 export function inspectorData(ctx) {
