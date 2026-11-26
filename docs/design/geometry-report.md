@@ -1,6 +1,6 @@
 # Geometry baseline
 
-Commit `63a0a63` · `PERCH_GEOMETRY=1` seam · `scripts/geometry-audit.ts` · 42 surfaces · **1 violations** · harness **0** · ignored:a11y-hidden **288** · unknown-background **0** · scroll-overflow **3328** · computed-offset **8** · spacing-mixed **2278** (none scored). Lower is better.
+Commit `4602c27` · `PERCH_GEOMETRY=1` seam · `scripts/geometry-audit.ts` · 44 surfaces · **0 violations** · harness **0** · ignored:a11y-hidden **304** · unknown-background **0** · scroll-overflow **3949** · computed-offset **8** · spacing-mixed **2504** (none scored). Lower is better.
 Flags: none (full baseline). A partial flag set is a scratch run, never the committed baseline.
 
 Method: offscreen boot via `crust.probe.config.ts` (`activation: "none"`, `window.capture`, unchanged focus, process baseline gate scoped to this run's paths); page walks its own DOM and logs one JSON line per element, then `geometry dump <n>`.
@@ -33,25 +33,31 @@ No violations.
 
 ## settings (dark)
 
-Elements 517 / reported 525 · harness 0 · ignored:a11y-hidden 8 · grid-edge 435→0 · unknown-background 0 · scroll-overflow 346 · computed-offset 0 · spacing-mixed 107 · violations **0**. capture ok, parsed 525/525
+Elements 519 / reported 527 · harness 0 · ignored:a11y-hidden 8 · grid-edge 435→0 · unknown-background 0 · scroll-overflow 348 · computed-offset 0 · spacing-mixed 108 · violations **0**. capture ok, parsed 527/527
 
 No violations.
 
 ## appearance (dark)
 
-Elements 517 / reported 525 · harness 0 · ignored:a11y-hidden 8 · grid-edge 435→0 · unknown-background 0 · scroll-overflow 319 · computed-offset 0 · spacing-mixed 107 · violations **0**. capture ok, parsed 525/525
+Elements 519 / reported 527 · harness 0 · ignored:a11y-hidden 8 · grid-edge 435→0 · unknown-background 0 · scroll-overflow 321 · computed-offset 0 · spacing-mixed 108 · violations **0**. capture ok, parsed 527/527
 
 No violations.
 
 ## extensions (dark)
 
-Elements 517 / reported 525 · harness 0 · ignored:a11y-hidden 8 · grid-edge 435→0 · unknown-background 0 · scroll-overflow 343 · computed-offset 0 · spacing-mixed 107 · violations **0**. capture ok, parsed 525/525
+Elements 519 / reported 527 · harness 0 · ignored:a11y-hidden 8 · grid-edge 435→0 · unknown-background 0 · scroll-overflow 335 · computed-offset 0 · spacing-mixed 108 · violations **0**. capture ok, parsed 527/527
 
 No violations.
 
 ## about (dark)
 
-Elements 517 / reported 525 · harness 0 · ignored:a11y-hidden 8 · grid-edge 435→0 · unknown-background 0 · scroll-overflow 337 · computed-offset 0 · spacing-mixed 107 · violations **0**. capture ok, parsed 525/525
+Elements 519 / reported 527 · harness 0 · ignored:a11y-hidden 8 · grid-edge 435→0 · unknown-background 0 · scroll-overflow 335 · computed-offset 0 · spacing-mixed 108 · violations **0**. capture ok, parsed 527/527
+
+No violations.
+
+## timeline (dark)
+
+Elements 519 / reported 527 · harness 0 · ignored:a11y-hidden 8 · grid-edge 435→0 · unknown-background 0 · scroll-overflow 322 · computed-offset 0 · spacing-mixed 108 · violations **0**. capture ok, parsed 527/527
 
 No violations.
 
@@ -63,7 +69,7 @@ No violations.
 
 ## search-all (dark)
 
-Elements 233 / reported 240 · harness 0 · ignored:a11y-hidden 7 · grid-edge 187→0 · unknown-background 0 · scroll-overflow 56 · computed-offset 1 · spacing-mixed 49 · violations **0**. capture ok, parsed 240/240
+Elements 232 / reported 239 · harness 0 · ignored:a11y-hidden 7 · grid-edge 187→0 · unknown-background 0 · scroll-overflow 55 · computed-offset 1 · spacing-mixed 49 · violations **0**. capture ok, parsed 239/239
 
 No violations.
 
@@ -75,11 +81,9 @@ No violations.
 
 ## review (dark)
 
-Elements 115 / reported 122 · harness 0 · ignored:a11y-hidden 7 · grid-edge 52→0 · unknown-background 0 · scroll-overflow 10 · computed-offset 0 · spacing-mixed 36 · violations **1** · contrast 1. capture ok, parsed 122/122
+Elements 115 / reported 122 · harness 0 · ignored:a11y-hidden 7 · grid-edge 52→0 · unknown-background 0 · scroll-overflow 10 · computed-offset 0 · spacing-mixed 36 · violations **0**. capture ok, parsed 122/122
 
-| surface | element | rule | measured | expected |
-| --- | --- | --- | --- | --- |
-| review (dark) | button.rp-empty-action "Open a session" | contrast | 4.07:1 | >= 4.5:1 |
+No violations.
 
 ## terminal (dark)
 
@@ -101,7 +105,7 @@ No violations.
 
 ## digest (dark)
 
-Elements 275 / reported 282 · harness 0 · ignored:a11y-hidden 7 · grid-edge 225→0 · unknown-background 0 · scroll-overflow 56 · computed-offset 1 · spacing-mixed 64 · violations **0**. capture ok, parsed 282/282
+Elements 274 / reported 281 · harness 0 · ignored:a11y-hidden 7 · grid-edge 225→0 · unknown-background 0 · scroll-overflow 55 · computed-offset 1 · spacing-mixed 64 · violations **0**. capture ok, parsed 281/281
 
 No violations.
 
@@ -131,7 +135,7 @@ No violations.
 
 ## browser (dark)
 
-Elements 115 / reported 122 · harness 0 · ignored:a11y-hidden 7 · grid-edge 53→0 · unknown-background 0 · scroll-overflow 16 · computed-offset 0 · spacing-mixed 34 · violations **0**. capture ok, parsed 122/122
+Elements 115 / reported 122 · harness 0 · ignored:a11y-hidden 7 · grid-edge 55→0 · unknown-background 0 · scroll-overflow 13 · computed-offset 0 · spacing-mixed 35 · violations **0**. capture ok, parsed 122/122
 
 No violations.
 
@@ -143,13 +147,13 @@ No violations.
 
 ## transcript (light)
 
-Elements 227 / reported 234 · harness 0 · ignored:a11y-hidden 7 · grid-edge 183→0 · unknown-background 0 · scroll-overflow 56 · computed-offset 1 · spacing-mixed 46 · violations **0**. capture ok, parsed 234/234
+Elements 226 / reported 233 · harness 0 · ignored:a11y-hidden 7 · grid-edge 183→0 · unknown-background 0 · scroll-overflow 55 · computed-offset 1 · spacing-mixed 46 · violations **0**. capture ok, parsed 233/233
 
 No violations.
 
 ## transcript-bottom (light)
 
-Elements 227 / reported 234 · harness 0 · ignored:a11y-hidden 7 · grid-edge 183→0 · unknown-background 0 · scroll-overflow 21 · computed-offset 1 · spacing-mixed 46 · violations **0**. capture ok, parsed 234/234
+Elements 226 / reported 233 · harness 0 · ignored:a11y-hidden 7 · grid-edge 183→0 · unknown-background 0 · scroll-overflow 21 · computed-offset 1 · spacing-mixed 46 · violations **0**. capture ok, parsed 233/233
 
 No violations.
 
@@ -161,25 +165,31 @@ No violations.
 
 ## settings (light)
 
-Elements 517 / reported 525 · harness 0 · ignored:a11y-hidden 8 · grid-edge 435→0 · unknown-background 0 · scroll-overflow 346 · computed-offset 0 · spacing-mixed 107 · violations **0**. capture ok, parsed 525/525
+Elements 519 / reported 527 · harness 0 · ignored:a11y-hidden 8 · grid-edge 435→0 · unknown-background 0 · scroll-overflow 348 · computed-offset 0 · spacing-mixed 108 · violations **0**. capture ok, parsed 527/527
 
 No violations.
 
 ## appearance (light)
 
-Elements 517 / reported 525 · harness 0 · ignored:a11y-hidden 8 · grid-edge 435→0 · unknown-background 0 · scroll-overflow 319 · computed-offset 0 · spacing-mixed 107 · violations **0**. capture ok, parsed 525/525
+Elements 519 / reported 527 · harness 0 · ignored:a11y-hidden 8 · grid-edge 435→0 · unknown-background 0 · scroll-overflow 321 · computed-offset 0 · spacing-mixed 108 · violations **0**. capture ok, parsed 527/527
 
 No violations.
 
 ## extensions (light)
 
-Elements 517 / reported 525 · harness 0 · ignored:a11y-hidden 8 · grid-edge 435→0 · unknown-background 0 · scroll-overflow 343 · computed-offset 0 · spacing-mixed 107 · violations **0**. capture ok, parsed 525/525
+Elements 519 / reported 527 · harness 0 · ignored:a11y-hidden 8 · grid-edge 435→0 · unknown-background 0 · scroll-overflow 335 · computed-offset 0 · spacing-mixed 108 · violations **0**. capture ok, parsed 527/527
 
 No violations.
 
 ## about (light)
 
-Elements 517 / reported 525 · harness 0 · ignored:a11y-hidden 8 · grid-edge 435→0 · unknown-background 0 · scroll-overflow 337 · computed-offset 0 · spacing-mixed 107 · violations **0**. capture ok, parsed 525/525
+Elements 519 / reported 527 · harness 0 · ignored:a11y-hidden 8 · grid-edge 435→0 · unknown-background 0 · scroll-overflow 335 · computed-offset 0 · spacing-mixed 108 · violations **0**. capture ok, parsed 527/527
+
+No violations.
+
+## timeline (light)
+
+Elements 519 / reported 527 · harness 0 · ignored:a11y-hidden 8 · grid-edge 435→0 · unknown-background 0 · scroll-overflow 322 · computed-offset 0 · spacing-mixed 108 · violations **0**. capture ok, parsed 527/527
 
 No violations.
 
@@ -191,7 +201,7 @@ No violations.
 
 ## search-all (light)
 
-Elements 233 / reported 240 · harness 0 · ignored:a11y-hidden 7 · grid-edge 187→0 · unknown-background 0 · scroll-overflow 56 · computed-offset 1 · spacing-mixed 49 · violations **0**. capture ok, parsed 240/240
+Elements 232 / reported 239 · harness 0 · ignored:a11y-hidden 7 · grid-edge 187→0 · unknown-background 0 · scroll-overflow 55 · computed-offset 1 · spacing-mixed 49 · violations **0**. capture ok, parsed 239/239
 
 No violations.
 
@@ -227,7 +237,7 @@ No violations.
 
 ## digest (light)
 
-Elements 275 / reported 282 · harness 0 · ignored:a11y-hidden 7 · grid-edge 225→0 · unknown-background 0 · scroll-overflow 56 · computed-offset 1 · spacing-mixed 64 · violations **0**. capture ok, parsed 282/282
+Elements 274 / reported 281 · harness 0 · ignored:a11y-hidden 7 · grid-edge 225→0 · unknown-background 0 · scroll-overflow 55 · computed-offset 1 · spacing-mixed 64 · violations **0**. capture ok, parsed 281/281
 
 No violations.
 
@@ -257,7 +267,7 @@ No violations.
 
 ## browser (light)
 
-Elements 115 / reported 122 · harness 0 · ignored:a11y-hidden 7 · grid-edge 53→0 · unknown-background 0 · scroll-overflow 16 · computed-offset 0 · spacing-mixed 34 · violations **0**. capture ok, parsed 122/122
+Elements 115 / reported 122 · harness 0 · ignored:a11y-hidden 7 · grid-edge 55→0 · unknown-background 0 · scroll-overflow 13 · computed-offset 0 · spacing-mixed 35 · violations **0**. capture ok, parsed 122/122
 
 No violations.
 
