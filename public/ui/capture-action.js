@@ -1,10 +1,11 @@
 /**
  * Dev capture branch of the ui-state tick. A covered WKWebView is suspended by WebKit, so
  * `window.capture` answers `no png`. On the probe path only, float the window first and pass
- * crust 0.2.21's `ignoreOcclusion: true` to disable WebKit's occlusion check for that capture:
- * neither activates the app, so focus is untouched. The raise is cleared after the PNG is written
- * (and on every failure ending). A shipped app never gets the grant or the flag, so it can never
- * lift itself above the user's windows.
+ * crust's `ignoreOcclusion: true` (stops WebKit suspending a view) plus `prime: true` (sets the
+ * composited bit on a view WebKit already stopped compositing). Neither activates the app, so
+ * focus is untouched. `prime` is harness-only: crust refuses it before sending in a shipped
+ * bundle. The raise is cleared after the PNG is written (and on every failure ending). A shipped
+ * app never gets the flag, so it can never lift itself above the user's windows.
  */
 export const RAISE_REASON = "capture raised for occluded window";
 export const IGNORE_OCCLUSION_REASON = "capture ignoreOcclusion on (probe)";
@@ -31,9 +32,9 @@ export function createCaptureAction({ crust, ownLabel, logLine, warn }) {
 		}
 		// The backend sets this only when a capture env is present and no bundle marker exists.
 		const probe = args?.probe === true;
-		// crust 0.2.21: the occlusion opt-in is a per-call argument. Only a dev probe carries it;
-		// an ordinary capture keeps the bare `{ label }` shape and WebKit's default behaviour.
-		const captureArgs = probe ? { label, ignoreOcclusion: true } : { label };
+		// Both opt-ins are per-call arguments. Only a dev probe carries them; an ordinary capture
+		// keeps the bare `{ label }` shape and WebKit's default behaviour.
+		const captureArgs = probe ? { label, ignoreOcclusion: true, prime: true } : { label };
 		let raised = false;
 		let stage = "window.capture";
 		try {

@@ -1,8 +1,8 @@
 /**
- * Hand the human's own window back after each capture. Same two OS calls probe-run uses: a
- * timeboxed osascript read and `open -a` on the recorded app. The probe window is never activated —
- * restoration only targets the app that was frontmost before the run. A restore is skipped when
- * that app is already frontmost, so a run cannot manufacture an activation of its own.
+ * Hand the human's own window back after each capture, never fight a human switch. Three observed
+ * states: owner still front (no-op), last-seen app still front (we caused it, restore owner), or a
+ * different app front (the human chose it, adopt and do not activate anything). The OS calls are
+ * probe-run's: timeboxed osascript read and `open -a` on the recorded app.
  */
 import { writeSync } from "node:fs";
 
@@ -53,19 +53,28 @@ export const systemFocus: FocusIo = {
 };
 
 export type Restorer = {
-	owner: Frontmost | null;
-	/** Restore calls: one per surface in default mode, one per theme in opt-in mode. */
+	readonly owner: Frontmost | null;
+	/** Restore calls: one per surface. Adoptions and no-ops are not activations. */
 	readonly restores: number;
-	/** Activations this run actually caused; an already-frontmost owner is not one. */
+	/** `open -a` calls this run actually made. */
 	readonly activations: number;
 	restore: () => Promise<boolean>;
 };
 
-export function createRestorer(owner: Frontmost | null, io: FocusIo = systemFocus): Restorer {
+export function createRestorer(
+	owner: Frontmost | null,
+	io: FocusIo = systemFocus,
+	/** Injectable for tests; the app starts having seen only its owner. */
+	seen: Frontmost | null = owner,
+): Restorer {
+	let current = owner;
+	let lastSeen = seen;
 	let activations = 0;
 	let restores = 0;
 	return {
-		owner,
+		get owner() {
+			return current;
+		},
 		get restores() {
 			return restores;
 		},
@@ -73,14 +82,29 @@ export function createRestorer(owner: Frontmost | null, io: FocusIo = systemFocu
 			return activations;
 		},
 		async restore(): Promise<boolean> {
-			if (!owner || process.platform !== "darwin") return false;
+			if (!current || process.platform !== "darwin") return false;
 			restores += 1;
-			io.note(`restored frontmost ${owner.name}`);
 			const now = await io.frontmost();
-			if (now?.name === owner.name) return false;
-			const ok = await io.focus(owner.name);
-			if (ok) activations += 1;
-			return ok;
+			if (!now) return false; // an unreadable frontmost is never a reason to call `open -a`
+			if (now.name === current.name) {
+				lastSeen = now;
+				return false;
+			}
+			if (lastSeen && now.name === lastSeen.name) {
+				const ok = await io.focus(current.name);
+				if (ok) {
+					activations += 1;
+					// Keep what we observed: the next surface may show the same probe app again.
+					lastSeen = now;
+					io.note(`restored frontmost ${current.name}`);
+				}
+				return ok;
+			}
+			// Different from both: the human moved. Their choice becomes the new owner.
+			current = now;
+			lastSeen = now;
+			io.note(`owner switched to ${now.name}; not restoring`);
+			return false;
 		},
 	};
 }

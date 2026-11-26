@@ -45,7 +45,7 @@ test("probe capture raises, captures, writes, then clears in that order", async 
 		"window:setAlwaysOnTop",
 	]);
 	expect(r.calls[0][2]).toEqual({ label: "main", value: true });
-	expect(r.calls[1][2]).toEqual({ label: "main", ignoreOcclusion: true });
+	expect(r.calls[1][2]).toEqual({ label: "main", ignoreOcclusion: true, prime: true });
 	expect(r.calls[3][2]).toEqual({ label: "main", value: false });
 	expect(lines(r)).toEqual([IGNORE_OCCLUSION_REASON, `capture wrote ${PATH}`]);
 });
@@ -79,8 +79,8 @@ test("no png retries exactly once, re-raising first, and clears after the write"
 		"window:setAlwaysOnTop",
 	]);
 	expect(r.calls.filter(([, cmd]) => cmd === "capture").map(([, , args]) => args)).toEqual([
-		{ label: "main", ignoreOcclusion: true },
-		{ label: "main", ignoreOcclusion: true },
+		{ label: "main", ignoreOcclusion: true, prime: true },
+		{ label: "main", ignoreOcclusion: true, prime: true },
 	]);
 	expect(lines(r)).toEqual([IGNORE_OCCLUSION_REASON, RAISE_REASON, `capture wrote ${PATH}`]);
 });
