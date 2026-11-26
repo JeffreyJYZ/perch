@@ -214,3 +214,9 @@ test("CSS fits every nav label in the rail without truncation", () => {
 	expect(css).toContain('[aria-current="true"]');
 	expect(css).toContain("border-inline-start: 2px solid var(--accent)");
 });
+
+test("nav rows stay square, so no rounded corner paints into the gutter", () => {
+	const css = readFileSync(CSS, "utf8");
+	const link = css.slice(css.indexOf(".settings-index-link {"), css.indexOf("@media (max-width: 719px)"));
+	expect(link).toContain("border-radius: 0");
+});

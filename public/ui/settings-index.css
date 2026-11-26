@@ -54,6 +54,9 @@
 	min-height: 30px;
 	padding: 6px 8px;
 	border: 0;
+	/* Global button radius used to paint pale corner arcs into the nav gutter
+	   in light; nav rows are square, with the accent bar as their only marker. */
+	border-radius: 0;
 	border-inline-start: 2px solid var(--p-none);
 	background: var(--p-none);
 	color: var(--text-faint);
