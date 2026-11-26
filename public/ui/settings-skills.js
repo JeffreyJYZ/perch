@@ -10,7 +10,7 @@ function linkStyles() {
 .skills-pane .skills-count-value { color: var(--p-fg-3); font-family: var(--p-font-mono); }
 .skills-list { display: grid; gap: 8px; min-width: 0; }
 .skills-rows { display: grid; gap: 8px; min-width: 0; }
-.skills-row { display: grid; gap: 2px; min-width: 0; padding: 8px 12px; background: var(--bg-layer); border: 1px solid var(--line); border-radius: var(--radius, 4px); }
+.skills-row { display: grid; gap: 2px; min-width: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius, 4px); }
 .skills-name { font: calc(12px * var(--scale))/1.5 var(--mono); color: var(--text-base); }
 .skills-description { margin: 0; font-size: calc(11px * var(--scale)); color: var(--text-muted); }
 .skills-clamp-2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: clip; }

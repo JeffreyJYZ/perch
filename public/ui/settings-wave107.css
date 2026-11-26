@@ -62,3 +62,36 @@
 #settings .settings .settings-index-link {
 	text-transform: none;
 }
+
+/* One container per card: rows are transparent and divided by a hairline,
+   never filled pills inside the card's own surface. */
+#settings .settings .about-row,
+#settings .settings .skills-row,
+#settings .settings .model-enabled-row,
+#settings .settings .worktree-row,
+#settings .settings .mcp-row {
+	background: var(--p-none);
+	border: 0;
+	border-bottom: var(--p-hairline) solid var(--p-line);
+	border-radius: 0;
+}
+
+#settings .settings .about-row:last-of-type,
+#settings .settings .skills-row:last-child,
+#settings .settings .model-enabled-row:last-child,
+#settings .settings .worktree-row:last-child,
+#settings .settings .mcp-row:last-child {
+	border-bottom: 0;
+}
+
+/* The Extensions card sizes to its copy: no empty list box and no extra
+   list padding. The section's own inset supplies the one body inset. */
+#settings .settings .skills-list {
+	display: block;
+	padding: var(--p-none);
+	margin: var(--p-none);
+}
+
+#settings .settings .skills-rows:empty {
+	display: none;
+}

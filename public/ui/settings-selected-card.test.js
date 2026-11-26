@@ -61,6 +61,24 @@ test("card decision is a hairline panel with no fill in either theme", () => {
 	expect(field).not.toContain("background");
 });
 
+test("settings rows are transparent, divided by hairlines, not filled pills", () => {
+	const W107 = read("./settings-wave107.css");
+	expect(W107).toContain("border-bottom: var(--p-hairline) solid var(--p-line)");
+	for (const name of [".about-row", ".skills-row", ".model-enabled-row", ".worktree-row", ".mcp-row"])
+		expect(W107, name).toContain(`#settings .settings ${name}`);
+	for (const sheet of ["./about-pane.css", "./settings-rows.css", "./settings-skills.js"])
+		expect(read(sheet)).not.toContain("background: var(--bg-layer)");
+});
+
+test("Extensions card sizes to its copy, with no empty list box", () => {
+	const W107 = read("./settings-wave107.css");
+	const list = block(W107, "#settings .settings .skills-list");
+	expect(list).toContain("display: block");
+	expect(list).toContain("padding: var(--p-none)");
+	expect(list).toContain("margin: var(--p-none)");
+	expect(block(W107, "#settings .settings .skills-rows:empty")).toContain("display: none");
+});
+
 test("nav is sentence case; its accent bar and row height stay", () => {
 	const nav = block(WAVE107, "#settings .settings .settings-index-link");
 	expect(nav).toContain("text-transform: none");

@@ -13,7 +13,6 @@
 	gap: 12px;
 	margin: 6px 0;
 	padding: 8px 12px;
-	background: var(--bg-layer);
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
 	font-size: calc(12px * var(--scale));
