@@ -21,7 +21,7 @@
 
 .pick-list {
 	max-height: min(560px, 64vh);
-	padding: var(--p-space-1) 0;
+	padding-block: 0 var(--p-space-1);
 	background: var(--p-none);
 	/* One row of scroll padding at each end, so a row never stops against the edge. */
 	scroll-padding-block: calc(var(--p-space-6) * 2);
@@ -46,9 +46,8 @@
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 }
-/* The first head sits flush under the filter line: no empty strip to read as a band. */
-.pick-list > :first-child.pick-section,
-.pick-list > :first-child.pick-section-label { margin-top: 0; }
+/* The first head keeps the same group gap as every other head: the underline is the
+   field's edge, never a strike through the label. */
 
 .pick-row {
 	position: relative;
