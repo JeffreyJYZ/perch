@@ -5,7 +5,7 @@
 import { createScreen, debounce, decodeFrame, gridSize, keyBytes, linkStyles, RESIZE_MS } from "./terminal-core.js";
 import { paintOutput, stripBootNoise } from "./terminal-lines.js";
 import { buildDock } from "./terminal-dock-dom.js";
-import { syncDockPad } from "./transcript-dock-pad.js";
+import { dockPadWatch } from "./transcript-dock-pad.js";
 
 export { DEFAULT_COLS, DEFAULT_ROWS, RESIZE_MS, STYLE_HREF } from "./terminal-core.js";
 export { createScreen, decodeFrame, gridSize, keyBytes, debounce } from "./terminal-core.js";
@@ -26,7 +26,9 @@ function dockParent(doc) {
 /** Build the dock. Returns the one toggle the chord and the palette row both call. */
 export function mount(ctx = {}, options = {}) {
 	const doc = globalThis.document;
-	const crust = ctx.crust ?? globalThis.window?.crust ?? options.crust;
+	const win = globalThis.window;
+	const crust = ctx.crust ?? win?.crust ?? options.crust;
+	const pad = () => dockPadWatch(doc, win)?.sync();
 	linkStyles(doc);
 
 	const { host, frame, log, empty, prompt, input, line, closeButton } = buildDock(doc);
@@ -34,6 +36,10 @@ export function mount(ctx = {}, options = {}) {
 	if (spot.overlay) host.classList.add("terminal-dock--overlay");
 	if (spot.before) spot.parent.insertBefore(host, spot.before);
 	else spot.parent.appendChild(host);
+	// The terminal mounts at boot and persists, so it owns the one global watcher.
+	// It observes both docks and follows the browser pane appearing and going away.
+	ctx.dockPad = dockPadWatch(doc, win);
+	pad();
 
 	let id = null;
 	let decoder = null;
@@ -70,7 +76,7 @@ export function mount(ctx = {}, options = {}) {
 	}
 
 	const scheduleResize = debounce(() => {
-		syncDockPad(doc);
+		pad();
 		if (id) void call("resize", { id, ...gridSize(log.getBoundingClientRect?.()) });
 	}, options.resizeMs ?? RESIZE_MS);
 
@@ -113,7 +119,7 @@ export function mount(ctx = {}, options = {}) {
 	async function open() {
 		if (id) return;
 		host.hidden = false;
-		syncDockPad(doc);
+		pad();
 		decoder = new TextDecoder();
 		screen = createScreen();
 		submitted = "";
@@ -152,7 +158,7 @@ export function mount(ctx = {}, options = {}) {
 		if (closing && !(await call("close", { id: closing }))) return; // refusal stays visible
 		line.textContent = "";
 		host.hidden = true;
-		syncDockPad(doc);
+		pad();
 	}
 
 	input.addEventListener("keydown", (event) => {

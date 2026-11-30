@@ -36,23 +36,78 @@ export function syncDockPad(doc = globalThis.document, transcript = transcriptOf
 	return height;
 }
 
-/** Observe dock resizes and window resizes; stop returns the transcript to zero. */
-export function watchDockPad(doc = globalThis.document, { Observer = globalThis.ResizeObserver, win = globalThis.window } = {}) {
+/**
+ * One watcher for both docks. A resize observer follows dock content, the window
+ * listener follows layout, fullscreenchange follows the chrome transition, and a
+ * mutation listener re-attaches when a dock mounts or is removed. Sync re-attaches
+ * to the docks that exist now, so a removed dock is never left observed.
+ */
+export function watchDockPad(
+	doc = globalThis.document,
+	{ Observer = globalThis.ResizeObserver, win = globalThis.window, Mutation = globalThis.MutationObserver } = {},
+) {
 	const transcript = transcriptOf(doc);
-	const sync = () => syncDockPad(doc, transcript);
-	const observer = typeof Observer === "function" ? new Observer(sync) : null;
-	for (const selector of DOCK_SELECTORS) {
-		const dock = doc?.querySelector?.(selector);
-		if (dock) observer?.observe?.(dock);
+	const observed = new Set();
+	const observer = typeof Observer === "function" ? new Observer(() => sync()) : null;
+
+	function attach() {
+		if (typeof observer?.observe !== "function") return;
+		const current = new Set();
+		for (const selector of DOCK_SELECTORS) {
+			const dock = doc?.querySelector?.(selector);
+			if (dock) current.add(dock);
+		}
+		for (const dock of current) {
+			if (!observed.has(dock)) {
+				observer.observe(dock);
+				observed.add(dock);
+			}
+		}
+		for (const dock of observed) {
+			if (!current.has(dock)) {
+				observer.unobserve?.(dock);
+				observed.delete(dock);
+			}
+		}
 	}
+
+	/** Re-attach to current docks, then write the current height. */
+	function sync() {
+		attach();
+		return syncDockPad(doc, transcript);
+	}
+
 	win?.addEventListener?.("resize", sync);
+	win?.addEventListener?.("fullscreenchange", sync);
+	doc?.addEventListener?.("fullscreenchange", sync);
+	const mutations =
+		typeof Mutation === "function" && doc?.body?.nodeType === 1 ? new Mutation(() => sync()) : null;
+	mutations?.observe?.(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
 	sync();
 	return {
 		sync,
+		observed: () => new Set(observed),
 		stop() {
 			observer?.disconnect?.();
+			mutations?.disconnect?.();
 			win?.removeEventListener?.("resize", sync);
+			win?.removeEventListener?.("fullscreenchange", sync);
+			doc?.removeEventListener?.("fullscreenchange", sync);
+			observed.clear();
 			applyDockPad(transcript, 0);
 		},
 	};
+}
+
+const watches = new WeakMap();
+
+/** One watcher per document: every dock lifecycle point shares it, so no listener is doubled. */
+export function dockPadWatch(doc, win = globalThis.window) {
+	if (!doc) return null;
+	let watch = watches.get(doc);
+	if (!watch) {
+		watch = watchDockPad(doc, { win });
+		watches.set(doc, watch);
+	}
+	return watch;
 }
