@@ -1,8 +1,9 @@
 // One neutral branch value for the inspector and the session-toolbar chip.
-// A non-repo answer reaches both surfaces as data; neither may render it raw.
+// The backend's no-branch answer is data from git, never a string placeholder.
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 import { NO_BRANCH, branchLabel } from "./header-facts.js";
+import { buildBranch } from "./panes.js";
 import { inspectorData } from "./panes-mount.js";
 import { mountDetails } from "./session-details.js";
 import { mount as mountState } from "./state.js";
@@ -12,6 +13,11 @@ import { all, find, make, textNode, textOf } from "./test-dom.js";
 const DIR = new URL("./", import.meta.url);
 const read = (name) => readFileSync(new URL(name, DIR), "utf8");
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+// Proof, not a remembered string. src/git/branch.ts:38 defaults the current
+// branch to "", :49 returns that same "" when the folder is not a repo, and
+// :59 publishes it as `branch`. src/git/branch.test.ts:109 pins the answer.
+const BACKEND = readFileSync(new URL("../../src/git/branch.ts", DIR), "utf8");
 
 async function withDoc(fn) {
 	const prev = globalThis.document;
@@ -66,9 +72,18 @@ async function details(branch) {
 	return textOf(row);
 }
 
-test("all three surfaces produce the same branch string for the same input", async () => {
+test("the backend answers with an empty branch, never a string sentinel", () => {
+	expect(BACKEND).toContain('?? ""');
+	expect(BACKEND).toContain("return { current: \"\", branches: [] }");
+	expect(BACKEND).toContain("return { ok: true, branch: current, branches }");
+});
+
+test("all four surfaces agree: empty is neutral, every real name is verbatim", async () => {
 	for (const [backend, expected] of [
-		["(no branch)", NO_BRANCH],
+		["", NO_BRANCH], // the backend's actual no-branch answer
+		[null, NO_BRANCH],
+		[undefined, NO_BRANCH],
+		["branch", "branch"], // a legal branch name, not a placeholder
 		["main", "main"],
 		["feature/branchy", "feature/branchy"],
 	]) {
@@ -76,6 +91,7 @@ test("all three surfaces produce the same branch string for the same input", asy
 		const ctx = { state: { get: (key) => (key === "branch" ? backend : undefined) } };
 		expect(inspectorData(ctx).branch.name).toBe(expected);
 		await withDoc(async () => {
+			expect(buildBranch(document, { name: backend }).name.textContent).toBe(expected);
 			const h = toolbar(backend);
 			await tick();
 			expect(find(h.root, "session-branch").textContent).toBe(expected);
@@ -88,7 +104,6 @@ test("each known branch surface imports the helper, none restates the check", ()
 	for (const file of ["panes.js", "panes-mount.js", "session-branch.js", "session-details.js"]) {
 		const source = read(file);
 		expect(source, file).toContain('branchLabel } from "./header-facts.js"');
-		expect(source, file).not.toContain("(no branch)");
 		expect(source, file).not.toContain("?:branch");
 	}
 	expect(read("header-facts.js")).toContain("export function branchLabel");
