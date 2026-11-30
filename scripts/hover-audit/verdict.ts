@@ -1,0 +1,87 @@
+/** The pure verdict: compare two captures and return one of the five measured states. */
+import type { Capture } from "./capture.ts";
+import { REPORTED_PROPS, STYLE_PROPS } from "./selectors.ts";
+
+export type Delta = { prop: string; before: string; after: string };
+export type Verdict = "ok" | "no-hover" | "forbidden" | "fill-in-card" | "double-state";
+export type Finding = Capture & {
+	verdict: Verdict;
+	reason: string;
+	ownDelta: Delta[];
+	changes: { key: string; delta: Delta[] }[];
+	exempt?: string;
+};
+
+export function diff(before: string[], after: string[]): Delta[] {
+	const out: Delta[] = [];
+	for (let i = 0; i < Math.max(before.length, after.length); i++) {
+		const prop = STYLE_PROPS[i] ?? "node";
+		if (before[i] !== after[i]) out.push({ prop, before: before[i] ?? "absent", after: after[i] ?? "absent" });
+	}
+	return out;
+}
+
+export function alpha(color: string): number {
+	if (color === "transparent") return 0;
+	const match = color.match(/rgba?\(([^)]+)\)/);
+	if (!match) return 1;
+	const bits = match[1].split(",").map((bit) => bit.trim());
+	return bits.length > 3 ? Number(bits[3]) : 1;
+}
+
+export function identityTransform(value: string): boolean {
+	return (
+		value === "none" ||
+		value === "matrix(1, 0, 0, 1, 0, 0)" ||
+		value === "matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)"
+	);
+}
+
+export function forbidden(delta: Delta[]): string | null {
+	for (const item of delta) {
+		if (item.prop === "box-shadow") return "hover introduces a box-shadow";
+		if (item.prop === "background-image" && /gradient/.test(item.after)) return "hover introduces a gradient background";
+		if (item.prop === "transform" && !identityTransform(item.after)) return "hover introduces a transform";
+	}
+	return null;
+}
+
+/** Pure verdict. Exemptions are applied by the caller, which owns the report wording. */
+export function classify(
+	before: Capture,
+	after: Pick<Capture, "own" | "pseudo" | "nodes">,
+): {
+	verdict: Verdict;
+	reason: string;
+	ownDelta: Delta[];
+	changes: { key: string; delta: Delta[] }[];
+} {
+	const ownDelta = diff(before.own, after.own);
+	const changes: { key: string; delta: Delta[] }[] = [];
+	for (let i = 0; i < Math.max(before.nodes.length, after.nodes.length); i++) {
+		const key = before.nodes[i]?.key ?? after.nodes[i]?.key ?? `n${i}`;
+		const delta = diff(before.nodes[i]?.style ?? [], after.nodes[i]?.style ?? []);
+		if (delta.length) changes.push({ key, delta });
+	}
+	const pseudoChanged = before.pseudo.some((value, i) => value !== after.pseudo[i]);
+	const feedback = ownDelta.length > 0 || changes.length > 0 || pseudoChanged;
+	const all = [...ownDelta, ...changes.flatMap((item) => item.delta)];
+	const bad = forbidden(all);
+	if (bad) return { verdict: "forbidden", reason: bad, ownDelta, changes };
+	const fill = ownDelta.find((item) => item.prop === "background-color");
+	if (before.active && before.marker) {
+		const addsFill = fill !== undefined && alpha(fill.before) === 0 && alpha(fill.after) > 0;
+		const addsBox = ownDelta.some((item) => item.prop === "box-shadow" || item.prop === "border-color");
+		if (addsFill || addsBox) {
+			return { verdict: "double-state", reason: "hover adds a second state over the active marker", ownDelta, changes };
+		}
+	}
+	if (before.rowish && before.card && fill && alpha(fill.before) === 0 && alpha(fill.after) > 0) {
+		return { verdict: "fill-in-card", reason: `hover fills a row already inside ${before.card}`, ownDelta, changes };
+	}
+	if (!feedback) return { verdict: "no-hover", reason: "no computed change under the pointer", ownDelta, changes };
+	return { verdict: "ok", reason: "colour / background / border / opacity only", ownDelta, changes };
+}
+
+export const reported = (delta: Delta[]) =>
+	delta.filter((item) => REPORTED_PROPS.includes(item.prop as (typeof REPORTED_PROPS)[number]));
