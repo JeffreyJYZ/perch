@@ -130,7 +130,7 @@ export function emptyState(doc) {
 	const node = el(doc, "div", "trs-empty");
 	node.append(el(doc, "span", "trs-empty-mark", "◦"));
 	node.append(el(doc, "p", "trs-empty-line", "No messages yet."));
-	node.append(el(doc, "p", "trs-empty-hint", "Send a prompt to start this session."));
+	node.append(el(doc, "p", "trs-empty-hint", "Replies appear here once you send a message."));
 	return node;
 }
 

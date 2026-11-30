@@ -27,7 +27,7 @@ export function mount(root, ctx) {
 	root.setAttribute("aria-label", "Transcript");
 	const empty = document.createElement("p");
 	empty.className = "tr-empty";
-	empty.textContent = "No messages yet. Send a prompt to start this session.";
+	empty.textContent = "Replies appear here once you send a message.";
 	root.appendChild(empty);
 
 	const scroller = createScroller(root, () => readState(ctx));

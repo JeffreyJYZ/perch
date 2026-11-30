@@ -54,7 +54,9 @@ test("empty and loading states are designed, not blank", () => {
 	try {
 		renderTranscript(h.root, []);
 		expect(textOf(find(h.root, "trs-empty-line"))).toBe("No messages yet.");
-		expect(textOf(find(h.root, "trs-empty-hint"))).toContain("Send a prompt");
+		// The pane explains itself; it never repeats the welcome's step 03.
+		expect(textOf(find(h.root, "trs-empty-hint"))).toBe("Replies appear here once you send a message.");
+		expect(textOf(h.root)).not.toContain("Send a prompt");
 		renderTranscript(h.root, [], { loading: true });
 		const loading = find(h.root, "trs-loading");
 		expect(loading.getAttribute("role")).toBe("status");
