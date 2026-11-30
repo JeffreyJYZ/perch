@@ -67,8 +67,8 @@
 	overscroll-behavior: contain;
 }
 
-.rp-list:has(.rp-nosession),
-.rp-list:has(.rp-empty) { justify-content: center; }
+/* Empty copy sits under the head; the pane keeps its full-height frame. */
+.rp-list:has(.rp-nosession), .rp-list:has(.rp-empty) { justify-content: flex-start; padding-block-start: var(--p-space-2); }
 
 .rp-nosession,
 .rp-empty {
