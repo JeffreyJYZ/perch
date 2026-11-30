@@ -19,6 +19,9 @@ function capture(over: Partial<Capture> = {}): Capture {
 		rowish: false,
 		listRow: false,
 		textEntry: false,
+		nativeControl: false,
+		appHover: false,
+		interactive: true,
 		hasActions: false,
 		marker: false,
 		card: null,
@@ -105,6 +108,26 @@ describe("hover verdict", () => {
 		const before = capture({ nodes: [{ key: "s", kind: "full", style: base }, node] });
 		const nodes = [{ key: "s", kind: "full", style: base }, { ...node, style: subAt(5, "block") }];
 		expect(classify(before, after(before, base, nodes)).verdict).toBe("ok");
+	});
+
+	test("a native control with no app hover rule is platform-painted", () => {
+		const before = capture({ nativeControl: true, appHover: false });
+		expect(classify(before, after(before)).verdict).toBe("platform-painted");
+	});
+
+	test("a native control with an app hover rule is no-hover", () => {
+		const before = capture({ nativeControl: true, appHover: true });
+		expect(classify(before, after(before)).verdict).toBe("no-hover");
+	});
+
+	test("a non-interactive row is not-interactive", () => {
+		const before = capture({ interactive: false });
+		expect(classify(before, after(before)).verdict).toBe("not-interactive");
+	});
+
+	test("an interactive app control with no change is no-hover", () => {
+		const before = capture({ interactive: true });
+		expect(classify(before, after(before)).verdict).toBe("no-hover");
 	});
 
 	test("focus props report the border change", () => {

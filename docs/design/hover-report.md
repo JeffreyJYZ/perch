@@ -1,6 +1,6 @@
 # Hover audit
 
-Commit `95c7734` · `bun scripts/hover-audit.ts` · 1440x900 · both themes · agent-browser CDP mouse.
+Commit `e2cd3d3` · `bun scripts/hover-audit.ts` · 1440x900 · both themes · agent-browser CDP mouse.
 
 Every visible interactive element is measured at rest, hovered with the browser's own pointer, and measured again.
 The delta covers `color`, `background-color`, `border-color`, `box-shadow`, `transform`, `opacity`, `text-decoration`, `cursor`;
@@ -15,87 +15,49 @@ so scroll and transitions settle instantly; no colour or state rule reads it.
 
 ## Rules
 
-- `no-hover`: the element, its ancestors and its whole subtree are unchanged under the pointer.
+- `no-hover`: only an app-styled interactive element whose element, ancestors and whole subtree are unchanged.
 - `focus-only`: a text field with no hover but a `:focus-visible` border, outline or ring change. A pass; a text field owes focus, not hover.
+- `platform-painted`: a native control with no app `:hover` rule. The platform painter owns its hover and computed style cannot see it; not a defect.
+- `not-interactive`: no pointer action and no action holder (a transcript note, a reasoning row, the scroll container); no hover owed.
 - `fill-in-card`: a non-list row that fills inside a bordered container. List rows inside `[role="list"]`, `[role="listbox"]`, `ul`/`ol`, `.pick-list`, `.session-list` or `.file-list` are exempt: the fill is the pointer affordance.
 - `forbidden`: a hover box-shadow, gradient background or moving transform.
 
 ## Totals
 
-| theme | checked | ok | no-hover | forbidden | fill-in-card | focus-only | double-state | skipped |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| dark | 279 | 202 | 30 | 0 | 0 | 47 | 0 | 315 |
-| light | 279 | 202 | 30 | 0 | 0 | 47 | 0 | 315 |
+| theme | checked | ok | no-hover | forbidden | fill-in-card | focus-only | platform-painted | not-interactive | double-state | skipped |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| dark | 279 | 207 | 0 | 0 | 0 | 47 | 23 | 2 | 0 | 315 |
+| light | 279 | 207 | 0 | 0 | 0 | 47 | 23 | 2 | 0 | 315 |
 
-`hover: 558 checked · 404 ok · 60 no-hover · 0 forbidden · 0 fill-in-card · 94 focus-only · 0 double-state`
+`hover: 558 checked · 414 ok · 0 no-hover · 0 forbidden · 0 fill-in-card · 94 focus-only · 46 platform-painted · 4 not-interactive · 0 double-state`
 
 Surfaces: dark default 52 · files 7 · models 11 · settings 184 · palette 25; light default 52 · files 7 · models 11 · settings 184 · palette 25.
 
 ## Non-ok
 
+None.
 
-- dark/default · `details.tr-item.tr-reasoning` "Message row — Tab reaches its actions" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/default · `div.tr-item.tr-note` "Message row — Tab reaches its actions" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `select.field-input.provider-select` "Provider" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `select.field-input` "Model" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `input` "Enable openrouter/stealth/crouton-alpha" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `input` "Enable openrouter/anthropic/claude-sonnet-4.5" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `input` "Enable openrouter/deepseek/deepseek-v4.1-flash" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `select.field-input` "Language" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `select.field-input` "shbashzsh" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `input.field-input.field-checkbox` "" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `input.field-input.field-checkbox` "" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `input.field-input.field-checkbox` "" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `select.field-input` "Timeline width" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `select.field-input` "Timeline density" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `select.field-input` "Timeline background" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `button.appearance-rail-move` "Move Sessions down" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `input` "Show Files rail tab" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `button.appearance-rail-move` "Move Files up" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `button.appearance-rail-move` "Move Files down" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `input` "Show Sources rail tab" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `button.appearance-rail-move` "Move Sources up" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `select.field-input` "Session tabs" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `input.field-input.field-checkbox` "Reduce motion" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `select.field-input` "Theme" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `select.field-input` "Font" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `input.field-input.field-checkbox` "Spellcheck in composer" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `input.field-input.field-checkbox` "Loopback server" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `select.field-input` "Auto-approve mode" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `button` "Save settings" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- dark/settings · `select.field-input` "MCP transport" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/default · `details.tr-item.tr-reasoning` "Message row — Tab reaches its actions" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/default · `div.tr-item.tr-note` "Message row — Tab reaches its actions" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `select.field-input.provider-select` "Provider" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `select.field-input` "Model" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `input` "Enable openrouter/stealth/crouton-alpha" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `input` "Enable openrouter/anthropic/claude-sonnet-4.5" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `input` "Enable openrouter/deepseek/deepseek-v4.1-flash" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `select.field-input` "Language" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `select.field-input` "shbashzsh" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `input.field-input.field-checkbox` "" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `input.field-input.field-checkbox` "" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `input.field-input.field-checkbox` "" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `select.field-input` "Timeline width" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `select.field-input` "Timeline density" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `select.field-input` "Timeline background" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `button.appearance-rail-move` "Move Sessions down" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `input` "Show Files rail tab" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `button.appearance-rail-move` "Move Files up" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `button.appearance-rail-move` "Move Files down" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `input` "Show Sources rail tab" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `button.appearance-rail-move` "Move Sources up" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `select.field-input` "Session tabs" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `input.field-input.field-checkbox` "Reduce motion" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `select.field-input` "Theme" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `select.field-input` "Font" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `input.field-input.field-checkbox` "Spellcheck in composer" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `input.field-input.field-checkbox` "Loopback server" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `select.field-input` "Auto-approve mode" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `button` "Save settings" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
-- light/settings · `select.field-input` "MCP transport" — **no-hover** · no computed change under the pointer · no computed change in the element, ancestors or descendants
+## Platform-painted
 
-Transcript rows: 20/20 with `.tr-actions` report ok; 4/4 without stay no-hover.
+
+- dark/settings · `select.field-input.provider-select` ×1 — no app hover rule; platform paints hover
+- dark/settings · `select.field-input` ×11 — no app hover rule; platform paints hover
+- dark/settings · `input` ×5 — no app hover rule; platform paints hover
+- dark/settings · `input.field-input.field-checkbox` ×6 — no app hover rule; platform paints hover
+- light/settings · `select.field-input.provider-select` ×1 — no app hover rule; platform paints hover
+- light/settings · `select.field-input` ×11 — no app hover rule; platform paints hover
+- light/settings · `input` ×5 — no app hover rule; platform paints hover
+- light/settings · `input.field-input.field-checkbox` ×6 — no app hover rule; platform paints hover
+
+## Not interactive
+
+
+- dark/default · `details.tr-item.tr-reasoning` "Message row — Tab reaches its actions" — no pointer action and no action holder
+- dark/default · `div.tr-item.tr-note` "Message row — Tab reaches its actions" — no pointer action and no action holder
+- light/default · `details.tr-item.tr-reasoning` "Message row — Tab reaches its actions" — no pointer action and no action holder
+- light/default · `div.tr-item.tr-note` "Message row — Tab reaches its actions" — no pointer action and no action holder
+
+Transcript rows: 20/20 with `.tr-actions` report ok; 4/4 without are not-interactive.
 
 ## Text fields
 

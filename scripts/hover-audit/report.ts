@@ -1,6 +1,7 @@
 /** Markdown and console summary for the hover audit. One line per element, no hidden totals. */
-import type { Delta, Finding } from "./verdict.ts";
+import { platformLines, textFieldLines } from "./groups.ts";
 import type { Theme } from "./selectors.ts";
+import type { Delta, Finding } from "./verdict.ts";
 
 export type ThemedFinding = Finding & { theme: Theme; surface: string };
 export type ThemeReport = { theme: Theme; total: number; skipped: number; opened: string[]; findings: ThemedFinding[] };
@@ -25,17 +26,23 @@ export function counts(findings: Finding[]) {
 		forbidden: at("forbidden"),
 		fill: at("fill-in-card"),
 		focusOnly: at("focus-only"),
+		platform: at("platform-painted"),
+		notInteractive: at("not-interactive"),
 		double: at("double-state"),
 	};
 }
 
 export function summaryLine(reports: ThemeReport[], prefix = "hover"): string {
 	const value = counts(reports.flatMap((report) => report.findings));
-	return `${prefix}: ${value.checked} checked · ${value.ok} ok · ${value.noHover} no-hover · ${value.forbidden} forbidden · ${value.fill} fill-in-card · ${value.focusOnly} focus-only · ${value.double} double-state`;
+	return `${prefix}: ${value.checked} checked · ${value.ok} ok · ${value.noHover} no-hover · ${value.forbidden} forbidden · ${value.fill} fill-in-card · ${value.focusOnly} focus-only · ${value.platform} platform-painted · ${value.notInteractive} not-interactive · ${value.double} double-state`;
 }
 
-/** `focus-only` is a pass: a text field owes focus, not hover. Everything else non-ok is a defect. */
-export const isDefect = (finding: Finding) => finding.verdict !== "ok" && finding.verdict !== "focus-only";
+/** Passes: focus-only text fields, platform-painted native controls, non-interactive rows. */
+export const isDefect = (finding: Finding) =>
+	finding.verdict !== "ok" &&
+	finding.verdict !== "focus-only" &&
+	finding.verdict !== "platform-painted" &&
+	finding.verdict !== "not-interactive";
 
 export function nonOk(reports: ThemeReport[]): number {
 	return reports.flatMap((report) => report.findings).filter(isDefect).length;
@@ -44,33 +51,13 @@ export function nonOk(reports: ThemeReport[]): number {
 function table(reports: ThemeReport[]): string {
 	const rows = reports.map((report) => {
 		const value = counts(report.findings);
-		return `| ${report.theme} | ${value.checked} | ${value.ok} | ${value.noHover} | ${value.forbidden} | ${value.fill} | ${value.focusOnly} | ${value.double} | ${report.skipped} |`;
+		return `| ${report.theme} | ${value.checked} | ${value.ok} | ${value.noHover} | ${value.forbidden} | ${value.fill} | ${value.focusOnly} | ${value.platform} | ${value.notInteractive} | ${value.double} | ${report.skipped} |`;
 	});
 	return [
-		"| theme | checked | ok | no-hover | forbidden | fill-in-card | focus-only | double-state | skipped |",
-		"| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+		"| theme | checked | ok | no-hover | forbidden | fill-in-card | focus-only | platform-painted | not-interactive | double-state | skipped |",
+		"| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
 		...rows,
 	].join("\n");
-}
-
-/** Text fields are a pass, not a defect; group identical measured values so the report stays short. */
-function textFieldLines(fields: ThemedFinding[]): string[] {
-	const groups = new Map<string, { finding: ThemedFinding; count: number }>();
-	for (const finding of fields) {
-		const focus = finding.focus;
-		if (!focus) continue;
-		const key = [finding.theme, finding.surface, finding.cls, finding.verdict, focus.visible, delta(focus.delta)].join("|");
-		const group = groups.get(key);
-		if (group) group.count++;
-		else groups.set(key, { finding, count: 1 });
-	}
-	return [...groups.values()].map(({ finding, count }) => {
-		const focus = finding.focus;
-		if (!focus) return "";
-		const label = count === 1 ? quoted(finding) : `\`${finding.tag}${finding.cls ? `.${finding.cls}` : ""}\` ×${count}`;
-		const measured = focus.delta.length ? delta(focus.delta) : "no focus change";
-		return `- ${finding.theme}/${finding.surface} · ${label} — hover ${finding.verdict} · focus-visible ${focus.visible} · ${measured}`;
-	});
 }
 
 function coverage(reports: ThemeReport[]): string {
@@ -94,9 +81,11 @@ export function render(input: { commit: string; reports: ThemeReport[] }): strin
 	const rows = all.filter((finding) => finding.cls.includes("tr-item"));
 	const withActions = rows.filter((finding) => finding.hasActions);
 	const withoutActions = rows.filter((finding) => !finding.hasActions);
+	const platform = all.filter((finding) => finding.verdict === "platform-painted");
+	const passive = all.filter((finding) => finding.verdict === "not-interactive");
 	const rowLine =
 		`Transcript rows: ${withActions.filter((finding) => finding.verdict === "ok").length}/${withActions.length} with \`.tr-actions\` report ok; ` +
-		`${withoutActions.filter((finding) => finding.verdict === "no-hover").length}/${withoutActions.length} without stay no-hover.`;
+		`${withoutActions.filter((finding) => finding.verdict === "not-interactive").length}/${withoutActions.length} without are not-interactive.`;
 	const lines = [
 		"# Hover audit",
 		"",
@@ -115,8 +104,10 @@ export function render(input: { commit: string; reports: ThemeReport[] }): strin
 		"",
 		"## Rules",
 		"",
-		"- `no-hover`: the element, its ancestors and its whole subtree are unchanged under the pointer.",
+		"- `no-hover`: only an app-styled interactive element whose element, ancestors and whole subtree are unchanged.",
 		"- `focus-only`: a text field with no hover but a `:focus-visible` border, outline or ring change. A pass; a text field owes focus, not hover.",
+		"- `platform-painted`: a native control with no app `:hover` rule. The platform painter owns its hover and computed style cannot see it; not a defect.",
+		"- `not-interactive`: no pointer action and no action holder (a transcript note, a reasoning row, the scroll container); no hover owed.",
 		"- `fill-in-card`: a non-list row that fills inside a bordered container. List rows inside `[role=\"list\"]`, `[role=\"listbox\"]`, `ul`/`ol`, `.pick-list`, `.session-list` or `.file-list` are exempt: the fill is the pointer affordance.",
 		"- `forbidden`: a hover box-shadow, gradient background or moving transform.",
 		"",
@@ -135,6 +126,16 @@ export function render(input: { commit: string; reports: ThemeReport[] }): strin
 			(finding) =>
 				`- ${finding.theme}/${finding.surface} · ${quoted(finding)} — **${finding.verdict}** · ${finding.reason} · ${detail(finding)}`,
 		),
+		"",
+		"## Platform-painted",
+		"",
+		platform.length ? "" : "None.",
+		...platformLines(platform),
+		"",
+		"## Not interactive",
+		"",
+		passive.length ? "" : "None.",
+		...passive.map((finding) => `- ${finding.theme}/${finding.surface} · ${quoted(finding)} — ${finding.reason}`),
 		"",
 		rowLine,
 		"",

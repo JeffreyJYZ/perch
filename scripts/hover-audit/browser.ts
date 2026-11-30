@@ -42,7 +42,10 @@ export function agent(args: string[], session?: string): string {
 }
 
 export function sessionName(): string {
-	return agent(["session", "id", "--scope", "worktree", "--prefix", "hover-audit"]).trim();
+	// The worktree name is stable, so two audit runs would share one browser and one reload would
+	// kill the other's CDP target. The pid keeps each run private without changing the prefix.
+	const stable = agent(["session", "id", "--scope", "worktree", "--prefix", "hover-audit"]).trim();
+	return `${stable}-${process.pid}`;
 }
 
 export function launch(session: string): void {

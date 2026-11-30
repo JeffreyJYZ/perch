@@ -29,7 +29,6 @@ const NEUTRAL = { x: 1438, y: 1 };
 function exemption(finding: ThemedFinding): string | undefined {
 	if (finding.verdict !== "no-hover") return;
 	if (finding.active) return "active state is already shown; hover is intentionally suppressed";
-	if (finding.role === "log") return "scroll container (role=log); pointer feedback is not a state";
 	return;
 }
 

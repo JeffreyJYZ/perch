@@ -3,7 +3,15 @@ import type { Capture, NodeState } from "./capture.ts";
 import { REPORTED_PROPS, STYLE_PROPS, SUB_PROPS } from "./selectors.ts";
 
 export type Delta = { prop: string; before: string; after: string };
-export type Verdict = "ok" | "no-hover" | "forbidden" | "fill-in-card" | "double-state" | "focus-only";
+export type Verdict =
+	| "ok"
+	| "no-hover"
+	| "forbidden"
+	| "fill-in-card"
+	| "double-state"
+	| "focus-only"
+	| "platform-painted"
+	| "not-interactive";
 export type FocusResult = { before: string[]; after: string[]; delta: Delta[]; focused: boolean; visible: boolean };
 export type Finding = Capture & {
 	verdict: Verdict;
@@ -92,7 +100,20 @@ export function classify(
 	if (before.rowish && before.card && !before.listRow && fill && alpha(fill.before) === 0 && alpha(fill.after) > 0) {
 		return { verdict: "fill-in-card", reason: `hover fills a row already inside ${before.card}`, ownDelta, changes };
 	}
-	if (!feedback) return { verdict: "no-hover", reason: "no computed change under the pointer", ownDelta, changes };
+	if (!feedback) {
+		if (!before.interactive) {
+			return { verdict: "not-interactive", reason: "no pointer action and no action holder", ownDelta, changes };
+		}
+		if (before.nativeControl && !before.appHover) {
+			return {
+				verdict: "platform-painted",
+				reason: "native control; no app hover rule; the platform paints hover",
+				ownDelta,
+				changes,
+			};
+		}
+		return { verdict: "no-hover", reason: "app-styled control with no computed change", ownDelta, changes };
+	}
 	return { verdict: "ok", reason: "colour / background / border / opacity only", ownDelta, changes };
 }
 

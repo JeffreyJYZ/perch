@@ -15,6 +15,9 @@ export type Capture = {
 	rowish: boolean;
 	listRow: boolean;
 	textEntry: boolean;
+	nativeControl: boolean;
+	appHover: boolean;
+	interactive: boolean;
 	hasActions: boolean;
 	marker: boolean;
 	card: string | null;
@@ -89,6 +92,40 @@ function capture(cfg: typeof CONFIG, only?: number) {
 		}
 		return null;
 	};
+	// Every app stylesheet selector that names :hover, reduced to the compound the pointer must
+	// enter. A native control with no match is painted by the platform, not by our CSS.
+	const hoverCompounds = (() => {
+		const out: string[] = [];
+		const walk = (rules: CSSRuleList) => {
+			for (const rule of rules) {
+				const imported = (rule as CSSImportRule).styleSheet;
+				if (imported) walk(imported.cssRules);
+				const nested = (rule as CSSGroupingRule).cssRules;
+				if (nested) walk(nested);
+				const selector = (rule as CSSStyleRule).selectorText;
+				if (!selector || !selector.includes(":hover")) continue;
+				for (const part of selector.split(",")) {
+					for (const compound of part.split(/[\s>+~]+/)) {
+						if (compound.includes(":hover")) out.push(compound.replace(/:hover/g, ""));
+					}
+				}
+			}
+		};
+		for (const sheet of document.styleSheets) {
+			try {
+				walk(sheet.cssRules);
+			} catch {}
+		}
+		return out.filter(Boolean);
+	})();
+	const hasHoverRule = (el: Element) =>
+		hoverCompounds.some((compound) => {
+			try {
+				return el.matches(compound);
+			} catch {
+				return false;
+			}
+		});
 	if (typeof only === "number") {
 		const el = document.querySelector(`[data-hover-audit="${only}"]`);
 		if (!el) return null;
@@ -119,6 +156,11 @@ function capture(cfg: typeof CONFIG, only?: number) {
 		}
 		const id = elements.length;
 		const rowish = el.matches(cfg.rowish);
+		const hasActions = !!el.querySelector(".tr-actions");
+		const nativeControl = el.matches(
+			'select, input[type="checkbox"], input[type="radio"], input[type="range"], input[type="color"], input[type="file"], input[type="date"], input[type="time"], input[type="month"], input[type="week"], input[type="datetime-local"]',
+		);
+		const passive = (el.matches(".tr-item") || el.matches(".transcript")) && !hasActions;
 		el.setAttribute("data-hover-audit", String(id));
 		elements.push({
 			id,
@@ -132,7 +174,10 @@ function capture(cfg: typeof CONFIG, only?: number) {
 			textEntry:
 				el.tagName === "TEXTAREA" ||
 				(el.tagName === "INPUT" && /^(text|search|email|url|password|tel|number)$/.test((el as HTMLInputElement).type || "text")),
-			hasActions: !!el.querySelector(".tr-actions"),
+			nativeControl,
+			appHover: hasHoverRule(el),
+			interactive: !passive,
+			hasActions,
 			marker: markerOf(el),
 			card: cardOf(el),
 			own: read(el, cfg.props),
