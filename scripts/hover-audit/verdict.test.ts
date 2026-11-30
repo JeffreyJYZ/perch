@@ -1,9 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import type { Capture } from "./capture.ts";
-import { classify } from "./verdict.ts";
+import { FOCUS_PROPS } from "./selectors.ts";
+import { classify, diffProps } from "./verdict.ts";
 
 const base = ["rgb(1, 1, 1)", "rgba(0, 0, 0, 0)", "none", "rgb(2, 2, 2)", "none", "none", "1", "none", "auto"];
+const subBase = ["1", "visible", "rgb(1, 1, 1)", "rgba(0, 0, 0, 0)", "none", "block", "none"];
 const at = (index: number, value: string, style = base) => style.map((item, i) => (i === index ? value : item));
+const subAt = (index: number, value: string, style = subBase) => style.map((item, i) => (i === index ? value : item));
 
 function capture(over: Partial<Capture> = {}): Capture {
 	return {
@@ -14,11 +17,14 @@ function capture(over: Partial<Capture> = {}): Capture {
 		label: "",
 		active: false,
 		rowish: false,
+		listRow: false,
+		textEntry: false,
+		hasActions: false,
 		marker: false,
 		card: null,
 		own: base,
 		pseudo: ["none|rgba(0, 0, 0, 0)|0px|rgba(0, 0, 0, 0)|none", "none|rgba(0, 0, 0, 0)|0px|rgba(0, 0, 0, 0)|none"],
-		nodes: [{ key: "s", style: base }],
+		nodes: [{ key: "s", kind: "full", style: base }],
 		...over,
 	};
 }
@@ -67,6 +73,11 @@ describe("hover verdict", () => {
 		expect(result.reason).toContain("div.card");
 	});
 
+	test("a list row may fill inside a bordered card", () => {
+		const before = capture({ rowish: true, listRow: true, card: "div.pick-dialog" });
+		expect(classify(before, after(before, at(1, "rgb(24, 33, 45)"))).verdict).toBe("ok");
+	});
+
 	test("the same fill without a bordered card is ok", () => {
 		const before = capture({ rowish: true, card: null });
 		expect(classify(before, after(before, at(1, "rgb(24, 33, 45)"))).verdict).toBe("ok");
@@ -82,9 +93,24 @@ describe("hover verdict", () => {
 		expect(classify(before, after(before, at(0, "rgb(9, 9, 9)"))).verdict).toBe("ok");
 	});
 
-	test("a descendant reveal counts as feedback", () => {
-		const before = capture({ nodes: [{ key: "s", style: base }, { key: "d0", style: at(6, "0") }] });
-		const nodes = [{ key: "s", style: base }, { key: "d0", style: at(6, "1") }];
+	test("a descendant opacity reveal counts as feedback", () => {
+		const node = { key: "d0", kind: "sub" as const, style: subAt(0, "0") };
+		const before = capture({ nodes: [{ key: "s", kind: "full", style: base }, node] });
+		const nodes = [{ key: "s", kind: "full", style: base }, { ...node, style: subAt(0, "1") }];
 		expect(classify(before, after(before, base, nodes)).verdict).toBe("ok");
+	});
+
+	test("a descendant display flip counts as feedback", () => {
+		const node = { key: "d0", kind: "sub" as const, style: subAt(5, "none") };
+		const before = capture({ nodes: [{ key: "s", kind: "full", style: base }, node] });
+		const nodes = [{ key: "s", kind: "full", style: base }, { ...node, style: subAt(5, "block") }];
+		expect(classify(before, after(before, base, nodes)).verdict).toBe("ok");
+	});
+
+	test("focus props report the border change", () => {
+		const before = ["none", "0px", "rgb(0, 0, 0)", "none", "rgb(1, 1, 1)", "rgba(0, 0, 0, 0)"];
+		const next = before.map((value, i) => (i === 4 ? "rgb(9, 9, 9)" : value));
+		const delta = diffProps(before, next, FOCUS_PROPS);
+		expect(delta).toEqual([{ prop: "border-color", before: "rgb(1, 1, 1)", after: "rgb(9, 9, 9)" }]);
 	});
 });

@@ -8,19 +8,18 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { Cdp, agent, ensurePreview, launch, sessionName } from "./hover-audit/browser.ts";
+import { type Capture, collectScript, readScript } from "./hover-audit/capture.ts";
 import {
-	type Capture,
-	collectScript,
+	focusScript,
 	hoverPointScript,
 	prepareScript,
-	readScript,
 	restoreScript,
 	settleScript,
 	themeScript,
-} from "./hover-audit/capture.ts";
-import { classify } from "./hover-audit/verdict.ts";
-import { type ThemeReport, type ThemedFinding, nonOk, printSummary, render } from "./hover-audit/report.ts";
-import { THEMES, type Theme } from "./hover-audit/selectors.ts";
+} from "./hover-audit/scripts.ts";
+import { type FocusResult, classify, diffProps } from "./hover-audit/verdict.ts";
+import { type ThemeReport, type ThemedFinding, isDefect, nonOk, printSummary, render } from "./hover-audit/report.ts";
+import { FOCUS_PROPS, THEMES, type Theme } from "./hover-audit/selectors.ts";
 import { SURFACES, openSurface } from "./hover-audit/surfaces.ts";
 
 const ROOT = resolve(import.meta.dir, "..");
@@ -48,8 +47,11 @@ async function auditTheme(cdp: Cdp, session: string, theme: Theme): Promise<Them
 		agent(["reload"], session);
 		agent(["wait", "--text", "Fix poll cursor after reload"], session);
 		const applied = await cdp.eval<{ before: string; after: string; theme: string }>(themeScript(theme));
-		if (applied.theme !== theme) throw new Error(`theme stayed ${applied.theme}, wanted ${theme}`);
-		if (theme === "light" && applied.before === applied.after) throw new Error("light theme did not repaint");
+		if (applied.theme !== theme) throw new Error(`theme stayed ${applied.theme}, wanted ${theme} on ${surface.name}`);
+		if (applied.after === "rgba(0, 0, 0, 0)" || applied.after === "transparent") {
+			throw new Error(`theme did not paint on ${surface.name}: ${applied.after}`);
+		}
+		console.log(`audit ${theme}/${surface.name}`);
 		await neutral(cdp);
 		await cdp.eval(prepareScript);
 		if (!(await openSurface(cdp, surface))) continue;
@@ -72,8 +74,33 @@ async function auditTheme(cdp: Cdp, session: string, theme: Theme): Promise<Them
 				skipped++;
 				continue;
 			}
-			const result = classify(before, after);
-			const finding: ThemedFinding = { ...before, ...result, theme, surface: surface.name };
+			let result = classify(before, after);
+			let focus: FocusResult | undefined;
+			if (before.textEntry) {
+				const raw = await cdp.eval<{ before: string[]; after: string[]; focused: boolean; visible: boolean } | null>(
+					focusScript(before.id),
+				);
+				if (raw) {
+					const delta = diffProps(raw.before, raw.after, FOCUS_PROPS);
+					focus = { ...raw, delta };
+					if (result.verdict === "no-hover" && delta.length && raw.visible) {
+						result = {
+							verdict: "focus-only",
+							reason: `no hover paint; focus-visible changes ${delta.map((item) => item.prop).join(", ")}`,
+							ownDelta: result.ownDelta,
+							changes: result.changes,
+						};
+					} else if (result.verdict === "no-hover") {
+						result = {
+							verdict: "no-hover",
+							reason: "no hover paint and no focus-visible change",
+							ownDelta: result.ownDelta,
+							changes: result.changes,
+						};
+					}
+				}
+			}
+			const finding: ThemedFinding = { ...before, ...result, theme, surface: surface.name, ...(focus ? { focus } : {}) };
 			const note = exemption(finding);
 			if (note) {
 				finding.verdict = "ok";
@@ -92,6 +119,7 @@ let cdp: Cdp | undefined;
 try {
 	launch(session);
 	cdp = await Cdp.connect(agent(["get", "cdp-url"], session));
+	await cdp.reducedMotion();
 	const reports: ThemeReport[] = [];
 	for (const theme of THEMES) reports.push(await auditTheme(cdp, session, theme));
 	mkdirSync(join(ROOT, "docs", "design"), { recursive: true });
@@ -100,7 +128,7 @@ try {
 	printSummary(reports);
 	console.log(`report docs/design/hover-report.md at ${commit}`);
 	for (const report of reports) {
-		for (const finding of report.findings.filter((item) => item.verdict !== "ok")) {
+		for (const finding of report.findings.filter(isDefect)) {
 			console.log(`${report.theme}/${finding.surface} · ${finding.tag}.${finding.cls} "${finding.label}" — ${finding.verdict}: ${finding.reason}`);
 		}
 	}

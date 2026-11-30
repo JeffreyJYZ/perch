@@ -2,9 +2,9 @@
  * The browser-side capture: one function serialized into the page, plus the small scripts the
  * driver runs around it. Kept apart from the verdict so a 200-line file stays a unit.
  */
-import { INTERACTIVE, ROWISH, STYLE_PROPS } from "./selectors.ts";
+import { INTERACTIVE, ROWISH, STYLE_PROPS, SUB_PROPS } from "./selectors.ts";
 
-export type NodeState = { key: string; style: string[] };
+export type NodeState = { key: string; kind: "full" | "sub"; style: string[] };
 export type Capture = {
 	id: number;
 	tag: string;
@@ -13,6 +13,9 @@ export type Capture = {
 	label: string;
 	active: boolean;
 	rowish: boolean;
+	listRow: boolean;
+	textEntry: boolean;
+	hasActions: boolean;
 	marker: boolean;
 	card: string | null;
 	own: string[];
@@ -23,17 +26,19 @@ export type Capture = {
 const CONFIG = {
 	selector: INTERACTIVE,
 	rowish: ROWISH,
+	list: '[role="list"], [role="listbox"], ul, ol, .pick-list, .session-list, .file-list',
 	props: STYLE_PROPS,
+	subProps: SUB_PROPS,
 	ancestors: 3,
-	descendants: 28,
+	descendants: 1000,
 	root: "",
 } as const;
 
 /** Runs in the page. Kept annotation-free so `toString()` is the script that executes. */
 function capture(cfg: typeof CONFIG, only?: number) {
-	const read = (node: Element) => {
+	const read = (node: Element, props: readonly string[]) => {
 		const cs = getComputedStyle(node);
-		return cfg.props.map((prop) => cs.getPropertyValue(prop));
+		return props.map((prop) => cs.getPropertyValue(prop));
 	};
 	const alpha = (value: string) => {
 		if (value === "transparent") return 0;
@@ -67,10 +72,10 @@ function capture(cfg: typeof CONFIG, only?: number) {
 		const nodes: NodeState[] = [];
 		const ancestors: Element[] = [];
 		for (let at = el.parentElement, i = 0; at && i < cfg.ancestors; i++, at = at.parentElement) ancestors.unshift(at);
-		for (const [i, node] of ancestors.entries()) nodes.push({ key: `a${i}`, style: read(node) });
-		nodes.push({ key: "s", style: read(el) });
+		for (const [i, node] of ancestors.entries()) nodes.push({ key: `a${i}`, kind: "full", style: read(node, cfg.props) });
+		nodes.push({ key: "s", kind: "full", style: read(el, cfg.props) });
 		for (const [i, node] of [...el.querySelectorAll("*")].slice(0, cfg.descendants).entries()) {
-			nodes.push({ key: `d${i}`, style: read(node) });
+			nodes.push({ key: `d${i}`, kind: "sub", style: read(node, cfg.subProps) });
 		}
 		return nodes;
 	};
@@ -87,7 +92,7 @@ function capture(cfg: typeof CONFIG, only?: number) {
 	if (typeof only === "number") {
 		const el = document.querySelector(`[data-hover-audit="${only}"]`);
 		if (!el) return null;
-		return { own: read(el), pseudo: [readPseudo(el, "::before"), readPseudo(el, "::after")], nodes: context(el) };
+		return { own: read(el, cfg.props), pseudo: [readPseudo(el, "::before"), readPseudo(el, "::after")], nodes: context(el) };
 	}
 	const elements: Capture[] = [];
 	const seen = new Set<Element>();
@@ -108,11 +113,12 @@ function capture(cfg: typeof CONFIG, only?: number) {
 			Number(cs.opacity) < 0.05 ||
 			rect.width < 8 ||
 			rect.height < 8;
-		if (hidden || (el as HTMLButtonElement).disabled === true) {
+		if (hidden || (el as HTMLButtonElement).disabled === true || el.closest('[aria-disabled="true"]')) {
 			skipped++;
 			continue;
 		}
 		const id = elements.length;
+		const rowish = el.matches(cfg.rowish);
 		el.setAttribute("data-hover-audit", String(id));
 		elements.push({
 			id,
@@ -121,10 +127,15 @@ function capture(cfg: typeof CONFIG, only?: number) {
 			role: el.getAttribute("role") || "",
 			label: (el.getAttribute("aria-label") || el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 48),
 			active: el.matches('.is-active, [aria-selected="true"], [aria-current]:not([aria-current="false"])'),
-			rowish: el.matches(cfg.rowish),
+			rowish,
+			listRow: rowish && !!el.closest(cfg.list),
+			textEntry:
+				el.tagName === "TEXTAREA" ||
+				(el.tagName === "INPUT" && /^(text|search|email|url|password|tel|number)$/.test((el as HTMLInputElement).type || "text")),
+			hasActions: !!el.querySelector(".tr-actions"),
 			marker: markerOf(el),
 			card: cardOf(el),
-			own: read(el),
+			own: read(el, cfg.props),
 			pseudo: [readPseudo(el, "::before"), readPseudo(el, "::after")],
 			nodes: context(el),
 		});
@@ -136,50 +147,4 @@ export const collectScript = (root = "") =>
 	`(${capture.toString()})(${JSON.stringify({ ...CONFIG, root })})`;
 export const readScript = (id: number) => `(${capture.toString()})(${JSON.stringify(CONFIG)}, ${id})`;
 
-export const hoverPointScript = (id: number) => `(() => {
-	const el = document.querySelector('[data-hover-audit="${id}"]');
-	if (!el) return null;
-	el.scrollIntoView({ block: "center", inline: "center" });
-	const rect = el.getBoundingClientRect();
-	return { x: Math.min(innerWidth - 2, Math.max(2, rect.x + rect.width / 2)), y: Math.min(innerHeight - 2, Math.max(2, rect.y + rect.height / 2)) };
-})()`;
 
-export const settleScript = `(async () => {
-	const animations = document.getAnimations ? document.getAnimations() : [];
-	await Promise.race([
-		Promise.all(animations.map((animation) => animation.finished.catch(() => {}))),
-		new Promise((resolve) => setTimeout(resolve, 400)),
-	]);
-	await new Promise((resolve) => requestAnimationFrame(() => resolve(true)));
-	return true;
-})()`;
-
-export const themeScript = (theme: string) => `(() => {
-	const before = getComputedStyle(document.body).backgroundColor;
-	document.documentElement.dataset.theme = ${JSON.stringify(theme)};
-	const after = getComputedStyle(document.body).backgroundColor;
-	return { before, after, theme: document.documentElement.dataset.theme };
-})()`;
-
-/**
- * The transcript pins to its tail while `gap <= clientHeight`, so a short transcript snaps back
- * after `scrollIntoView` and the pointer lands on the wrong row. A 300px viewport makes the gap
- * larger than the view and unpins it for the pass; element styles are untouched.
- */
-export const prepareScript = `(() => {
-	const transcript = document.querySelector('.transcript');
-	if (transcript) {
-		transcript.style.maxHeight = '300px';
-		transcript.style.height = '300px';
-	}
-	return true;
-})()`;
-
-export const restoreScript = `(() => {
-	const transcript = document.querySelector('.transcript');
-	if (transcript) {
-		transcript.style.maxHeight = '';
-		transcript.style.height = '';
-	}
-	return true;
-})()`;

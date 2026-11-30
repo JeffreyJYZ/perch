@@ -9,7 +9,7 @@ const quoted = (finding: Finding) => `\`${finding.tag}${finding.cls ? `.${findin
 const delta = (items: Delta[]) => items.map((item) => `${item.prop} ${item.before} -> ${item.after}`).join(" · ");
 
 function detail(finding: Finding): string {
-	if (!finding.ownDelta.length && !finding.changes.length) return "no computed change in the eight properties";
+	if (!finding.ownDelta.length && !finding.changes.length) return "no computed change in the element, ancestors or descendants";
 	const own = finding.ownDelta.length ? delta(finding.ownDelta) : "";
 	const children = finding.changes.slice(0, 3).map((item) => `${item.key}: ${delta(item.delta)}`);
 	const more = finding.changes.length > 3 ? ` (+${finding.changes.length - 3} more nodes)` : "";
@@ -24,29 +24,53 @@ export function counts(findings: Finding[]) {
 		noHover: at("no-hover"),
 		forbidden: at("forbidden"),
 		fill: at("fill-in-card"),
+		focusOnly: at("focus-only"),
 		double: at("double-state"),
 	};
 }
 
 export function summaryLine(reports: ThemeReport[], prefix = "hover"): string {
 	const value = counts(reports.flatMap((report) => report.findings));
-	return `${prefix}: ${value.checked} checked · ${value.ok} ok · ${value.noHover} no-hover · ${value.forbidden} forbidden · ${value.fill} fill-in-card`;
+	return `${prefix}: ${value.checked} checked · ${value.ok} ok · ${value.noHover} no-hover · ${value.forbidden} forbidden · ${value.fill} fill-in-card · ${value.focusOnly} focus-only · ${value.double} double-state`;
 }
 
+/** `focus-only` is a pass: a text field owes focus, not hover. Everything else non-ok is a defect. */
+export const isDefect = (finding: Finding) => finding.verdict !== "ok" && finding.verdict !== "focus-only";
+
 export function nonOk(reports: ThemeReport[]): number {
-	return reports.flatMap((report) => report.findings).filter((finding) => finding.verdict !== "ok").length;
+	return reports.flatMap((report) => report.findings).filter(isDefect).length;
 }
 
 function table(reports: ThemeReport[]): string {
 	const rows = reports.map((report) => {
 		const value = counts(report.findings);
-		return `| ${report.theme} | ${value.checked} | ${value.ok} | ${value.noHover} | ${value.forbidden} | ${value.fill} | ${value.double} | ${report.skipped} |`;
+		return `| ${report.theme} | ${value.checked} | ${value.ok} | ${value.noHover} | ${value.forbidden} | ${value.fill} | ${value.focusOnly} | ${value.double} | ${report.skipped} |`;
 	});
 	return [
-		"| theme | checked | ok | no-hover | forbidden | fill-in-card | double-state | skipped |",
-		"| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+		"| theme | checked | ok | no-hover | forbidden | fill-in-card | focus-only | double-state | skipped |",
+		"| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
 		...rows,
 	].join("\n");
+}
+
+/** Text fields are a pass, not a defect; group identical measured values so the report stays short. */
+function textFieldLines(fields: ThemedFinding[]): string[] {
+	const groups = new Map<string, { finding: ThemedFinding; count: number }>();
+	for (const finding of fields) {
+		const focus = finding.focus;
+		if (!focus) continue;
+		const key = [finding.theme, finding.surface, finding.cls, finding.verdict, focus.visible, delta(focus.delta)].join("|");
+		const group = groups.get(key);
+		if (group) group.count++;
+		else groups.set(key, { finding, count: 1 });
+	}
+	return [...groups.values()].map(({ finding, count }) => {
+		const focus = finding.focus;
+		if (!focus) return "";
+		const label = count === 1 ? quoted(finding) : `\`${finding.tag}${finding.cls ? `.${finding.cls}` : ""}\` ×${count}`;
+		const measured = focus.delta.length ? delta(focus.delta) : "no focus change";
+		return `- ${finding.theme}/${finding.surface} · ${label} — hover ${finding.verdict} · focus-visible ${focus.visible} · ${measured}`;
+	});
 }
 
 function coverage(reports: ThemeReport[]): string {
@@ -63,9 +87,16 @@ function coverage(reports: ThemeReport[]): string {
 
 export function render(input: { commit: string; reports: ThemeReport[] }): string {
 	const all = input.reports.flatMap((report) => report.findings);
-	const offenders = all.filter((finding) => finding.verdict !== "ok");
+	const offenders = all.filter(isDefect);
+	const fields = all.filter((finding) => finding.focus);
 	const active = all.filter((finding) => finding.active);
 	const exempt = all.filter((finding) => finding.exempt);
+	const rows = all.filter((finding) => finding.cls.includes("tr-item"));
+	const withActions = rows.filter((finding) => finding.hasActions);
+	const withoutActions = rows.filter((finding) => !finding.hasActions);
+	const rowLine =
+		`Transcript rows: ${withActions.filter((finding) => finding.verdict === "ok").length}/${withActions.length} with \`.tr-actions\` report ok; ` +
+		`${withoutActions.filter((finding) => finding.verdict === "no-hover").length}/${withoutActions.length} without stay no-hover.`;
 	const lines = [
 		"# Hover audit",
 		"",
@@ -75,8 +106,19 @@ export function render(input: { commit: string; reports: ThemeReport[] }): strin
 		"The delta covers `color`, `background-color`, `border-color`, `box-shadow`, `transform`, `opacity`, `text-decoration`, `cursor`;",
 		"`background-image` is read as well so a gradient cannot hide behind the eight.",
 		"",
+		"A no-hover verdict requires the element, its ancestors and its whole subtree to stay unchanged;",
+		"a child revealed by `opacity`, `visibility` or `display` is hover feedback, not a miss.",
+		"",
 		"During the pass the transcript viewport is capped at 300px so its tail-pin cannot undo `scrollIntoView`;",
-		"element styles are untouched, and the cap is restored before the next surface.",
+		"element styles are untouched, and the cap is restored before the next surface. Reduced motion is emulated",
+		"so scroll and transitions settle instantly; no colour or state rule reads it.",
+		"",
+		"## Rules",
+		"",
+		"- `no-hover`: the element, its ancestors and its whole subtree are unchanged under the pointer.",
+		"- `focus-only`: a text field with no hover but a `:focus-visible` border, outline or ring change. A pass; a text field owes focus, not hover.",
+		"- `fill-in-card`: a non-list row that fills inside a bordered container. List rows inside `[role=\"list\"]`, `[role=\"listbox\"]`, `ul`/`ol`, `.pick-list`, `.session-list` or `.file-list` are exempt: the fill is the pointer affordance.",
+		"- `forbidden`: a hover box-shadow, gradient background or moving transform.",
 		"",
 		"## Totals",
 		"",
@@ -93,6 +135,13 @@ export function render(input: { commit: string; reports: ThemeReport[] }): strin
 			(finding) =>
 				`- ${finding.theme}/${finding.surface} · ${quoted(finding)} — **${finding.verdict}** · ${finding.reason} · ${detail(finding)}`,
 		),
+		"",
+		rowLine,
+		"",
+		"## Text fields",
+		"",
+		fields.length ? "" : "No text field was visible.",
+		...textFieldLines(fields),
 		"",
 		"## Active + hover",
 		"",
@@ -112,9 +161,9 @@ export function render(input: { commit: string; reports: ThemeReport[] }): strin
 		"",
 		"## Scope",
 		"",
-		"Visible elements only: `skipped` counts hidden, clipped, sub-8px and disabled elements. The pass opens the",
-		"default rail, the Files pane and the model picker. Settings and the command palette stay closed, so their",
-		"rows are outside these totals; that is a scope limit, not a pass.",
+		"Visible elements only: `skipped` counts hidden, clipped, sub-8px, `aria-disabled` and disabled elements.",
+		"The pass opens the default rail, Files, the model picker, settings (one pass over every section) and the",
+		"command palette (opened by its in-page chord, no OS key). No surface needs a live backend.",
 		"",
 	];
 	return lines.join("\n");
@@ -123,5 +172,5 @@ export function render(input: { commit: string; reports: ThemeReport[] }): strin
 export function printSummary(reports: ThemeReport[]): void {
 	for (const report of reports) console.log(summaryLine([report], `hover ${report.theme}`));
 	console.log(summaryLine(reports));
-	console.log(`hover: ${nonOk(reports)} non-ok element(s)`);
+	console.log(`hover: ${nonOk(reports)} genuine defect(s)`);
 }

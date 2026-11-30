@@ -59,5 +59,26 @@ export const STYLE_PROPS = [
 /** The eight the brief names; background-image is internal to the forbidden check. */
 export const REPORTED_PROPS = STYLE_PROPS.filter((prop) => prop !== "background-image");
 
+/** Hover-revealed descendants: opacity, visibility, colour, fill, transform and display flips. */
+export const SUB_PROPS = [
+	"opacity",
+	"visibility",
+	"color",
+	"background-color",
+	"transform",
+	"display",
+	"background-image",
+] as const;
+
+/** A text field owes a focus-visible state, not a hover fill. */
+export const FOCUS_PROPS = [
+	"outline-style",
+	"outline-width",
+	"outline-color",
+	"box-shadow",
+	"border-color",
+	"background-color",
+] as const;
+
 export const THEMES = ["dark", "light"] as const;
 export type Theme = (typeof THEMES)[number];

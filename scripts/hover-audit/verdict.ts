@@ -1,24 +1,37 @@
 /** The pure verdict: compare two captures and return one of the five measured states. */
-import type { Capture } from "./capture.ts";
-import { REPORTED_PROPS, STYLE_PROPS } from "./selectors.ts";
+import type { Capture, NodeState } from "./capture.ts";
+import { REPORTED_PROPS, STYLE_PROPS, SUB_PROPS } from "./selectors.ts";
 
 export type Delta = { prop: string; before: string; after: string };
-export type Verdict = "ok" | "no-hover" | "forbidden" | "fill-in-card" | "double-state";
+export type Verdict = "ok" | "no-hover" | "forbidden" | "fill-in-card" | "double-state" | "focus-only";
+export type FocusResult = { before: string[]; after: string[]; delta: Delta[]; focused: boolean; visible: boolean };
 export type Finding = Capture & {
 	verdict: Verdict;
 	reason: string;
 	ownDelta: Delta[];
 	changes: { key: string; delta: Delta[] }[];
+	focus?: FocusResult;
 	exempt?: string;
 };
 
-export function diff(before: string[], after: string[]): Delta[] {
+export function diffProps(before: string[], after: string[], props: readonly string[]): Delta[] {
 	const out: Delta[] = [];
 	for (let i = 0; i < Math.max(before.length, after.length); i++) {
-		const prop = STYLE_PROPS[i] ?? "node";
+		const prop = props[i] ?? "node";
 		if (before[i] !== after[i]) out.push({ prop, before: before[i] ?? "absent", after: after[i] ?? "absent" });
 	}
 	return out;
+}
+
+export function diff(before: string[], after: string[]): Delta[] {
+	return diffProps(before, after, STYLE_PROPS);
+}
+
+export function diffNode(before: NodeState | undefined, after: NodeState | undefined): Delta[] {
+	if (!before && !after) return [];
+	if (!before) return [{ prop: "node", before: "absent", after: "present" }];
+	if (!after) return [{ prop: "node", before: "present", after: "absent" }];
+	return diffProps(before.style, after.style, before.kind === "sub" ? SUB_PROPS : STYLE_PROPS);
 }
 
 export function alpha(color: string): number {
@@ -60,7 +73,7 @@ export function classify(
 	const changes: { key: string; delta: Delta[] }[] = [];
 	for (let i = 0; i < Math.max(before.nodes.length, after.nodes.length); i++) {
 		const key = before.nodes[i]?.key ?? after.nodes[i]?.key ?? `n${i}`;
-		const delta = diff(before.nodes[i]?.style ?? [], after.nodes[i]?.style ?? []);
+		const delta = diffNode(before.nodes[i], after.nodes[i]);
 		if (delta.length) changes.push({ key, delta });
 	}
 	const pseudoChanged = before.pseudo.some((value, i) => value !== after.pseudo[i]);
@@ -76,7 +89,7 @@ export function classify(
 			return { verdict: "double-state", reason: "hover adds a second state over the active marker", ownDelta, changes };
 		}
 	}
-	if (before.rowish && before.card && fill && alpha(fill.before) === 0 && alpha(fill.after) > 0) {
+	if (before.rowish && before.card && !before.listRow && fill && alpha(fill.before) === 0 && alpha(fill.after) > 0) {
 		return { verdict: "fill-in-card", reason: `hover fills a row already inside ${before.card}`, ownDelta, changes };
 	}
 	if (!feedback) return { verdict: "no-hover", reason: "no computed change under the pointer", ownDelta, changes };

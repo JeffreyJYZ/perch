@@ -119,6 +119,13 @@ export class Cdp {
 		await this.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y, button: "none", buttons: 0 });
 	}
 
+	/** Timing only: no state rule reads prefers-reduced-motion, and scrolls land at once. */
+	async reducedMotion(): Promise<void> {
+		await this.send("Emulation.setEmulatedMedia", {
+			features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+		});
+	}
+
 	close(): void {
 		this.ws.close();
 	}
