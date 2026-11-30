@@ -1,10 +1,10 @@
 // The empty-home welcome: one primary action, a compact three-step block, a
 // context line read from real settings, and an honest empty projects state.
 // Pure DOM; the caller wires the two actions and owns the project rows.
-import { SETUP_ACTION, createSetupNotice } from "./setup-notice.js";
-import { primaryAction, stepRows } from "./home-steps.js";
+import { createSetupNotice } from "./setup-notice.js";
+import { primaryChoice, stepRows } from "./home-steps.js";
 
-export { STEPS, primaryAction, stepRows } from "./home-steps.js";
+export { STEPS, primaryAction, primaryChoice, stepRows } from "./home-steps.js";
 
 export const NO_PROJECTS = "No projects yet. Choose a project to see its sessions.";
 
@@ -99,10 +99,10 @@ function button(cls, label) {
 	return node;
 }
 
-/** The whole welcome block; the caller wires the actions and the project rows. */
-export function welcome(settings, actionLabel, { project = "" } = {}) {
-	const command = primaryAction(settings);
-	const label = actionLabel ?? (command === "settings.open" ? SETUP_ACTION : "New session");
+/** The whole welcome block; the caller wires the actions and the project rows.
+    There is no label override: primaryChoice owns both halves of the action. */
+export function welcome(settings, { project = "" } = {}) {
+	const { command, label } = primaryChoice(settings);
 	const section = element("section", "onboarding home-empty");
 	section.setAttribute("aria-label", "Welcome to perch");
 	const heading = element("p", "onboarding-title");

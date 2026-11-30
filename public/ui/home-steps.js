@@ -3,6 +3,7 @@
 // second one. Step 03 is advice about the composer and has no provable state.
 import { shortModelName } from "./header-facts.js";
 import { projectName } from "./home-groups.js";
+import { SETUP_ACTION } from "./setup-notice.js";
 
 /** Step 01's value: the current project's own name, else "" while none is chosen. */
 export function projectStepValue(project) {
@@ -51,7 +52,7 @@ export const STEPS = [
 export function stepRows({ project = "", settings = null } = {}) {
 	// A value replaces the instruction only where the app can prove it.
 	const values = [projectStepValue(project), modelStepValue(settings), ""];
-	const modelReady = Boolean(values[1]) && settings?.keyStored !== false;
+	const modelReady = Boolean(values[1]) && hasStoredKey(settings);
 	const done = [Boolean(values[0]), modelReady, false];
 	return STEPS.map(([index, heading, hint], at) => {
 		const value = values[at];
@@ -60,10 +61,27 @@ export function stepRows({ project = "", settings = null } = {}) {
 }
 
 /**
- * The one place the primary action is decided: Settings only while a key is
- * missing, which is exactly when step 02 cannot be done. A done step 02 therefore
- * always leaves this pointing at a new session, never back at Settings.
+ * One read of key state for every consumer. `settings === null` is the real boot
+ * state before settings.get resolves: unknown counts as no key. A resolved
+ * settings object without an explicit `false` keeps its existing "keyed" reading.
  */
+export function hasStoredKey(settings) {
+	return settings != null && settings.keyStored !== false;
+}
+
+/**
+ * The one place the primary action's two halves are decided. Label and command
+ * come from the same read of the same state, so a button can never say one thing
+ * and dispatch another. A done step 02 always starts a session; otherwise the
+ * only honest destination is Settings, including while settings are still null.
+ */
+export function primaryChoice(settings) {
+	return hasStoredKey(settings)
+		? { command: "session.new", label: "New session" }
+		: { command: "settings.open", label: SETUP_ACTION };
+}
+
+/** The command half, kept for callers that only need the dispatch target. */
 export function primaryAction(settings) {
-	return settings?.keyStored === false ? "settings.open" : "session.new";
+	return primaryChoice(settings).command;
 }

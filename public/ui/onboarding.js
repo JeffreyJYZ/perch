@@ -2,8 +2,7 @@
 // list. No dismiss flag, no storage — once a session exists this never renders.
 // The draft button and the project rows share one opener: ctx.command("session.new", { worktree }).
 import { projectsBlock, stepNotice, welcome } from "./home-empty.js";
-import { currentProject } from "./home-steps.js";
-import { SETUP_ACTION } from "./setup-notice.js";
+import { currentProject, hasStoredKey } from "./home-steps.js";
 import { isFullRedraw, keysInclude } from "./state-keys.js";
 import {
 	ABOUT_REFUSAL,
@@ -113,14 +112,12 @@ export function mount(root, ctx, { launchFolder } = {}) {
 		}
 		root.replaceChildren();
 		const settings = ctx.state?.get?.("settings") ?? null;
-		const keyed = Boolean(settings?.keyStored);
+		// Same key read the button's label and command come from: no second opinion.
+		const keyed = hasStoredKey(settings);
 		// Projects belong under their own head, and only when there are any.
 		const hasProjects = entries.length > 0;
 		const project = currentProject(folder, entries);
-		const view = Object.assign(
-			welcome(settings, keyed ? "New session" : SETUP_ACTION, { project }),
-			hasProjects ? projectsBlock() : {},
-		);
+		const view = Object.assign(welcome(settings, { project }), hasProjects ? projectsBlock() : {});
 		if (hasProjects) view.section.append(view.projects);
 		view.section.append(view.line);
 		// A key/model refusal belongs to the step that fixes it, not to the page foot.
