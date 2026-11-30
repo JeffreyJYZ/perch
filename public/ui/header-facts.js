@@ -12,6 +12,12 @@ function activeMeta(ctx) {
 	return sessions.find((session) => session?.id === id) ?? null;
 }
 
+/** One neutral check for every branch surface; a real name passes verbatim. */
+export function branchLabel(value) {
+	const raw = typeof value === "string" ? value : "";
+	return !raw || /^(?:branch|\(no branch\))$/i.test(raw) ? NO_BRANCH : raw;
+}
+
 /** Project label from the worktree, never from the session's model field. */
 export function projectLabel(meta) {
 	if (!meta) return "";
@@ -23,9 +29,9 @@ export function projectLabel(meta) {
 /** The branch chip publishes its answer here; every reader uses this one key. */
 export function branchValue(ctx) {
 	const shared = ctx?.state?.get?.("branch");
-	if (typeof shared === "string") return shared || NO_BRANCH;
+	if (typeof shared === "string") return branchLabel(shared);
 	const meta = activeMeta(ctx);
-	return meta?.branch || meta?.worktree?.split(/[\\/]/).pop() || NO_BRANCH;
+	return branchLabel(meta?.branch || meta?.worktree?.split(/[\\/]/).pop());
 }
 
 /** Session model first, then the app's stored default. Seed ids are not models. */

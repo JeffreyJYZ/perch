@@ -2,15 +2,10 @@
 // containment and Esc dismissal; every refusal comes from the backend and is
 // drawn verbatim in the menu note. The dialog reuses the picker's styled rows.
 
-import { NO_BRANCH } from "./header-facts.js";
+import { NO_BRANCH, branchLabel } from "./header-facts.js";
 import { keysInclude } from "./state-keys.js";
 
 const RUNNING = "a turn is running";
-
-/** One mapping from the answer to the button: an empty branch is a state, not a failure. */
-function label(answer) {
-	return answer?.branch || NO_BRANCH;
-}
 
 function reason(e) {
 	if (e == null) return "request failed";
@@ -77,8 +72,8 @@ export function mountBranch(row, ctx, note, buttons, active, before) {
 		try {
 			const answer = await ctx.invoke("worktree.branch", { id });
 			current = answer?.branch ?? "";
-			button.textContent = label(answer);
-			button.title = `Branch: ${current || NO_BRANCH} — show and switch this session's worktree branch`;
+			button.textContent = branchLabel(current);
+			button.title = `Branch: ${branchLabel(current)} — show and switch this session's worktree branch`;
 			ctx.state?.set?.("branch", current);
 		} catch {
 			button.textContent = NO_BRANCH;
@@ -111,8 +106,8 @@ export function mountBranch(row, ctx, note, buttons, active, before) {
 		try {
 			const answer = await ctx.invoke("worktree.branch", { id });
 			current = answer?.branch ?? "";
-			button.textContent = label(answer);
-			button.title = `Branch: ${current || NO_BRANCH} — show and switch this session's worktree branch`;
+			button.textContent = branchLabel(current);
+			button.title = `Branch: ${branchLabel(current)} — show and switch this session's worktree branch`;
 			ctx.state?.set?.("branch", current);
 			const names = Array.isArray(answer?.branches) ? answer.branches : [];
 			options = names.map((name) => {

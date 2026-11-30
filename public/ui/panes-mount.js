@@ -1,7 +1,7 @@
 // Wave 93s — the inspector reads the session it is showing, not a constant.
 // Stored usage arrives with session.open; pins/todos/branch come from that session's
 // meta in shared state. Live turn state is the fallback while a turn is running.
-import { NO_BRANCH } from "./header-facts.js";
+import { NO_BRANCH, branchLabel } from "./header-facts.js";
 import { meterValues, mount } from "./panes.js";
 
 function active(ctx) {
@@ -14,9 +14,9 @@ function active(ctx) {
 function pins(meta) {
 	return Array.isArray(meta?.pinned)
 		? meta.pinned.map((pin) => ({
-			name: typeof pin === "string" ? pin : pin?.path ?? "",
-			meta: typeof pin === "string" ? "" : `${pin?.lines ?? 0} lines`,
-		}))
+				name: typeof pin === "string" ? pin : (pin?.path ?? ""),
+				meta: typeof pin === "string" ? "" : `${pin?.lines ?? 0} lines`,
+			}))
 		: [];
 }
 
@@ -28,12 +28,11 @@ function todos(meta) {
 
 function branchName(ctx, meta) {
 	const shared = ctx.state?.get?.("branch");
-	const raw = typeof shared === "string" && shared.trim()
-		? shared.trim()
-		: meta.branch || meta.worktree?.split(/[\\/]/).pop() || "";
-	// The header's no-git sentinel is its button label; never reuse it as pane data.
-	const neutral = /^(?:branch|\(no branch\))$/i.test(raw);
-	return raw && !neutral ? raw : NO_BRANCH;
+	const raw =
+		typeof shared === "string" && shared.trim()
+			? shared.trim()
+			: meta.branch || meta.worktree?.split(/[\\/]/).pop() || NO_BRANCH;
+	return branchLabel(raw);
 }
 
 export function inspectorData(ctx) {
