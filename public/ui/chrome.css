@@ -142,6 +142,8 @@
 	color: var(--p-fg-3);
 }
 
+/* A rail tab never takes the global button hover fill; hover is a colour step. */
+.app .rail-tab:hover, .app .rail-tab:active { background: var(--p-none); }
 .app .rail-tab:hover:not(.is-active) { color: var(--p-fg-2); }
 
 .app .rail-tab.is-active { color: var(--p-fg-1); }
