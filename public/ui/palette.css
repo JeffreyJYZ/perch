@@ -17,7 +17,9 @@
 .pick-dialog {
 	width: min(560px, calc(100% - 32px));
 	overflow: hidden;
-	padding: var(--p-space-3) 0 0;
+	/* One body inset below the list: the bounded scroll area ends above the edge
+	   instead of letting the panel cut the last row in half. */
+	padding: var(--p-space-3) 0 var(--p-space-4);
 }
 
 .pick-input {

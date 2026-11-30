@@ -58,6 +58,17 @@ test("the list keeps one row of scroll padding and fades an overflowing edge", (
 	expect(fade).toContain("color-mix(in srgb, var(--p-fg-1) 40%, var(--p-none))");
 });
 
+test("the bounded list ends one body inset above the panel edge", () => {
+	const palette = readFileSync(new URL("./palette.css", import.meta.url), "utf8");
+	const dialog = palette.slice(palette.indexOf(".pick-dialog {"));
+	const bottom = /padding:\s*var\(--p-space-3\)\s+0\s+([^;]+);/.exec(dialog)?.[1].trim();
+	expect(bottom).toBe("var(--p-space-4)");
+	expect(palette).toContain(".pick-list { overflow-y: auto; }");
+	expect(block(".pick-list {")).toContain("max-height: min(560px, 64vh)");
+	const chrome = readFileSync(new URL("./dialog-chrome.css", import.meta.url), "utf8");
+	expect(chrome).toContain("padding: var(--p-space-4);");
+});
+
 test("the panel is one surface step plus the hairline, never a shadow", () => {
 	const panel = block(".pick-dialog {");
 	expect(panel).toContain("background: var(--p-bg-panel)");

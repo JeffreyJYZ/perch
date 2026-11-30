@@ -4,6 +4,7 @@ import { make, textOf } from "./test-dom.js";
 import { mount as mountState } from "./state.js";
 import { mount as mountPalette } from "./palette.js";
 import { QUERY_LIMIT, VISIBLE } from "./file-quick-open.js";
+import { QUERY_HINT } from "./file-quick-open-text.js";
 
 function harness({ activeId = "s1", sessions = [{ id: "s1", worktree: "/repo/main" }],
 	search = () => ({ ok: true, paths: [] }) } = {}) {
@@ -60,6 +61,35 @@ test("typing queries the real files.search with the active session and cap", asy
 		expect(h.quick.rows().map((row) => row.getAttribute("aria-label"))).toEqual([
 			"src/alpha.ts", "src/alpine.ts",
 		]);
+	} finally {
+		h.restore();
+	}
+});
+
+test("a hint fills the list before a query and yields to the result message", async () => {
+	const h = harness({ search: () => ({ ok: true, paths: ["src/alpha.ts"] }) });
+	try {
+		h.quick.open();
+		expect(textOf(h.quick.status)).toBe(QUERY_HINT);
+		h.type("al");
+		expect(textOf(h.quick.status)).not.toBe(QUERY_HINT);
+		await Bun.sleep(5);
+		expect(textOf(h.quick.status)).toBe("1 file in this session.");
+		h.type("");
+		expect(textOf(h.quick.status)).toBe(QUERY_HINT);
+	} finally {
+		h.restore();
+	}
+});
+
+test("an empty result replaces the hint with the no-match sentence", async () => {
+	const h = harness({ search: () => ({ ok: true, paths: [] }) });
+	try {
+		h.quick.open();
+		expect(textOf(h.quick.status)).toBe(QUERY_HINT);
+		h.type("zz");
+		await Bun.sleep(5);
+		expect(textOf(h.quick.status)).toBe("No matches. Try a different file name.");
 	} finally {
 		h.restore();
 	}

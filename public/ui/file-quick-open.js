@@ -2,6 +2,7 @@
 import { createPreview } from "./file-preview.js";
 import { dialogHead, ensureDialogChrome } from "./dialog-chrome.js";
 import { highlight } from "./palette-files.js";
+import { QUERY_HINT, reason } from "./file-quick-open-text.js";
 
 const STYLE_ID = "file-quick-open-styles";
 export const QUERY_LIMIT = 20; // the backend SEARCH_CAP
@@ -15,8 +16,6 @@ function ensureStyles(doc) {
 	link.href = "/ui/file-quick-open.css";
 	doc.head.appendChild(link);
 }
-
-const reason = (value) => value == null ? "Search failed." : typeof value === "string" ? value : value.message || String(value);
 
 export function mount(host, ctx) {
 	const doc = globalThis.document;
@@ -118,7 +117,7 @@ export function mount(host, ctx) {
 		const mine = generation;
 		if (timer !== null) clearTimeout(timer);
 		if (!activeId()) return void clear("Open a session first.");
-		if (!query) return void clear("Enter a file name to search.");
+		if (!query) return void clear(QUERY_HINT);
 		clear("Searching…");
 		timer = setTimeout(async () => {
 			timer = null;
@@ -169,7 +168,7 @@ export function mount(host, ctx) {
 		returnTo = doc.activeElement ?? null;
 		input.value = "";
 		generation += 1;
-		clear(activeId() ? "" : "Open a session first.");
+		clear(activeId() ? QUERY_HINT : "Open a session first.");
 		if (typeof dialog.showModal === "function") dialog.showModal();
 		else dialog.open = true;
 		input.focus?.();

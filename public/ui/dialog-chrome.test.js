@@ -2,7 +2,7 @@
 // Close, one head row height and one body inset. These are the rules, not per-dialog taste.
 
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 const read = (file) => readFileSync(new URL(file, import.meta.url), "utf8");
 const CSS = read("./dialog-chrome.css");
@@ -39,6 +39,16 @@ test("a dialog title is the settings-header sentence, never shouted", () => {
 	expect(title).not.toContain("font-weight");
 	for (const css of SHEETS) {
 		expect(css).not.toMatch(/\.eyebrow[^{]*\{[^}]*text-transform:\s*uppercase/);
+	}
+});
+
+test("every sheet inherits the shared title tracking, none overrides it", () => {
+	const title = block(CSS, ".p-dialog-title {");
+	expect(title.match(/letter-spacing:\s*([^;]+);/)?.[1].trim()).toBe("0.1em");
+	const dir = new URL("./", import.meta.url);
+	for (const file of readdirSync(dir)) {
+		if (!file.endsWith(".css") || file === "dialog-chrome.css") continue;
+		expect(read(file)).not.toContain(".p-dialog-title");
 	}
 });
 
@@ -89,7 +99,7 @@ test("every dialog starts its first content at the same offset", () => {
 	expect(head).toContain("height: var(--p-row-md)");
 	expect(head).toContain("padding-inline: var(--p-space-4)");
 	const palette = read("./palette.css");
-	expect(palette).toContain("padding: var(--p-space-3) 0 0");
+	expect(block(palette, ".pick-dialog {")).toContain("padding: var(--p-space-3) 0 var(--p-space-4)");
 	const picker = read("./overlay-palette.css");
 	expect(block(picker, ".pick-dialog .pick-input {")).toContain("margin-top: var(--p-space-4)");
 	const pick = read("./project-picker.css");
