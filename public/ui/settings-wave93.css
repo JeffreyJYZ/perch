@@ -108,6 +108,12 @@
 	color: var(--p-on-accent);
 }
 
+/* The filled primary gets a border step, never a second fill. The id matches the
+   control-floor rule in settings-wave103.css, which would otherwise outrank it. */
+#settings .settings button[type="submit"]:hover:not(:disabled) {
+	border-color: var(--p-fg-1);
+}
+
 /* ── Wave 93t — additive corrections. No earlier declaration is rewritten. ── */
 
 /* One axis: a readable content measure centred in the area beside the rail. */

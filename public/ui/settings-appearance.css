@@ -108,6 +108,11 @@
 	fill: currentColor;
 }
 
+#settings .settings .appearance-rail-row[data-rail-tab] .appearance-rail-move:hover:not(:disabled) {
+	border-color: var(--p-line-strong);
+	color: var(--p-fg-1);
+}
+
 #settings .settings .appearance-rail-row[data-rail-tab] .appearance-rail-move:focus-visible {
 	outline: var(--p-hairline) solid var(--p-accent);
 	outline-offset: var(--p-hairline);
