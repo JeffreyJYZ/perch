@@ -1,15 +1,17 @@
-# Pixel claims audit — HEAD `b21a94d` (source fix `7073f48`)
+# Pixel claims audit — frames at `b21a94d` (source fix `7073f48`); reconciled at `461967f`
 
 Frames: 42 newest `-real.png` files in `docs/design/preview/` (21 surfaces × dark/light); re-shot 26 Nov 17:09–17:15 after `7073f48` (snippets outer shell padding removed, notes close glyph token restored), committed at `b21a94d`. No app launch, no capture, no focus change, no source edit. Method: read frames, then read HEAD source and run headless checks — `bun scripts/ui-metrics.ts` (its HEAD-line rewrite was restored) and `bun test` on 5 claim-bearing test files, **40 pass / 0 fail**.
+
+Reconciliation pass since `7a673d8`: adds the hover/interaction class, updates geometry to the `461967f` baseline, records the bundle hang as a finding, and grounds the welcome step copy in a real mount plus the re-shot light frame. No new frame is shot here. The dark frame awaiting the rig copy fix is not used as evidence.
 
 Verdicts:
 
 - **framed** — visible in a current frame; a frame may still leave a quantity to measurement.
 - **measured-only** — number, count or alias resolution computed headlessly; a frame cannot express the quantity.
 - **unprovable** — needs the built bundle or OS; no webview frame or headless module reaches the surface.
-- **finding** — pixels disprove the claim; a concrete inconsistency with a measured magnitude.
+- **finding** — evidence disproves a claim with a measured magnitude: a frame, a thread sample, or source analysis of the built bundle; not a scope limit.
 
-`geometry-report.md` at `78b9a6c` is metric evidence, not a frame: 42 scored rows (21 surfaces × both themes), 0 violations. Its `preview` row is `native-panel`; no frame is fabricated.
+`geometry-report.md` at `461967f` is metric evidence, not a frame: 44 surfaces, 0 violations, harness 0. Its `preview` row is `native-panel`; no frame is fabricated. The baseline follows two real regressions, both fixed: a runtime-written settings clearance of 211px off the 4px grid (`54cdc68`), and a branch chip hit target of 24.81px under the app's 28×28 floor because `—` is one glyph and `min-width: 0` overrode it (`15340a4`). Neither was fixed by widening a rule or adding a header exemption.
 
 ## 1. Claims
 
@@ -30,12 +32,13 @@ Verdicts:
 | 13 | Palette tail fade | `palette-dark/light-real.png` end at a clipped last row; dedicated `palette-frame.png` shows the bottom `Diff` row fading on an overflowing list. `overlay-palette.css`: `.pick-scrolls` mask fades the last 24px to 40%. | framed |
 | 14 | Provider scroll clearance | `settings-dark-real.png`: Provider fully below the sticky head with accent bar. `settings-pane.css`: `.settings-root { scroll-padding-top: var(--p-head-height) }` = 40px; no `scroll-margin-top`, which would stack. | framed |
 | 15 | Zoom row composition | `appearance-dark-real.png`: label left, value right before Reset. `settings-appearance.css`: row gap 12px, min-height 36px, value `margin-inline-start: auto`, action min-width 32px. | framed |
-| 16 | Step copy | `pick-dark-real.png`, `home-dark-real.png`, `snippets-dark-real.png` predate the key-collision fix and show `02 Pick a model / Open Settings to choose one`; current copy is `01 Choose a project / Set where this session runs`, `02 Pick a model / No model chosen`, `03 Send a prompt / Type below and press Enter`, matching `STEPS` in `home-steps.js`. The step states a condition; the button is the only control that goes to Settings. | framed |
+| 16 | Step copy | `a7af9f7`/`0f7d995` made the checklist read real state and gave each fact one home: header states configuration, checklist states each step's condition, notice carries the backend reason, button is the only Settings control. Real mount verified three states (no key / key without model / key and model); `155094f` light frame shows step 01 struck, step 02 condition, step 03 unstruck. Dark frame pending the rig copy fix, not used here. Measured in the mount, framed in light. | framed |
 | 17 | Emitter — faint token | No frame resolves an alias or composites disabled opacity. `tokens-ramp.test.js` ratios as row 3; disabled controls keep `opacity: 0.4`. | measured-only |
 | 18 | Emitter — success classifier | No frame shows a classification. `failure.test.ts`: row carrying `capture failed: stale line` evidence → 0 FAIL lines; row with `path: "—"` → 1 FAIL line. | measured-only |
 | 19 | Picker error framing | `model-picker-dark-real.png`: head, filter, reasoning row, then `No API key` error inside the list body with `Open settings` and `Retry`; the picker still reads as a picker. | framed |
 | 20 | Extensions card sizing | `extensions-dark-real.png` and light pair: card ends after Skills copy, no empty list box. `settings-wave107.css`: `.skills-list` zero padding/margin, `.skills-rows:empty { display: none }`. | framed |
 | 21 | Transparent settings rows | `settings-dark-real.png`, `about-dark-real.png` and light pairs: hairline rows on the card surface, no filled pills. `settings-wave107.css`: row `background: var(--p-none)`, `border: 0`, bottom hairline only. | framed |
+| 22 | Hover and interaction states | `hover-report.md` at `e2cd3d3`: `558 checked · 414 ok · 94 focus-only · 46 platform-painted · 4 not-interactive · 0 forbidden · 0 fill-in-card · 0 double-state · 0 genuine defects`, over 279 elements × 2 themes on 5 surfaces (default, files, models, settings, palette). Two real defects found and fixed en route: `Save settings` had no hover because an ID-selector rule in `settings-wave103.css` outranked the global one (`e2cd3d3` adds a border step), and the Appearance reorder arrows had no hover at all. Method limit: native selects and checkboxes are platform-painted; their hover never reaches computed style, so they are classed `platform-painted`, not measured. | measured-only |
 
 ## 2a. Dialog head re-verdict from pixels
 
@@ -82,4 +85,12 @@ Only `dist/perch-crust-stable.app` can settle these. None is a defect; all are s
 | Real WebKit browser surface bounds | Frames show the harness URL row and `Allowed origins:` string, not a loaded native WebKit surface. `parity-after-rebuild.md` marks browser surface bounds native-only: only control/wiring is proven; the real WKWebView exists only in the built app. |
 | OS deep-link delivery | `public/ui/deeplink.js` has the page route, but OS delivery of the `perch` scheme is bundle-only; `src/bundle.ts` identifies `.app/Contents/MacOS/` as the built-bundle marker. Requires an OS-level open against the built app. |
 
-Counts: before **1 framed / 17 measured-only / 0 unprovable** (18 claims). After **15 framed / 6 measured-only / 3 unprovable / 0 finding** (24 claims): 9 former measured-only claims re-verdicts as framed (4–6, 10, 12–16), 3 new framed claims (19–21), 3 bundle-only claims recorded without fabricating evidence; claim 11 re-verdicted framed from its committed frame; claim 9 re-verdicted framed from the seven dialog heads after the `7073f48` re-shot (§2a), no finding remains.
+## 4. Finding from the built bundle
+
+`bundle-hang.md` (built from HEAD `8c1a5a5`, crust `0.2.23`) establishes a defect, not a scope limit. The three claims above stay unprovable: the failed launch is not evidence for any of them.
+
+| Claim | Evidence | Verdict |
+| --- | --- | --- |
+| Bundle launch responsiveness | `dist/perch-crust-stable.app` shows "Application Not Responding". Main thread parked in `kevent64` in 799/815 samples while the bridge answered `ui.state ms:3`. Cause: `shim_any_window_painting` gates on the composited bit, so `50_app.c:151` returns `-1` before `nextEventMatchingMask:` and AppKit services zero events. Pump is not starved; the bridge answers prove the JS loop turns. Concrete defect with measured magnitude: unshippable until crust fixes that branch. | finding |
+
+Counts: before this pass **15 framed / 6 measured-only / 3 unprovable / 0 finding** (24 claims). After **15 framed / 7 measured-only / 3 unprovable / 1 finding** (26 claims): +1 measured-only (22, hover and interaction states), +1 finding (§4 bundle hang); claim 16 evidence upgraded to real-mount three states plus the `155094f` light frame, verdict stays framed, dark frame pending rig copy fix; geometry note updated to 44 surfaces / 0 violations at `461967f` after the two fixed regressions; the three bundle-only claims stay unprovable with no fabricated evidence.
