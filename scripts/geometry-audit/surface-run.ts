@@ -1,0 +1,90 @@
+/**
+ * One surface, measured. Boot, read the dump, apply every rule and return the row.
+ * Split from the entry so the orchestration stays readable and under the file cap.
+ */
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { bootSurface, waitForLog } from "../capture-surfaces/boot.ts";
+import type { RuntimeGuard } from "../capture-surfaces/processes.ts";
+import type { Surface } from "../capture-surfaces/surfaces.ts";
+import { scrollOverflowCount } from "./clipping.ts";
+import { dumpCount, parseDump, partitionRows, type Violation } from "./dump.ts";
+import { gridEdgeBefore, layoutRules, spacingMixedCount } from "./layout.ts";
+import { computedOffsetCount } from "./margins.ts";
+import type { SurfaceRun } from "./report.ts";
+import { typeContrastRules, unknownBackgrounds } from "./type-contrast.ts";
+
+const slug = (name: string): string => name.replace(/\s+/g, "-");
+
+/** The name this run's log and cache files use for one surface row. */
+export const surfaceLabel = (surface: Pick<Surface, "name" | "theme">): string =>
+	`${slug(surface.name)}-${surface.theme}`;
+
+export type MeasureArgs = {
+	surface: Surface;
+	cache: string;
+	worktree: string;
+	guard: RuntimeGuard;
+};
+
+export async function measureSurface(args: MeasureArgs): Promise<SurfaceRun> {
+	const { surface, cache, worktree, guard } = args;
+	const name = surfaceLabel(surface);
+	const home = join(cache, "home", name);
+	const frames = join(home, "Library", "Caches", "perch-capture");
+	mkdirSync(frames, { recursive: true });
+	const frame = join(frames, `${name}.png`);
+	const log = join(cache, "logs", `${name}.log`);
+	const captureMs = Math.max(4000, surface.captureMs);
+	const env: Record<string, string> = {
+		PERCH_THEME: surface.theme,
+		PERCH_GEOMETRY: "1",
+		PERCH_GEOMETRY_MS: String(captureMs + 1000),
+	};
+	if (surface.screen) env.PERCH_SCREEN = surface.screen;
+	if (surface.seed) env.PERCH_SEED_SESSION = surface.seed;
+	const boot = await bootSurface({
+		launcher: join(cache, "launcher.ts"),
+		log,
+		pidFile: join(cache, "logs", `${name}.launcher.pid`),
+		childFile: join(cache, "logs", `${name}.crust.pid`),
+		home,
+		worktree,
+		frame,
+		env,
+		captureMs,
+		track: (pid) => guard.track(pid),
+		trackGroup: (pid) => guard.trackGroup(pid),
+	});
+	const dumped = await waitForLog(log, "geometry dump ", 60_000);
+	const alive = await boot.close();
+	const text = await Bun.file(log).text();
+	const rows = parseDump(text);
+	const reported = dumpCount(text);
+	const { kept, ignored } = partitionRows(rows);
+	const violations: Violation[] = [];
+	let harness = 0;
+	if (!dumped || reported === undefined) harness += 1;
+	if (reported !== undefined && rows.length !== reported) harness += 1;
+	if (!boot.frame) harness += 1;
+	if (alive.length) harness += 1;
+	const before = gridEdgeBefore(kept);
+	violations.push(...layoutRules(surface.name, surface.theme, kept));
+	violations.push(...typeContrastRules(surface.name, surface.theme, kept));
+	return {
+		surface: surface.name,
+		theme: surface.theme,
+		count: kept.length,
+		harness,
+		dumpCount: reported,
+		ignoredA11y: ignored,
+		gridEdgeBefore: before,
+		gridEdgeAfter: violations.filter((item) => item.rule === "grid-edge").length,
+		unknownBackground: unknownBackgrounds(kept),
+		scrollOverflow: scrollOverflowCount(kept),
+		computedOffset: computedOffsetCount(kept),
+		spacingMixed: spacingMixedCount(kept),
+		violations,
+		evidence: `capture ${boot.frame ? "ok" : "missing"}, parsed ${rows.length}/${reported ?? "—"}`,
+	};
+}

@@ -36,7 +36,15 @@ function row(violation: Violation): string {
 	return `| ${cell(surface)} | ${cell(violation.element)} | ${cell(violation.rule)} | ${cell(violation.measured)} | ${cell(violation.expected)} |`;
 }
 
-export function renderReport(runs: SurfaceRun[], commit: string, flags = "none (full baseline)"): string {
+/** A partial run is labelled as one: a truncated baseline must never read as complete. */
+export type Partiality = { measured: number; expected: number; reason: string };
+
+export function renderReport(
+	runs: SurfaceRun[],
+	commit: string,
+	flags = "none (full baseline)",
+	partial?: Partiality,
+): string {
 	const total = runs.reduce((sum, run) => sum + run.violations.length, 0);
 	const ignored = runs.reduce((sum, run) => sum + (run.ignoredA11y ?? 0), 0);
 	const unknownTotal = runs.reduce((sum, run) => sum + (run.unknownBackground?.length ?? 0), 0);
@@ -48,6 +56,12 @@ export function renderReport(runs: SurfaceRun[], commit: string, flags = "none (
 	const lines = [
 		"# Geometry baseline",
 		"",
+		...(partial
+			? [
+					`> **PARTIAL — not a baseline.** ${partial.measured}/${partial.expected} rows measured. ${partial.reason}`,
+					"",
+				]
+			: []),
 		`Commit \`${commit}\` · \`PERCH_GEOMETRY=1\` seam · \`scripts/geometry-audit.ts\` · ${runs.length} surfaces · **${total} violations** · harness **${harnessTotal}** · ignored:a11y-hidden **${ignored}** · unknown-background **${unknownTotal}** · scroll-overflow **${scrollTotal}** · computed-offset **${offsetTotal}** · spacing-mixed **${mixedTotal}** (none scored). Lower is better.`,
 		`Flags: ${flags}. A partial flag set is a scratch run, never the committed baseline.`,
 		"",

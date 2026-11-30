@@ -2,36 +2,36 @@
  * Measure polish instead of judging it. Boots every documented surface offscreen,
  * reads the `PERCH_GEOMETRY=1` dump from the app log, and writes a baseline report.
  * No focus change, no OS input: `bun scripts/geometry-audit.ts`.
+ *
+ * A run that measures fewer rows than it selected is a failure, not a green
+ * result: the report is still written, marked partial, and the exit code is 1.
  */
 import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { assertNoActivation, frontmost } from "./capture-surfaces/activation.ts";
-import { bootSurface, LAUNCHER, waitForLog } from "./capture-surfaces/boot.ts";
+import { LAUNCHER } from "./capture-surfaces/boot.ts";
 import { CaptureLock } from "./capture-surfaces/lock.ts";
 import { RuntimeGuard } from "./capture-surfaces/processes.ts";
-import { dryReport } from "./geometry-audit/dry.ts";
 import { NATIVE_PANEL, SURFACES } from "./capture-surfaces/surfaces.ts";
 import { run } from "./capture-surfaces/util.ts";
-import { scrollOverflowCount } from "./geometry-audit/clipping.ts";
-import { dumpCount, parseDump, partitionRows, type Violation } from "./geometry-audit/dump.ts";
-import { gridEdgeBefore, layoutRules, spacingMixedCount } from "./geometry-audit/layout.ts";
+import { coverage } from "./geometry-audit/completeness.ts";
+import { dryReport } from "./geometry-audit/dry.ts";
 import { createLock } from "./geometry-audit/lock-seam.ts";
-import { chainCounts, chainProcesses, formatChain, type ChainMarkers } from "./geometry-audit/process-chain.ts";
-import { computedOffsetCount } from "./geometry-audit/margins.ts";
 import { parseOptions } from "./geometry-audit/options.ts";
-import { installPump } from "./geometry-audit/pump.ts";
 import { overlayChangedFiles } from "./geometry-audit/overlay.ts";
-import { renderReport, type SurfaceRun } from "./geometry-audit/report.ts";
-import { typeContrastRules, unknownBackgrounds } from "./geometry-audit/type-contrast.ts";
+import { chainCounts, chainProcesses, formatChain, type ChainMarkers } from "./geometry-audit/process-chain.ts";
+import { publish, writeReport } from "./geometry-audit/publish.ts";
+import { installPump } from "./geometry-audit/pump.ts";
+import type { SurfaceRun } from "./geometry-audit/report.ts";
+import { measureSurface, surfaceLabel } from "./geometry-audit/surface-run.ts";
 
 const REPO = resolve(import.meta.dir, "..");
 const RUN = `${Date.now()}-${process.pid}`;
 const CACHE = join(homedir(), "Library", "Caches", "perch-geometry", RUN);
 const WORKTREE = join(homedir(), "dev", "worktrees", "perch-crust", `geometry-${RUN}`);
 const REPORT = join(REPO, "docs", "design", "geometry-report.md");
-const slug = (name: string): string => name.replace(/\s+/g, "-");
 const OPTIONS = (() => {
 	try {
 		return parseOptions(process.argv, REPORT, process.cwd());
@@ -56,7 +56,30 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 	const markers: ChainMarkers = { cache: CACHE, worktree: WORKTREE };
 	const failures: string[] = [];
 	const guard = new RuntimeGuard("geometry audit process leak");
-	guard.install(() => lock.release());
+	const runs: SurfaceRun[] = [];
+	const focusStart = await frontmost();
+	// A signal or an uncaught throw still publishes: a killed audit must leave a
+	// partial report behind, never a stale baseline that reads as this run's result.
+	let published = false;
+	const abort = (): void => {
+		if (published) return;
+		published = true;
+		const report = writeReport({
+			runs,
+			gap: coverage(runs, OPTIONS.surfaces),
+			failures,
+			focusStart,
+			focusEnd: focusStart,
+			reportPath: OPTIONS.reportPath,
+			commit: COMMIT,
+			flags: OPTIONS.flags,
+		});
+		console.error(`aborted: report written partial (${report.reason || "no gap recorded"})`);
+	};
+	guard.install(() => {
+		abort();
+		lock.release();
+	});
 	// Baseline is taken before the first launch; this run's paths are otherwise absent.
 	const chainBefore = await chainProcesses(markers);
 	console.log(`chain baseline ${chainBefore.length} ${JSON.stringify(chainCounts(chainBefore))}`);
@@ -69,8 +92,8 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 	const module = (await import(screensUrl)) as {
 		screenActions: (name: string, worktree: string) => Array<{ action: string }>;
 	};
-	const focusStart = await frontmost();
-	const runs: SurfaceRun[] = [];
+	const gap = () => coverage(runs, OPTIONS.surfaces);
+	let code = 1;
 	try {
 		for (const surface of OPTIONS.surfaces) {
 			if (surface.nativePanel) {
@@ -81,69 +104,17 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 				runs.push({ surface: surface.name, theme: surface.theme, count: 0, violations: [], evidence: `no-seam: ${surface.screen} parks no action` });
 				continue;
 			}
-			const name = `${slug(surface.name)}-${surface.theme}`;
-			const home = join(CACHE, "home", name);
-			const frames = join(home, "Library", "Caches", "perch-capture");
-			mkdirSync(frames, { recursive: true });
-			const frame = join(frames, `${name}.png`);
-			const log = join(CACHE, "logs", `${name}.log`);
-			const captureMs = Math.max(4000, surface.captureMs);
-			const env: Record<string, string> = {
-				PERCH_THEME: surface.theme,
-				PERCH_GEOMETRY: "1",
-				PERCH_GEOMETRY_MS: String(captureMs + 1000),
-			};
-			if (surface.screen) env.PERCH_SCREEN = surface.screen;
-			if (surface.seed) env.PERCH_SEED_SESSION = surface.seed;
-			const boot = await bootSurface({
-				launcher: join(CACHE, "launcher.ts"),
-				log,
-				pidFile: join(CACHE, "logs", `${name}.launcher.pid`),
-				childFile: join(CACHE, "logs", `${name}.crust.pid`),
-				home,
+			const started = Date.now();
+			const measured = await measureSurface({
+				surface,
+				cache: CACHE,
 				worktree: WORKTREE,
-				frame,
-				env,
-				captureMs,
-				track: (pid) => guard.track(pid),
-				trackGroup: (pid) => guard.trackGroup(pid),
+				guard,
 			});
-			const dumped = await waitForLog(log, "geometry dump ", 60_000);
-			const alive = await boot.close();
-			const text = await Bun.file(log).text();
-			const rows = parseDump(text);
-			const reported = dumpCount(text);
-			const { kept, ignored } = partitionRows(rows);
-			const violations: Violation[] = [];
-			let harness = 0;
-			if (!dumped || reported === undefined) harness += 1;
-			if (reported !== undefined && rows.length !== reported) harness += 1;
-			if (!boot.frame) harness += 1;
-			if (alive.length) harness += 1;
-			const before = gridEdgeBefore(kept);
-			violations.push(...layoutRules(surface.name, surface.theme, kept));
-			violations.push(...typeContrastRules(surface.name, surface.theme, kept));
-			const unknown = unknownBackgrounds(kept);
-			const scrollOverflow = scrollOverflowCount(kept);
-			const computedOffset = computedOffsetCount(kept);
-			const spacingMixed = spacingMixedCount(kept);
-			runs.push({
-				surface: surface.name,
-				theme: surface.theme,
-				count: kept.length,
-				harness,
-				dumpCount: reported,
-				ignoredA11y: ignored,
-				gridEdgeBefore: before,
-				gridEdgeAfter: violations.filter((item) => item.rule === "grid-edge").length,
-				unknownBackground: unknown,
-				scrollOverflow,
-				computedOffset,
-				spacingMixed,
-				violations,
-				evidence: `capture ${boot.frame ? "ok" : "missing"}, parsed ${rows.length}/${reported ?? "—"}`,
-			});
-			console.log(`${name}: ${rows.length} elements, ${violations.length} violations`);
+			runs.push(measured);
+			console.log(
+				`${surfaceLabel(surface)}: ${measured.count} elements, ${measured.violations.length} violations, ${Math.round((Date.now() - started) / 1000)}s`,
+			);
 		}
 	} finally {
 		await guard.cleanup();
@@ -154,26 +125,22 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 		} finally {
 			await run("git", ["-C", REPO, "worktree", "remove", "--force", WORKTREE]);
 			lock.release();
+			// Every ending publishes: a throw above still writes a partial report first.
+			published = true;
+			const focusEnd = await frontmost();
+			code = publish({
+				runs,
+				gap: gap(),
+				failures,
+				focusStart,
+				focusEnd,
+				reportPath: OPTIONS.reportPath,
+				commit: COMMIT,
+				flags: OPTIONS.flags,
+			});
 		}
 	}
-	const focusEnd = await frontmost();
-	if (focusStart !== focusEnd) failures.push(`focus changed: ${focusStart} -> ${focusEnd}`);
-	if (failures.length)
-		runs.push({
-			surface: "<probe>",
-			theme: "-",
-			count: 0,
-			harness: failures.length,
-			violations: [],
-			evidence: failures.join(" | "),
-		});
-	mkdirSync(dirname(OPTIONS.reportPath), { recursive: true });
-	writeFileSync(OPTIONS.reportPath, renderReport(runs, COMMIT, OPTIONS.flags), "utf8");
-	const total = runs.reduce((sum, item) => sum + item.violations.length, 0);
-	console.log(`report ${OPTIONS.reportPath}: ${total} violations`);
-	console.log(`focus changed: ${focusStart === focusEnd ? "no" : `yes (${focusStart} -> ${focusEnd})`}`);
-	console.log(`exit ${total ? 1 : 0}`);
-	return total ? 1 : 0;
+	return code;
 }
 
 async function main(): Promise<number> {
