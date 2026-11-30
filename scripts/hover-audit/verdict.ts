@@ -42,6 +42,19 @@ export function diffNode(before: NodeState | undefined, after: NodeState | undef
 	return diffProps(before.style, after.style, before.kind === "sub" ? SUB_PROPS : STYLE_PROPS);
 }
 
+/**
+ * Pointer action, not action ownership. A `<details>` discloses on click even with no actions;
+ * a focusable transcript row whose focus stop only reaches actions is inert without them.
+ */
+export function interactiveOf(
+	el: Pick<Capture, "cls" | "role" | "hasActions" | "nativeClick" | "clickHandler" | "actionRow" | "focusable">,
+): boolean {
+	if (el.nativeClick || el.clickHandler || el.actionRow || el.role === "button" || el.hasActions) return true;
+	if (!el.focusable) return false;
+	const classes = el.cls.split(/[.\s]+/);
+	return !classes.includes("tr-item") && !classes.includes("transcript");
+}
+
 export function alpha(color: string): number {
 	if (color === "transparent") return 0;
 	const match = color.match(/rgba?\(([^)]+)\)/);
@@ -56,6 +69,24 @@ export function identityTransform(value: string): boolean {
 		value === "matrix(1, 0, 0, 1, 0, 0)" ||
 		value === "matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)"
 	);
+}
+
+/** Expand a 1–4 value border-color shorthand to top/right/bottom/left. */
+export function sides(value: string): string[] {
+	// Computed colours are `rgb(r, g, b)`, so a plain whitespace split cuts them in pieces.
+	const parts = value.trim().match(/(?:[a-z-]+\([^)]*\))|[^\s]+/gi) ?? [];
+	if (parts.length === 1) return [parts[0], parts[0], parts[0], parts[0]];
+	if (parts.length === 2) return [parts[0], parts[1], parts[0], parts[1]];
+	if (parts.length === 3) return [parts[0], parts[1], parts[2], parts[1]];
+	return parts.slice(0, 4);
+}
+
+/** A border colour only counts as a second state when the side actually paints. */
+export function paintedBorderChanged(delta: Delta | undefined, widths: string[]): boolean {
+	if (!delta) return false;
+	const before = sides(delta.before);
+	const after = sides(delta.after);
+	return before.some((value, i) => value !== after[i] && parseFloat(widths[i] ?? "0") > 0);
 }
 
 export function forbidden(delta: Delta[]): string | null {
@@ -92,7 +123,9 @@ export function classify(
 	const fill = ownDelta.find((item) => item.prop === "background-color");
 	if (before.active && before.marker) {
 		const addsFill = fill !== undefined && alpha(fill.before) === 0 && alpha(fill.after) > 0;
-		const addsBox = ownDelta.some((item) => item.prop === "box-shadow" || item.prop === "border-color");
+		const addsBox =
+			ownDelta.some((item) => item.prop === "box-shadow") ||
+			paintedBorderChanged(ownDelta.find((item) => item.prop === "border-color"), before.borderWidths);
 		if (addsFill || addsBox) {
 			return { verdict: "double-state", reason: "hover adds a second state over the active marker", ownDelta, changes };
 		}
@@ -101,8 +134,13 @@ export function classify(
 		return { verdict: "fill-in-card", reason: `hover fills a row already inside ${before.card}`, ownDelta, changes };
 	}
 	if (!feedback) {
-		if (!before.interactive) {
-			return { verdict: "not-interactive", reason: "no pointer action and no action holder", ownDelta, changes };
+		if (!interactiveOf(before)) {
+			return {
+				verdict: "not-interactive",
+				reason: "inert row: no disclosure, click handler, role or action holder",
+				ownDelta,
+				changes,
+			};
 		}
 		if (before.nativeControl && !before.appHover) {
 			return {

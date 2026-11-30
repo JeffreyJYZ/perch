@@ -123,6 +123,15 @@ export class Cdp {
 	}
 
 	/** Timing only: no state rule reads prefers-reduced-motion, and scrolls land at once. */
+	/** Press and release at a point; the page sees a real :active state, not a synthetic class. */
+	async press(x: number, y: number): Promise<void> {
+		await this.send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", buttons: 1, clickCount: 1 });
+	}
+
+	async release(x: number, y: number): Promise<void> {
+		await this.send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", buttons: 0, clickCount: 1 });
+	}
+
 	async reducedMotion(): Promise<void> {
 		await this.send("Emulation.setEmulatedMedia", {
 			features: [{ name: "prefers-reduced-motion", value: "reduce" }],

@@ -1,6 +1,6 @@
 # Hover audit
 
-Commit `e2cd3d3` · `bun scripts/hover-audit.ts` · 1440x900 · both themes · agent-browser CDP mouse.
+Commit `4063ad4` · `bun scripts/hover-audit.ts` · 1440x900 · both themes · agent-browser CDP mouse.
 
 Every visible interactive element is measured at rest, hovered with the browser's own pointer, and measured again.
 The delta covers `color`, `background-color`, `border-color`, `box-shadow`, `transform`, `opacity`, `text-decoration`, `cursor`;
@@ -18,7 +18,7 @@ so scroll and transitions settle instantly; no colour or state rule reads it.
 - `no-hover`: only an app-styled interactive element whose element, ancestors and whole subtree are unchanged.
 - `focus-only`: a text field with no hover but a `:focus-visible` border, outline or ring change. A pass; a text field owes focus, not hover.
 - `platform-painted`: a native control with no app `:hover` rule. The platform painter owns its hover and computed style cannot see it; not a defect.
-- `not-interactive`: no pointer action and no action holder (a transcript note, a reasoning row, the scroll container); no hover owed.
+- `not-interactive`: an inert row — no disclosure, click handler, button role or action holder (a transcript note, the scroll container); no hover owed. A `<details>` reasoning row is interactive without actions.
 - `fill-in-card`: a non-list row that fills inside a bordered container. List rows inside `[role="list"]`, `[role="listbox"]`, `ul`/`ol`, `.pick-list`, `.session-list` or `.file-list` are exempt: the fill is the pointer affordance.
 - `forbidden`: a hover box-shadow, gradient background or moving transform.
 
@@ -26,10 +26,10 @@ so scroll and transitions settle instantly; no colour or state rule reads it.
 
 | theme | checked | ok | no-hover | forbidden | fill-in-card | focus-only | platform-painted | not-interactive | double-state | skipped |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| dark | 279 | 207 | 0 | 0 | 0 | 47 | 23 | 2 | 0 | 315 |
-| light | 279 | 207 | 0 | 0 | 0 | 47 | 23 | 2 | 0 | 315 |
+| dark | 279 | 208 | 0 | 0 | 0 | 47 | 23 | 1 | 0 | 315 |
+| light | 279 | 208 | 0 | 0 | 0 | 47 | 23 | 1 | 0 | 315 |
 
-`hover: 558 checked · 414 ok · 0 no-hover · 0 forbidden · 0 fill-in-card · 94 focus-only · 46 platform-painted · 4 not-interactive · 0 double-state`
+`hover: 558 checked · 416 ok · 0 no-hover · 0 forbidden · 0 fill-in-card · 94 focus-only · 46 platform-painted · 2 not-interactive · 0 double-state`
 
 Surfaces: dark default 52 · files 7 · models 11 · settings 184 · palette 25; light default 52 · files 7 · models 11 · settings 184 · palette 25.
 
@@ -52,12 +52,10 @@ None.
 ## Not interactive
 
 
-- dark/default · `details.tr-item.tr-reasoning` "Message row — Tab reaches its actions" — no pointer action and no action holder
-- dark/default · `div.tr-item.tr-note` "Message row — Tab reaches its actions" — no pointer action and no action holder
-- light/default · `details.tr-item.tr-reasoning` "Message row — Tab reaches its actions" — no pointer action and no action holder
-- light/default · `div.tr-item.tr-note` "Message row — Tab reaches its actions" — no pointer action and no action holder
+- dark/default · `div.tr-item.tr-note` "Message row — Tab reaches its actions" — inert row: no disclosure, click handler, role or action holder
+- light/default · `div.tr-item.tr-note` "Message row — Tab reaches its actions" — inert row: no disclosure, click handler, role or action holder
 
-Transcript rows: 20/20 with `.tr-actions` report ok; 4/4 without are not-interactive.
+Transcript rows: 20/20 with `.tr-actions` report ok; 2/4 without actions are disclosures that report ok; 2/4 are inert.
 
 ## Text fields
 
@@ -78,15 +76,15 @@ Transcript rows: 20/20 with `.tr-actions` report ok; 4/4 without are not-interac
 ## Active + hover
 
 
-- dark/default · `button.rail-tab.is-active.is-underlined` "Sessions" — no second state · no hover paint over the marker
+- dark/default · `button.rail-tab.is-active.is-underlined` "Sessions" — no second state · color rgb(232, 237, 245) -> rgb(47, 143, 107) · border-color rgb(232, 237, 245) rgb(232, 237, 245) rgb(47, 143, 107) -> rgb(47, 143, 107) · s: color rgb(232, 237, 245) -> rgb(47, 143, 107) · border-color rgb(232, 237, 245) rgb(232, 237, 245) rgb(47, 143, 107) -> rgb(47, 143, 107)
 - dark/default · `li.session-row.is-active` "Fix poll cursor after reloadperch-crust · 8m ago" — no second state · no hover paint over the marker
 - dark/default · `button.session-title` "Fix poll cursor after reload" — no second state · no hover paint over the marker
 - dark/default · `button.tab` "Fix poll cursor after reload — Alt+Shift+arrows " — no second state · no hover paint over the marker
 - dark/models · `button.pick-variant-btn.is-active` "Medium" — no second state · background-color rgb(24, 33, 45) -> rgb(48, 48, 48) · s: background-color rgb(24, 33, 45) -> rgb(48, 48, 48)
 - dark/models · `div.pick-row.pick-model.pick-active.pick-accent-bar` "☆openrouter/stealth/crouton-alphacurrent" — no second state · no hover paint over the marker
-- dark/settings · `button.settings-index-link` "About" — no second state · color rgb(133, 146, 163) -> rgb(245, 245, 245) · background-color rgba(0, 0, 0, 0) -> rgb(48, 48, 48) · border-color rgb(133, 146, 163) rgb(133, 146, 163) rgb(133, 146, 163) rgba(0, 0, 0, 0) -> rgb(245, 245, 245) rgb(245, 245, 245) rgb(245, 245, 245) rgba(0, 0, 0, 0) · s: color rgb(133, 146, 163) -> rgb(245, 245, 245) · background-color rgba(0, 0, 0, 0) -> rgb(48, 48, 48) · border-color rgb(133, 146, 163) rgb(133, 146, 163) rgb(133, 146, 163) rgba(0, 0, 0, 0) -> rgb(245, 245, 245) rgb(245, 245, 245) rgb(245, 245, 245) rgba(0, 0, 0, 0)
+- dark/settings · `button.settings-index-link` "About" — no second state · color rgb(232, 237, 245) -> rgb(245, 245, 245) · background-color rgba(0, 0, 0, 0) -> rgb(48, 48, 48) · border-color rgb(232, 237, 245) rgb(232, 237, 245) rgb(232, 237, 245) rgb(47, 143, 107) -> rgb(245, 245, 245) rgb(245, 245, 245) rgb(245, 245, 245) rgba(0, 0, 0, 0) · s: color rgb(232, 237, 245) -> rgb(245, 245, 245) · background-color rgba(0, 0, 0, 0) -> rgb(48, 48, 48) · border-color rgb(232, 237, 245) rgb(232, 237, 245) rgb(232, 237, 245) rgb(47, 143, 107) -> rgb(245, 245, 245) rgb(245, 245, 245) rgb(245, 245, 245) rgba(0, 0, 0, 0)
 - dark/palette · `div.pick-row.pick-active.pick-accent-bar` "New session" — no second state · no hover paint over the marker
-- light/default · `button.rail-tab.is-active.is-underlined` "Sessions" — no second state · no hover paint over the marker
+- light/default · `button.rail-tab.is-active.is-underlined` "Sessions" — no second state · color rgb(16, 21, 33) -> rgb(15, 122, 88) · border-color rgb(16, 21, 33) rgb(16, 21, 33) rgb(15, 122, 88) -> rgb(15, 122, 88) · s: color rgb(16, 21, 33) -> rgb(15, 122, 88) · border-color rgb(16, 21, 33) rgb(16, 21, 33) rgb(15, 122, 88) -> rgb(15, 122, 88)
 - light/default · `li.session-row.is-active` "Fix poll cursor after reloadperch-crust · 8m ago" — no second state · no hover paint over the marker
 - light/default · `button.session-title` "Fix poll cursor after reload" — no second state · no hover paint over the marker
 - light/default · `button.tab` "Fix poll cursor after reload — Alt+Shift+arrows " — no second state · no hover paint over the marker
@@ -98,11 +96,9 @@ Transcript rows: 20/20 with `.tr-actions` report ok; 4/4 without are not-interac
 ## Exemptions
 
 
-- dark/default · `button.rail-tab.is-active.is-underlined` "Sessions" — active state is already shown; hover is intentionally suppressed
 - dark/default · `button.session-title` "Fix poll cursor after reload" — active state is already shown; hover is intentionally suppressed
 - dark/models · `div.pick-row.pick-model.pick-active.pick-accent-bar` "☆openrouter/stealth/crouton-alphacurrent" — active state is already shown; hover is intentionally suppressed
 - dark/palette · `div.pick-row.pick-active.pick-accent-bar` "New session" — active state is already shown; hover is intentionally suppressed
-- light/default · `button.rail-tab.is-active.is-underlined` "Sessions" — active state is already shown; hover is intentionally suppressed
 - light/default · `button.session-title` "Fix poll cursor after reload" — active state is already shown; hover is intentionally suppressed
 - light/models · `div.pick-row.pick-model.pick-active.pick-accent-bar` "☆openrouter/stealth/crouton-alphacurrent" — active state is already shown; hover is intentionally suppressed
 - light/palette · `div.pick-row.pick-active.pick-accent-bar` "New session" — active state is already shown; hover is intentionally suppressed

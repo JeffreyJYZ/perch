@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import type { Capture } from "./capture.ts";
+import type { Capture, NodeState } from "./capture.ts";
 import { FOCUS_PROPS } from "./selectors.ts";
-import { classify, diffProps } from "./verdict.ts";
+import { classify, diffProps, interactiveOf } from "./verdict.ts";
 
 const base = ["rgb(1, 1, 1)", "rgba(0, 0, 0, 0)", "none", "rgb(2, 2, 2)", "none", "none", "1", "none", "auto"];
 const subBase = ["1", "visible", "rgb(1, 1, 1)", "rgba(0, 0, 0, 0)", "none", "block", "none"];
@@ -21,11 +21,15 @@ function capture(over: Partial<Capture> = {}): Capture {
 		textEntry: false,
 		nativeControl: false,
 		appHover: false,
-		interactive: true,
+		nativeClick: false,
+		clickHandler: false,
+		actionRow: false,
+		focusable: true,
 		hasActions: false,
 		marker: false,
 		card: null,
 		own: base,
+		borderWidths: ["0px", "0px", "0px", "0px"],
 		pseudo: ["none|rgba(0, 0, 0, 0)|0px|rgba(0, 0, 0, 0)|none", "none|rgba(0, 0, 0, 0)|0px|rgba(0, 0, 0, 0)|none"],
 		nodes: [{ key: "s", kind: "full", style: base }],
 		...over,
@@ -96,17 +100,30 @@ describe("hover verdict", () => {
 		expect(classify(before, after(before, at(0, "rgb(9, 9, 9)"))).verdict).toBe("ok");
 	});
 
+	test("a colour step that moves only zero-width borders is not double-state", () => {
+		const own = at(3, "rgb(1, 1, 1) rgb(1, 1, 1) rgb(2, 2, 2)");
+		const before = capture({ active: true, marker: true, borderWidths: ["0px", "0px", "2px", "0px"], own });
+		const next = at(0, "rgb(9, 9, 9)", at(3, "rgb(9, 9, 9) rgb(9, 9, 9) rgb(2, 2, 2)", own));
+		expect(classify(before, after(before, next)).verdict).toBe("ok");
+	});
+
+	test("a painted border colour change over a marker is double-state", () => {
+		const before = capture({ active: true, marker: true, borderWidths: ["0px", "0px", "2px", "0px"] });
+		const next = at(3, "rgb(9, 9, 9) rgb(9, 9, 9) rgb(9, 9, 9)", before.own);
+		expect(classify(before, after(before, next)).verdict).toBe("double-state");
+	});
+
 	test("a descendant opacity reveal counts as feedback", () => {
 		const node = { key: "d0", kind: "sub" as const, style: subAt(0, "0") };
 		const before = capture({ nodes: [{ key: "s", kind: "full", style: base }, node] });
-		const nodes = [{ key: "s", kind: "full", style: base }, { ...node, style: subAt(0, "1") }];
+		const nodes: NodeState[] = [{ key: "s", kind: "full", style: base }, { ...node, style: subAt(0, "1") }];
 		expect(classify(before, after(before, base, nodes)).verdict).toBe("ok");
 	});
 
 	test("a descendant display flip counts as feedback", () => {
 		const node = { key: "d0", kind: "sub" as const, style: subAt(5, "none") };
 		const before = capture({ nodes: [{ key: "s", kind: "full", style: base }, node] });
-		const nodes = [{ key: "s", kind: "full", style: base }, { ...node, style: subAt(5, "block") }];
+		const nodes: NodeState[] = [{ key: "s", kind: "full", style: base }, { ...node, style: subAt(5, "block") }];
 		expect(classify(before, after(before, base, nodes)).verdict).toBe("ok");
 	});
 
@@ -120,13 +137,35 @@ describe("hover verdict", () => {
 		expect(classify(before, after(before)).verdict).toBe("no-hover");
 	});
 
-	test("a non-interactive row is not-interactive", () => {
-		const before = capture({ interactive: false });
+	test("an inert transcript note is not-interactive", () => {
+		const before = capture({ cls: "tr-item tr-note", hasActions: false });
+		expect(interactiveOf(before)).toBe(false);
 		expect(classify(before, after(before)).verdict).toBe("not-interactive");
 	});
 
-	test("an interactive app control with no change is no-hover", () => {
-		const before = capture({ interactive: true });
+	test("a reasoning disclosure is interactive without actions", () => {
+		const before = capture({ tag: "details", cls: "tr-item tr-reasoning", nativeClick: true, hasActions: false });
+		expect(interactiveOf(before)).toBe(true);
+		expect(classify(before, after(before)).verdict).toBe("no-hover");
+	});
+
+	test("a summary, click handler or button role is interactive without actions", () => {
+		const summary = capture({ tag: "summary", cls: "tr-label", nativeClick: true, hasActions: false });
+		const handler = capture({ cls: "custom-row", nativeClick: false, clickHandler: true, hasActions: false });
+		const role = capture({ cls: "custom-row", role: "button", hasActions: false });
+		expect(interactiveOf(summary)).toBe(true);
+		expect(interactiveOf(handler)).toBe(true);
+		expect(interactiveOf(role)).toBe(true);
+	});
+
+	test("a delegated action row is interactive without onclick or actions", () => {
+		const before = capture({ cls: "pick-row pick-active", focusable: false });
+		expect(interactiveOf({ ...before, actionRow: true })).toBe(true);
+		expect(interactiveOf(before)).toBe(false);
+	});
+
+	test("an app control with no change is no-hover", () => {
+		const before = capture();
 		expect(classify(before, after(before)).verdict).toBe("no-hover");
 	});
 

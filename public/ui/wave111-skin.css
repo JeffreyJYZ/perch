@@ -117,6 +117,22 @@ pre::selection, code::selection, .tr-tool-output::selection,
 	color: inherit;
 }
 
+/* ── Disclosure hover: the reasoning row opens, it is not selected ──────────
+   No fill and no shadow. The summary label and its caret brighten, and the
+   outline firms: the affordance is "this opens", not "this is picked". */
+.tr-reasoning:hover > summary,
+.tr-reasoning:focus-within > summary {
+	color: var(--p-fg-1);
+}
+
+.tr-reasoning:hover {
+	border-color: var(--p-line-strong);
+}
+
+/* The active rail tab owns the accent underline; hover steps the text to the
+   same accent, never a background box. Press keeps the shared app treatment. */
+.app .rail-tab.is-active:hover { color: var(--p-accent); }
+
 /* ── Pressed state: one step down, distinct from hover ────────────────────── */
 .app button:active:not(:disabled), .app [role="button"]:active,
 .app .rail-tab:active, .app .tab:active, .app .tab-overflow:active,

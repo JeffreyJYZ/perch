@@ -85,7 +85,8 @@ export function render(input: { commit: string; reports: ThemeReport[] }): strin
 	const passive = all.filter((finding) => finding.verdict === "not-interactive");
 	const rowLine =
 		`Transcript rows: ${withActions.filter((finding) => finding.verdict === "ok").length}/${withActions.length} with \`.tr-actions\` report ok; ` +
-		`${withoutActions.filter((finding) => finding.verdict === "not-interactive").length}/${withoutActions.length} without are not-interactive.`;
+		`${withoutActions.filter((finding) => finding.verdict === "ok").length}/${withoutActions.length} without actions are disclosures that report ok; ` +
+		`${withoutActions.filter((finding) => finding.verdict === "not-interactive").length}/${withoutActions.length} are inert.`;
 	const lines = [
 		"# Hover audit",
 		"",
@@ -107,7 +108,7 @@ export function render(input: { commit: string; reports: ThemeReport[] }): strin
 		"- `no-hover`: only an app-styled interactive element whose element, ancestors and whole subtree are unchanged.",
 		"- `focus-only`: a text field with no hover but a `:focus-visible` border, outline or ring change. A pass; a text field owes focus, not hover.",
 		"- `platform-painted`: a native control with no app `:hover` rule. The platform painter owns its hover and computed style cannot see it; not a defect.",
-		"- `not-interactive`: no pointer action and no action holder (a transcript note, a reasoning row, the scroll container); no hover owed.",
+		"- `not-interactive`: an inert row — no disclosure, click handler, button role or action holder (a transcript note, the scroll container); no hover owed. A `<details>` reasoning row is interactive without actions.",
 		"- `fill-in-card`: a non-list row that fills inside a bordered container. List rows inside `[role=\"list\"]`, `[role=\"listbox\"]`, `ul`/`ol`, `.pick-list`, `.session-list` or `.file-list` are exempt: the fill is the pointer affordance.",
 		"- `forbidden`: a hover box-shadow, gradient background or moving transform.",
 		"",

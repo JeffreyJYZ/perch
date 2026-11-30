@@ -2,6 +2,17 @@
  * What the hover audit treats as interactive. One list, used by the collector and by the report,
  * so an element cannot be counted by one and missed by the other.
  */
+/** Elements whose own semantics deliver a pointer action, even with no `.tr-actions` holder. */
+export const NATIVE_CLICK = "details, summary, button, a[href], input, select, textarea, [role='button']";
+
+/** Rows the collector declares as clickable; their handlers are delegated, not `onclick`. */
+export const ACTION_ROW = ".rail-tab, .tab, .session-row, .file-row, .model-row, .pick-row, .source-row, .project-row, .cmd-row, .settings-index-link";
+
+/** Rows whose focus stop exists only to reach their actions, not to click the row itself. */
+export const INERT_ROW = ".tr-item, .transcript";
+
+export const FOCUSABLE = '[tabindex]:not([tabindex="-1"])';
+
 export const INTERACTIVE = [
 	"button",
 	"a[href]",
