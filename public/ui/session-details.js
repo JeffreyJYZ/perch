@@ -3,8 +3,10 @@
 // Metrics come from one stats call per open; a refusal shows in the dialog's
 // own line. CSS is linked at runtime: index.html belongs to the app shell, not this lane.
 
-import { NO_BRANCH } from "./header-facts.js";
+import { NO_BRANCH, branchLabel } from "./header-facts.js";
 import { copyText } from "./session-copy.js";
+import { reason, stamp } from "./session-details-format.js";
+export { formatStats, formatTimes } from "./session-details-format.js";
 
 const LINK_ID = "session-details-styles";
 const METRICS = [
@@ -15,15 +17,6 @@ const METRICS = [
 	["Tokens out", "tokensOut"],
 ];
 
-function reason(e) {
-	if (e == null) return "request failed";
-	return typeof e === "string" ? e : e.message || String(e);
-}
-
-function stamp(t) {
-	return typeof t === "number" && Number.isFinite(t) ? new Date(t).toISOString() : "—";
-}
-
 function ensureStyles(document) {
 	if (!document?.head || !document.createElement) return;
 	if (typeof document.getElementById === "function" && document.getElementById(LINK_ID)) return;
@@ -32,21 +25,6 @@ function ensureStyles(document) {
 	link.rel = "stylesheet";
 	link.href = "/ui/session-details.css";
 	document.head.appendChild(link);
-}
-
-/** One-line summary kept for the header button and existing callers. */
-export function formatStats(s) {
-	if (!s) return "";
-	const names = Object.entries(s.toolCalls ?? {})
-		.map(([name, n]) => `${name}×${n}`)
-		.join(", ");
-	return `${s.turns} turns · ${names || "no calls"} · ${s.failedCalls} failed · ${s.tokensIn} in / ${s.tokensOut} out`;
-}
-
-/** First and last event time, straight from the log's millisecond stamps. */
-export function formatTimes(s) {
-	if (!s) return "";
-	return `First ${stamp(s.firstAt)} · Last ${stamp(s.lastAt)}`;
 }
 
 /** A path breaks at separators, never mid-word: <wbr> adds a soft break, not text. */
@@ -128,7 +106,9 @@ export function mountDetails(button, ctx, parent) {
 	close.type = "button";
 	close.className = "session-details-close";
 	close.textContent = "Close";
-	close.addEventListener("click", () => { if (dialog.open) dialog.close(); });
+	close.addEventListener("click", () => {
+		if (dialog.open) dialog.close();
+	});
 
 	dialog.append(
 		heading,
@@ -140,7 +120,8 @@ export function mountDetails(button, ctx, parent) {
 		stats,
 		row("First", "first", false, "session-details-time"),
 		row("Last", "last", false, "session-details-time"),
-		error, close,
+		error,
+		close,
 	);
 	parent.appendChild(dialog);
 
@@ -149,15 +130,19 @@ export function mountDetails(button, ctx, parent) {
 		if (!text) return;
 		const ok = await copyText(text);
 		btn.textContent = ok ? "Copied" : "Copy failed";
-		setTimeout(() => { btn.textContent = "Copy"; }, 2000);
+		setTimeout(() => {
+			btn.textContent = "Copy";
+		}, 2000);
 	}
 
 	function drawStats(s) {
-		const tools = Object.entries(s.toolCalls ?? {})
-			.map(([name, n]) => `${name}×${n}`)
-			.join(", ") || "no calls";
+		const tools =
+			Object.entries(s.toolCalls ?? {})
+				.map(([name, n]) => `${name}×${n}`)
+				.join(", ") || "no calls";
 		const next = {
-			turns: s.turns, tools,
+			turns: s.turns,
+			tools,
 			failed: s.failedCalls,
 			tokensIn: s.tokensIn,
 			tokensOut: s.tokensOut,
@@ -166,7 +151,6 @@ export function mountDetails(button, ctx, parent) {
 		values.first.textContent = stamp(s.firstAt);
 		values.last.textContent = stamp(s.lastAt);
 	}
-
 	async function open() {
 		const id = ctx.state?.get("activeId");
 		if (!id) return;
@@ -190,7 +174,7 @@ export function mountDetails(button, ctx, parent) {
 		if (statsResult.status === "fulfilled") drawStats(statsResult.value);
 		else error.textContent = reason(statsResult.reason);
 		if (branch.status === "fulfilled") {
-			values.branch.textContent = branch.value?.branch || NO_BRANCH;
+			values.branch.textContent = branchLabel(branch.value?.branch);
 		} else if (!error.textContent) {
 			error.textContent = reason(branch.reason);
 		}
