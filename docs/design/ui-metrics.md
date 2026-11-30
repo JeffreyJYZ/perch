@@ -1,6 +1,6 @@
 # UI metrics — headless pass
 
-Commit `bb7abac` · `bun scripts/ui-metrics.ts` · no app launch, no capture, no focus change. Every value below was computed by that script from the app's own modules, CSS tokens and SF Mono's advance table; none was typed into this file.
+Commit `d63051a` · `bun scripts/ui-metrics.ts` · no app launch, no capture, no focus change. Every value below was computed by that script from the app's own modules, CSS tokens and SF Mono's advance table; none was typed into this file.
 
 ```text
 #  item           measured value                                                                          arithmetic / source                                                                                                                     
@@ -11,7 +11,7 @@ Commit `bb7abac` · `bun scripts/ui-metrics.ts` · no app launch, no capture, no
 4  project label  rail "perch-crust · just now"; header "perch-crust"                                     worktreeName("~/dev/worktrees/perch-crust/capture-123-456")                                                                             
 5  settings nav   appearance -> Appearance; extensions -> Extensions; about -> About                      aria-current on .settings-index-link after state.set("settingsSection", ...)                                                            
 6  zoom           "100%" (root 100%)                                                                      createPageZoom(...).mount().mountSettingsRow() -> [data-page-zoom-value]                                                                
-7  picker panel   171.0px                                                                                 head 56.0 + rule 1.0 + copy 16.0 + gap 4.0 + hint 20.0 + empty inset 0.0 + action gap 12.0 + action 36.0 + body inset 24.0 + borders 2.0
+7  picker panel   179.0px                                                                                 head 56.0 + rule 1.0 + copy 16.0 + gap 4.0 + hint 20.0 + empty inset 0.0 + action gap 12.0 + action 36.0 + body inset 32.0 + borders 2.0
 8  session row    dark 48.0 / 26.60 / +19.40 | light 48.0 / 26.60 / +19.40                                row height = --p-row-md + --p-space-4; title 13px x 1.2 + sub 11px x 1; border 1.0px each side                                          
 ```
 

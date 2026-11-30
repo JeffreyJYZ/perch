@@ -100,7 +100,7 @@ export function pickerHeight(tokens: Tokens, overlay: string, dialog: string, pi
 	const headPad = 2 * number(first(headRule.padding), tokens);
 	const headRulePx = number(first(headRule["border-bottom"]), tokens);
 	const headContent = Math.max(
-		number(dialogHead["min-height"], tokens),
+		number(dialogHead["min-height"] ?? dialogHead["height"], tokens),
 		number(fontLine(title.font), tokens),
 		number(close["block-size"], tokens),
 	);

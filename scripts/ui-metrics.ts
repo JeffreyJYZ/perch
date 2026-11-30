@@ -3,7 +3,7 @@
  * app's own CSS and font, and print measured values. No launch, no capture,
  * no focus change, no dependency. `bun scripts/ui-metrics.ts`.
  */
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { contrast, over, parseColor } from "./geometry-audit/color.ts";
 import { number, read, resolveVars, ROOT, rule, tokens } from "./ui-metrics/css.ts";
@@ -79,6 +79,16 @@ const rendered = [format(table[0]), widths.map((width) => "-".repeat(width)).joi
 console.log(`\n${rendered}\n`);
 
 const commit = Bun.spawnSync(["git", "rev-parse", "--short", "HEAD"], { cwd: ROOT, stdout: "pipe" }).stdout.toString().trim();
-const doc = `# UI metrics — headless pass\n\nCommit \`${commit}\` · \`bun scripts/ui-metrics.ts\` · no app launch, no capture, no focus change. Every value below was computed by that script from the app's own modules, CSS tokens and SF Mono's advance table; none was typed into this file.\n\n\`\`\`text\n${rendered}\n\`\`\`\n\n## What numbers cannot express\n\n`;
-writeFileSync(join(ROOT, "docs", "design", "ui-metrics.md"), doc, "utf8");
+const docPath = join(ROOT, "docs", "design", "ui-metrics.md");
+const notes = (() => {
+	try {
+		const previous = readFileSync(docPath, "utf8");
+		const at = previous.indexOf("## What numbers cannot express");
+		return at < 0 ? "" : previous.slice(at);
+	} catch {
+		return "";
+	}
+})();
+const doc = `# UI metrics — headless pass\n\nCommit \`${commit}\` · \`bun scripts/ui-metrics.ts\` · no app launch, no capture, no focus change. Every value below was computed by that script from the app's own modules, CSS tokens and SF Mono's advance table; none was typed into this file.\n\n\`\`\`text\n${rendered}\n\`\`\`\n\n${notes}`;
+writeFileSync(docPath, doc, "utf8");
 console.log(`report docs/design/ui-metrics.md at ${commit}`);
