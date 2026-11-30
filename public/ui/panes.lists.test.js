@@ -131,3 +131,37 @@ test("a done two-line strike sits inside its row box and keeps the open row's he
 	expect(parts(todoList(testDoc(), [{ text: "x", done: true }]).list.children[0]).label.className)
 		.toBe(parts(todoList(testDoc(), [{ text: "x", done: false }]).list.children[0]).label.className);
 });
+
+test("the decorated box is the text's inline box, never the wrapper's block box", () => {
+	// An inline box is shrink-to-fit whatever its containing block does, so its rect equals the
+	// text it carries. Move the decoration to the blockified wrapper and the strike runs to the
+	// row's right edge past the words; that regression is what this rule set pins.
+	expect(rule(".p-todo-line")).toContain("display: inline");
+	expect(rule(".p-todo-row.is-done .p-todo-label")).not.toContain("text-decoration");
+	// The wrapper may fill the row (it has to, to know where to wrap) but never gains a width of
+	// its own, and the inline never becomes a box that could stretch.
+	for (const selector of [".p-todo-label", ".p-todo-line"]) {
+		expect(rule(selector)).not.toMatch(/(?:^|;)\s*(?:inline-size|width|block-size|flex-grow|justify-self):/);
+	}
+	expect(rule(".p-todo-label")).toContain("overflow-wrap: anywhere");
+	expect(rule(".p-todo-label")).not.toContain("white-space: nowrap");
+});
+
+test("a long todo wraps with one decoration that covers every line box", () => {
+	// Wrapping is a layout fact the harness measured (two line boxes, strike on both). What a unit
+	// test can pin is the structure that makes it true: a blockified wrapper that may wrap, and a
+	// single inline child carrying the decoration, so one rule covers every line fragment.
+	const [done] = todoList(testDoc(), [{ text: "Fold cache reads into the prompt total", done: true }]).list.children;
+	expect(parts(done).label.children).toHaveLength(1);
+	expect(parts(done).line.className).toBe("p-todo-line");
+	expect(rule(".p-todo-line")).toContain("display: inline");
+	expect(rule(".p-todo-row.is-done .p-todo-line")).toContain("text-decoration: line-through");
+	// Wrap is allowed and unbounded: no nowrap, no clamp, no single-line truncation.
+	for (const selector of [".p-todo-label", ".p-todo-line"]) {
+		expect(rule(selector)).not.toMatch(/(?:^|;)\s*(?:white-space:\s*nowrap|text-overflow|overflow:\s*hidden)/);
+		expect(rule(selector)).not.toMatch(/(?:^|;)\s*-webkit-line-clamp:/);
+	}
+	expect(rule(".p-todo-label")).toContain("overflow-wrap: anywhere");
+	// Multi-line text must not be turned into a fixed-height box, or the second line clips.
+	expect(rule(".p-todo-label")).not.toMatch(/(?:^|;)\s*(?:block-size|height):\s*\d/);
+});
