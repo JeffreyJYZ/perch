@@ -41,7 +41,9 @@ export function contextLine(settings) {
 }
 
 /** One row. A done step keeps its number and heading and carries the app's
-    existing done pair: `is-done` on the row, the value stricken and muted. */
+    existing done pair: `is-done` on the row, the value stricken and muted. The
+    strike lives on an inline child, not the grid item: a blockified grid child
+    stretches to its column, so decorating it draws the line past the words. */
 function stepItem({ index, heading, hint, done }) {
 	const item = element("li", done ? "home-empty-step is-done" : "home-empty-step");
 	const number = element("span", "home-empty-index");
@@ -50,7 +52,9 @@ function stepItem({ index, heading, hint, done }) {
 	const head = element("span", "home-empty-heading");
 	head.textContent = heading;
 	const text = element("span", "home-empty-text");
-	text.textContent = hint;
+	const line = element("span", "home-empty-line");
+	line.textContent = hint;
+	text.append(line);
 	body.append(head, text);
 	item.append(number, body);
 	// The strike is visual only, so the row states its own state as words too.
