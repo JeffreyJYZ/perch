@@ -57,6 +57,16 @@
 	color: var(--text-muted);
 }
 
+/* A satisfied step reuses the app's one done treatment (the todo row's pair in
+   panes.css): the value drops to the muted tier and its line is struck, while the
+   number and heading stay as they are. No new colour, no new box. The extra
+   parent hook keeps it ahead of the later home skin's plain `.home-empty-text`. */
+.onboarding.home-empty .home-empty-step.is-done .home-empty-text {
+	color: var(--text-faint);
+	text-decoration: line-through;
+	text-decoration-color: var(--text-faint);
+}
+
 .home-empty-actions {
 	display: flex;
 	flex-wrap: wrap;

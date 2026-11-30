@@ -1,0 +1,64 @@
+// The welcome step rows as real state: a step the app can prove is satisfied
+// shows its value and takes the app's one done treatment (`is-done`), never a
+// second one. Step 03 is advice about the composer and has no provable state.
+import { shortModelName } from "./header-facts.js";
+import { projectName } from "./home-groups.js";
+
+/** Step 01's value: the current project's own name, else "" while none is chosen. */
+export function projectStepValue(project) {
+	const path = typeof project === "string" ? project.trim() : "";
+	return path ? projectName(path) : "";
+}
+
+/** Step 02's value: the configured model's short name, else "" while none is set. */
+export function modelStepValue(settings) {
+	const model = typeof settings?.model === "string" ? settings.model : "";
+	return shortModelName(model);
+}
+
+/**
+ * A project is current only when the panel was opened in exactly one folder, or
+ * when the only path it would start is the launch folder. Nothing else is claimed.
+ */
+export function currentProject(folder, entries = []) {
+	const paths = (Array.isArray(entries) ? entries : [])
+		.map((entry) => (typeof entry?.worktree === "string" ? entry.worktree.trim() : ""))
+		.filter(Boolean);
+	const launch = typeof folder === "string" ? folder.trim() : "";
+	if (!paths.length) return launch;
+	return launch && paths.every((path) => path === launch) ? launch : "";
+}
+
+/** The copy, once: number, heading and today's instruction, in this order. */
+export const STEPS = [
+	["01", "Choose a project", "Set where this session runs"],
+	["02", "Pick a model", "Open Settings to choose one"],
+	["03", "Send a prompt", "Type below and press Enter"],
+];
+
+/**
+ * The one place step state and the primary action are decided, so a satisfied
+ * model step can never leave the action pointing back at Settings. Step 02 counts
+ * as satisfied only with a model AND a stored key: the picker cannot even list
+ * models without one, and the action may only point at Settings while that is
+ * true of step 02.
+ */
+export function stepRows({ project = "", settings = null } = {}) {
+	// A value replaces the instruction only where the app can prove it.
+	const values = [projectStepValue(project), modelStepValue(settings), ""];
+	const modelReady = Boolean(values[1]) && settings?.keyStored !== false;
+	const done = [Boolean(values[0]), modelReady, false];
+	return STEPS.map(([index, heading, hint], at) => {
+		const value = values[at];
+		return { index, heading, hint: value || hint, done: done[at] };
+	});
+}
+
+/**
+ * The one place the primary action is decided: Settings only while a key is
+ * missing, which is exactly when step 02 cannot be done. A done step 02 therefore
+ * always leaves this pointing at a new session, never back at Settings.
+ */
+export function primaryAction(settings) {
+	return settings?.keyStored === false ? "settings.open" : "session.new";
+}

@@ -2,6 +2,7 @@
 // list. No dismiss flag, no storage — once a session exists this never renders.
 // The draft button and the project rows share one opener: ctx.command("session.new", { worktree }).
 import { projectsBlock, stepNotice, welcome } from "./home-empty.js";
+import { currentProject } from "./home-steps.js";
 import { SETUP_ACTION } from "./setup-notice.js";
 import { isFullRedraw, keysInclude } from "./state-keys.js";
 import {
@@ -115,8 +116,9 @@ export function mount(root, ctx, { launchFolder } = {}) {
 		const keyed = Boolean(settings?.keyStored);
 		// Projects belong under their own head, and only when there are any.
 		const hasProjects = entries.length > 0;
+		const project = currentProject(folder, entries);
 		const view = Object.assign(
-			welcome(settings, keyed ? "New session" : SETUP_ACTION),
+			welcome(settings, keyed ? "New session" : SETUP_ACTION, { project }),
 			hasProjects ? projectsBlock() : {},
 		);
 		if (hasProjects) view.section.append(view.projects);
@@ -130,9 +132,9 @@ export function mount(root, ctx, { launchFolder } = {}) {
 		) {
 			view.steps?.children?.[1]?.append(stepNotice(notice));
 		}
-		view.action.addEventListener("click", () =>
-			ctx.command?.(keyed ? "session.new" : "settings.open"),
-		);
+		// One decision, made by the same helper that labels the button: a satisfied
+		// model step can never leave this pointing back at Settings.
+		view.action.addEventListener("click", () => ctx.command?.(view.command));
 		view.draft.addEventListener("click", () =>
 			void (async () => {
 				if (pending) await pending;

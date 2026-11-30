@@ -2,12 +2,9 @@
 // context line read from real settings, and an honest empty projects state.
 // Pure DOM; the caller wires the two actions and owns the project rows.
 import { SETUP_ACTION, createSetupNotice } from "./setup-notice.js";
+import { primaryAction, stepRows } from "./home-steps.js";
 
-export const STEPS = [
-	["01", "Choose a project", "Set where this session runs"],
-	["02", "Pick a model", "Open Settings to choose one"],
-	["03", "Send a prompt", "Type below and press Enter"],
-];
+export { STEPS, primaryAction, stepRows } from "./home-steps.js";
 
 export const NO_PROJECTS = "No projects yet. Choose a project to see its sessions.";
 export const NO_KEY = "No API key stored. Add one in Settings.";
@@ -44,21 +41,30 @@ export function contextLine(settings) {
 	return line;
 }
 
-export function stepList() {
-	const list = element("ol", "home-empty-steps");
-	for (const [index, heading, hint] of STEPS) {
-		const item = element("li", "home-empty-step");
-		const number = element("span", "home-empty-index");
-		number.textContent = index;
-		const body = element("span", "home-empty-body");
-		const head = element("span", "home-empty-heading");
-		head.textContent = heading;
-		const text = element("span", "home-empty-text");
-		text.textContent = hint;
-		body.append(head, text);
-		item.append(number, body);
-		list.append(item);
+/** One row. A done step keeps its number and heading and carries the app's
+    existing done pair: `is-done` on the row, the value stricken and muted. */
+function stepItem({ index, heading, hint, done }) {
+	const item = element("li", done ? "home-empty-step is-done" : "home-empty-step");
+	const number = element("span", "home-empty-index");
+	number.textContent = index;
+	const body = element("span", "home-empty-body");
+	const head = element("span", "home-empty-heading");
+	head.textContent = heading;
+	const text = element("span", "home-empty-text");
+	text.textContent = hint;
+	body.append(head, text);
+	item.append(number, body);
+	// The strike is visual only, so the row states its own state as words too.
+	if (done) {
+		item.setAttribute("data-done", "true");
+		item.setAttribute("aria-label", `${index} ${heading}: ${hint} — done`);
 	}
+	return item;
+}
+
+export function stepList({ project = "", settings = null } = {}) {
+	const list = element("ol", "home-empty-steps");
+	for (const step of stepRows({ project, settings })) list.append(stepItem(step));
 	return list;
 }
 
@@ -95,8 +101,9 @@ function button(cls, label) {
 }
 
 /** The whole welcome block; the caller wires the actions and the project rows. */
-export function welcome(settings, actionLabel) {
-	const label = actionLabel ?? (settings?.keyStored === false ? SETUP_ACTION : "New session");
+export function welcome(settings, actionLabel, { project = "" } = {}) {
+	const command = primaryAction(settings);
+	const label = actionLabel ?? (command === "settings.open" ? SETUP_ACTION : "New session");
 	const section = element("section", "onboarding home-empty");
 	section.setAttribute("aria-label", "Welcome to perch");
 	const heading = element("p", "onboarding-title");
@@ -104,11 +111,12 @@ export function welcome(settings, actionLabel) {
 	section.append(heading);
 	const context = contextLine(settings);
 	if (context) section.append(context);
-	const steps = stepList();
+	const steps = stepList({ project, settings });
 	section.append(steps);
 	const actions = element("div", "home-empty-actions");
 	const action = button("onboarding-action primary home-empty-primary", label);
 	const draft = button("onboarding-draft home-empty-draft", "Draft a session");
+	action.dataset.command = command;
 	actions.append(action, draft);
 	section.append(actions);
 	// One line, in the page from the start: its text changes, so a live region
@@ -116,5 +124,5 @@ export function welcome(settings, actionLabel) {
 	const line = element("p", "onboarding-line");
 	line.setAttribute("role", "status");
 	line.hidden = true;
-	return { section, action, draft, line, steps };
+	return { section, action, draft, line, steps, command };
 }
