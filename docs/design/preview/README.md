@@ -69,3 +69,15 @@ app's own webview render, so an offscreen webview capture cannot see it. No fram
 that row. The webview refusal skin in `public/ui/preview-skin.js` is not mounted by the running app,
 so it is not offered as a `preview-refusal` frame either. `native-panel` is a recorded limitation,
 not a missing seam.
+
+## Which frames are evidence
+
+Only `<surface>-<theme>-real.png` is current: 21 surfaces × dark and light, written by
+`bun scripts/capture-surfaces.ts`, 42 files. These are the frames `claims-audit.md` and
+`geometry-report.md` cite.
+
+Every other PNG here predates the UI rebuild and is history, not evidence — `desktop.png`,
+`narrow.png`, `real-*.png`, `settings-*.png`, `transcript-harness*.png`, and the bare
+`<surface>-real.png` files from before the matrix took a theme column. They show the old UI, so a
+finding read off one of them is a finding about code that no longer exists. Use them only to see what
+changed.
