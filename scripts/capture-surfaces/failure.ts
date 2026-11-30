@@ -21,6 +21,7 @@ const REASONS = [
 	/budget exhausted[^|]*/,
 	/needs-activation[^|]*/,
 	/no-seam: [^|]+/,
+	/copy failed: [^|]+/,
 	/PROCESS LEFT: [^|]+/,
 ];
 

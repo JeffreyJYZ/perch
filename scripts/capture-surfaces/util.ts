@@ -10,13 +10,14 @@ export type Row = {
 	bytes: string;
 	dims: string;
 	evidence: string;
+	/** Absolute destination this run wrote; the post-run audit re-reads it. */
+	dest?: string;
 	luminance?: number;
 	hash?: string;
 	metrics?: Metrics;
 };
 
-/** A row that never produced a frame still lands in the table with its reason. */
-export function failedRow(
+/** A row that never produced a frame still lands in the table with its reason. */export function failedRow(
 	surface: { name: string; theme: string; accent?: string },
 	evidence: string,
 ): Row {

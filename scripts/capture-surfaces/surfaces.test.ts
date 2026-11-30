@@ -25,6 +25,18 @@ test("every frame carries the default green accent into the capture seam", () =>
 	for (const surface of SURFACES) expect(surface.accent).toBe("green");
 });
 
+test("every surface owns a distinct destination name", () => {
+	// Two surfaces sharing `out` write one file twice; the second silently replaces the
+	// first, so the table shows two rows and the docs tree holds one of them.
+	const owners = new Map<string, string[]>();
+	for (const surface of SURFACES) {
+		owners.set(surface.out, [...(owners.get(surface.out) ?? []), `${surface.name}/${surface.theme}`]);
+	}
+	const shared = [...owners].filter(([, names]) => names.length > 1);
+	expect(shared).toEqual([]);
+	expect(owners.size).toBe(SURFACES.length);
+});
+
 test("home has a real action seam, not the old welcome-by-default workaround", () => {
 	expect(screenActions("home", WORKTREE)).toEqual([{ action: "home.toggle" }]);
 	for (const row of SURFACES.filter((surface) => surface.name === "home")) {

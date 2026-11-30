@@ -11,6 +11,7 @@ import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { assertNoActivation, frontmost } from "./capture-surfaces/activation.ts";
 import { LAUNCHER } from "./capture-surfaces/boot.ts";
+import { auditLanded } from "./capture-surfaces/frame-copy.ts";
 import { shootAll } from "./capture-surfaces/loop.ts";
 import { classifyFocus } from "./capture-surfaces/focus-classify.ts";
 import { createRestorer, recordFrontmost } from "./capture-surfaces/focus-restore.ts";
@@ -164,12 +165,18 @@ async function main(): Promise<number> {
 		}
 	}
 	const frames = rows.filter((row) => row.hash).length;
+	// The destination is re-read after every surface has landed: a frame that a later
+	// writer restored or replaced no longer holds the bytes this run proved.
+	const landed = auditLanded(rows);
+	failures.push(...landed);
+	const verified = rows.filter((row) => row.dest && row.hash).length;
 	const code = failures.length ? 1 : 0;
 	const summary = [
 		`flags ${OPTIONS.flags}`,
 		`processes crust/src/runtime: baseline ${baselineCount} after ${afterCount}`,
 		focus.line,
 		`surfaces ${OPTIONS.surfaces.length} (one boot per surface)`,
+		`landed ${verified}/${frames} destinations re-read and hash-matched to their source`,
 		`restores ${restorer.restores} to frontmost ${owner?.name ?? "unknown"} (${restorer.activations} activations)`,
 		"note: one-boot-per-theme was tried and removed; a reused WKWebView composites one frame then suspends, so it cannot capture without an activated window. Default is one boot per surface.",
 		`wall ${Date.now() - started}ms for ${OPTIONS.surfaces.length} surfaces`,

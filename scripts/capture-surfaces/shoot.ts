@@ -2,11 +2,12 @@
  * One surface × theme frame: launch offscreen, capture the webview, then prove the
  * theme from pixels. A mislabelled frame is rejected before it reaches the preview dir.
  */
-import { copyFileSync, mkdirSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { bootSurface, png, type Boot } from "./boot.ts";
 import { convergenceFailure, requiredDispatches } from "./boot-wait.ts";
 import { seamEvidence } from "./evidence.ts";
+import { landFrame, type Landed } from "./frame-copy.ts";
 import { OFF_SPACE, offActiveSpace } from "./failure.ts";
 import { themeSurface, themeSurfaceOk, type ThemeSurface } from "./luminance.ts";
 import { readMetrics } from "./metrics.ts";
@@ -124,18 +125,30 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 			luminance,
 		};
 	}
-	copyFileSync(frame, join(preview, surface.out));
+	// The row must describe the file this run wrote, never the cache frame it read.
+	const destination = join(preview, surface.out);
+	const label = `${options.previewLabel ?? "docs/design/preview"}/${surface.out}`;
+	let landed: Landed;
+	try {
+		landed = landFrame(frame, destination);
+	} catch (error) {
+		return row(
+			surface,
+			`${space}copy failed: ${error instanceof Error ? error.message : String(error)}`,
+		);
+	}
 	return {
 		surface: surface.name,
 		theme: surface.theme,
 		accent: surface.accent ?? "green",
-		path: `${options.previewLabel ?? "docs/design/preview"}/${surface.out}`,
-		bytes: String(Bun.file(frame).size),
+		path: label,
+		dest: destination,
+		bytes: String(landed.bytes),
 		dims: `${shot.width}x${shot.height}`,
 		// A passing gate is reported as `pixel …`; `theme-pixel …` names a failure only.
 		evidence: `${noSeam ? `${reason} | ` : ""}${evidence} | pixel ${surface.theme} median ${luminance} mean ${sampled.mean}`,
 		luminance,
-		hash: shot.hash,
+		hash: landed.hash,
 		metrics,
 	};
 }
