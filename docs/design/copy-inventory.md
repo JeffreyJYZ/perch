@@ -143,7 +143,7 @@ CSS class lists and protocol names are excluded. Dynamic values are shown as `�
 - **terminal-lines** — public/ui/terminal-lines.js:60 "terminal-line …"
 - **theme** — public/ui/theme.js:7 "Auto" · public/ui/theme.js:8 "English" · public/ui/theme.js:34 "Font size … is not a number; using the default." · public/ui/theme.js:38 "Font size … outside …–…; drawn at …."
 - **todo-pill** — public/ui/todo-pill.js:9 "in progress"
-- **transcript** — public/ui/transcript.js:27 "Transcript" · public/ui/transcript.js:30 "No messages yet. Send a prompt to start this session." · public/ui/transcript.js:71 "diff answered no files"
+- **transcript** — public/ui/transcript.js:27 "Transcript" · public/ui/transcript.js:30 "Replies appear here once you send a message." · public/ui/transcript.js:71 "diff answered no files"
 - **transcript-actions** — public/ui/transcript-actions.js:55 "Copy" · public/ui/transcript-actions.js:80 "request failed" · public/ui/transcript-actions.js:124 "Fork" · public/ui/transcript-actions.js:124 "Fork from here" · public/ui/transcript-actions.js:138 "Copy code block" · public/ui/transcript-actions.js:140 "Copied"
 - **transcript-diff** — public/ui/transcript-diff.js:76 "Changed … file…" · public/ui/transcript-diff.js:126 "Loading diff…"
 - **transcript-items** — public/ui/transcript-items.js:134 "Reasoning"
