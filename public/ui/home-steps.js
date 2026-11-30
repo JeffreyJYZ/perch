@@ -29,10 +29,14 @@ export function currentProject(folder, entries = []) {
 	return launch && paths.every((path) => path === launch) ? launch : "";
 }
 
-/** The copy, once: number, heading and today's instruction, in this order. */
+/** The copy, once: number, heading and each step's own status, in this order.
+    A status states the step's condition and never its destination: the primary
+    button is the one control that goes to Settings. Neutral by design, because a
+    missing key is not this row's to explain — the refusal notice on this step
+    carries the real reason from the backend. */
 export const STEPS = [
 	["01", "Choose a project", "Set where this session runs"],
-	["02", "Pick a model", "Open Settings to choose one"],
+	["02", "Pick a model", "No model chosen"],
 	["03", "Send a prompt", "Type below and press Enter"],
 ];
 
@@ -41,7 +45,8 @@ export const STEPS = [
  * model step can never leave the action pointing back at Settings. Step 02 counts
  * as satisfied only with a model AND a stored key: the picker cannot even list
  * models without one, and the action may only point at Settings while that is
- * true of step 02.
+ * true of step 02. A missing key is the refusal notice's to state on this row,
+ * so the hint never repeats it and never names a destination.
  */
 export function stepRows({ project = "", settings = null } = {}) {
 	// A value replaces the instruction only where the app can prove it.

@@ -97,8 +97,11 @@ test("the key notice is attached to the model step, not the page foot", async ()
 	expect(find(steps[2], "home-step-notice")).toBeNull();
 	const notice = find(steps[1], "home-step-notice");
 	expect(textOf(notice)).toContain("No API key");
+	// The notice carries the backend's own reason, not a generic restatement of it.
 	expect(textOf(notice)).toContain("provider key is not set");
 	expect(notice.getAttribute("role")).toBe("status");
+	// …and the step's own text does not say the same thing again.
+	expect(textOf(find(steps[1], "home-empty-text"))).not.toContain("key");
 });
 
 test("a new refusal redraws in place and no other refusal steals the step", async () => {

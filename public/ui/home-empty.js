@@ -7,7 +7,6 @@ import { primaryAction, stepRows } from "./home-steps.js";
 export { STEPS, primaryAction, stepRows } from "./home-steps.js";
 
 export const NO_PROJECTS = "No projects yet. Choose a project to see its sessions.";
-export const NO_KEY = "No API key stored. Add one in Settings.";
 
 function element(tag, cls) {
 	const node = document.createElement(tag);
@@ -23,14 +22,14 @@ export function hostOf(baseUrl) {
 	return host ?? "";
 }
 
-/** Host then model, plus the key truth only when settings actually carry it. */
+/** Host then model, and nothing else: the header states the configuration, never
+    the key state or an instruction. The checklist carries the next step and the
+    refusal notice carries the reason, so this line reads the same in every state
+    and can never go stale once a key is stored. */
 export function contextText(settings) {
 	const host = hostOf(settings?.baseUrl);
 	const model = typeof settings?.model === "string" ? settings.model.trim() : "";
-	const parts = [host, model].filter(Boolean);
-	if (!parts.length) return "";
-	if (settings?.keyStored === false) parts.push(NO_KEY);
-	return parts.join(" · ");
+	return [host, model].filter(Boolean).join(" · ");
 }
 
 export function contextLine(settings) {

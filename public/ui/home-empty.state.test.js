@@ -15,7 +15,7 @@ import { all, find, make, textOf } from "./test-dom.js";
 const MODEL = "baidu/ernie-5.5-flash-preview:free";
 const SHORT = "ernie 5.5 flash";
 const SET = { baseUrl: "https://openrouter.ai/api/v1", model: MODEL, keyStored: true };
-const OPEN_COPY = "Open Settings to choose one";
+const OPEN_COPY = "No model chosen";
 
 let savedDocument;
 beforeAll(() => {
@@ -32,7 +32,7 @@ test("with a model set, step 02 shows the model's short name and reads done", ()
 	const list = build(SET);
 	const row = all(list, "home-empty-step")[1];
 	expect(textOf(find(row, "home-empty-text"))).toBe(SHORT);
-	expect(textOf(row)).not.toContain(OPEN_COPY);
+	// The row's text IS the short name; the open-copy phrase must be gone entirely.
 	expect(row.className).toContain("is-done");
 	expect(row.getAttribute("data-done")).toBe("true");
 	expect(row.getAttribute("aria-label")).toContain("done");

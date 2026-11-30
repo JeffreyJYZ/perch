@@ -124,8 +124,11 @@ export function mount(root, ctx, { launchFolder } = {}) {
 		if (hasProjects) view.section.append(view.projects);
 		view.section.append(view.line);
 		// A key/model refusal belongs to the step that fixes it, not to the page foot.
+		// Only while the key is actually missing: a notice left over from before the
+		// key landed would be a stale refusal on a screen that is now satisfied.
 		const notice = ctx.state?.get?.("notice");
 		if (
+			!keyed &&
 			notice &&
 			(notice.command === "model.list" ||
 				/key is not set|no api key stored/i.test(String(notice.reason ?? "")))

@@ -4,7 +4,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import {
 	STEPS,
-	NO_KEY,
 	NO_PROJECTS,
 	contextLine,
 	contextText,
@@ -45,11 +44,19 @@ test("the context line states the real provider host and model", () => {
 	);
 });
 
-test("no key stored is stated only when the real key state says so", () => {
-	expect(contextText({ ...SETTINGS, keyStored: false })).toBe(
-		`openrouter.ai · ${SETTINGS.model} · ${NO_KEY}`,
-	);
-	expect(contextText(SETTINGS)).not.toContain(NO_KEY);
+test("no key stored is never stated in the header, in either direction", () => {
+	// The header states configuration only: key state belongs to the checklist and
+	// the reason to the refusal notice. A header that also carried it would either
+	// duplicate the notice or go stale once a key landed.
+	const keyed = { ...SETTINGS, keyStored: true };
+	const unkeyed = { ...SETTINGS, keyStored: false };
+	expect(contextText(unkeyed)).toBe(`openrouter.ai · ${SETTINGS.model}`);
+	expect(contextText(unkeyed)).toBe(contextText(keyed));
+	for (const settings of [keyed, unkeyed]) {
+		expect(contextText(settings)).not.toContain("No API key");
+		expect(contextText(settings)).not.toContain("Add one");
+		expect(contextText(settings)).not.toContain("Settings");
+	}
 });
 
 test("empty settings omit the context line instead of naming a provider", () => {
@@ -76,16 +83,18 @@ test("the welcome block renders the settings context under the heading", () => {
 	);
 });
 
-test("step copy is one instruction in one voice, verbatim", () => {
+test("step copy is one fact per row in one voice, verbatim", () => {
 	expect(STEPS).toEqual([
 		["01", "Choose a project", "Set where this session runs"],
-		["02", "Pick a model", "Open Settings to choose one"],
+		["02", "Pick a model", "No model chosen"],
 		["03", "Send a prompt", "Type below and press Enter"],
 	]);
+	// The button is the only control that goes to Settings, so no row names it.
 	for (const [, label, copy] of STEPS) {
 		expect(copy).toMatch(/^[A-Z]/);
 		expect(copy.endsWith(".")).toBe(false);
 		expect(label.endsWith(".")).toBe(false);
+		expect(copy).not.toMatch(/settings/i);
 	}
 });
 
@@ -99,10 +108,11 @@ test("three steps are present in order", () => {
 	expect(all(h.root, "home-empty-index").map(textOf)).toEqual(["01", "02", "03"]);
 });
 
-test("step 02 points at the real model controls", () => {
+test("step 02 states its own condition and points at no destination", () => {
 	const h = harness();
 	const texts = all(h.root, "home-empty-text").map(textOf);
-	expect(texts[1]).toBe("Open Settings to choose one");
+	expect(texts[1]).toBe("No model chosen");
+	expect(texts[1]).not.toMatch(/settings/i);
 	expect(texts[1]).not.toContain("session title");
 });
 
