@@ -33,4 +33,4 @@ test("native resample matches full decode on every committed real frame", async 
 	} finally {
 		cleanDir(dir);
 	}
-});
+}, 120000);

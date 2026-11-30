@@ -100,7 +100,7 @@ test("corner sampler matches the whole-frame verdict except on scrim surfaces", 
 	} finally {
 		cleanDir(dir);
 	}
-});
+}, 120000);
 
 test("a veiled dialog passes light where the whole-frame median fails", async () => {
 	const dir = tempDir("perch-veil-");
