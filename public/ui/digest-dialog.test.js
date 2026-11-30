@@ -3,8 +3,9 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 import { all, find, make, textOf } from "./test-dom.js";
+import { compact, formatCost } from "./usage-format.js";
 import {
-	DIALOG_ID, ZERO_WEEK_DAYS, ZERO_WEEK_SUMMARY, drawDays, mountDigest,
+	DIALOG_ID, INACTIVE_LINE, ZERO_WEEK_DAYS, ZERO_WEEK_SUMMARY, drawDays, mountDigest,
 } from "./digest-dialog.js";
 
 const CSS = readFileSync(new URL("./digest-dialog.css", import.meta.url), "utf8");
@@ -76,7 +77,7 @@ test("open asks stats.daily once and draws labelled totals for each day", async 
 		expect(r.calls).toEqual([["stats.daily", {}]]);
 		expect(labels(dayOf(r, "2026-01-07"))).toEqual([
 			"sessions2", "user turns3", "assistant turns3",
-			"tokens in140", "tokens out28", "cost0.0042",
+			`tokens in${compact(140)}`, `tokens out${compact(28)}`, `cost${formatCost(0.0042)}`,
 		]);
 		expect(r.doc.head.children.map((link) => link.href)).toContain("/ui/digest-dialog.css");
 	} finally { r.restore(); }
@@ -95,24 +96,24 @@ test("digest omits a missing field instead of drawing a fabricated zero", async 
 	} finally { r.restore(); }
 });
 
-test("drawDays leaves out absent fields on a bare object too", () => {
+test("a zero-only day renders one muted line instead of literal zero rows", () => {
 	const previous = globalThis.document;
 	globalThis.document = { createElement: make };
 	try {
 		const body = make("div");
 		drawDays(globalThis.document, body, [{ date: "2026-01-01", sessions: 0 }]);
-		expect(textOf(body)).toBe("2026-01-01sessions0");
+		expect(textOf(body)).toBe(`2026-01-01${INACTIVE_LINE}`);
 	} finally { globalThis.document = previous; }
 });
 
-test("a day with no stored field renders no group at all", () => {
+test("a day with no stored field keeps its date and one inactive line", () => {
 	const previous = globalThis.document;
 	globalThis.document = { createElement: make };
 	try {
 		const body = make("div");
 		drawDays(globalThis.document, body, [{ date: "2026-01-01" }]);
-		expect(all(body, "digest-day")).toHaveLength(0);
-		expect(textOf(body)).toBe("");
+		expect(all(body, "digest-day")).toHaveLength(1);
+		expect(textOf(body)).toBe(`2026-01-01${INACTIVE_LINE}`);
 	} finally { globalThis.document = previous; }
 });
 
@@ -140,8 +141,9 @@ test("one real day keeps its rows beside the zero days", () => {
 		const days = zeroWeek();
 		days[3] = { ...days[3], sessions: 2, userTurns: 3, assistantTurns: 3 };
 		drawDays(globalThis.document, body, days);
-		expect(find(body, "digest-empty")).toBeNull();
+		expect(all(body, "digest-empty")).toHaveLength(ZERO_WEEK_DAYS - 1);
 		expect(all(body, "digest-day")).toHaveLength(ZERO_WEEK_DAYS);
+		expect(textOf(dayOf({ digest: { body } }, "2026-01-03"))).toBe(`2026-01-03${INACTIVE_LINE}`);
 		expect(labels(dayOf({ digest: { body } }, "2026-01-04"))).toEqual([
 			"sessions2", "user turns3", "assistant turns3",
 		]);

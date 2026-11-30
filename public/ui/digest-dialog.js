@@ -2,19 +2,21 @@
 // per open. A field the journal never stored has no row at all, so a missing price
 // never becomes a printed $0.00. Home works: the command needs no active session.
 import { dialogHead, ensureDialogChrome } from "./dialog-chrome.js";
+import { compact, formatCost } from "./usage-format.js";
 
 const STYLE_ID = "digest-dialog-styles";
 export const DIALOG_ID = "digest-dialog";
 export const ZERO_WEEK_DAYS = 7;
 export const ZERO_WEEK_SUMMARY = "No sessions in the last 7 days. Start a session to see it here.";
+export const INACTIVE_LINE = "No activity";
 
 const FIELDS = [
 	["sessions", "sessions"],
 	["userTurns", "user turns"],
 	["assistantTurns", "assistant turns"],
-	["tokensIn", "tokens in"],
-	["tokensOut", "tokens out"],
-	["cost", "cost"],
+	["tokensIn", "tokens in", compact],
+	["tokensOut", "tokens out", compact],
+	["cost", "cost", formatCost],
 ];
 
 function ensureStyles(doc) {
@@ -55,20 +57,26 @@ export function drawDays(doc, body, days) {
 		const group = part(doc, "section", "digest-day");
 		const title = part(doc, "h3", "digest-day-title");
 		title.textContent = typeof day.date === "string" ? day.date : "";
+		// An inactive day keeps its date but says so once, never three literal zeroes.
+		if (isZero(day)) {
+			const line = part(doc, "p", "digest-empty");
+			line.textContent = INACTIVE_LINE;
+			group.append(title, line);
+			body.appendChild(group);
+			continue;
+		}
 		const rows = [];
-		for (const [key, label] of FIELDS) {
+		for (const [key, label, format] of FIELDS) {
 			const shown = number(day[key]);
 			if (shown === undefined) continue; // absent means the journal never stored it
 			const row = part(doc, "div", "digest-row");
 			const name = part(doc, "span", "digest-label");
 			name.textContent = label;
 			const value = part(doc, "span", "digest-value");
-			value.textContent = shown;
+			value.textContent = format ? format(Number(shown)) : shown;
 			row.append(name, value);
 			rows.push(row);
 		}
-		// A day with no stored field is not a group: a title alone would draw an empty band.
-		if (rows.length === 0) continue;
 		group.append(title, ...rows);
 		body.appendChild(group);
 	}

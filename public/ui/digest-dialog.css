@@ -13,6 +13,7 @@
 .digest-dialog-body {
 	overflow-y: auto;
 	max-height: 60vh;
+	padding-block-end: var(--p-space-1);
 }
 /* A secondary action, not a caption: fg-2, hover underline, focus ring, 28px target. */
 .digest-more {
@@ -20,7 +21,7 @@
 	align-self: flex-start;
 	min-inline-size: var(--p-row-sm);
 	min-block-size: var(--p-row-sm);
-	margin-block-end: var(--p-space-4);
+	margin-block: var(--p-space-1) var(--p-space-4);
 	border: 0;
 	background: none;
 	color: var(--p-fg-2);
@@ -39,10 +40,10 @@
 }
 .digest-day {
 	border-top: 1px solid var(--p-dialog-rule);
-	padding: 8px 0 10px;
+	padding: var(--p-space-2) 0 var(--p-space-1);
 }
 .digest-day-title {
-	margin: 0 0 4px;
+	margin: 0 0 var(--p-space-1);
 	font-size: 12px;
 	font-family: ui-monospace, monospace;
 	color: var(--p-dialog-accent-text);
