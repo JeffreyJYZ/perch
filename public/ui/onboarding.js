@@ -2,6 +2,7 @@
 // list. No dismiss flag, no storage — once a session exists this never renders.
 // The draft button and the project rows share one opener: ctx.command("session.new", { worktree }).
 import { projectsBlock, stepNotice, welcome } from "./home-empty.js";
+import { SETUP_ACTION } from "./setup-notice.js";
 import { isFullRedraw, keysInclude } from "./state-keys.js";
 import {
 	ABOUT_REFUSAL,
@@ -115,7 +116,7 @@ export function mount(root, ctx, { launchFolder } = {}) {
 		// Projects belong under their own head, and only when there are any.
 		const hasProjects = entries.length > 0;
 		const view = Object.assign(
-			welcome(settings, keyed ? "New session" : "Open settings"),
+			welcome(settings, keyed ? "New session" : SETUP_ACTION),
 			hasProjects ? projectsBlock() : {},
 		);
 		if (hasProjects) view.section.append(view.projects);

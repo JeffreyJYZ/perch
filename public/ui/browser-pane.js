@@ -5,6 +5,7 @@ import { boundsOf, nextFrame, OPEN_FRAMES, usable } from "./browser-pane.frame.j
 import { buildHost } from "./browser-pane.dom.js";
 import { hostOf, paint, reduced } from "./browser-pane.status.js";
 import { createCaller } from "./browser-pane.bridge.js";
+import { syncDockPad } from "./transcript-dock-pad.js";
 
 export const SURFACE_LABEL = "perch-browser";
 export const DEFAULT_URL = "https://github.com";
@@ -60,6 +61,7 @@ export function createBrowserPane({
 		timer = setTimeout(() => {
 			timer = null;
 			if (!active) return;
+			syncDockPad(doc);
 			void call("setBounds", { bounds: boundsOf(view.surface) }).then((res) => {
 				if (!res.ok) paint(view, "note", { reason: res.reason });
 			});
@@ -141,6 +143,7 @@ export function createBrowserPane({
 				const rect = boundsOf(view.surface);
 				if (usable(rect)) {
 					bounds = rect;
+					syncDockPad(doc);
 					break;
 				}
 			}
@@ -183,6 +186,7 @@ export function createBrowserPane({
 		const answer = wasActive ? await call("close") : null;
 		view?.host.remove?.();
 		view = null;
+		syncDockPad(doc);
 		return answer;
 	}
 

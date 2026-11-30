@@ -1,6 +1,8 @@
 // A refusal is a designed notice, not a raw bridge sentence in a bordered row.
 // The raw string stays in the page log; only the human title, reason and one
 // fixing action reach the screen.
+import { SETUP_ACTION, createSetupNotice } from "./setup-notice.js";
+
 const TITLES = {
   "model.list": "No models available",
   "about.get": "Couldn't read app details",
@@ -17,7 +19,7 @@ export function refusalFor(raw) {
   return {
     title: noKey ? "No API key" : TITLES[command] ?? "Couldn't finish that request",
     reason,
-    action: "Open settings",
+    action: SETUP_ACTION,
     command: "settings.open",
     // The refused command is the condition; the action is the way out. A later
     // success on either clears the dock.
@@ -34,23 +36,10 @@ export function renderRefusal(host, notice, ctx) {
     return null;
   }
   host.hidden = false;
-  const box = document.createElement("div");
-  box.className = "notice-refusal";
-  box.setAttribute("role", "status");
-  const title = document.createElement("p");
-  title.className = "notice-title";
-  title.textContent = notice.title;
-  const reason = document.createElement("p");
-  reason.className = "notice-reason";
-  reason.textContent = notice.reason;
-  const action = document.createElement("button");
-  action.type = "button";
-  action.className = "notice-action";
-  action.textContent = notice.action;
-  action.addEventListener("click", () => ctx?.command?.(notice.command));
-  box.append(title, reason, action);
-  host.replaceChildren(box);
-  return box;
+  const view = createSetupNotice(notice, { onAction: () => ctx?.command?.(notice.command) });
+  view.box.classList.add("notice-refusal");
+  host.replaceChildren(view.box);
+  return view.box;
 }
 
 export function mountRefusal(host, ctx) {

@@ -32,6 +32,9 @@
 	max-width: none;
 	margin: 0;
 	padding: var(--tr-gutter);
+	/* An open dock shrinks this box; its measured height is reserved at the tail
+	   so the last row never renders half-under the docked panel. */
+	padding-bottom: var(--dock-pad, var(--tr-gutter));
 	font-size: var(--p-type-sm-size);
 	line-height: var(--density-line-height, 1.5);
 	scrollbar-width: thin;
@@ -51,6 +54,7 @@
 	background: var(--bg-deep);
 	border: 1px solid var(--line);
 	padding: var(--tr-gutter);
+	padding-bottom: var(--dock-pad, var(--tr-gutter));
 }
 .tr-item,
 .tr-empty {

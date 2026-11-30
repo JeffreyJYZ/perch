@@ -5,6 +5,7 @@
 import { createScreen, debounce, decodeFrame, gridSize, keyBytes, linkStyles, RESIZE_MS } from "./terminal-core.js";
 import { paintOutput, stripBootNoise } from "./terminal-lines.js";
 import { buildDock } from "./terminal-dock-dom.js";
+import { syncDockPad } from "./transcript-dock-pad.js";
 
 export { DEFAULT_COLS, DEFAULT_ROWS, RESIZE_MS, STYLE_HREF } from "./terminal-core.js";
 export { createScreen, decodeFrame, gridSize, keyBytes, debounce } from "./terminal-core.js";
@@ -69,6 +70,7 @@ export function mount(ctx = {}, options = {}) {
 	}
 
 	const scheduleResize = debounce(() => {
+		syncDockPad(doc);
 		if (id) void call("resize", { id, ...gridSize(log.getBoundingClientRect?.()) });
 	}, options.resizeMs ?? RESIZE_MS);
 
@@ -111,6 +113,7 @@ export function mount(ctx = {}, options = {}) {
 	async function open() {
 		if (id) return;
 		host.hidden = false;
+		syncDockPad(doc);
 		decoder = new TextDecoder();
 		screen = createScreen();
 		submitted = "";
@@ -149,6 +152,7 @@ export function mount(ctx = {}, options = {}) {
 		if (closing && !(await call("close", { id: closing }))) return; // refusal stays visible
 		line.textContent = "";
 		host.hidden = true;
+		syncDockPad(doc);
 	}
 
 	input.addEventListener("keydown", (event) => {

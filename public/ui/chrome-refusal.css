@@ -26,6 +26,13 @@
 	background: var(--p-bg-raised);
 }
 
+/* One severity for every mount of the shared setup callout: a missing key is
+   fixable, so the bar is warning amber and the words stay neutral. */
+.app .setup-notice[data-severity="warning"] {
+	border-left: var(--p-marker-width) solid var(--p-warning);
+	background: var(--p-bg-raised);
+}
+
 .app .notice-title {
 	margin: 0;
 	white-space: nowrap;

@@ -1,6 +1,7 @@
 // The empty-home welcome: one primary action, a compact three-step block, a
 // context line read from real settings, and an honest empty projects state.
 // Pure DOM; the caller wires the two actions and owns the project rows.
+import { SETUP_ACTION, createSetupNotice } from "./setup-notice.js";
 
 export const STEPS = [
 	["01", "Choose a project", "Set where this session runs"],
@@ -64,14 +65,11 @@ export function stepList() {
 /** Key/model refusal, attached to the step that fixes it. Step 02 already says
     where to go and the welcome owns the only action: no second instruction. */
 export function stepNotice(notice) {
-	const box = element("div", "home-step-notice");
-	box.setAttribute("role", "status");
-	const title = element("span", "home-step-notice-title");
-	title.textContent = String(notice?.title ?? "Couldn't finish that request");
-	const reason = element("span", "home-step-notice-reason");
-	reason.textContent = String(notice?.reason ?? "");
-	box.append(title, reason);
-	return box;
+	const view = createSetupNotice(notice); // the welcome's primary is the one action
+	view.box.classList.add("home-step-notice");
+	view.title.classList.add("home-step-notice-title");
+	view.reason.classList.add("home-step-notice-reason");
+	return view.box;
 }
 
 export function emptyProjects(text = NO_PROJECTS) {
@@ -97,7 +95,8 @@ function button(cls, label) {
 }
 
 /** The whole welcome block; the caller wires the actions and the project rows. */
-export function welcome(settings, actionLabel = "New session") {
+export function welcome(settings, actionLabel) {
+	const label = actionLabel ?? (settings?.keyStored === false ? SETUP_ACTION : "New session");
 	const section = element("section", "onboarding home-empty");
 	section.setAttribute("aria-label", "Welcome to perch");
 	const heading = element("p", "onboarding-title");
@@ -108,7 +107,7 @@ export function welcome(settings, actionLabel = "New session") {
 	const steps = stepList();
 	section.append(steps);
 	const actions = element("div", "home-empty-actions");
-	const action = button("onboarding-action primary home-empty-primary", actionLabel);
+	const action = button("onboarding-action primary home-empty-primary", label);
 	const draft = button("onboarding-draft home-empty-draft", "Draft a session");
 	actions.append(action, draft);
 	section.append(actions);
