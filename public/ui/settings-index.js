@@ -1,82 +1,12 @@
-// Settings section index. Entries are read from the mounted pane, never listed here.
-// Real section roots are the form's direct children that are a <section>, carry
-// `section-*`, or end in `-pane`; each root contributes its first heading plus any
-// h3 subheading, in DOM order. Provider and Model are label-headed roots.
-const INDEX_ID = "settings-index";
-const PREFIX = "section-";
+// Settings section index. Section discovery lives in its own module so both
+// files stay under the line cap; this file owns the marker and scroll contract.
+import { INDEX_ID, idOf, kids, sectionsOf } from "./settings-index-sections.js";
+import { reserveTail } from "./settings-tail.js";
+export { sectionsOf } from "./settings-index-sections.js";
+
 // The sticky settings head covers this band, so a heading below it still owns
 // the viewport. It is the --p-head-height token, named here for the fake-DOM tests.
 const EDGE = 40;
-const CONTROL = new Set(["select", "input", "button", "option"]);
-
-const kids = (node) => Array.from(node?.children || []);
-const classes = (node) => String(node?.className || "").split(/\s+/).filter(Boolean);
-const idOf = (node) => node?.id || node?.getAttribute?.("id") || "";
-
-function isHeading(node) {
-	const tag = String(node?.tagName || "").toLowerCase();
-	return (tag === "label" || /^h[1-6]$/.test(tag)) &&
-		classes(node).some((name) => name === "label" || name === "field-label");
-}
-
-function isSectionRoot(node) {
-	if (!node || idOf(node) === INDEX_ID) return false;
-	return idOf(node).startsWith(PREFIX) ||
-		String(node.tagName || "").toLowerCase() === "section" ||
-		classes(node).some((name) => name.endsWith("-pane"));
-}
-
-/** First heading plus any h3 subheading, in the order the page paints them. */
-function headingsOf(root) {
-	const out = [];
-	let first = false;
-	const walk = (node) => {
-		for (const kid of kids(node)) {
-			const sub = String(kid.tagName || "").toLowerCase() === "h3";
-			if (isHeading(kid) && (!first || sub)) {
-				out.push(kid);
-				first = true;
-			}
-			walk(kid);
-		}
-	};
-	walk(root);
-	return out;
-}
-
-/** Heading text without the control labels a wrapping <label> also contains. */
-function labelOf(heading) {
-	let text = String(heading.textContent || "");
-	const walk = (node) => {
-		for (const kid of kids(node)) {
-			if (CONTROL.has(String(kid.tagName || "").toLowerCase())) {
-				const controlText = String(kid.textContent || "");
-				if (controlText) text = text.replace(controlText, "");
-			} else walk(kid);
-		}
-	};
-	walk(heading);
-	return text.trim();
-}
-
-/** One entry per real section heading, in DOM order, with control-free labels. */
-export function sectionsOf(form) {
-	const out = [];
-	for (const child of kids(form)) {
-		if (!isSectionRoot(child)) continue;
-		let head = true;
-		for (const heading of headingsOf(child)) {
-			const label = labelOf(heading);
-			if (!label) continue;
-			// A card's first row is reached by the card's own boundary, which is what
-			// scroll-into-view aligns under the band. A sub-heading is its own anchor,
-			// so it is reached only once it crosses the band.
-			out.push({ section: child, heading, label, target: head ? child : heading });
-			head = false;
-		}
-	}
-	return out;
-}
 
 const topOf = (node) =>
 	(typeof node?.getBoundingClientRect === "function" ? node.getBoundingClientRect().top : null);
@@ -97,6 +27,8 @@ function nearest(entries, container) {
 	return current;
 }
 
+const containerOf = (form) => form.parentElement || form.parentNode || form;
+
 /** Build (or rebuild) the index inside a mounted settings form. Idempotent. */
 export function mountIndex(form) {
 	if (!form) return null;
@@ -104,6 +36,9 @@ export function mountIndex(form) {
 	findNav(form)?.remove?.();
 
 	const entries = sectionsOf(form);
+	const container = containerOf(form);
+	// Reserve travel below the last card so every section can park under the band.
+	const reserve = reserveTail(container, entries.at(-1)?.section);
 	const nav = document.createElement("nav");
 	nav.id = INDEX_ID;
 	nav.className = "settings-index";
@@ -162,7 +97,6 @@ export function mountIndex(form) {
 		entry.heading.focus?.({ preventScroll: true });
 	}
 
-	const containerOf = () => form.parentElement || form.parentNode || form;
 	function atBottom(container) {
 		const height = container?.clientHeight;
 		const full = container?.scrollHeight;
@@ -171,10 +105,9 @@ export function mountIndex(form) {
 	}
 	function update() {
 		if (!entries.length) return;
-		const container = containerOf();
 		// At the very top the pane shows the first section; temporary pre-layout
-		// rects must never make a lower section win. At the very bottom the last
-		// section may be too short to carry its own boundary up to the band.
+		// rects must never make a lower section win. At the very bottom the tail
+		// clearance lets the last card carry its boundary up to the band.
 		if (container?.scrollTop === 0) mark(0);
 		else if (atBottom(container)) mark(entries.length - 1);
 		else mark(nearest(entries, container));
@@ -184,8 +117,11 @@ export function mountIndex(form) {
 		nav.classList?.toggle("is-overflowing", nav.scrollHeight > nav.clientHeight + 1);
 	}
 	function afterLayout() {
-		if (typeof win?.requestAnimationFrame === "function") return win.requestAnimationFrame(update);
-		update();
+		const settled = () => { reserve(); update(); };
+		if (typeof win?.requestAnimationFrame === "function") {
+			return win.requestAnimationFrame(settled);
+		}
+		settled();
 		return null;
 	}
 	function onResize() {
@@ -199,7 +135,6 @@ export function mountIndex(form) {
 		}
 		return false;
 	};
-	const container = containerOf();
 	const onContainer = listen(container, update);
 	const onForm = typeof form.addEventListener === "function" && container !== form;
 	if (onForm) form.addEventListener("scroll", update, { passive: true });

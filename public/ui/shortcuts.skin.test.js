@@ -36,3 +36,12 @@ test("the sheet declares no height and fades only while it overflows", () => {
 	expect(fade).toContain("calc(100% - var(--p-space-6))");
 	expect(fade).toContain("color-mix(in srgb, var(--p-fg-1) 40%, var(--p-none))");
 });
+
+test("the list ends one body inset above the modal's bottom inset", () => {
+	const dialog = block(".shortcuts-dialog {");
+	const body = block(".shortcuts-dialog-body {");
+	const padding = dialog.match(/padding:\s*([^;]+);/)?.[1].trim().split(/\s+/);
+	expect(padding).toBeDefined();
+	const modalBottom = padding.at(-1);
+	expect(body).toContain(`padding-bottom: ${modalBottom}`);
+});

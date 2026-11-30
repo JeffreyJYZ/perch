@@ -54,6 +54,9 @@
 .shortcuts-dialog-body {
 	overflow-y: auto;
 	max-height: 60vh;
+	/* The last row ends one body inset above the modal's bottom inset, so a
+	   partially drawn row can never sit against the dialog edge. */
+	padding-bottom: var(--p-space-6);
 	scroll-padding-block: calc(var(--p-space-6) * 2);
 }
 .shortcuts-dialog-body.shortcuts-scrolls {
