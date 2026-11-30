@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 import { all, make, textOf } from "./test-dom.js";
 import { INACTIVE_LINE, drawDays } from "./digest-dialog.js";
+import { quietRunLabel } from "./digest-range.js";
 import { compact, formatCost } from "./usage-format.js";
 
 const CSS = readFileSync(new URL("./digest-dialog.css", import.meta.url), "utf8");
@@ -38,6 +39,23 @@ test("an inactive day renders exactly one summary line and no zero rows", () => 
 	expect(all(body, "digest-row")).toHaveLength(0);
 	expect(all(days[0], "digest-empty").map(textOf)).toEqual([INACTIVE_LINE]);
 	expect(textOf(days[0])).toBe(`2026-01-02${INACTIVE_LINE}`);
+});
+
+test("three or more inactive days collapse into one range line", () => {
+	const days = ["2026-11-30", "2026-11-29", "2026-11-25"].map((date) => ({
+		date, sessions: 0, userTurns: 0, assistantTurns: 0,
+	}));
+	const body = render(days);
+	const lines = all(body, "digest-empty").map(textOf);
+	expect(all(body, "digest-day")).toHaveLength(0);
+	expect(all(body, "digest-row")).toHaveLength(0);
+	expect(lines).toEqual([quietRunLabel(days.map((day) => day.date), INACTIVE_LINE)]);
+	expect(lines[0]).toBe("No activity · 25–30 Nov");
+});
+
+test("quiet range labels handle a month boundary", () => {
+	expect(quietRunLabel(["2026-12-02", "2026-11-30"], INACTIVE_LINE))
+		.toBe("No activity · 30 Nov – 2 Dec");
 });
 
 test("a day with activity keeps its breakdown beside a quiet day", () => {

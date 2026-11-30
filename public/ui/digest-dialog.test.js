@@ -5,8 +5,9 @@ import { expect, test } from "bun:test";
 import { all, find, make, textOf } from "./test-dom.js";
 import { compact, formatCost } from "./usage-format.js";
 import {
-	DIALOG_ID, INACTIVE_LINE, ZERO_WEEK_DAYS, ZERO_WEEK_SUMMARY, drawDays, mountDigest,
+	DIALOG_ID, INACTIVE_LINE, ZERO_WEEK_DAYS, drawDays, mountDigest,
 } from "./digest-dialog.js";
+import { quietRunLabel } from "./digest-range.js";
 
 const CSS = readFileSync(new URL("./digest-dialog.css", import.meta.url), "utf8");
 function rule(selector) {
@@ -122,18 +123,21 @@ const zeroWeek = () => Array.from({ length: ZERO_WEEK_DAYS }, (_, i) => ({
 	sessions: 0, userTurns: 0, assistantTurns: 0,
 }));
 
-test("a week of zero days shows one summary instead of seven empty blocks", () => {
+test("a week of zero days collapses into one range line", () => {
 	const previous = globalThis.document;
 	globalThis.document = { createElement: make };
 	try {
 		const body = make("div");
-		drawDays(globalThis.document, body, zeroWeek());
+		const days = zeroWeek();
+		drawDays(globalThis.document, body, days);
 		expect(all(body, "digest-day")).toHaveLength(0);
-		expect(textOf(find(body, "digest-empty"))).toBe(ZERO_WEEK_SUMMARY);
+		expect(all(body, "digest-empty").map(textOf)).toEqual([
+			quietRunLabel(days.map((day) => day.date), INACTIVE_LINE),
+		]);
 	} finally { globalThis.document = previous; }
 });
 
-test("one real day keeps its rows beside the zero days", () => {
+test("one real day keeps its rows between two quiet runs", () => {
 	const previous = globalThis.document;
 	globalThis.document = { createElement: make };
 	try {
@@ -141,9 +145,12 @@ test("one real day keeps its rows beside the zero days", () => {
 		const days = zeroWeek();
 		days[3] = { ...days[3], sessions: 2, userTurns: 3, assistantTurns: 3 };
 		drawDays(globalThis.document, body, days);
-		expect(all(body, "digest-empty")).toHaveLength(ZERO_WEEK_DAYS - 1);
-		expect(all(body, "digest-day")).toHaveLength(ZERO_WEEK_DAYS);
-		expect(textOf(dayOf({ digest: { body } }, "2026-01-03"))).toBe(`2026-01-03${INACTIVE_LINE}`);
+		expect(all(body, "digest-day")).toHaveLength(1);
+		expect(all(body, "digest-empty").map(textOf)).toEqual([
+			quietRunLabel(days.slice(0, 3).map((day) => day.date), INACTIVE_LINE),
+			quietRunLabel(days.slice(4).map((day) => day.date), INACTIVE_LINE),
+		]);
+		expect(dayOf({ digest: { body } }, "2026-01-03")).toBeUndefined();
 		expect(labels(dayOf({ digest: { body } }, "2026-01-04"))).toEqual([
 			"sessions2", "user turns3", "assistant turns3",
 		]);

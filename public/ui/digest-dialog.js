@@ -3,12 +3,13 @@
 // never becomes a printed $0.00. Home works: the command needs no active session.
 import { dialogHead, ensureDialogChrome } from "./dialog-chrome.js";
 import { compact, formatCost } from "./usage-format.js";
+import { quietRunLabel } from "./digest-range.js";
 
 const STYLE_ID = "digest-dialog-styles";
 export const DIALOG_ID = "digest-dialog";
 export const ZERO_WEEK_DAYS = 7;
-export const ZERO_WEEK_SUMMARY = "No sessions in the last 7 days. Start a session to see it here.";
 export const INACTIVE_LINE = "No activity";
+const QUIET_RUN_MIN = 3;
 
 const FIELDS = [
 	["sessions", "sessions"],
@@ -41,30 +42,26 @@ const number = (value) =>
 export function drawDays(doc, body, days) {
 	body.replaceChildren();
 	const list = (Array.isArray(days) ? days : []).filter((day) => day && typeof day === "object");
-	// A whole zero week says one thing; seven empty blocks say nothing.
 	const isZero = (day) =>
 		FIELDS.every(([key]) => {
 			const shown = number(day[key]);
 			return shown === undefined || Number(shown) === 0;
 		});
-	if (list.length === ZERO_WEEK_DAYS && list.every(isZero)) {
-		const summary = part(doc, "p", "digest-empty");
-		summary.textContent = ZERO_WEEK_SUMMARY;
-		body.appendChild(summary);
-		return;
-	}
-	for (const day of list) {
+	const titled = (day) => {
 		const group = part(doc, "section", "digest-day");
 		const title = part(doc, "h3", "digest-day-title");
 		title.textContent = typeof day.date === "string" ? day.date : "";
-		// An inactive day keeps its date but says so once, never three literal zeroes.
-		if (isZero(day)) {
-			const line = part(doc, "p", "digest-empty");
-			line.textContent = INACTIVE_LINE;
-			group.append(title, line);
-			body.appendChild(group);
-			continue;
-		}
+		return { group, title };
+	};
+	const quietDay = (day) => {
+		const { group, title } = titled(day);
+		const line = part(doc, "p", "digest-empty");
+		line.textContent = INACTIVE_LINE;
+		group.append(title, line);
+		body.appendChild(group);
+	};
+	const activeDay = (day) => {
+		const { group, title } = titled(day);
 		const rows = [];
 		for (const [key, label, format] of FIELDS) {
 			const shown = number(day[key]);
@@ -79,7 +76,27 @@ export function drawDays(doc, body, days) {
 		}
 		group.append(title, ...rows);
 		body.appendChild(group);
+	};
+	let quiet = [];
+	const flush = () => {
+		if (quiet.length >= QUIET_RUN_MIN) {
+			const line = part(doc, "p", "digest-empty");
+			line.textContent = quietRunLabel(quiet.map((day) => day.date), INACTIVE_LINE);
+			body.appendChild(line);
+		} else {
+			for (const day of quiet) quietDay(day);
+		}
+		quiet = [];
+	};
+	for (const day of list) {
+		if (isZero(day)) {
+			quiet.push(day);
+			continue;
+		}
+		flush();
+		activeDay(day);
 	}
+	flush();
 }
 
 export function mountDigest(ctx) {
