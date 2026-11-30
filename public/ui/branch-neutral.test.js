@@ -83,7 +83,10 @@ test("all four surfaces agree: empty is neutral, every real name is verbatim", a
 		["", NO_BRANCH], // the backend's actual no-branch answer
 		[null, NO_BRANCH],
 		[undefined, NO_BRANCH],
-		["branch", "branch"], // a legal branch name, not a placeholder
+		// "Branch" is a legal git branch name, so it is data like any other name.
+		["Branch", "Branch"],
+		["branch", "branch"],
+		["(no branch)", "(no branch)"],
 		["main", "main"],
 		["feature/branchy", "feature/branchy"],
 	]) {
@@ -98,6 +101,15 @@ test("all four surfaces agree: empty is neutral, every real name is verbatim", a
 			expect(await details(backend)).toBe(expected);
 		});
 	}
+});
+
+test("the helper's neutral case is empty or missing, with no sentinel table", () => {
+	const source = read("header-facts.js");
+	// A name-shaped alias would hide a real branch, so only the empty test may live here.
+	expect(source).not.toContain("RETIRED_SENTINEL");
+	expect(source).not.toContain("(no branch)");
+	expect(branchLabel("")).toBe(NO_BRANCH);
+	expect(branchLabel("   ")).toBe("   ");
 });
 
 test("each known branch surface imports the helper, none restates the check", () => {

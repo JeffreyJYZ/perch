@@ -90,36 +90,35 @@ test("header chip and inspector share one em-dash branch sentinel", () => {
 	} finally { h.restore(); }
 });
 
-test("no branch never prints the block label as data", () => {
+test("the branch slot is neutral only when empty, never for a name", () => {
 	const h = panesHarness();
 	try {
 		const bare = { id: "s1", title: "T", worktree: "", model: "", createdAt: 0, updatedAt: 0 };
-		const probe = { state: { get(key) {
+		const probe = (branch) => ({ state: { get(key) {
 			if (key === "sessions") return [bare];
 			if (key === "activeId") return "s1";
-			if (key === "branch") return "Branch"; // the header's no-git sentinel
+			if (key === "branch") return branch;
 			return undefined;
-		} }, subscribe() {} };
-		const view = mountInspector(h.root, probe);
-		expect(view.branch.name.textContent).toBe("—");
-		expect(textOf(view.branch.root)).not.toBe("BRANCH");
-		expect(view.branch.name.textContent).not.toMatch(/branch/i);
-		// A caller that still passes either sentinel is neutralised by the renderer too.
+		} }, subscribe() {} });
+		// The backend's only neutral answer is "", so that is the one form that draws the dash.
+		for (const neutral of ["", null, undefined]) {
+			expect(mountInspector(make("div"), probe(neutral)).branch.name.textContent).toBe("—");
+		}
+		// Everything else is the user's own branch, including names that look like a label.
+		for (const branch of ["Branch", "branch", "(no branch)", "main", "feat/crust-rewrite"]) {
+			expect(mountInspector(make("div"), probe(branch)).branch.name.textContent).toBe(branch);
+		}
+		// The renderer keeps the same rule when a caller hands it data directly.
 		const direct = mountInspector(make("div"), { state: { get() { return undefined; } }, subscribe() {} });
 		direct.branch.render({ name: "Branch" });
-		expect(direct.branch.name.textContent).toBe("—");
+		expect(direct.branch.name.textContent).toBe("Branch");
 		direct.branch.render({ name: "(no branch)" });
-		expect(direct.branch.name.textContent).toBe("—");
-		const prose = { state: { get(key) {
-			if (key === "sessions") return [bare];
-			if (key === "activeId") return "s1";
-			if (key === "branch") return "(no branch)";
-			return undefined;
-		} }, subscribe() {} };
-		expect(mountInspector(make("div"), prose).branch.name.textContent).toBe("—");
+		expect(direct.branch.name.textContent).toBe("(no branch)");
+		// The block label stays a label: the neutral dash is what an empty branch draws.
+		expect(textOf(direct.branch.root)).not.toBe("BRANCH");
 		// Pins and todos have no fallback to their block labels, even when empty.
-		expect(inspectorData(probe).files).toEqual([]);
-		expect(inspectorData(probe).todo).toEqual([]);
+		expect(inspectorData(probe("")).files).toEqual([]);
+		expect(inspectorData(probe("")).todo).toEqual([]);
 		const hollow = { ...bare, pinned: [{}], todos: [{}] };
 		const withHollow = { state: { get(key) {
 			if (key === "sessions") return [hollow];

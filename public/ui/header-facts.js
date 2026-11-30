@@ -13,14 +13,13 @@ function activeMeta(ctx) {
 }
 
 // The backend's no-branch answer is the empty string (src/git/branch.ts:38,
-// :49, :59); null and absent mean the same. Case-sensitive retired sentinels
-// are kept only so an older caller cannot print the block label as data.
-const RETIRED_SENTINEL = /^(?:Branch|\(no branch\))$/;
-
+// :49, :59); null and absent mean the same. Every non-empty string is the
+// user's branch and passes verbatim, including one literally named "Branch":
+// git allows that name, so treating it as a sentinel would hide real data.
 /** One neutral check for every branch surface; a real name passes verbatim. */
 export function branchLabel(value) {
 	const raw = typeof value === "string" ? value : "";
-	return !raw || RETIRED_SENTINEL.test(raw) ? NO_BRANCH : raw;
+	return raw || NO_BRANCH;
 }
 
 /** Project label from the worktree, never from the session's model field. */
