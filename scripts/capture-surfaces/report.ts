@@ -14,7 +14,9 @@ export function printSummary(
 	printTable(rows);
 	for (const failure of failures)
 		console.error(failure.startsWith("FAIL ") ? failure : `FAIL ${failure}`);
-	for (const line of summary.slice(0, 4)) console.log(line);
+	// Every fact prints. A `note:` line is prose about a design decision, so it stays out
+	// of stdout; a verdict line such as `landed 42/42 …` must never be sliced away.
+	for (const line of summary) if (!line.startsWith("note:")) console.log(line);
 	console.log(`exit ${code} (${frames} frames)`);
 }
 
