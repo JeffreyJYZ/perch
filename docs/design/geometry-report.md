@@ -1,6 +1,6 @@
 # Geometry baseline
 
-Commit `54cdc68` · `PERCH_GEOMETRY=1` seam · `scripts/geometry-audit.ts` · 45 surfaces · **0 violations** · harness **1** · ignored:a11y-hidden **304** · unknown-background **0** · scroll-overflow **4056** · computed-offset **8** · spacing-mixed **2464** (none scored). Lower is better.
+Commit `87ecb95` · `PERCH_GEOMETRY=1` seam · `scripts/geometry-audit.ts` · 44 surfaces · **0 violations** · harness **0** · ignored:a11y-hidden **304** · unknown-background **0** · scroll-overflow **4056** · computed-offset **8** · spacing-mixed **2464** (none scored). Lower is better.
 Flags: none (full baseline). A partial flag set is a scratch run, never the committed baseline.
 
 Method: offscreen boot via `crust.probe.config.ts` (`activation: "none"`, `window.capture`, unchanged focus, process baseline gate scoped to this run's paths); page walks its own DOM and logs one JSON line per element, then `geometry dump <n>`.
@@ -274,12 +274,6 @@ No violations.
 ## tabs (light)
 
 Elements 141 / reported 148 · harness 0 · ignored:a11y-hidden 7 · grid-edge 86→0 · unknown-background 0 · scroll-overflow 0 · computed-offset 0 · spacing-mixed 39 · violations **0**. capture ok, parsed 148/148
-
-No violations.
-
-## <probe> (-)
-
-Elements 0 / no count line · harness 1 · ignored:a11y-hidden 0 · grid-edge 0→0 · unknown-background 0 · scroll-overflow 0 · computed-offset 0 · spacing-mixed 0 · violations **0**. focus changed: ASN:0x0-0x91091: -> ASN:0x0-0x9b2ab21:
 
 No violations.
 
