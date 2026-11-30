@@ -22,6 +22,15 @@
 	padding-top: var(--sw103-field-gap);
 }
 
+/* One hairline per section head: the head already drew it, so the first group
+   below it must not repeat that edge. A control's own box is not a separator,
+   so a control keeps its border and only a group loses its top edge. */
+#settings .settings > :not(.settings-index) > .field-label + :not(input):not(select):not(button):not(textarea),
+#settings .settings > :not(.settings-index) > .label + :not(input):not(select):not(button):not(textarea),
+#settings .settings > :not(.settings-index) > h3.field-label + :not(input):not(select):not(button):not(textarea) {
+	border-top: 0;
+}
+
 /* Single-control rows: label in a fixed column of three space-8 units,
    control after it. Taller fields keep their stacked label above the control. */
 #settings .settings .provider-accounts {
