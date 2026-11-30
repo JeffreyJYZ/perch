@@ -4,6 +4,9 @@
 import { expect, test } from "bun:test";
 import { make } from "./test-dom.js";
 import { mountIndex } from "./settings-index.js";
+import { reserveTail } from "./settings-tail.js";
+
+const GRID = 4;
 
 function harness(lastLabel = "About") {
 	const savedDocument = globalThis.document;
@@ -85,5 +88,22 @@ test("clearance is recomputed, and holds for whatever card is last", () => {
 		expect(bottom(h.container)).toBeGreaterThanOrEqual(700);
 	} finally {
 		h.restore();
+	}
+});
+
+test("clearance lands on the layout grid, rounded up for every measured pair", () => {
+	for (const [viewport, cardHeight] of [
+		[1000, 768], // divides evenly
+		[1000, 770], // 230 → 232
+		[999, 770], // 229 → 232
+		[801, 402], // 399 → 400
+		[1001, 997], // 4 → 4
+		[700, 770], // no clearance
+	]) {
+		const container = { clientHeight: viewport, style: {} };
+		reserveTail(container, { offsetHeight: cardHeight });
+		const clearance = bottom(container);
+		expect(clearance % GRID).toBe(0);
+		expect(clearance).toBeGreaterThanOrEqual(Math.max(0, viewport - cardHeight));
 	}
 });
