@@ -83,6 +83,9 @@ export function mountIndex(form) {
 	function go(index, animate) {
 		const entry = entries[index];
 		if (!entry) return false;
+		// The overlay is hidden at mount, so the rAF reservation has no visible
+		// viewport yet. Grow the range now, before the browser clamps the scroll.
+		reserve();
 		const options = { block: "start" };
 		if (animate && !reducedMotion()) options.behavior = "smooth";
 		(entry.target ?? entry.section).scrollIntoView?.(options);
@@ -139,6 +142,12 @@ export function mountIndex(form) {
 	const onForm = typeof form.addEventListener === "function" && container !== form;
 	if (onForm) form.addEventListener("scroll", update, { passive: true });
 	if (win?.addEventListener) win.addEventListener("resize", onResize);
+	// A plain settings.open has no section to navigate. Reserve when the overlay
+	// becomes visible so a manual scroll reaches the last card too.
+	const observer = typeof MutationObserver === "function" && container?.nodeType === 1
+		? new MutationObserver(() => { reserve(); afterLayout(); })
+		: null;
+	observer?.observe(container, { attributes: true, attributeFilter: ["hidden"] });
 	buttons.forEach((button, i) => button.addEventListener?.("click", () => activate(i)));
 	// The first section is current as soon as the nav mounts. A hidden or
 	// throttled webview may never deliver the rAF that refines it, so mark here.
@@ -165,6 +174,7 @@ export function mountIndex(form) {
 			if (onContainer) container.removeEventListener?.("scroll", update);
 			if (onForm) form.removeEventListener?.("scroll", update);
 			win?.removeEventListener?.("resize", onResize);
+			observer?.disconnect();
 			if (frame !== null) win?.cancelAnimationFrame?.(frame);
 			findNav(form)?.remove?.();
 			if (form.__settingsIndex === controller) form.__settingsIndex = null;
