@@ -5,7 +5,9 @@ import { WINDOW_DEFAULT, WINDOW_MIN } from "../../src/window-size.ts";
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
 const LAYOUT = read("./chrome-layout.css");
+const MENU = read("./sidebar-menu.css");
 const TOKENS = read("./chrome-tokens.css");
+const BASE_TOKENS = read("./tokens.css");
 const CONFIG = read("../../crust.config.ts");
 const MAIN = read("../../main.ts");
 
@@ -44,6 +46,18 @@ test("composer meta row wraps and truncates by token before it can overflow", ()
 		"max-inline-size: var(--p-model-chip-max)",
 	);
 	expect(TOKENS).toContain("--p-model-chip-max: 24ch;");
+});
+
+test("every session toolbar button keeps a 28px hit box at any label length", () => {
+	const row = rule(LAYOUT, ".app .main-head .session-menu-row button");
+	const base = rule(MENU, ".session-menu-row button");
+	expect(row).toContain("min-inline-size: var(--p-row-sm)");
+	expect(BASE_TOKENS).toContain("--p-row-sm: 28px;");
+	expect(row).not.toContain("min-width: 0");
+	expect(base).toContain("min-height: calc(28px * var(--scale))");
+	expect(base).toContain("padding: 0 8px");
+	expect(rule(LAYOUT, ".app .main-head .session-menu-row")).toContain("gap: var(--p-space-1)");
+	expect(LAYOUT).not.toMatch(/\.session-branch\s*\{[^}]*min-inline-size/);
 });
 
 test("window default and minimum constants drive both the config and the boot log", () => {

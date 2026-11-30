@@ -35,7 +35,8 @@ test("pane visible at default, hidden only below the minimum width", () => {
 	expect(rule(LAYOUT, ".app .pane-host")).toContain("display: block");
 	expect(TOKENS).toContain("--p-pane-width: 288px;");
 	expect(LAYOUT).toContain("@media (max-width: 1023px)");
-	expect(LAYOUT).toContain(".app .pane-host { display: none; }");
+	const media = LAYOUT.slice(LAYOUT.indexOf("@media (max-width: 1023px)"));
+	expect(media).toMatch(/\.app \.pane-host\s*\{\s*display: none;\s*\}/);
 	expect(PAGE).toContain('<div id="pane-host" class="pane-host"');
 	expect(APP).toContain('mountInspector(byId("pane-host"), ctx)');
 });
