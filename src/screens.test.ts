@@ -1,6 +1,7 @@
 /** The capture seam: exact action mapping, unknown names, and the built-bundle refusal. */
 import { expect, mock, test } from "bun:test";
 import { GEOMETRY_ACTION, parkGeometry } from "./geometry-seam.ts";
+import { SECTIONS } from "./screen-sections.ts";
 import {
 	BUNDLE_PATH,
 	builtBundleMarker,
@@ -38,6 +39,32 @@ test("each screen maps to exactly one parked action", () => {
 	expect(screenActions("about", WORKTREE)).toEqual([
 		{ action: "settings.open", args: { section: "about" } },
 	]);
+});
+
+test("every settings section names the id or label its own nav resolves", () => {
+	// A section that parks a guessed id would scroll nowhere and frame the first
+	// section: the mapping is asserted against the pane's real ids and labels.
+	const expected: Record<string, string> = {
+		provider: "provider",
+		models: "models",
+		worktrees: "worktrees",
+		language: "locale",
+		"tool-shell": "shell",
+		notifications: "notifications",
+		font: "font",
+		"web-search": "Web search",
+		"keyboard-shortcuts": "keybinds",
+		"mcp-servers": "MCP servers",
+	};
+	for (const [name, section] of Object.entries(expected)) {
+		expect(screenActions(name, WORKTREE)).toEqual([
+			{ action: "settings.open", args: { section } },
+		]);
+	}
+	// Every table entry is reachable through the switch, never a dead name.
+	for (const name of Object.keys(SECTIONS)) {
+		expect(screenActions(name, WORKTREE)).toHaveLength(1);
+	}
 });
 
 test("home parks the chord's toggle and refuses in a built bundle", () => {
@@ -179,6 +206,7 @@ test("no seeded session title is a harness run id", () => {
 		"home", "settings", "palette", "search-all", "shortcuts", "digest",
 		"model", "pick", "terminal", "browser", "review", "transcript-bottom",
 		"appearance", "extensions", "about", "light", "dark", "keyboard", "queue",
+		...Object.keys(SECTIONS),
 	];
 	const seeded = names
 		.flatMap((name) => screenActions(name, WORKTREE))

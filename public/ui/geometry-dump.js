@@ -25,6 +25,12 @@ const STYLE_KEYS = [
 	"fontWeight",
 	"display",
 	"height",
+	// The separator rule counts painted horizontal hairlines, so each side's
+	// border width and style are read, not just the shorthand.
+	"borderTopWidth",
+	"borderTopStyle",
+	"borderBottomWidth",
+	"borderBottomStyle",
 ];
 
 const round = (value) => Math.round(value * 100) / 100;

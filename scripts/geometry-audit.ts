@@ -101,7 +101,10 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 				continue;
 			}
 			if (surface.screen && module.screenActions(surface.screen, WORKTREE).length === 0 && !surface.seed && surface.name !== "home") {
-				runs.push({ surface: surface.name, theme: surface.theme, count: 0, violations: [], evidence: `no-seam: ${surface.screen} parks no action` });
+				// `no-seam` is terminal, never clean: the surface was selected, so a row
+				// that opened nothing is a harness gap and must fail this run.
+				runs.push({ surface: surface.name, theme: surface.theme, count: 0, harness: 1, violations: [], evidence: `no-seam: ${surface.screen} parks no action` });
+				failures.push(`no-seam ${surface.name} ${surface.theme}: ${surface.screen} parks no action`);
 				continue;
 			}
 			const started = Date.now();

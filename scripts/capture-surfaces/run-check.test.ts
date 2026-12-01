@@ -1,0 +1,48 @@
+/** A run's own gaps fail it: an undeclared no-seam, a duplicate frame, a lost destination. */
+import { expect, test } from "bun:test";
+import { fitsNote, runFailures } from "./run-check.ts";
+import type { Row } from "./util.ts";
+
+const row = (overrides: Partial<Row> = {}): Row => ({
+	surface: "home",
+	theme: "dark",
+	accent: "green",
+	path: "docs/design/preview/home-dark-real.png",
+	bytes: "1",
+	dims: "1x1",
+	evidence: "pixel dark median 11",
+	hash: "aaa",
+	...overrides,
+});
+
+test("an undeclared no-seam fails the run, since the table promised a frame there", () => {
+	const rows = [
+		row(),
+		row({ surface: "provider", theme: "dark", path: "—", hash: undefined, evidence: 'no-seam: screenActions("provider") parks no action' }),
+	];
+	expect(runFailures(rows)).toEqual([
+		'no-seam provider dark: no-seam: screenActions("provider") parks no action',
+	]);
+});
+
+test("two distinct surfaces with one hash fail the run", () => {
+	const rows = [
+		row({ surface: "transcript", hash: "same", metrics: { scrollHeight: 900, clientHeight: 400, scrollTop: 0 } }),
+		row({ surface: "home", hash: "same" }),
+	];
+	expect(runFailures(rows)).toEqual(["transcript/dark and home/dark byte-identical"]);
+});
+
+test("a transcript that fits its viewport is not a duplicate-frame finding", () => {
+	const rows = [
+		row({ surface: "transcript", hash: "same", metrics: { scrollHeight: 400, clientHeight: 400, scrollTop: 0 } }),
+		row({ surface: "transcript-bottom", hash: "same" }),
+	];
+	expect(runFailures(rows)).toEqual([]);
+	expect(fitsNote(rows)).toBe("fits-viewport (scrollHeight=400 clientHeight=400)");
+});
+
+test("a native panel is an honest non-frame and never a finding", () => {
+	const rows = [row({ surface: "preview", path: "—", hash: undefined, evidence: "native-panel: no webview" })];
+	expect(runFailures(rows)).toEqual([]);
+});

@@ -2,6 +2,16 @@
 export const SEAM_FILES = [
 	"main.ts",
 	"crust.config.ts",
+	// The screen→action seam itself. Without these two the worktree boots HEAD's
+	// mapping, so a section added here silently parks nothing and reads as `no-seam`
+	// while the run stays green.
+	"src/screens.ts",
+	"src/screen-sections.ts",
+	// The dump collector carries the style keys every rule reads. Without it the
+	// worktree measures HEAD's older key set, so a new rule reads `undefined` and
+	// reports zero — a silent pass that looks exactly like a clean surface.
+	"public/ui/geometry-dump.js",
+	"public/ui/geometry-action.js",
 	"public/index.html",
 	"public/theme-boot.js",
 	"public/style.css",

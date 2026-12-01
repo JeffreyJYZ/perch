@@ -4,7 +4,10 @@
  * of producing a mislabelled frame. A native panel is recorded as `native-panel`:
  * no webview frame exists, so none is fabricated. Every base surface is shot in both
  * themes; `captureMs` is PERCH_CAPTURE_MS, the dev seam's delay override (default 1500).
+ * Settings sections live in their own table, derived from the pane's nav.
  */
+import { SETTINGS_SECTIONS } from "./surfaces-sections.ts";
+
 export type Theme = "light" | "dark";
 
 export type Surface = {
@@ -27,7 +30,8 @@ export type Surface = {
 /** The matrix marker for a native surface no webview capture can see. */
 export const NATIVE_PANEL = "native-panel:";
 
-type Base = Omit<Surface, "theme" | "out"> & { out: string };
+/** One row before the theme and file name are folded in. */
+export type Base = Omit<Surface, "theme" | "out"> & { out: string };
 
 const BASE: Base[] = [
 	{ name: "transcript", seed: "transcript", out: "transcript", captureMs: 3000 },
@@ -87,9 +91,12 @@ const BASE: Base[] = [
 
 export const THEMES: Theme[] = ["dark", "light"];
 
+/** Every row before themes: the app surfaces, then one per settings section. */
+export const BASE_ROWS: Base[] = [...BASE, ...SETTINGS_SECTIONS];
+
 /** One row per surface per theme; the theme and accent are the two dev env values. */
 export const SURFACES: Surface[] = THEMES.flatMap((theme) =>
-	BASE.map((base) => ({
+	BASE_ROWS.map((base) => ({
 		...base,
 		theme,
 		accent: base.accent ?? "green",
@@ -98,6 +105,6 @@ export const SURFACES: Surface[] = THEMES.flatMap((theme) =>
 );
 
 /** Frames in this group must never be byte-identical: each names a different surface. */
-export const DISTINCT = BASE.filter((surface) => !surface.nativePanel).map(
+export const DISTINCT = BASE_ROWS.filter((surface) => !surface.nativePanel).map(
 	(surface) => surface.name,
 );

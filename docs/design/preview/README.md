@@ -72,9 +72,12 @@ not a missing seam.
 
 ## Which frames are evidence
 
-Only `<surface>-<theme>-real.png` is current: 21 surfaces × dark and light, written by
-`bun scripts/capture-surfaces.ts`, 42 files. These are the frames `claims-audit.md` and
-`geometry-report.md` cite.
+Only `<surface>-<theme>-real.png` is current: 32 surfaces × dark and light, written by
+`bun scripts/capture-surfaces.ts`, 64 files. These are the frames `claims-audit.md` and
+`geometry-report.md` cite. Ten of those surfaces are the settings pane's own sections —
+`provider`, `models`, `worktrees`, `language`, `tool-shell`, `notifications`, `font`,
+`web-search`, `keyboard-shortcuts`, `mcp-servers` — so a rule that only paints in one
+section is visible in a frame instead of living in a sheet nobody photographed.
 
 Every other PNG here predates the UI rebuild and is history, not evidence — `desktop.png`,
 `narrow.png`, `real-*.png`, `settings-*.png`, `transcript-harness*.png`, and the bare

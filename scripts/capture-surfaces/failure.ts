@@ -44,6 +44,15 @@ export function rowSucceeds(row: Row): boolean {
 	);
 }
 
+/** The matrix must fail when a selected surface produced no frame for any reason it
+ * did not declare. `shoot.ts` already refuses to retry a `no-seam` row, which left a
+ * misrouted screen green: this is the check that turns that silence into a failure. */
+export function undeclaredNoSeam(rows: Row[], declared: ReadonlySet<string>): string[] {
+	return rows
+		.filter((row) => row.evidence.startsWith("no-seam:") && !declared.has(row.surface))
+		.map((row) => `no-seam ${row.surface} ${row.theme}: ${failureReason(row.evidence)}`);
+}
+
 /** Classify one finished surface by its frame first; only a true failure gets a FAIL line. */
 export function classifyFailure(
 	label: string,

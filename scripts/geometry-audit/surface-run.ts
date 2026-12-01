@@ -5,6 +5,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { bootSurface, waitForLog } from "../capture-surfaces/boot.ts";
+import { offActiveSpace } from "../capture-surfaces/failure.ts";
 import type { RuntimeGuard } from "../capture-surfaces/processes.ts";
 import type { Surface } from "../capture-surfaces/surfaces.ts";
 import { scrollOverflowCount } from "./clipping.ts";
@@ -12,6 +13,7 @@ import { dumpCount, parseDump, partitionRows, type Violation } from "./dump.ts";
 import { gridEdgeBefore, layoutRules, spacingMixedCount } from "./layout.ts";
 import { computedOffsetCount } from "./margins.ts";
 import type { SurfaceRun } from "./report.ts";
+import { measureSeparators, dumpHasBorders } from "./separators.ts";
 import { typeContrastRules, unknownBackgrounds } from "./type-contrast.ts";
 
 const slug = (name: string): string => name.replace(/\s+/g, "-");
@@ -28,6 +30,20 @@ export type MeasureArgs = {
 };
 
 export async function measureSurface(args: MeasureArgs): Promise<SurfaceRun> {
+	// A boot that left the active Space dumps nothing. That is a transient window
+	// state, not a finding, and the capture matrix already retries it; one bounded
+	// retry here keeps a baseline from going red on a Space switch alone. The retry
+	// is gated on that evidence, so a genuinely unreadable dump still fails.
+	const first = await measureOnce(args);
+	if (!first.offSpace || first.run.dumpCount !== undefined) return first.run;
+	const second = await measureOnce(args);
+	return second.run;
+}
+
+/** One boot of one surface, plus the two facts the retry gate reads. */
+type Measured = { run: SurfaceRun; offSpace: boolean };
+
+async function measureOnce(args: MeasureArgs): Promise<Measured> {
 	const { surface, cache, worktree, guard } = args;
 	const name = surfaceLabel(surface);
 	const home = join(cache, "home", name);
@@ -35,8 +51,7 @@ export async function measureSurface(args: MeasureArgs): Promise<SurfaceRun> {
 	mkdirSync(frames, { recursive: true });
 	const frame = join(frames, `${name}.png`);
 	const log = join(cache, "logs", `${name}.log`);
-	const captureMs = Math.max(4000, surface.captureMs);
-	const env: Record<string, string> = {
+	const captureMs = Math.max(4000, surface.captureMs);	const env: Record<string, string> = {
 		PERCH_THEME: surface.theme,
 		PERCH_GEOMETRY: "1",
 		PERCH_GEOMETRY_MS: String(captureMs + 1000),
@@ -70,21 +85,38 @@ export async function measureSurface(args: MeasureArgs): Promise<SurfaceRun> {
 	if (alive.length) harness += 1;
 	const before = gridEdgeBefore(kept);
 	violations.push(...layoutRules(surface.name, surface.theme, kept));
+	const separators = measureSeparators(surface.name, surface.theme, kept);
+	violations.push(...separators.violations);
 	violations.push(...typeContrastRules(surface.name, surface.theme, kept));
+	// A settings surface whose dump lacks the border keys cannot be called clean:
+	// the rule measured nothing, and a silent zero is the defect this rule exists for.
+	const unmeasurable = separators.sections > 0 && !dumpHasBorders(kept);
+	if (unmeasurable) harness += 1;
 	return {
-		surface: surface.name,
-		theme: surface.theme,
-		count: kept.length,
-		harness,
-		dumpCount: reported,
-		ignoredA11y: ignored,
-		gridEdgeBefore: before,
-		gridEdgeAfter: violations.filter((item) => item.rule === "grid-edge").length,
-		unknownBackground: unknownBackgrounds(kept),
-		scrollOverflow: scrollOverflowCount(kept),
-		computedOffset: computedOffsetCount(kept),
-		spacingMixed: spacingMixedCount(kept),
-		violations,
-		evidence: `capture ${boot.frame ? "ok" : "missing"}, parsed ${rows.length}/${reported ?? "—"}`,
+		offSpace: offActiveSpace(text),
+		run: {
+			surface: surface.name,
+			theme: surface.theme,
+			count: kept.length,
+			harness,
+			dumpCount: reported,
+			ignoredA11y: ignored,
+			gridEdgeBefore: before,
+			gridEdgeAfter: violations.filter((item) => item.rule === "grid-edge").length,
+			unknownBackground: unknownBackgrounds(kept),
+			scrollOverflow: scrollOverflowCount(kept),
+			computedOffset: computedOffsetCount(kept),
+			spacingMixed: spacingMixedCount(kept),
+			separators: separators.sections
+				? {
+						sections: separators.sections,
+						banded: separators.banded,
+						perSection: separators.perSection,
+						skipped: separators.skipped,
+					}
+				: undefined,
+			violations,
+			evidence: `${unmeasurable ? "separator rule unmeasurable: dump carries no border keys | " : ""}capture ${boot.frame ? "ok" : "missing"}, parsed ${rows.length}/${reported ?? "—"}`,
+		},
 	};
 }

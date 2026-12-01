@@ -7,6 +7,7 @@ import { BUNDLE_PATH, builtBundleMarker } from "./bundle.ts";
 import { captureProbe } from "./capture-probe.ts";
 import { GEOMETRY_ENV, parkGeometry } from "./geometry-seam.ts";
 import { log } from "./log.ts";
+import { SECTIONS } from "./screen-sections.ts";
 import { push, type Action } from "./ui-state.ts";
 
 // Re-exported so every existing seam keeps one marker source and one import path.
@@ -24,6 +25,12 @@ export function screenActions(name: string, worktree: string): ScreenAction[] {
 	// Captured sessions get human titles; the run id in the worktree basename is
 	// a harness detail and must never leak into a session row.
 	const seeded = (title: string): ScreenAction => ({ action: "session.new", args: { worktree, title } });
+	// Every settings section rides one table: the same settings.open the rail uses, with
+	// the scroll target the Help menu already passes. A name not in the table falls
+	// through to the rest of the switch, never to a made-up section id.
+	if (Object.hasOwn(SECTIONS, name)) {
+		return [{ action: "settings.open", args: { section: SECTIONS[name] } }];
+	}
 	switch (name) {
 		case "session":
 			return [seeded("Capture walkthrough")];
@@ -33,16 +40,6 @@ export function screenActions(name: string, worktree: string): ScreenAction[] {
 			return [{ action: "home.toggle" }];
 		case "settings":
 			return [{ action: "settings.open" }];
-		// Section captures: the same settings.open the rail uses, with the scroll target the
-		// Help menu already passes. Sections are `section-<name>` in the pane.
-		case "appearance":
-			return [{ action: "settings.open", args: { section: "appearance" } }];
-		case "timeline":
-			return [{ action: "settings.open", args: { section: "timeline" } }];
-		case "extensions":
-			return [{ action: "settings.open", args: { section: "skills" } }];
-		case "about":
-			return [{ action: "settings.open", args: { section: "about" } }];
 		case "palette":
 			return [{ action: "palette.open" }];
 		case "search-all":

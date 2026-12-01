@@ -1,6 +1,7 @@
 /** The surface table records native panels honestly and covers every real seam. */
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
+import { SECTIONS } from "../../src/screen-sections.ts";
 import { screenActions } from "../../src/screens.ts";
 import { DISTINCT, NATIVE_PANEL, SURFACES } from "./surfaces.ts";
 
@@ -21,7 +22,8 @@ test("preview is a native panel in both themes, never a no-seam row or a fake fr
 });
 
 test("every frame carries the default green accent into the capture seam", () => {
-	expect(SURFACES).toHaveLength(44);
+	// 22 app surfaces + 10 settings sections, one row per theme.
+	expect(SURFACES).toHaveLength(64);
 	for (const surface of SURFACES) expect(surface.accent).toBe("green");
 });
 
@@ -51,10 +53,12 @@ test("every real screen seam has one row per theme; light/dark/keyboard/queue st
 	const seams = [...source.matchAll(/case "([a-z-]+)":/g)]
 		.map((match) => match[1])
 		.filter((name) => !devOnly.has(name) && name !== "session");
+	// Settings sections ride one table (src/screen-sections.ts), not a case each.
+	const sections = Object.keys(SECTIONS);
 	const screens = new Set(
 		SURFACES.map((surface) => surface.screen).filter((name): name is string => Boolean(name)),
 	);
-	expect([...screens].sort()).toEqual([...seams, "preview"].sort());
+	expect([...screens].sort()).toEqual([...seams, ...sections, "preview"].sort());
 	const transcript = SURFACES.filter((surface) => surface.name === "transcript");
 	expect(transcript).toHaveLength(2);
 	for (const row of transcript) {

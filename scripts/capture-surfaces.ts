@@ -11,17 +11,16 @@ import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { assertNoActivation, frontmost } from "./capture-surfaces/activation.ts";
 import { LAUNCHER } from "./capture-surfaces/boot.ts";
-import { auditLanded } from "./capture-surfaces/frame-copy.ts";
-import { shootAll } from "./capture-surfaces/loop.ts";
 import { classifyFocus } from "./capture-surfaces/focus-classify.ts";
 import { createRestorer, recordFrontmost } from "./capture-surfaces/focus-restore.ts";
+import { shootAll } from "./capture-surfaces/loop.ts";
 import { CaptureLock } from "./capture-surfaces/lock.ts";
 import { installMetrics } from "./capture-surfaces/metrics.ts";
 import { optionsOrExit } from "./capture-surfaces/options.ts";
 import { RuntimeGuard } from "./capture-surfaces/processes.ts";
 import { printSummary, writeCaptureReport } from "./capture-surfaces/report.ts";
+import { fitsNote, runFailures } from "./capture-surfaces/run-check.ts";
 import { SEAM_FILES } from "./capture-surfaces/seam.ts";
-import { DISTINCT } from "./capture-surfaces/surfaces.ts";
 import { run, type Row } from "./capture-surfaces/util.ts";
 
 const REPO = resolve(import.meta.dir, "..");
@@ -150,25 +149,15 @@ async function main(): Promise<number> {
 	else console.log(focus.line);
 	const a = rows.find((row) => row.surface === "transcript");
 	const b = rows.find((row) => row.surface === "transcript-bottom");
-	if (a?.metrics && b?.metrics && a.metrics.scrollHeight <= a.metrics.clientHeight) {
-		const note = `fits-viewport (scrollHeight=${a.metrics.scrollHeight} clientHeight=${a.metrics.clientHeight})`;
-		if (a) a.evidence += ` | ${note}`;
-		if (b) b.evidence += ` | ${note}`;
-	} else {
-		for (let i = 0; i < rows.length; i += 1) {
-			for (let j = i + 1; j < rows.length; j += 1) {
-				if (!DISTINCT.includes(rows[i].surface) || !DISTINCT.includes(rows[j].surface)) continue;
-				if (rows[i].hash && rows[i].hash === rows[j].hash) {
-					failures.push(`${rows[i].surface} and ${rows[j].surface} byte-identical`);
-				}
-			}
-		}
+	const fits = fitsNote(rows);
+	if (fits) {
+		if (a) a.evidence += ` | ${fits}`;
+		if (b) b.evidence += ` | ${fits}`;
 	}
+	// Distinctness, an undeclared `no-seam` and the landed-frame re-read all live in
+	// one place so the entry stays under the cap and the checks stay testable.
+	failures.push(...runFailures(rows));
 	const frames = rows.filter((row) => row.hash).length;
-	// The destination is re-read after every surface has landed: a frame that a later
-	// writer restored or replaced no longer holds the bytes this run proved.
-	const landed = auditLanded(rows);
-	failures.push(...landed);
 	const verified = rows.filter((row) => row.dest && row.hash).length;
 	const code = failures.length ? 1 : 0;
 	const summary = [

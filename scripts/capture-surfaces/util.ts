@@ -59,29 +59,38 @@ export async function run(command: string, args: string[], cwd?: string): Promis
 
 /** The same table to stdout or into a report; report mode writes no frames to the repo. */
 export function printTable(rows: Row[], write: (line: string) => void = console.log): void {
+	// A column width is the widest value it must hold plus one space, never a
+	// remembered number: an 18-char surface name would otherwise run into its theme.
+	const width = (label: string, values: (string | undefined)[], floor: number): number =>
+		Math.max(label.length, floor, ...values.map((value) => String(value ?? "—").length)) + 1;
+	const surface = width("surface", rows.map((row) => row.surface), 18);
+	const theme = width("theme", rows.map((row) => row.theme), 6);
+	const accent = width("accent", rows.map((row) => row.accent), 9);
+	const path = width("path", rows.map((row) => row.path), 46);
+	const bytes = width("bytes", rows.map((row) => row.bytes), 8);
+	const dims = width("dimensions", rows.map((row) => row.dims), 12);
 	const header =
-		"surface".padEnd(18) +
-		"theme".padEnd(7) +
-		"accent".padEnd(9) +
-		"path".padEnd(46) +
-		"bytes".padEnd(8) +
-		"dimensions".padEnd(12) +
+		"surface".padEnd(surface) +
+		"theme".padEnd(theme) +
+		"accent".padEnd(accent) +
+		"path".padEnd(path) +
+		"bytes".padEnd(bytes) +
+		"dimensions".padEnd(dims) +
 		"lum".padEnd(6) +
 		"seam evidence";
 	write(header);
-	write("-".repeat(Math.min(header.length, 180)));
+	write("-".repeat(Math.min(header.length, 200)));
 	for (const row of rows) {
 		// A native panel has no accent or path; a failed boot has no frame. Every
 		// column survives an absent value instead of throwing mid-table.
-		const cell = (value: string | undefined, width: number) =>
-			String(value ?? "—").padEnd(width);
+		const cell = (value: string | undefined, size: number) => String(value ?? "—").padEnd(size);
 		write(
-			cell(row.surface, 18) +
-				cell(row.theme, 7) +
-				cell(row.accent, 9) +
-				cell(row.path, 46) +
-				cell(row.bytes, 8) +
-				cell(row.dims, 12) +
+			cell(row.surface, surface) +
+				cell(row.theme, theme) +
+				cell(row.accent, accent) +
+				cell(row.path, path) +
+				cell(row.bytes, bytes) +
+				cell(row.dims, dims) +
 				cell(row.luminance === undefined ? undefined : String(row.luminance), 6) +
 				cell(row.evidence, 0),
 		);

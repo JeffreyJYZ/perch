@@ -1,0 +1,25 @@
+# perch-crust — agent notes
+
+## Capture matrix
+
+- **The matrix boots a detached `HEAD` worktree, so an uncommitted seam is invisible unless its file is in `SEAM_FILES`** (`scripts/capture-surfaces/seam.ts`). `src/screens.ts` and `src/screen-sections.ts` are overlaid for exactly that reason: without them a new section parks nothing, reads as `no-seam`, and the run still exits 0.
+- **A `no-seam` row is not a failure by itself** — `shootSurface` refuses to retry it, because retrying re-reads the same empty mapping. `undeclaredNoSeam` is the run-level gate that fails when the surface table never declared that reason.
+- **Surface rows are derived from the pane's own nav, never a guess** — `scripts/capture-surfaces/surfaces-sections.ts` and its test mount the real settings pane and read `sectionsOf()`. A section added to the pane fails that test until it gains a row.
+- **`settings.open` carries a section value the index resolves**, matched against `section-<id>` or the nav label case-insensitively. Web search and MCP servers paint no id, so their rows pass the label.
+- **A settings section frame is a real capture of one section**, not a scrolled whole-pane shot: both themes, `<section>-<theme>-real.png`, 2500 ms.
+
+## Geometry audit
+
+- **The `separator` rule is the only one that can see a doubled hairline** — two legal 1px rules 12px apart are each on the 4px grid and inside their own container, so grid, spacing, clipping and contrast all pass. `scripts/geometry-audit/separators.ts` counts painted horizontal borders on non-control containers that span the section's content box, merged within 0.75px, between a head's baseline and the first row's top. More than one fails.
+- **Section roots and heads are found the way the pane's nav finds them**, so every nav entry is a band the rule counts. `isSectionRoot` is exported and asserted against the real mounted pane in `surfaces-sections.test.ts`.
+- **A control's own box edge is not a separator** — inputs, selects, buttons and textareas are excluded, and so is any inset that does not span the content box.
+- **The per-section count is printed for every settings surface** (`Separators: N/M section heads banded · <section> <n> · no band <section>`), so a section that went unmeasured is named, not assumed clean. A head that wraps its own control (Language) and a card with no rows (Worktrees) have no band; they are listed, not skipped silently.
+
+## House rules here
+
+- **200 lines per file, no exceptions** — `scripts/capture-surfaces/split.test.ts` enforces the entry and named modules; the capture entry is at the cap, so a new run-level check belongs in `run-check.ts`.
+- **`scripts/` is outside `tsconfig.include`, so `bun check` never type-checks it** — a dropped import in `scripts/capture-surfaces.ts` passed `bun check` and only threw after a nine-minute capture run, once every frame had already landed. `scripts/capture-surfaces/entry-names.test.ts` is the guard: every called identifier must be imported, declared, or a known global. Extend that gate, do not weaken it.
+- **`rg`, never `grep`; `sd`, never `sed`; `fd`, never `find`.**
+- **Gates, in the foreground**: `bun test`, `bun check`, `crust doctor`.
+- **The capture run must take no focus and leave no process**: `processes crust/src/runtime: baseline 0 after 0`, `focus unchanged`.
+- **A geometry row with `capture missing` / `harness 2` and `on active space 0` in its log is the human switching apps, not a code failure** — the offscreen window leaves the active Space and the dump never lands. Re-run that surface alone; if it passes, the run flaked, not the rule. Do not commit a baseline carrying that row as red.
