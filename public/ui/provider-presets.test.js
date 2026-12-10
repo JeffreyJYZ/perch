@@ -2,60 +2,18 @@
 // selection: every chip names the verb it performs, no chip carries a selected state, and
 // the sheet keeps its edge dashed so five equal boxes cannot read as a segmented control.
 // The choice lives in the provider select above, which a fill never touches.
+// The ragged edge's computed values and the cascade contest live in
+// provider-chip-edge.test.js.
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { PROVIDER_CATALOG } from "./provider-catalog.js";
-import { mount } from "./settings.js";
-import { all, find, make, textOf } from "./test-dom.js";
+import { harness } from "./provider-pane.harness.js";
+import { find } from "./test-dom.js";
 
 const SHEET = readFileSync(new URL("./provider-pane.css", import.meta.url), "utf8");
 const PAGE = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const SELECTED = ["role", "aria-pressed", "aria-checked", "aria-current", "aria-selected"];
 
-function harness(settings = {}) {
-	const savedDocument = globalThis.document;
-	const root = make("div");
-	const documentElement = make("html");
-	documentElement.style.setProperty = () => {};
-	globalThis.document = { documentElement, activeElement: null, createElement: (tag) => make(tag) };
-	const state = {
-		settings: { baseUrl: "https://saved.test/v1", model: "saved/model", theme: "dark", keyStored: true, ...settings },
-		error: undefined,
-	};
-	const commands = [];
-	const calls = [];
-	let redraw = () => {};
-	const ctx = {
-		state,
-		subscribe(fn) {
-			redraw = fn;
-		},
-		command(name, payload) {
-			commands.push([name, payload]);
-			return Promise.resolve();
-		},
-		async invoke(name, args, options) {
-			calls.push([name, args, options]);
-			return [];
-		},
-	};
-	mount(root, ctx);
-	return {
-		root,
-		commands,
-		calls,
-		chips: () => all(root, "preset-chip"),
-		note: () => textOf(find(root, "preset-note")),
-		field: () => all(root, "field-input").find((node) => node.getAttribute("aria-label") === "Base URL"),
-		redraw: () => {
-			state.settings.baseUrl = "https://saved.test/v1";
-			redraw();
-		},
-		restore: () => {
-			globalThis.document = savedDocument;
-		},
-	};
-}
 
 test("every chip names the action it performs and the provider it fills", () => {
 	const h = harness();
@@ -147,10 +105,10 @@ test("the next render returns the field to the saved URL and clears the notice",
 });
 
 test("the sheet dashes the edge and steps on press, and the page loads it after the rows", () => {
-	const rule = SHEET.slice(SHEET.indexOf("#settings .settings .preset-chip {"));
+	const rule = SHEET.slice(SHEET.indexOf("#settings .settings .field-presets > .preset-chip {"));
 	expect(rule).toContain("border-style: dashed");
 	expect(rule).toContain("background: var(--p-none)");
-	expect(SHEET).toContain("#settings .settings .preset-chip:hover,\n#settings .settings .preset-chip:active");
+	expect(SHEET).toContain("#settings .settings .field-presets > .preset-chip:hover,\n#settings .settings .field-presets > .preset-chip:active");
 	expect(SHEET).toContain("transform: translateY(1px)");
 	expect(SHEET).not.toMatch(/#[0-9a-f]{3}/i);
 	const rows = PAGE.indexOf('href="/ui/settings-rows.css"');
@@ -158,3 +116,4 @@ test("the sheet dashes the edge and steps on press, and the page loads it after 
 	expect(rows).toBeGreaterThan(0);
 	expect(own).toBeGreaterThan(rows); // wins the chip's border shorthand in the rows sheet
 });
+
