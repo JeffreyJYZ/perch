@@ -12,6 +12,8 @@ type Config = {
 
 const windowActions = (config: Config) =>
 	config.security.capabilities.find((capability) => capability.name === "window")?.actions ?? [];
+const actionsOf = (config: Config, name: string) =>
+	config.security.capabilities.find((capability) => capability.name === name)?.actions ?? [];
 
 test("the probe config grants the raise and its readback to the main window", () => {
 	expect(windowActions(probe)).toContain("window:setAlwaysOnTop");
@@ -22,6 +24,15 @@ test("the probe config grants the raise and its readback to the main window", ()
 	expect(probe.testing?.space).toBe("own");
 	// Every shipped action stays granted; the probe only adds the two raise verbs.
 	for (const action of windowActions(shipped)) expect(windowActions(probe)).toContain(action);
+});
+
+test("the probe config grants the hold pair and the release-marker read, and only there", () => {
+	expect(actionsOf(probe, "testing")).toContain("testing:hold");
+	expect(actionsOf(probe, "testing")).toContain("testing:release");
+	expect(actionsOf(probe, "fs")).toContain("fs:readTextFile");
+	expect(actionsOf(shipped, "testing")).not.toContain("testing:hold");
+	expect(actionsOf(shipped, "testing")).not.toContain("testing:release");
+	expect(actionsOf(shipped, "fs")).not.toContain("fs:readTextFile");
 });
 
 test("the shipped config grants no raise, in the object and in the file", async () => {

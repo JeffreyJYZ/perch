@@ -8,18 +8,35 @@
 // A covered WKWebView is suspended, so the capture seam floats the window with
 // `window:setAlwaysOnTop` before `window.capture` and clears it after the PNG is written. That grant
 // lives here only: a shipped app raising itself above the user's windows is a defect.
+//
+// The native surfaces need one more probe lever. `testing.hold {label}` keeps WebKit's occlusion
+// disable and AppKit's composited bit up until `testing.release`, which is what wakes the browser
+// dock's second WKWebView: a bare `testing.space: "own"` keeps the app's own webview painting, but
+// the dock view has never drawn, so `screencapture -l` photographs the page behind an empty hole.
+// `fs:readTextFile` is the release signal the native path writes after the PNG, and both grants are
+// probe-only: the shipped config keeps `testing:["testing:click"]` and writes-only fs.
 import base from "./crust.config.ts";
 
 const RAISE_ACTIONS = ["window:setAlwaysOnTop", "window:isAlwaysOnTop"];
+const HOLD_ACTIONS = ["testing:hold", "testing:release"];
+const READ_ACTION = "fs:readTextFile";
+
+const EXTEND: Record<string, string[]> = {
+	window: RAISE_ACTIONS,
+	testing: HOLD_ACTIONS,
+	fs: [READ_ACTION],
+};
 
 const capabilities = base.security.capabilities.map((capability) =>
-	capability.name === "window"
-		? { ...capability, actions: [...capability.actions, ...RAISE_ACTIONS] }
+	capability.name in EXTEND
+		? { ...capability, actions: [...capability.actions, ...EXTEND[capability.name]!] }
 		: capability,
 );
 
-if (!capabilities.some((capability) => capability.name === "window")) {
-	throw new Error("crust.probe.config.ts: base has no window capability to extend");
+for (const name of Object.keys(EXTEND)) {
+	if (!capabilities.some((capability) => capability.name === name)) {
+		throw new Error(`crust.probe.config.ts: base has no ${name} capability to extend`);
+	}
 }
 
 export default {
