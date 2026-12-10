@@ -27,7 +27,11 @@
    so a control keeps its border and only a group loses its top edge. */
 #settings .settings > :not(.settings-index) > .field-label + :not(input):not(select):not(button):not(textarea),
 #settings .settings > :not(.settings-index) > .label + :not(input):not(select):not(button):not(textarea),
-#settings .settings > :not(.settings-index) > h3.field-label + :not(input):not(select):not(button):not(textarea) {
+#settings .settings > :not(.settings-index) > h3.field-label + :not(input):not(select):not(button):not(textarea),
+/* Copy under a block is not a new group, so a paragraph never opens with a rule.
+   Adjacency alone cannot see it: an empty Worktrees card keeps its disabled
+   filter between the head and the note, which put the divider back under a head. */
+#settings .settings > :not(.settings-index) > p:not(:first-child) {
 	border-top: 0;
 }
 
@@ -103,4 +107,22 @@
 
 #settings .settings .skills-rows:empty {
 	display: none;
+}
+
+/* A label that wraps its own control is one row, not a section head. The head
+   band would land under the control it wraps, dividing it from nothing, so the
+   row keeps the field-label rhythm and draws no edge. */
+#settings .settings > :not(.settings-index) > .field-label:has(input, select, textarea),
+#settings .settings > :not(.settings-index) > .label:has(input, select, textarea) {
+	margin: 0 0 var(--sw103-label-gap);
+	padding: 0;
+	border-bottom: 0;
+}
+
+/* The rhythm gap belongs between rows, never after the last one, so the foot of
+   a card *is* its inset and never the inset plus a stray gap. The gap is paid
+   out of the inset, not deleted: a hidden trailing note (`:empty` rows) is still
+   the last child, so no `:last-child` reset can find the last painted row. */
+#settings .settings > :not(.settings-index):not(.control-note):not(button):not(:has(> .skills-list)) {
+	padding-bottom: calc(var(--sw103-inset) - var(--sw103-field-gap));
 }

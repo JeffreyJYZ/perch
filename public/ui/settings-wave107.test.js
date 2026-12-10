@@ -13,17 +13,29 @@ function block(css, selector) {
 	return css.slice(at, css.indexOf("}", at) + 1);
 }
 
+/** A block whose first selector line ends in a comma, so it is not `sel {`. */
+function group(css, selector) {
+	const at = css.indexOf(selector);
+	expect(at).toBeGreaterThanOrEqual(0);
+	return css.slice(at, css.indexOf("}", at) + 1);
+}
+
 test("the head owns the section separator", () => {
 	const head = block(W103, "#settings .settings > :not(.settings-index) > .field-label,\n#settings .settings > :not(.settings-index) > .label,\n#settings .settings > :not(.settings-index) > h3.field-label");
 	expect(head).toContain("border-bottom: var(--p-hairline) solid var(--p-line)");
 });
 
 test("the group after a head does not repeat that edge", () => {
-	const rule =
-		"#settings .settings > :not(.settings-index) > .field-label + :not(input):not(select):not(button):not(textarea),\n" +
-		"#settings .settings > :not(.settings-index) > .label + :not(input):not(select):not(button):not(textarea),\n" +
-		"#settings .settings > :not(.settings-index) > h3.field-label + :not(input):not(select):not(button):not(textarea)";
-	expect(block(W107, rule)).toContain("border-top: 0");
+	const rule = group(
+		W107,
+		"#settings .settings > :not(.settings-index) > .field-label + :not(input):not(select):not(button):not(textarea)",
+	);
+	expect(rule).toContain("border-top: 0");
+	// Every head shape the pane paints is cancelled, and the paragraph case shares
+	// the one declaration: a second `border-top: 0` block would be a second fix.
+	for (const head of [".label +", "h3.field-label +", "p:not(:first-child)"]) {
+		expect(rule).toContain(head);
+	}
 	// A control's own box is not a separator, so a head followed by one keeps its look.
 	for (const control of ["input", "select", "button", "textarea"]) {
 		expect(W107).toContain(`:not(${control})`);
@@ -34,6 +46,38 @@ test("the divider still exists for every later group", () => {
 	const divider = block(W107, "#settings .settings > :not(.settings-index) > :not(:first-child)");
 	expect(divider).toContain("border-top: var(--p-hairline) solid var(--p-line)");
 	expect(divider).toContain("padding-top: var(--sw103-field-gap)");
+});
+
+test("a label that wraps its control is not a head band", () => {
+	// Language's label contains its own select, so the head band would land under
+	// the control, dividing it from nothing.
+	const rule = block(
+		W107,
+		"#settings .settings > :not(.settings-index) > .field-label:has(input, select, textarea),\n#settings .settings > :not(.settings-index) > .label:has(input, select, textarea)",
+	);
+	expect(rule).toContain("border-bottom: 0");
+	expect(rule).toContain("padding: 0");
+	expect(rule).toContain("var(--sw103-label-gap)");
+});
+
+test("a card's foot is its own inset, not the inset plus a gap", () => {
+	// The last row's rhythm gap is paid out of the inset, so the gap measured from
+	// the last painted row to the card's border is the inset alone.
+	const rule = block(
+		W107,
+		"#settings .settings > :not(.settings-index):not(.control-note):not(button):not(:has(> .skills-list))",
+	);
+	expect(rule).toContain("padding-bottom: calc(var(--sw103-inset) - var(--sw103-field-gap))");
+	// A hidden trailing note is still the last child, so no last-child/last-of-type
+	// reset can find the last painted row; the arithmetic is invariant to it.
+	expect(rule).not.toContain(":last-");
+});
+
+test("copy under a block never opens with a rule", () => {
+	// An empty Worktrees card keeps its disabled filter between the head and the
+	// note, so adjacency alone cannot see that the note is the first painted row.
+	const rule = block(W107, "#settings .settings > :not(.settings-index) > p:not(:first-child)");
+	expect(rule).toContain("border-top: 0");
 });
 
 test("the fix adds no colour and no literal measure", () => {

@@ -14,6 +14,7 @@
 - **Section roots and heads are found the way the pane's nav finds them**, so every nav entry is a band the rule counts. `isSectionRoot` is exported and asserted against the real mounted pane in `surfaces-sections.test.ts`.
 - **A control's own box edge is not a separator** — inputs, selects, buttons and textareas are excluded, and so is any inset that does not span the content box.
 - **The per-section count is printed for every settings surface** (`Separators: N/M section heads banded · <section> <n> · no band <section>`), so a section that went unmeasured is named, not assumed clean. A head that wraps its own control (Language) and a card with no rows (Worktrees) have no band; they are listed, not skipped silently.
+- **A card's last row must not draw a rule, and its foot is the card inset alone** — the rhythm gap (`--sw103-field-gap`) sits between rows, so wave107 pays it out of the inset with `padding-bottom: calc(inset - gap)`; a `:last-child` reset cannot work because an `:empty` note is still the last child (Timeline).
 
 ## House rules here
 
