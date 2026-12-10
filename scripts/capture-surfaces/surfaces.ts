@@ -23,6 +23,8 @@ export type Surface = {
 	noSeam?: string;
 	/** A native surface invisible to an offscreen webview capture: recorded, never faked. */
 	nativePanel?: string;
+	/** A native view that `screencapture -l <windowNumber>` photographs as a whole window. */
+	nativeCapture?: "preview" | "browser";
 	/** The pick seam resolves PERCH_PICK_DIR to the capture worktree, never a native panel. */
 	pickDir?: boolean;
 };
@@ -86,6 +88,11 @@ const BASE: Base[] = [
 		pickDir: true,
 	},
 	{ name: "browser", screen: "browser", out: "browser", captureMs: 3000 },
+	// The two native views the webview snapshot cannot see. Both boot offscreen, are triggered
+	// through the app's own bridge command after a baseline grab, and are photographed as a
+	// whole window with `screencapture -l <windowNumber>` so a native sibling view is included.
+	{ name: "preview-panel", nativeCapture: "preview", out: "preview-panel", captureMs: 2500 },
+	{ name: "browser-dock", nativeCapture: "browser", out: "browser-dock", captureMs: 2500 },
 	{ name: "tabs", screen: "tabs", out: "tabs", captureMs: 3500 },
 ];
 

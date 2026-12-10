@@ -20,6 +20,8 @@ const modules = [
 	"luminance",
 	"lock",
 	"metrics",
+	"native",
+	"native-shot",
 	"overlay",
 	"processes",
 	"shoot",

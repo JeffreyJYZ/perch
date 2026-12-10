@@ -42,6 +42,12 @@ export async function medianLuminance(path: string): Promise<number> {
 	return median(sample(await resampledPng(path), 1), path);
 }
 
+/** Both whole-frame readings for a native screenshot, which has no theme band to sample. */
+export async function frameStats(path: string): Promise<{ median: number; mean: number }> {
+	const values = sample(await resampledPng(path), 1);
+	return { median: median(values, path), mean: Math.round(mean(values)) };
+}
+
 function cornerValues(png: Png, x0: number, y0: number): number[] {
 	const { channels, stride, pixels } = png;
 	const values: number[] = [];
