@@ -77,3 +77,28 @@ test("a shortcut row draws no fill of its own; hairlines divide it inside the ca
 	expect(row).toContain("border-radius: 0");
 	expect(cssBlock(KEYS, ".keybind-row:last-of-type")).toContain("border-bottom: 0");
 });
+
+test("the row is one line: label column, field, Record, Unbind", () => {
+	const row = cssBlock(KEYS, ".keybinds .keybind-row");
+	expect(row).toContain("grid-template-areas: \"label input record unbind\"");
+	expect(row).toContain("minmax(0, 12rem) minmax(0, 1fr) auto auto");
+	expect(row, "no two-line template survives").not.toContain("label label label");
+	// The pane sheet's flex line is overridden, or the template would be inert.
+	const scoped = cssBlock(KEYS, "#settings .settings .keybinds .keybind-row");
+	expect(scoped).toContain("display: grid");
+	expect(scoped).toContain("grid-template-areas: \"label input record unbind\"");
+});
+
+test("every humanised label fits the 12rem column, driven by the real BINDABLE", () => {
+	const LABEL_COLUMN_PX = 12 * 16; // 12rem at the 16px root
+	const LABEL_SIZE_PX = 12; // .keybind-row > .field-label
+	const MONO_ADVANCE_EM = 0.6; // SF Mono, the family the label inherits
+	const LABEL_TRACKING_EM = 0.1; // the pane's uppercase micro-label tracking
+	const perChar = LABEL_SIZE_PX * (MONO_ADVANCE_EM + LABEL_TRACKING_EM);
+	for (const action of BINDABLE) {
+		const label = actionLabel(action).toUpperCase(); // CSS paints it uppercase
+		expect(label.length * perChar, `${label} wider than the label column`).toBeLessThan(
+			LABEL_COLUMN_PX,
+		);
+	}
+});
