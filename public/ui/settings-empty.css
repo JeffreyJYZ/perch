@@ -1,0 +1,34 @@
+/* Empty states for the Enabled models and Worktrees cards, and the free-text
+   model id field that shares the Model card. Linked from index.html beside
+   settings-rows.css, after it, so these rules own the last word on the cards'
+   inner spacing. Token-only: no literal colour or pixel measure. */
+
+/* An empty list states its case inside the card. The list itself is display:none
+   while empty (settings-wave103.css), so the card's height is its head plus this
+   copy and the section's own inset supplies the one body inset: no reserved box.
+   The trailing margin stays zero so the copy ends at that inset. */
+#settings .settings .settings-models > .settings-empty,
+#settings .settings .settings-worktrees > .settings-empty {
+	margin: var(--p-space-3) 0 0 !important;
+	font-size: calc(12px * var(--scale));
+	line-height: 1.5;
+	color: var(--text-muted);
+}
+
+/* Nothing to filter yet: the field stays visible for the moment a model exists,
+   but it does not look live over an empty list. */
+#settings .settings .settings-models > .field-input:disabled {
+	opacity: 0.6;
+}
+
+/* The free-text model id is a field, not a stray box: one visible label above it,
+   hidden with the field once the provider lists models. */
+#settings .settings .settings-models .model-id {
+	display: grid;
+	gap: var(--p-space-1);
+	margin: var(--p-space-3) 0 0 !important;
+}
+
+#settings .settings .settings-models .model-id > .field-label {
+	margin: 0;
+}

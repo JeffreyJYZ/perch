@@ -3,6 +3,7 @@
 // key) leaves every model listed. A disabled id is never lost: it comes back as soon as
 // its id is typed in the model filter.
 const NO_LIST = "Could not save settings. Choose a model first.";
+export const MODELS_EMPTY = "No models are enabled. Choose one with Choose… above, or type its id in Model id.";
 
 export function mountModels(ctx) {
 	const element = document.createElement("section");
@@ -24,13 +25,21 @@ export function mountModels(ctx) {
 	modelInput.className = "field-input";
 	modelInput.setAttribute("aria-label", "Model id");
 	modelInput.placeholder = "provider/model";
+	// The free-text id is an editable field, so it carries a visible label. The label
+	// travels with it: the select is the same slot once the provider lists models.
+	const modelId = document.createElement("label");
+	modelId.className = "model-id";
+	const modelIdLabel = document.createElement("span");
+	modelIdLabel.className = "field-label";
+	modelIdLabel.textContent = "Model id";
+	modelId.append(modelIdLabel, modelInput);
 	const pick = document.createElement("button");
 	pick.type = "button";
 	pick.className = "field-pick";
 	pick.textContent = "Choose…";
 	pick.setAttribute("aria-label", "Choose a model");
 	pick.addEventListener("click", () => ctx.command("model.pick"));
-	modelWrap.append(modelLabel, pick, modelSelect, modelInput);
+	modelWrap.append(modelLabel, pick, modelSelect, modelId);
 
 	const heading = document.createElement("h3");
 	heading.className = "field-label";
@@ -42,7 +51,11 @@ export function mountModels(ctx) {
 	filter.placeholder = "Filter models";
 	const list = document.createElement("div");
 	list.className = "model-enabled-list";
-	element.append(modelWrap, heading, filter, list);
+	// An empty list states its case instead of leaving a void under the filter.
+	const empty = document.createElement("p");
+	empty.className = "settings-empty";
+	empty.textContent = MODELS_EMPTY;
+	element.append(modelWrap, heading, filter, list, empty);
 
 	let base = null;
 	let dirty = false;
@@ -98,7 +111,7 @@ export function mountModels(ctx) {
 			modelSelect.value = shown[0]?.id ?? "";
 		}
 		modelSelect.hidden = shown.length === 0;
-		modelInput.hidden = shown.length > 0;
+		modelId.hidden = shown.length > 0;
 	}
 
 	return {
@@ -115,6 +128,10 @@ export function mountModels(ctx) {
 		},
 		render(settings) {
 			base = normalize(settings?.enabledModels);
+			// With no ids there is nothing to filter: the field stays visible so it works
+			// the moment a model exists, but it does not read as live over nothing.
+			empty.hidden = models().length > 0;
+			filter.disabled = models().length === 0;
 			drawRows();
 			fillSelect();
 			const chosen = modelSelect.hidden ? null : modelSelect.value;

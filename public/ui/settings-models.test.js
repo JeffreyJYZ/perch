@@ -1,8 +1,16 @@
 import { expect, test } from "bun:test";
-import { make } from "./test-dom.js";
-import { mountModels } from "./settings-models.js";
+import { readFileSync } from "node:fs";
+import { find, make, textOf } from "./test-dom.js";
+import { MODELS_EMPTY, mountModels } from "./settings-models.js";
 
 const ALL = ["a/model", "b/model", "c/model"];
+const read = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
+
+function block(css, selector) {
+	const at = css.indexOf(`${selector} {`);
+	expect(at).toBeGreaterThanOrEqual(0);
+	return css.slice(at, css.indexOf("}", at) + 1);
+}
 
 function harness(settings = { model: "a/model" }, models = ALL) {
 	const savedDocument = globalThis.document;
@@ -96,4 +104,96 @@ test("a missing model list is a refusal, not a silent save", () => {
 	} finally {
 		h.restore();
 	}
+});
+
+test("an empty list states what is missing and where to fill it", () => {
+	const h = harness({ model: "" }, []);
+	try {
+		h.render();
+		const copy = find(h.m.element, "settings-empty");
+		expect(copy).not.toBeNull();
+		expect(copy.hidden).toBe(false);
+		expect(textOf(copy)).toBe(MODELS_EMPTY);
+		expect(h.rows()).toHaveLength(0);
+		const blocks = h.m.element.children.filter((node) => !node.hidden);
+		expect(blocks.at(-1)).toBe(copy); // head, filter, copy: no block after the sentence
+	} finally {
+		h.restore();
+	}
+});
+
+test("the filter is disabled over an empty list and live once an id exists", () => {
+	const empty = harness({ model: "" }, []);
+	try {
+		empty.render();
+		expect(empty.byAria("Filter models").disabled).toBe(true);
+		expect(find(empty.m.element, "settings-empty").hidden).toBe(false);
+	} finally {
+		empty.restore();
+	}
+	const full = harness();
+	try {
+		full.render();
+		expect(full.byAria("Filter models").disabled).toBe(false);
+		expect(find(full.m.element, "settings-empty").hidden).toBe(true);
+	} finally {
+		full.restore();
+	}
+});
+
+test("the free-text model id is an editable field with a visible label", () => {
+	const h = harness({ model: "" }, []);
+	try {
+		h.render();
+		const field = find(h.m.element, "model-id");
+		expect(field).not.toBeNull();
+		expect(field.tagName).toBe("label");
+		expect(field.hidden).toBe(false);
+		expect(textOf(field)).toBe("Model id");
+		expect(find(field, "field-input")).toBe(h.byAria("Model id"));
+	} finally {
+		h.restore();
+	}
+	const full = harness();
+	try {
+		full.render();
+		expect(find(full.m.element, "model-id").hidden).toBe(true); // the select owns the slot
+	} finally {
+		full.restore();
+	}
+});
+
+test("the empty card is head plus copy, with no fixed height", () => {
+	const h = harness({ model: "" }, []);
+	try {
+		h.render();
+		const copy = find(h.m.element, "settings-empty");
+		// The empty list contributes no rows and the sentence is the last block.
+		const blocks = h.m.element.children.filter(
+			(node) => !node.hidden && node.className !== "model-enabled-list",
+		);
+		expect(blocks.at(-1)).toBe(copy);
+		expect(h.rows()).toHaveLength(0);
+		// The box is the sum of its flow children: neither the copy nor the card
+		// declares a height, so nothing is reserved under the sentence.
+		const rows = read("./settings-empty.css");
+		const copyRule = block(
+			rows,
+			"#settings .settings .settings-models > .settings-empty,\n#settings .settings .settings-worktrees > .settings-empty",
+		);
+		expect(copyRule).not.toMatch(/(?:^|[;{])\s*(?:min-)?height\s*:/);
+		const card = block(
+			read("./settings-wave103.css"),
+			"#settings .settings > :not(.settings-index):not(.control-note):not(button)",
+		);
+		expect(card).not.toMatch(/(?:^|[;{])\s*(?:min-)?height\s*:/);
+	} finally {
+		h.restore();
+	}
+});
+
+test("the empty-state sheet is linked after the row sheet", () => {
+	const page = read("../index.html");
+	expect(page).toContain('href="/ui/settings-empty.css"');
+	expect(page.indexOf("settings-rows.css")).toBeLessThan(page.indexOf("settings-empty.css"));
 });

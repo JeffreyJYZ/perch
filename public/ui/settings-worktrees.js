@@ -5,6 +5,10 @@
 // A star writes defaultWorktree; New session's picker lists that path first.
 import { filterRows, mountWorktreeFilter } from "./worktree-filter.js";
 
+// Worktrees are the distinct folders sessions run in. With none, the card says so:
+// the list alone would leave a head over a void.
+export const WORKTREES_EMPTY = "No worktrees yet. Start a session in a folder, or move a session with Move, and it appears here.";
+
 function sessionsOf(ctx) {
 	const raw = ctx.state?.get?.("sessions") ?? ctx.state?.sessions;
 	return Array.isArray(raw) ? raw : [];
@@ -36,7 +40,10 @@ export function mountWorktrees(ctx) {
 		query = value;
 		render();
 	});
-	element.append(heading, filter.element, list);
+	const empty = document.createElement("p");
+	empty.className = "settings-empty";
+	empty.textContent = WORKTREES_EMPTY;
+	element.append(heading, filter.element, list, empty);
 
 	const note = document.createElement("p");
 	note.className = "field-hint control-note";
@@ -123,6 +130,7 @@ export function mountWorktrees(ctx) {
 			descriptors.push({ path: defaultPath, count: 0, title: "", branch: "" });
 		}
 		filter.render(descriptors.length);
+		empty.hidden = descriptors.length > 0;
 		const rows = [];
 		for (const { path, count } of filterRows(descriptors, query)) {
 			const row = document.createElement("div");
