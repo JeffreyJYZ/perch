@@ -108,10 +108,25 @@ export class RuntimeGuard {
 		}
 	}
 
-	/** Release the capture lock from the same handlers that kill recorded PIDs. */
-	install(onExit?: () => void): void {
+	/**
+	 * Release the capture lock from the same handlers that kill recorded PIDs.
+	 * Importing crust (the probe config, before install runs) registers its own
+	 * SIGINT/SIGTERM handlers that `process.exit(0)` at once; listeners run in
+	 * registration order, so that handler wins and this cleanup never runs —
+	 * measured: a real TERM left the launcher, the worktree and the lock behind
+	 * and exited 0. The harness owns both signals, so drop every earlier one.
+	 */
+	install(onExit?: () => void | Promise<void>): void {
 		if (this.installed) return;
 		this.installed = true;
+		const dropped =
+			process.listenerCount("SIGINT") + process.listenerCount("SIGTERM");
+		process.removeAllListeners("SIGINT");
+		process.removeAllListeners("SIGTERM");
+		if (dropped > 0)
+			console.error(
+				`signal handlers: removed ${dropped} pre-existing SIGINT/SIGTERM listener(s); the harness owns cleanup`,
+			);
 		const stop = (code: number) =>
 			void this.cleanup()
 				.then(() => onExit?.())

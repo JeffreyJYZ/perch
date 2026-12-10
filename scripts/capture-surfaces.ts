@@ -5,7 +5,7 @@
  * docs/design/preview/. `SEAM_FILES` is always overlaid, so an uncommitted seam is
  * framed rather than silently replaced by HEAD. `PERCH_CAPTURE_OVERLAY` adds more paths.
  */
-import { copyFileSync, existsSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -17,11 +17,17 @@ import { shootAll } from "./capture-surfaces/loop.ts";
 import { CaptureLock } from "./capture-surfaces/lock.ts";
 import { installMetrics } from "./capture-surfaces/metrics.ts";
 import { optionsOrExit } from "./capture-surfaces/options.ts";
+import { overlayWorktree, screenActions } from "./capture-surfaces/overlay.ts";
 import { RuntimeGuard } from "./capture-surfaces/processes.ts";
 import { printSummary, writeCaptureReport } from "./capture-surfaces/report.ts";
 import { fitsNote, runFailures } from "./capture-surfaces/run-check.ts";
-import { SEAM_FILES } from "./capture-surfaces/seam.ts";
-import { run, type Row } from "./capture-surfaces/util.ts";
+import type { Row } from "./capture-surfaces/util.ts";
+import {
+	underRoot,
+	worktreeGate,
+	worktreeLease,
+	worktreePaths,
+} from "./capture-surfaces/worktree.ts";
 
 const REPO = resolve(import.meta.dir, "..");
 const RUN = `${Date.now()}-${process.pid}`;
@@ -37,33 +43,6 @@ const PREVIEW = OPTIONS.reportOnly
 		: join(REPO, "docs", "design", "preview");
 const PREVIEW_LABEL = PREVIEW_OVERRIDE && !OPTIONS.reportOnly ? PREVIEW : undefined;
 const LOCK_PATH = join(homedir(), "Library", "Caches", "perch-capture", ".lock");
-
-async function screenActions(worktree: string): Promise<(name: string) => string[]> {
-	const url = pathToFileURL(join(worktree, "src", "screens.ts")).href;
-	const module = (await import(url)) as {
-		screenActions: (name: string, worktree: string) => Array<{ action: string }>;
-	};
-	return (name: string) => module.screenActions(name, worktree).map((item) => item.action);
-}
-
-function overlayWorktree(): number {
-	const extra = (process.env.PERCH_CAPTURE_OVERLAY ?? "")
-		.split(",")
-		.map((item) => item.trim())
-		.filter(Boolean);
-	const overlay = [...new Set([...SEAM_FILES, ...extra])].filter((item) =>
-		existsSync(resolve(REPO, item)),
-	);
-	for (const item of overlay) {
-		const from = resolve(REPO, item);
-		const to = resolve(WORKTREE, item);
-		if (!from.startsWith(`${REPO}/`) || !to.startsWith(`${WORKTREE}/`))
-			throw new Error(`overlay path outside the repo: ${item}`);
-		mkdirSync(dirname(to), { recursive: true });
-		copyFileSync(from, to);
-	}
-	return overlay.length;
-}
 
 async function main(): Promise<number> {
 	const started = Date.now();
@@ -101,44 +80,65 @@ async function main(): Promise<number> {
 	assertNoActivation(config);
 	// Every launch below — each theme HOME and each seam overlay — goes through one
 	// guard, so the baseline/after pair covers all of them, not just the first frame.
+	// One lease owns exactly the path this run creates, so a signal, a throw or a
+	// normal exit removes it and never touches a concurrent run's tree.
+	const tree = worktreeLease({ repo: REPO, path: WORKTREE, log: (line) => console.log(line) });
 	const guard = new RuntimeGuard("crust/src/runtime after capture matrix");
 	// Signal and uncaught-error handlers hand the owner's window back as well.
 	guard.install(async () => {
 		await restorer.restore();
+		await tree.dispose();
 		lock.release();
 	});
 	const baselineCount = await guard.baseline();
 	console.log(`processes crust/src/runtime: baseline ${baselineCount}`);
-	await run("git", ["-C", REPO, "worktree", "add", "--detach", WORKTREE, "HEAD"]);
-	symlinkSync(join(REPO, "node_modules"), join(WORKTREE, "node_modules"), "dir");
-	console.log(`overlay ${overlayWorktree()} working-tree files (theme seam included)`);
-	installMetrics(WORKTREE);
-	const actions = await screenActions(WORKTREE);
-	const focusStart = await frontmost();
-	const { rows, failures } = await shootAll({
-		surfaces: OPTIONS.surfaces,
-		cache: CACHE,
-		preview: PREVIEW,
-		previewLabel: PREVIEW_LABEL,
-		worktree: WORKTREE,
-		actions,
-		lock,
-		guard,
-		restore: () => restorer.restore(),
-	});
-	// The lock must name this run until the last surface is finished and torn down.
+	const treesBefore = underRoot(await worktreePaths(REPO), dirname(WORKTREE));
+	console.log(`worktrees ${dirname(WORKTREE)}: baseline ${treesBefore.length}`);
+	const failures: string[] = [];
+	let rows: Row[] = [];
+	let focusStart = "";
 	try {
-		lock.assertHeld();
-	} catch (error) {
-		failures.push(String(error));
-	}
-	// Kill only the PIDs this run recorded. No name-pattern sweep: that reached a
-	// live sibling lane. The lock frees only after the worktree is gone.
-	try {
+		await tree.create("HEAD");
+		symlinkSync(join(REPO, "node_modules"), join(WORKTREE, "node_modules"), "dir");
+		console.log(`overlay ${overlayWorktree(REPO, WORKTREE)} working-tree files (theme seam included)`);
+		installMetrics(WORKTREE);
+		const actions = await screenActions(WORKTREE);
+		focusStart = await frontmost();
+		// Kill only the PIDs this run recorded. No name-pattern sweep: that reached
+		// a live sibling lane. The lock frees only after the worktree is gone.
+		const shot = await shootAll({
+			surfaces: OPTIONS.surfaces,
+			cache: CACHE,
+			preview: PREVIEW,
+			previewLabel: PREVIEW_LABEL,
+			worktree: WORKTREE,
+			actions,
+			lock,
+			guard,
+			restore: () => restorer.restore(),
+		});
+		rows = shot.rows;
+		failures.push(...shot.failures);
+		// The lock must name this run until the last surface is finished and torn down.
+		try {
+			lock.assertHeld();
+		} catch (error) {
+			failures.push(String(error));
+		}
 		await guard.cleanup();
-		await run("git", ["-C", REPO, "worktree", "remove", "--force", WORKTREE]);
 	} finally {
+		// cleanup is idempotent, so a throw above still kills this run's PIDs here.
+		await guard.cleanup();
+		await tree.dispose();
 		lock.release();
+		const { after: treesAfter, failure: treeLeak } = await worktreeGate(
+			REPO,
+			dirname(WORKTREE),
+			treesBefore,
+			WORKTREE,
+		);
+		console.log(`worktrees ${dirname(WORKTREE)}: baseline ${treesBefore.length} after ${treesAfter.length}`);
+		if (treeLeak) failures.push(treeLeak);
 	}
 	const { after: afterCount, failure: leak } = await guard.assertClean();
 	console.log(`processes crust/src/runtime: baseline ${baselineCount} after ${afterCount}`);

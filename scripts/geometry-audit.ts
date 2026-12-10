@@ -16,6 +16,12 @@ import { CaptureLock } from "./capture-surfaces/lock.ts";
 import { RuntimeGuard } from "./capture-surfaces/processes.ts";
 import { NATIVE_PANEL, SURFACES } from "./capture-surfaces/surfaces.ts";
 import { run } from "./capture-surfaces/util.ts";
+import {
+	underRoot,
+	worktreeGate,
+	worktreeLease,
+	worktreePaths,
+} from "./capture-surfaces/worktree.ts";
 import { coverage } from "./geometry-audit/completeness.ts";
 import { dryReport } from "./geometry-audit/dry.ts";
 import { createLock } from "./geometry-audit/lock-seam.ts";
@@ -56,6 +62,9 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 	const markers: ChainMarkers = { cache: CACHE, worktree: WORKTREE };
 	const failures: string[] = [];
 	const guard = new RuntimeGuard("geometry audit process leak");
+	// One lease owns exactly the path this run creates, so a signal, a throw or a
+	// normal exit removes it and never touches a concurrent run's tree.
+	const tree = worktreeLease({ repo: REPO, path: WORKTREE, log: (line) => console.log(line) });
 	const runs: SurfaceRun[] = [];
 	const focusStart = await frontmost();
 	// A signal or an uncaught throw still publishes: a killed audit must leave a
@@ -76,25 +85,28 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 		});
 		console.error(`aborted: report written partial (${report.reason || "no gap recorded"})`);
 	};
-	guard.install(() => {
+	guard.install(async () => {
 		abort();
+		await tree.dispose();
 		lock.release();
 	});
 	// Baseline is taken before the first launch; this run's paths are otherwise absent.
 	const chainBefore = await chainProcesses(markers);
 	console.log(`chain baseline ${chainBefore.length} ${JSON.stringify(chainCounts(chainBefore))}`);
 	if (chainBefore.length) failures.push(`chain pre-existing: ${formatChain(chainBefore)}`);
-	await run("git", ["-C", REPO, "worktree", "add", "--detach", WORKTREE, COMMIT]);
-	symlinkSync(join(REPO, "node_modules"), join(WORKTREE, "node_modules"), "dir");
-	console.log(`overlay ${overlayChangedFiles(REPO, WORKTREE)} working-tree files`);
-	installPump(WORKTREE);
-	const screensUrl = pathToFileURL(join(WORKTREE, "src", "screens.ts")).href;
-	const module = (await import(screensUrl)) as {
-		screenActions: (name: string, worktree: string) => Array<{ action: string }>;
-	};
+	const treesBefore = underRoot(await worktreePaths(REPO), dirname(WORKTREE));
+	console.log(`worktrees ${dirname(WORKTREE)}: baseline ${treesBefore.length}`);
 	const gap = () => coverage(runs, OPTIONS.surfaces);
 	let code = 1;
 	try {
+		await tree.create(COMMIT);
+		symlinkSync(join(REPO, "node_modules"), join(WORKTREE, "node_modules"), "dir");
+		console.log(`overlay ${overlayChangedFiles(REPO, WORKTREE)} working-tree files`);
+		installPump(WORKTREE);
+		const screensUrl = pathToFileURL(join(WORKTREE, "src", "screens.ts")).href;
+		const module = (await import(screensUrl)) as {
+			screenActions: (name: string, worktree: string) => Array<{ action: string }>;
+		};
 		for (const surface of OPTIONS.surfaces) {
 			if (surface.nativePanel) {
 				runs.push({ surface: surface.name, theme: surface.theme, count: 0, violations: [], evidence: `${NATIVE_PANEL} ${surface.nativePanel}` });
@@ -126,7 +138,15 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 			console.log(`chain after ${chainAfter.length} ${JSON.stringify(chainCounts(chainAfter))}`);
 			if (chainAfter.length) failures.push(`chain leak: after ${chainAfter.length} | ${formatChain(chainAfter)}`);
 		} finally {
-			await run("git", ["-C", REPO, "worktree", "remove", "--force", WORKTREE]);
+			await tree.dispose();
+			const { after: treesAfter, failure: treeLeak } = await worktreeGate(
+				REPO,
+				dirname(WORKTREE),
+				treesBefore,
+				WORKTREE,
+			);
+			console.log(`worktrees ${dirname(WORKTREE)}: baseline ${treesBefore.length} after ${treesAfter.length}`);
+			if (treeLeak) failures.push(treeLeak);
 			lock.release();
 			// Every ending publishes: a throw above still writes a partial report first.
 			published = true;

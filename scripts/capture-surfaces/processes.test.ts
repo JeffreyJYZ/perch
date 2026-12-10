@@ -52,6 +52,33 @@ test("fake launcher that cleans up passes; one that leaves a child fails", async
 	expect(leaking.result.failure).toContain("parent 200");
 });
 
+test("install drops pre-existing SIGINT/SIGTERM handlers, which would exit first", () => {
+	const signals = ["SIGINT", "SIGTERM", "uncaughtException", "unhandledRejection"] as const;
+	const saved = signals.map((signal) => [signal, process.listeners(signal)] as const);
+	try {
+		const fakeTerm = (): void => {};
+		const fakeInt = (): void => {};
+		process.on("SIGTERM", fakeTerm);
+		process.on("SIGINT", fakeInt);
+		const guard = new RuntimeGuard("install", () => {}, 0);
+		guard.install(() => {});
+		// The fake exit-first handlers are gone; exactly the guard's own remain.
+		expect(process.listeners("SIGTERM")).not.toContain(fakeTerm);
+		expect(process.listeners("SIGINT")).not.toContain(fakeInt);
+		expect(process.listenerCount("SIGTERM")).toBe(1);
+		expect(process.listenerCount("SIGINT")).toBe(1);
+		// A second install is a no-op and never re-drops or re-registers.
+		guard.install(() => {});
+		expect(process.listenerCount("SIGTERM")).toBe(1);
+		expect(process.listenerCount("SIGINT")).toBe(1);
+	} finally {
+		for (const [signal, listeners] of saved) {
+			process.removeAllListeners(signal);
+			for (const listener of listeners) process.on(signal, listener);
+		}
+	}
+});
+
 test("cleanup signals only recorded PIDs and a recorded group leader", async () => {
 	const killed: Array<[number, string]> = [];
 	const guard = new RuntimeGuard(

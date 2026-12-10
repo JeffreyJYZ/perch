@@ -20,10 +20,12 @@ const modules = [
 	"luminance",
 	"lock",
 	"metrics",
+	"overlay",
 	"processes",
 	"shoot",
 	"surfaces",
 	"util",
+	"worktree",
 ];
 
 test.each(modules)("%s.ts stays under the line cap", (name) => {
