@@ -1,39 +1,18 @@
-// Picker DOM and routing, with no app launch and no network: the backend answer
-// is injected into ctx.invoke, and the native <dialog> is stubbed on the fake DOM.
+// The chooser's chrome and list rendering, with no app launch and no network: the
+// dialog head, the empty copy, the folder action's size, keyboard trap, relative
+// time, and the rows a recent-worktree answer produces.
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { all, find, make, textOf } from "./test-dom.js";
+import { all, find, textOf } from "./test-dom.js";
+import { NOW, entries, harness, installDom, restoreDom, TITLE } from "./project-picker.harness.js";
+import { relativeTime } from "./project-picker.js";
 
-let savedDocument;
-beforeAll(() => { savedDocument = globalThis.document; globalThis.document = { createElement: make }; });
-afterAll(() => { globalThis.document = savedDocument; });
-import { mount, relativeTime, wrapPickerRouter } from "./project-picker.js";
+beforeAll(installDom);
+afterAll(restoreDom);
 
 const CSS = readFileSync(new URL("./project-picker.css", import.meta.url), "utf8");
 const CHROME = readFileSync(new URL("./dialog-chrome.css", import.meta.url), "utf8");
-const TITLE = "New session";
-const NOW = 1_700_000_000_000;
 const settle = () => new Promise((resolve) => setImmediate(resolve));
-
-function harness(entries = [], picked = null, reason = "", pickFn = null) {
-  const commands = [];
-  const invokes = [];
-  const settings = {};
-  const ctx = {
-    state: { get: (key) => (key === "settings" ? settings : undefined) },
-    invoke: async (name, args) => {
-      invokes.push([name, args]);
-      if (name === "worktree.recent") return { ok: true, entries };
-      if (name === "worktree.pick") return pickFn ? pickFn() : { path: picked, reason };
-      return undefined;
-    },
-    command: (name, payload) => commands.push([name, payload]),
-  };
-  const host = make("div");
-  const picker = mount(host, ctx, { now: () => NOW });
-  const dialog = picker.dialog;
-  return { host, picker, dialog, commands, invokes, settings };
-}
 
 test("the chooser head is dialogHead: sentence case, 28px close, 32px row", () => {
 	const h = harness();
@@ -47,9 +26,10 @@ test("the chooser head is dialogHead: sentence case, 28px close, 32px row", () =
 	const heading = all(h.dialog, "p-dialog-title")[0];
 	expect(heading.id).toBe("project-picker-title");
 	expect(CHROME).not.toMatch(/\.p-dialog-title[^}]*text-transform:\s*uppercase/);
-	expect(CHROME).toContain("inline-size: var(--p-row-sm)"); expect(CHROME).toContain("block-size: var(--p-row-sm)");
-	expect(CHROME).toContain("height: var(--p-row-md)");	
-expect(CHROME).toContain("padding-inline: var(--p-space-4)");
+	expect(CHROME).toContain("inline-size: var(--p-row-sm)");
+	expect(CHROME).toContain("block-size: var(--p-row-sm)");
+	expect(CHROME).toContain("height: var(--p-row-md)");
+	expect(CHROME).toContain("padding-inline: var(--p-space-4)");
 	expect(textOf(h.dialog)).toContain("Choose a project…");
 });
 
@@ -58,7 +38,8 @@ test("an empty project list shows the shared empty copy above the action", () =>
 	h.picker.open();
 	const empty = find(h.dialog, "project-empty");
 	expect(empty.hidden).toBe(false);
-	expect(textOf(find(empty, "p-empty-copy"))).toBe("No projects yet. Choose a project to add one."); expect(textOf(find(empty, "p-empty-hint"))).toBe("Recent projects appear here once one is open.");
+	expect(textOf(find(empty, "p-empty-copy"))).toBe("No projects yet. Choose a project to add one.");
+	expect(textOf(find(empty, "p-empty-hint"))).toBe("Recent projects appear here once one is open.");
 	const body = find(h.dialog, "p-panel-body");
 	expect(body.children.indexOf(empty)).toBeLessThan(body.children.indexOf(find(h.dialog, "project-folder")));
 });
@@ -69,13 +50,6 @@ test("the action is sized to its label, not a full-width banner", () => {
 	expect(rule).toContain("align-self: flex-start");
 	expect(rule).not.toContain("inline-size: 100%");
 });
-
-const entries = () => [
-  { worktree: "/a/one", title: "One", at: NOW - 120_000 },
-  { worktree: "/a/one", title: "duplicate", at: NOW },
-  { worktree: "/b/two", title: "Two", at: NOW - 7 * 24 * 3_600_000 },
-];
-const folderOf = (dialog) => all(dialog, "project-folder")[0];
 
 test("the shared panel traps Tab and closes on Escape", () => {
 	const h = harness();
@@ -103,41 +77,6 @@ test("the picker lists two worktrees once each with path and relative time", asy
   expect([textOf(all(rows[0], "project-time")[0]), textOf(all(rows[1], "project-time")[0])]).toEqual(["2m ago", "7d ago"]);
 });
 
-test("choosing a recent worktree calls session.new with that path", async () => {
-  const h = harness(entries());
-  h.picker.open(); await settle();
-  h.picker.rows()[1].click(); await settle();
-  expect(h.commands).toEqual([["session.new", { worktree: "/b/two" }]]);
-  expect(h.picker.isOpen()).toBe(false);
-});
-
-test("cancel closes the chooser and calls nothing", async () => {
-  const h = harness(entries());
-  h.picker.open(); await settle();
-  h.dialog.close();
-  expect(h.picker.isOpen()).toBe(false);
-  expect(h.commands).toEqual([]);
-});
-
-test("Choose a project… uses worktree.pick, then the same create command", async () => {
-  const h = harness([], "/c/three");
-  h.picker.open(); await settle();
-  folderOf(h.dialog).click(); await settle();
-  expect(h.invokes.some(([name]) => name === "worktree.pick")).toBe(true);
-  expect(h.commands).toEqual([["session.new", { worktree: "/c/three" }]]);
-});
-
-test("the router opens the picker only for a plain New session", async () => {
-  const h = harness();
-  let passed = null;
-  const router = wrapPickerRouter((name, payload) => { passed = [name, payload]; }, h.picker);
-  router("session.new", {});
-  expect(h.dialog.open).toBe(true);
-  expect(passed).toBeNull();
-  router("session.new", { worktree: "/x" });
-  expect(passed).toEqual(["session.new", { worktree: "/x" }]);
-});
-
 test("the starred default worktree is listed first and marked Default", async () => {
   const h = harness(entries());
   h.settings.defaultWorktree = "/b/two";
@@ -147,55 +86,4 @@ test("the starred default worktree is listed first and marked Default", async ()
   expect(textOf(all(rows[0], "project-path")[0])).toBe("/b/two");
   expect(textOf(rows[0])).toContain("Default");
   expect(textOf(all(rows[1], "project-path")[0])).toBe("/a/one");
-});
-
-test("a double click issues one pick and re-enables after settle", async () => {
-  const h = harness();
-  h.picker.open();
-  await settle();
-  const folder = folderOf(h.dialog);
-  folder.click();
-  folder.click();
-  expect(h.invokes.filter(([name]) => name === "worktree.pick")).toHaveLength(1);
-  expect(folder.disabled).toBe(true);
-  await settle();
-  expect(folder.disabled).toBe(false);
-});
-
-test("a refusal keeps the picker open and shows the muted reason line", async () => {
-  const h = harness([], null, "panel could not open");
-  h.picker.open();
-  await settle();
-  const folder = folderOf(h.dialog);
-  folder.click();
-  await settle();
-  expect(h.picker.isOpen()).toBe(true);
-  expect(textOf(all(h.dialog, "project-picker-note")[0])).toBe("Could not choose a project. panel could not open");
-  expect(folder.disabled).toBe(false);
-  expect(h.commands).toEqual([]);
-});
-
-test("a cancel leaves no note and re-enables the button", async () => {
-  const h = harness();
-  h.picker.open();
-  await settle();
-  const folder = folderOf(h.dialog);
-  folder.click();
-  await settle();
-  expect(textOf(all(h.dialog, "project-picker-note")[0])).toBe("");
-  expect(h.picker.isOpen()).toBe(true);
-  expect(folder.disabled).toBe(false);
-});
-
-test("the button stays disabled until a slow pick settles", async () => {
-  let finish;
-  const h = harness([], null, "", () => new Promise((resolve) => { finish = resolve; }));
-  h.picker.open();
-  await settle();
-  const folder = folderOf(h.dialog);
-  folder.click();
-  expect(folder.disabled).toBe(true);
-  finish({ path: null });
-  await settle();
-  expect(folder.disabled).toBe(false);
 });

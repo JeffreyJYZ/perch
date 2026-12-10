@@ -1,78 +1,9 @@
+// The provider connection row and the API key controls: preset chips fill without
+// saving, Check reports the backend's model count, and the key field respects a
+// stored key.
 import { expect, test } from "bun:test";
-import { find, make, textOf } from "./test-dom.js";
-import { mount } from "./settings.js";
-
-function byAria(node, label) {
-	if (node.getAttribute?.("aria-label") === label) return node;
-	for (const child of node.children ?? []) {
-		const hit = byAria(child, label);
-		if (hit) return hit;
-	}
-	return null;
-}
-
-function harness(settings = {}, reply = []) {
-	const savedDocument = globalThis.document;
-	const root = make("div");
-	const documentElement = make("html");
-	documentElement.style.setProperty = () => {};
-	globalThis.document = {
-		documentElement,
-		activeElement: null,
-		createElement: (tag) => make(tag),
-	};
-	const state = {
-		settings: {
-			baseUrl: "https://saved.test/v1",
-			model: "saved/model",
-			theme: "dark",
-			keyStored: false,
-			...settings,
-		},
-		error: undefined,
-	};
-	const commands = [];
-	const calls = [];
-	const notes = [];
-	const ctx = {
-		state,
-		subscribe() {},
-		command(name, payload) {
-			commands.push([name, payload]);
-			return Promise.resolve();
-		},
-		async invoke(name, args, options) {
-			calls.push([name, args, options]);
-			if (name !== "model.list") return undefined;
-			if (reply instanceof Error) {
-				const sentence = `${name} refused: ${reply.message}`;
-				if (options?.quiet) {
-					options.onFailure?.(sentence);
-					return undefined;
-				}
-				state.error = sentence;
-				notes.push(sentence);
-				return undefined;
-			}
-			return reply;
-		},
-	};
-	mount(root, ctx);
-	return {
-		root,
-		state,
-		commands,
-		calls,
-		notes,
-		byAria: (label) => byAria(root, label),
-		form: () => root.children[0],
-		restore: () => {
-			globalThis.document = savedDocument;
-		},
-	};
-}
-
-const flush = () => Bun.sleep(0);
+import { find, textOf } from "./test-dom.js";
+import { flush, harness } from "./settings.pane.harness.js";
 
 test("a preset chip fills Base URL without saving or checking", () => {
 	const h = harness();
@@ -150,62 +81,6 @@ test("Clear key stores an empty key only after a second press", async () => {
 		const save = h.commands.find(([name]) => name === "settings.save");
 		expect(save?.[1].apiKey).toBe("");
 		expect(clear.textContent).toBe("Clear API key");
-	} finally {
-		h.restore();
-	}
-});
-
-test("Web search group shows the saved endpoint, its label and its hint", () => {
-	const h = harness({ searchEndpoint: "https://saved.test/api" });
-	try {
-		const section = find(h.root, "web-search");
-		expect(textOf(section)).toContain("Web search");
-		expect(textOf(section)).toContain("Search endpoint");
-		const field = h.byAria("Search endpoint");
-		expect(field.value).toBe("https://saved.test/api");
-		expect(field.getAttribute("aria-describedby")).toBe("search-endpoint-hint");
-		expect(textOf(find(section, "field-hint"))).toBe(
-			"Built-in search is used unless you set an endpoint here.",
-		);
-	} finally {
-		h.restore();
-	}
-});
-
-test("Save settings sends the search endpoint trimmed", async () => {
-	const h = harness();
-	try {
-		h.byAria("Search endpoint").value = "  https://new.test/api  ";
-		h.form().fire("submit");
-		await flush();
-		const save = h.commands.find(([name]) => name === "settings.save");
-		expect(save?.[1].searchEndpoint).toBe("https://new.test/api");
-	} finally {
-		h.restore();
-	}
-});
-
-test("an empty search endpoint is sent as empty so the store clears it", async () => {
-	const h = harness({ searchEndpoint: "https://saved.test/api" });
-	try {
-		h.byAria("Search endpoint").value = "";
-		h.form().fire("submit");
-		await flush();
-		const save = h.commands.find(([name]) => name === "settings.save");
-		expect(save?.[1].searchEndpoint).toBe("");
-	} finally {
-		h.restore();
-	}
-});
-
-test("Save settings carries the accent chosen in the appearance pane", async () => {
-	const h = harness({ accent: "green" });
-	try {
-		h.byAria("Teal").fire("click");
-		h.form().fire("submit");
-		await flush();
-		const saves = h.commands.filter(([name]) => name === "settings.save");
-		expect(saves.at(-1)?.[1].accent).toBe("teal");
 	} finally {
 		h.restore();
 	}
