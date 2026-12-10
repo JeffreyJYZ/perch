@@ -13,10 +13,10 @@ const SURFACES = [
 	{ name: "notes", theme: "dark" },
 ] as const;
 
-const run = (surface: string, theme: string, violations = 0): SurfaceRun => ({
+const run = (surface: string, theme: string, violations = 0, count = 1): SurfaceRun => ({
 	surface,
 	theme,
-	count: 1,
+	count,
 	violations: Array.from({ length: violations }, (_, i) => ({
 		surface,
 		theme,
@@ -97,12 +97,46 @@ test("a violation still exits 1 on a complete run", () => {
 test("a chain failure lands as the probe row and is harness, not a violation", () => {
 	scratch((path) => {
 		const runs = [run("home", "dark"), run("home", "light"), run("notes", "dark")];
-		const { result } = withQuiet(() =>
+		const { result, text } = withQuiet(() =>
 			publish({ ...args(runs, path), failures: ["chain leak: after 1"] }),
 		);
 		expect(result).toBe(1);
+		expect(text).toContain("unmeasured 0");
 		const report = readFileSync(path, "utf8");
 		expect(report).toContain("## <probe> (-)");
 		expect(report).not.toContain("PARTIAL");
+	});
+});
+
+test("a zero-element row fails by name even when every selected row reported", () => {
+	scratch((path) => {
+		const runs = [
+			run("home", "dark", 0, 0),
+			run("home", "light"),
+			run("notes", "dark"),
+		];
+		runs[0]!.signals = ["capture missing", "no count line", "on active space 0"];
+		const { result, text } = withQuiet(() => publish(args(runs, path)));
+		expect(result).toBe(1);
+		expect(text).toContain("rows 3/3 complete");
+		expect(text).toContain("unmeasured: home-dark measured 0 elements");
+		expect(text).toContain("harness refused, not a UI failure: capture missing, no count line, on active space 0");
+		expect(text).toContain("violations 0 · unmeasured 1");
+		const report = readFileSync(path, "utf8");
+		expect(report).toContain("**UNMEASURED** — home-dark measured 0 elements");
+		expect(report).toContain("**1 unmeasured**");
+	});
+});
+
+test("a shrunken row warns with both counts and still exits 0", () => {
+	scratch((path) => {
+		const runs = [run("home", "dark", 0, 41), run("home", "light"), run("notes", "dark")];
+		const { result, text } = withQuiet(() =>
+			publish({ ...args(runs, path), previous: new Map([["home-dark", 512]]) }),
+		);
+		expect(result).toBe(0);
+		expect(text).toContain("shrink: home-dark measured 41 elements, 8% of previous 512");
+		expect(text).toContain("violations 0 · unmeasured 0 · warnings 1");
+		expect(readFileSync(path, "utf8")).toContain("Warning — home-dark measured 41 elements");
 	});
 });

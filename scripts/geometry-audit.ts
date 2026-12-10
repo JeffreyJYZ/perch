@@ -22,6 +22,7 @@ import {
 	worktreeLease,
 	worktreePaths,
 } from "./capture-surfaces/worktree.ts";
+import { committedCounts } from "./geometry-audit/baseline.ts";
 import { coverage } from "./geometry-audit/completeness.ts";
 import { dryReport } from "./geometry-audit/dry.ts";
 import { createLock } from "./geometry-audit/lock-seam.ts";
@@ -32,6 +33,7 @@ import { publish, writeReport } from "./geometry-audit/publish.ts";
 import { installPump } from "./geometry-audit/pump.ts";
 import type { SurfaceRun } from "./geometry-audit/report.ts";
 import { measureSurface, surfaceLabel } from "./geometry-audit/surface-run.ts";
+import { unmeasuredReason } from "./geometry-audit/verdict.ts";
 
 const REPO = resolve(import.meta.dir, "..");
 const RUN = `${Date.now()}-${process.pid}`;
@@ -49,6 +51,12 @@ const OPTIONS = (() => {
 })();
 /** Pin the audited commit at launch: HEAD can move while a sibling lane commits. */
 const COMMIT = process.env.PERCH_AUDIT_COMMIT ?? (await run("git", ["-C", REPO, "rev-parse", "--short", "HEAD"]));
+/**
+ * The previous committed run's counts, read at the audited commit. A scratch
+ * `--report` must not become its own reference, and an aborted run may already
+ * have overwritten the file on disk, so the working copy is never the source.
+ */
+const PREVIOUS = await committedCounts(REPO, COMMIT, "docs/design/geometry-report.md");
 
 async function runLocked(lock: CaptureLock): Promise<number> {
 	if (process.env.PERCH_AUDIT_DRY === "1") return dryReport(OPTIONS, COMMIT);
@@ -82,6 +90,7 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 			reportPath: OPTIONS.reportPath,
 			commit: COMMIT,
 			flags: OPTIONS.flags,
+			previous: PREVIOUS,
 		});
 		console.error(`aborted: report written partial (${report.reason || "no gap recorded"})`);
 	};
@@ -109,13 +118,13 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 		};
 		for (const surface of OPTIONS.surfaces) {
 			if (surface.nativePanel) {
-				runs.push({ surface: surface.name, theme: surface.theme, count: 0, violations: [], evidence: `${NATIVE_PANEL} ${surface.nativePanel}` });
+				runs.push({ surface: surface.name, theme: surface.theme, count: 0, declared: `${NATIVE_PANEL} ${surface.nativePanel}`, violations: [], evidence: `${NATIVE_PANEL} ${surface.nativePanel}` });
 				continue;
 			}
 			if (surface.screen && module.screenActions(surface.screen, WORKTREE).length === 0 && !surface.seed && surface.name !== "home") {
 				// `no-seam` is terminal, never clean: the surface was selected, so a row
 				// that opened nothing is a harness gap and must fail this run.
-				runs.push({ surface: surface.name, theme: surface.theme, count: 0, harness: 1, violations: [], evidence: `no-seam: ${surface.screen} parks no action` });
+				runs.push({ surface: surface.name, theme: surface.theme, count: 0, harness: 1, declared: `no-seam: ${surface.screen} parks no action`, violations: [], evidence: `no-seam: ${surface.screen} parks no action` });
 				failures.push(`no-seam ${surface.name} ${surface.theme}: ${surface.screen} parks no action`);
 				continue;
 			}
@@ -127,8 +136,10 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 				guard,
 			});
 			runs.push(measured);
+			const refused = unmeasuredReason(measured);
 			console.log(
-				`${surfaceLabel(surface)}: ${measured.count} elements, ${measured.violations.length} violations, ${Math.round((Date.now() - started) / 1000)}s`,
+				refused ||
+					`${surfaceLabel(surface)}: ${measured.count} elements, ${measured.violations.length} violations, ${Math.round((Date.now() - started) / 1000)}s`,
 			);
 		}
 	} finally {
@@ -160,6 +171,7 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 				reportPath: OPTIONS.reportPath,
 				commit: COMMIT,
 				flags: OPTIONS.flags,
+				previous: PREVIOUS,
 			});
 		}
 	}

@@ -1,6 +1,7 @@
 /** Compact markdown: one table per surface, representative rows, and full counts. */
 import { GRID_EXCEPTIONS } from "./constants.ts";
 import type { Violation } from "./dump.ts";
+import { rowLabel, SHRINK_SHARE, shrinkWarning, tally, unmeasuredReason } from "./verdict.ts";
 
 export type SurfaceRun = {
 	surface: string;
@@ -8,6 +9,10 @@ export type SurfaceRun = {
 	count: number;
 	harness?: number;
 	dumpCount?: number;
+	/** Harness signals kept at measure time; an unmeasured row names them. */
+	signals?: string[];
+	/** Why a zero-element row is zero by design (native panel, no-seam screen). */
+	declared?: string;
 	ignoredA11y?: number;
 	gridEdgeBefore?: number;
 	gridEdgeAfter?: number;
@@ -52,14 +57,15 @@ export function renderReport(
 	commit: string,
 	flags = "none (full baseline)",
 	partial?: Partiality,
+	previous: Map<string, number> = new Map(),
 ): string {
-	const total = runs.reduce((sum, run) => sum + run.violations.length, 0);
+	const counts = tally(runs, previous);
+	const total = counts.violations;
 	const ignored = runs.reduce((sum, run) => sum + (run.ignoredA11y ?? 0), 0);
 	const unknownTotal = runs.reduce((sum, run) => sum + (run.unknownBackground?.length ?? 0), 0);
 	const scrollTotal = runs.reduce((sum, run) => sum + (run.scrollOverflow ?? 0), 0);
 	const offsetTotal = runs.reduce((sum, run) => sum + (run.computedOffset ?? 0), 0);
 	const mixedTotal = runs.reduce((sum, run) => sum + (run.spacingMixed ?? 0), 0);
-	const harnessTotal = runs.reduce((sum, run) => sum + (run.harness ?? 0), 0);
 	const exceptions = GRID_EXCEPTIONS.map((item) => `${item.value}px ${item.token} (${item.why})`).join("; ");
 	const lines = [
 		"# Geometry baseline",
@@ -70,7 +76,8 @@ export function renderReport(
 					"",
 				]
 			: []),
-		`Commit \`${commit}\` · \`PERCH_GEOMETRY=1\` seam · \`scripts/geometry-audit.ts\` · ${runs.length} surfaces · **${total} violations** · harness **${harnessTotal}** · ignored:a11y-hidden **${ignored}** · unknown-background **${unknownTotal}** · scroll-overflow **${scrollTotal}** · computed-offset **${offsetTotal}** · spacing-mixed **${mixedTotal}** (none scored). Lower is better.`,
+		`Commit \`${commit}\` · \`PERCH_GEOMETRY=1\` seam · \`scripts/geometry-audit.ts\` · ${runs.length} surfaces · **${total} violations** · **${counts.unmeasured} unmeasured** · **${counts.warnings} warnings** · harness **${counts.harness}** · ignored:a11y-hidden **${ignored}** · unknown-background **${unknownTotal}** · scroll-overflow **${scrollTotal}** · computed-offset **${offsetTotal}** · spacing-mixed **${mixedTotal}** (none scored). Lower is better.`,
+		`Verdicts: **violations** means the UI broke a rule; **unmeasured** means the harness could not see the UI (zero elements, named per row) and fails the run; **warnings** means a real measurement shrank under ${Math.round(SHRINK_SHARE * 100)}% of the previous committed count and is listed with both numbers, never failed; **harness** counts leftover processes, capture and dump mismatches.`,
 		`Flags: ${flags}. A partial flag set is a scratch run, never the committed baseline.`,
 		"",
 		"Method: offscreen boot via `crust.probe.config.ts` (`activation: \"none\"`, `window.capture`, unchanged focus, process baseline gate scoped to this run's paths); page walks its own DOM and logs one JSON line per element, then `geometry dump <n>`.",
@@ -91,6 +98,14 @@ export function renderReport(
 		const unknowns = run.unknownBackground ?? [];
 		const unknownText = ` · unknown-background ${unknowns.length}${unknowns.length ? ` [${unknowns.slice(0, 2).join(", ")}]` : ""}`;
 		lines.push(`Elements ${run.count}${run.dumpCount === undefined ? " / no count line" : ` / reported ${run.dumpCount}`} · harness ${run.harness ?? 0} · ignored:a11y-hidden ${run.ignoredA11y ?? 0} · grid-edge ${run.gridEdgeBefore ?? 0}→${run.gridEdgeAfter ?? 0}${unknownText} · scroll-overflow ${run.scrollOverflow ?? 0} · computed-offset ${run.computedOffset ?? 0} · spacing-mixed ${run.spacingMixed ?? 0} · violations **${run.violations.length}**${detail}. ${run.evidence}`, "");
+		const unmeasured = unmeasuredReason(run);
+		if (unmeasured) {
+			lines.push(`**UNMEASURED** — ${unmeasured.replace(/^unmeasured: /, "")}`, "");
+			continue;
+		}
+		const shrink = shrinkWarning(run, previous.get(rowLabel(run)));
+		if (shrink) lines.push(`Warning — ${shrink.replace(/^shrink: /, "")}`, "");
+		if (run.declared) lines.push(`Declared: ${run.declared}.`, "");
 		if (run.separators) {
 			const list = run.separators.perSection
 				.map((item) => `${item.section} ${item.rules}${item.rules > 1 ? " **FAIL**" : ""}`)

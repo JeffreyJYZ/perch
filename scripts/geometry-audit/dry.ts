@@ -9,6 +9,7 @@ export function dryReport(options: Options, commit: string): number {
 		surface: surface.name,
 		theme: surface.theme,
 		count: 0,
+		declared: "dry run — no boot",
 		violations: [],
 		evidence: "dry run — no boot",
 	}));

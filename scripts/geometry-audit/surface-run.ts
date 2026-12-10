@@ -43,6 +43,77 @@ export async function measureSurface(args: MeasureArgs): Promise<SurfaceRun> {
 /** One boot of one surface, plus the two facts the retry gate reads. */
 type Measured = { run: SurfaceRun; offSpace: boolean };
 
+/** The facts a finished boot leaves behind; everything else is derived from the log. */
+export type BootFacts = {
+	surface: Pick<Surface, "name" | "theme">;
+	logText: string;
+	/** A frame was copied. */
+	frame: boolean;
+	/** Leftover processes after close. */
+	alive: number;
+};
+
+/**
+ * Every fact the harness knows about why a dump may be missing, in report order.
+ * A zero-element row names these so a reader sees a harness refusal, not a UI bug.
+ */
+export function harnessSignals(facts: BootFacts, reported: number | undefined, parsed: number): string[] {
+	const signals: string[] = [];
+	if (!facts.frame) signals.push("capture missing");
+	if (reported === undefined) signals.push("no count line");
+	if (offActiveSpace(facts.logText)) signals.push("on active space 0");
+	if (reported !== undefined && parsed === 0) signals.push("dump reported 0 elements");
+	return signals;
+}
+
+/** Pure: a finished log becomes one audit row, with every rule applied. */
+export function assembleRun(facts: BootFacts): SurfaceRun {
+	const { surface } = facts;
+	const rows = parseDump(facts.logText);
+	const reported = dumpCount(facts.logText);
+	const { kept, ignored } = partitionRows(rows);
+	const violations: Violation[] = [];
+	let harness = 0;
+	if (reported === undefined) harness += 1;
+	if (reported !== undefined && rows.length !== reported) harness += 1;
+	if (!facts.frame) harness += 1;
+	if (facts.alive) harness += 1;
+	const before = gridEdgeBefore(kept);
+	violations.push(...layoutRules(surface.name, surface.theme, kept));
+	const separators = measureSeparators(surface.name, surface.theme, kept);
+	violations.push(...separators.violations);
+	violations.push(...typeContrastRules(surface.name, surface.theme, kept));
+	// A settings surface whose dump lacks the border keys cannot be called clean:
+	// the rule measured nothing, and a silent zero is the defect this rule exists for.
+	const unmeasurable = separators.sections > 0 && !dumpHasBorders(kept);
+	if (unmeasurable) harness += 1;
+	return {
+		surface: surface.name,
+		theme: surface.theme,
+		count: kept.length,
+		harness,
+		dumpCount: reported,
+		signals: harnessSignals(facts, reported, kept.length),
+		ignoredA11y: ignored,
+		gridEdgeBefore: before,
+		gridEdgeAfter: violations.filter((item) => item.rule === "grid-edge").length,
+		unknownBackground: unknownBackgrounds(kept),
+		scrollOverflow: scrollOverflowCount(kept),
+		computedOffset: computedOffsetCount(kept),
+		spacingMixed: spacingMixedCount(kept),
+		separators: separators.sections
+			? {
+					sections: separators.sections,
+					banded: separators.banded,
+					perSection: separators.perSection,
+					skipped: separators.skipped,
+				}
+			: undefined,
+		violations,
+		evidence: `${unmeasurable ? "separator rule unmeasurable: dump carries no border keys | " : ""}capture ${facts.frame ? "ok" : "missing"}, parsed ${rows.length}/${reported ?? "—"}`,
+	};
+}
+
 async function measureOnce(args: MeasureArgs): Promise<Measured> {
 	const { surface, cache, worktree, guard } = args;
 	const name = surfaceLabel(surface);
@@ -51,7 +122,8 @@ async function measureOnce(args: MeasureArgs): Promise<Measured> {
 	mkdirSync(frames, { recursive: true });
 	const frame = join(frames, `${name}.png`);
 	const log = join(cache, "logs", `${name}.log`);
-	const captureMs = Math.max(4000, surface.captureMs);	const env: Record<string, string> = {
+	const captureMs = Math.max(4000, surface.captureMs);
+	const env: Record<string, string> = {
 		PERCH_THEME: surface.theme,
 		PERCH_GEOMETRY: "1",
 		PERCH_GEOMETRY_MS: String(captureMs + 1000),
@@ -71,52 +143,11 @@ async function measureOnce(args: MeasureArgs): Promise<Measured> {
 		track: (pid) => guard.track(pid),
 		trackGroup: (pid) => guard.trackGroup(pid),
 	});
-	const dumped = await waitForLog(log, "geometry dump ", 60_000);
+	await waitForLog(log, "geometry dump ", 60_000);
 	const alive = await boot.close();
-	const text = await Bun.file(log).text();
-	const rows = parseDump(text);
-	const reported = dumpCount(text);
-	const { kept, ignored } = partitionRows(rows);
-	const violations: Violation[] = [];
-	let harness = 0;
-	if (!dumped || reported === undefined) harness += 1;
-	if (reported !== undefined && rows.length !== reported) harness += 1;
-	if (!boot.frame) harness += 1;
-	if (alive.length) harness += 1;
-	const before = gridEdgeBefore(kept);
-	violations.push(...layoutRules(surface.name, surface.theme, kept));
-	const separators = measureSeparators(surface.name, surface.theme, kept);
-	violations.push(...separators.violations);
-	violations.push(...typeContrastRules(surface.name, surface.theme, kept));
-	// A settings surface whose dump lacks the border keys cannot be called clean:
-	// the rule measured nothing, and a silent zero is the defect this rule exists for.
-	const unmeasurable = separators.sections > 0 && !dumpHasBorders(kept);
-	if (unmeasurable) harness += 1;
+	const logText = await Bun.file(log).text();
 	return {
-		offSpace: offActiveSpace(text),
-		run: {
-			surface: surface.name,
-			theme: surface.theme,
-			count: kept.length,
-			harness,
-			dumpCount: reported,
-			ignoredA11y: ignored,
-			gridEdgeBefore: before,
-			gridEdgeAfter: violations.filter((item) => item.rule === "grid-edge").length,
-			unknownBackground: unknownBackgrounds(kept),
-			scrollOverflow: scrollOverflowCount(kept),
-			computedOffset: computedOffsetCount(kept),
-			spacingMixed: spacingMixedCount(kept),
-			separators: separators.sections
-				? {
-						sections: separators.sections,
-						banded: separators.banded,
-						perSection: separators.perSection,
-						skipped: separators.skipped,
-					}
-				: undefined,
-			violations,
-			evidence: `${unmeasurable ? "separator rule unmeasurable: dump carries no border keys | " : ""}capture ${boot.frame ? "ok" : "missing"}, parsed ${rows.length}/${reported ?? "—"}`,
-		},
+		offSpace: offActiveSpace(logText),
+		run: assembleRun({ surface, logText, frame: Boolean(boot.frame), alive: alive.length }),
 	};
 }
