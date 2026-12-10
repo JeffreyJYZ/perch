@@ -162,7 +162,7 @@ export async function nativeShoot(options: NativeShootOptions): Promise<Row> {
 			`capture failed: ${surface.name} indistinguishable from the app without it (baseline median ${baseline.median} mean ${baseline.mean}; target median ${stats.median} mean ${stats.mean}; ${target.hold})`,
 		);
 	}
-	const meta = png(targetPath);
+	const meta = await png(targetPath);
 	if (!meta) return row(surface, "capture failed: screencapture wrote no PNG");
 	const destination = join(preview, surface.out);
 	const label = `${options.previewLabel ?? "docs/design/preview"}/${surface.out}`;
