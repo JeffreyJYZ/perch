@@ -32,7 +32,8 @@ export function mountShell() {
 		select.append(option);
 	}
 
-	wrap.append(label, hint, select);
+	// The hint follows the control it describes, like every other field in the pane.
+	wrap.append(label, select, hint);
 
 	return {
 		element: wrap,
