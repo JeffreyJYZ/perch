@@ -1,0 +1,5 @@
+/* The provider catalogue pane is a settings section, not a nested drawer: it
+   keeps the section inset its parent already sets. */
+.provider-pane {
+	margin: 0;
+}

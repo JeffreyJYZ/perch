@@ -4,8 +4,13 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 
 const css = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
+// Row rules live in per-family sheets imported by settings-rows.css; read the
+// entry as the browser applies it by inlining each @import in place.
+const rows = css("./settings-rows.css").replace(
+	/@import\s+url\("([^"]+)"\)\s*;/g,
+	(_, href) => css(href),
+);
 const pane = css("./settings-pane.css");
-const rows = css("./settings-rows.css");
 
 function blocks(text) {
 	const clean = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@import[^;]*;/g, "");

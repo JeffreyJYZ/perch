@@ -1,0 +1,28 @@
+/* Worktrees: name left, Switch and Reveal right. */
+.worktree-list {
+	display: grid;
+	gap: 12px;
+}
+
+.worktree-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	padding: 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+}
+
+.worktree-name {
+	flex: 1 1 100%;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	font: calc(13px * var(--scale))/1.5 var(--mono);
+	color: var(--text-base);
+}
+
+/* Actions keep their full width: in the centred column the name owns its own
+   line and Switch/Reveal wrap below it instead of being clipped at narrow widths. */
+.worktree-row > .field-pick { flex-shrink: 0; }
+.worktree-row > .field-pick:first-of-type { margin-left: auto; }

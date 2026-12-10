@@ -81,10 +81,10 @@ test("rail labels plus two gaps fit the 176px content width", () => {
 });
 
 test("worktree actions stay fully visible in the settings content column", () => {
-	const row = rule(css("./settings-rows.css"), ".worktree-row");
-	const name = rule(css("./settings-rows.css"), ".worktree-name");
-	const action = rule(css("./settings-rows.css"), ".worktree-row > .field-pick");
-	const first = rule(css("./settings-rows.css"), ".worktree-row > .field-pick:first-of-type");
+	const row = rule(css("./settings-rows-worktrees.css"), ".worktree-row");
+	const name = rule(css("./settings-rows-worktrees.css"), ".worktree-name");
+	const action = rule(css("./settings-rows-worktrees.css"), ".worktree-row > .field-pick");
+	const first = rule(css("./settings-rows-worktrees.css"), ".worktree-row > .field-pick:first-of-type");
 	expect(row).toContain("flex-wrap: wrap");
 	expect(name).toContain("flex: 1 1 100%");
 	expect(action).toContain("flex-shrink: 0");

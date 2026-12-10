@@ -66,7 +66,14 @@ test("settings rows are transparent, divided by hairlines, not filled pills", ()
 	expect(W107).toContain("border-bottom: var(--p-hairline) solid var(--p-line)");
 	for (const name of [".about-row", ".skills-row", ".model-enabled-row", ".worktree-row", ".mcp-row"])
 		expect(W107, name).toContain(`#settings .settings ${name}`);
-	for (const sheet of ["./about-pane.css", "./settings-rows.css", "./settings-skills.js"])
+	for (const sheet of [
+		"./about-pane.css",
+		"./settings-rows.css",
+		"./settings-rows-fields.css",
+		"./settings-rows-models.css",
+		"./settings-rows-worktrees.css",
+		"./settings-skills.js",
+	])
 		expect(read(sheet)).not.toContain("background: var(--bg-layer)");
 });
 

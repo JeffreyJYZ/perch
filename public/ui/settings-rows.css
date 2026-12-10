@@ -1,108 +1,13 @@
 /* Grouped setting rows: bordered cards on --bg-layer, actions right-aligned and
    bordered, never filled bands. Shared with the MCP dialog, which reuses .mcp-row.
    Row rhythm follows the settings shell: 12px padding, 12px gaps, 13px text.
-   Control floors stay in plain pixels; only type scales with --scale. */
-.provider-pane {
-	margin: 0;
-}
-
-.field-presets {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-	margin: 8px 0;
-}
-
-.preset-chip,
-.field-check,
-.field-clear-key {
-	min-height: 30px;
-	padding: 5px 12px;
-	border: 1px solid var(--line);
-	border-radius: var(--radius, 4px);
-	background: var(--p-none);
-	color: var(--text-muted);
-	font-size: calc(13px * var(--scale));
-}
-
-.preset-chip:hover,
-.field-check:hover,
-.field-clear-key:hover {
-	border-color: var(--line-strong);
-	color: var(--text-base);
-}
-
-.field-check-row {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	margin: 8px 0;
-}
-
-.field-check:disabled { opacity: 0.6; }
-
-.check-line {
-	margin: 0;
-	min-height: 16px;
-	font-size: calc(12px * var(--scale));
-	line-height: 1.5;
-	color: var(--text-muted);
-}
-
-.perm-field select.field-input { cursor: pointer; }
-.perm-field input.field-input { margin-top: 8px; }
-.perm-help { color: var(--text-muted); }
-
-/* Enabled models: one bordered card per id, mono like the id it shows. */
-.model-enabled-list {
-	display: grid;
-	gap: 12px;
-	margin-top: 12px;
-}
-
-.model-enabled-row {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	min-height: 34px;
-	padding: 12px;
-	border: 1px solid var(--line);
-	border-radius: var(--radius, 4px);
-	color: var(--text-base);
-	font: calc(13px * var(--scale))/1.5 var(--mono);
-	cursor: pointer;
-}
-
-.model-enabled-row input { accent-color: var(--accent); }
-
-/* Worktrees: name left, Switch and Reveal right. */
-.worktree-list {
-	display: grid;
-	gap: 12px;
-}
-
-.worktree-row {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 12px;
-	padding: 12px;
-	border: 1px solid var(--line);
-	border-radius: var(--radius, 4px);
-}
-
-.worktree-name {
-	flex: 1 1 100%;
-	min-width: 0;
-	overflow-wrap: anywhere;
-	font: calc(13px * var(--scale))/1.5 var(--mono);
-	color: var(--text-base);
-}
-
-/* Actions keep their full width: in the centred column the name owns its own
-   line and Switch/Reveal wrap below it instead of being clipped at narrow widths. */
-.worktree-row > .field-pick { flex-shrink: 0; }
-.worktree-row > .field-pick:first-of-type { margin-left: auto; }
+   Control floors stay in plain pixels; only type scales with --scale.
+   Field, inset, model and worktree families live in their own sheets, imported
+   here in cascade order; this entry keeps the MCP rows and the appearance row. */
+@import url("./settings-rows-sections.css");
+@import url("./settings-rows-fields.css");
+@import url("./settings-rows-models.css");
+@import url("./settings-rows-worktrees.css");
 
 /* MCP servers: list rows are cards; the add row is a bordered field with its
    action at the end. The dialog hides .mcp-add and reuses the same rows. */
