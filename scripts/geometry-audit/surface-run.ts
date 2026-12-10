@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { bootSurface, waitForLog } from "../capture-surfaces/boot.ts";
 import { offActiveSpace } from "../capture-surfaces/failure.ts";
 import type { RuntimeGuard } from "../capture-surfaces/processes.ts";
+import { spaceProblem } from "../capture-surfaces/space.ts";
 import type { Surface } from "../capture-surfaces/surfaces.ts";
 import { scrollOverflowCount } from "./clipping.ts";
 import { dumpCount, parseDump, partitionRows, type Violation } from "./dump.ts";
@@ -63,6 +64,10 @@ export function harnessSignals(facts: BootFacts, reported: number | undefined, p
 	if (reported === undefined) signals.push("no count line");
 	if (offActiveSpace(facts.logText)) signals.push("on active space 0");
 	if (reported !== undefined && parsed === 0) signals.push("dump reported 0 elements");
+	// A probe that could not take its own Space measures nothing once the owner switches apps,
+	// so a refusal or a missing hidden-Space proof is named here even when elements arrived.
+	const space = spaceProblem(facts.logText, true);
+	if (space) signals.push(space);
 	return signals;
 }
 
@@ -78,6 +83,7 @@ export function assembleRun(facts: BootFacts): SurfaceRun {
 	if (reported !== undefined && rows.length !== reported) harness += 1;
 	if (!facts.frame) harness += 1;
 	if (facts.alive) harness += 1;
+	if (spaceProblem(facts.logText, true)) harness += 1;
 	const before = gridEdgeBefore(kept);
 	violations.push(...layoutRules(surface.name, surface.theme, kept));
 	const separators = measureSeparators(surface.name, surface.theme, kept);

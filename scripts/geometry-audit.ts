@@ -11,6 +11,7 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { assertNoActivation, frontmost } from "./capture-surfaces/activation.ts";
+import { assertOwnSpace } from "./capture-surfaces/space.ts";
 import { LAUNCHER } from "./capture-surfaces/boot.ts";
 import { CaptureLock } from "./capture-surfaces/lock.ts";
 import { RuntimeGuard } from "./capture-surfaces/processes.ts";
@@ -67,6 +68,7 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 	const configUrl = pathToFileURL(join(REPO, "crust.probe.config.ts")).href;
 	const config = (await import(configUrl)).default as Parameters<typeof assertNoActivation>[0];
 	assertNoActivation(config);
+	assertOwnSpace(config);
 	const markers: ChainMarkers = { cache: CACHE, worktree: WORKTREE };
 	const failures: string[] = [];
 	const guard = new RuntimeGuard("geometry audit process leak");
