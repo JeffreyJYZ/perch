@@ -24,3 +24,4 @@
 - **Gates, in the foreground**: `bun test`, `bun check`, `crust doctor`.
 - **The capture run must take no focus and leave no process**: `processes crust/src/runtime: baseline 0 after 0`, `focus unchanged`.
 - **A geometry row with `capture missing` / `harness 2` and `on active space 0` in its log is the human switching apps, not a code failure** — the offscreen window leaves the active Space and the dump never lands. Re-run that surface alone; if it passes, the run flaked, not the rule. Do not commit a baseline carrying that row as red.
+- **A declaration is not a behaviour — read the computed style before calling a CSS defect** — `keys.css` declared a two-line grid that the pane sheet overrode with `display: flex`, so it was inert and the visual change came from label wrapping instead; the same mistake read three sheets painting `.preset-chip` as three live rules.
