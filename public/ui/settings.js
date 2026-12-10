@@ -59,7 +59,7 @@ export function mount(root, ctx) {
 	themeWrap.append(themeLabel, theme);
 
 	const server = serverField();
-	mountConnect(ctx, server.wrap, server.input);
+	mountConnect(ctx, server.wrap, server.input, server.state);
 
 	const fontWrap = document.createElement("div");
 	fontWrap.className = "field";

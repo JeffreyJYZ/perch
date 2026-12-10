@@ -32,7 +32,7 @@ function rig(settings) {
 	};
 }
 
-test("the section renders a labelled Font select and a Spellcheck checkbox", async () => {
+test("the section renders a labelled Font select and a Spellcheck row", async () => {
 	const h = rig();
 	try {
 		const section = mountSettingsType();
@@ -40,10 +40,13 @@ test("the section renders a labelled Font select and a Spellcheck checkbox", asy
 		expect(textOf(section.element)).toContain("Font");
 		expect(textOf(section.element)).toContain("Spellcheck in composer");
 		const select = section.element.children.find((n) => n.getAttribute?.("aria-label") === "Font");
-		const box = section.element.children.find((n) => n.getAttribute?.("aria-label") === "Spellcheck in composer");
+		const row = section.element.children.find((n) => n.className === "settings-type-row");
+		const box = row.children.find((n) => n.tagName === "input");
 		expect(select.tagName).toBe("select");
 		expect(select.children.map((o) => [o.value, o.textContent])).toEqual([["mono", "Mono"], ["system", "System"]]);
 		expect(box.type).toBe("checkbox");
+		expect(row.children[0].tagName).toBe("label");
+		expect(row.children[0].getAttribute("for")).toBe(box.getAttribute("id"));
 	} finally {
 		h.restore();
 	}
@@ -93,7 +96,8 @@ test("field changes apply immediately without waiting for Save", () => {
 		const section = mountSettingsType();
 		section.render({});
 		const select = section.element.children.find((n) => n.getAttribute?.("aria-label") === "Font");
-		const box = section.element.children.find((n) => n.getAttribute?.("aria-label") === "Spellcheck in composer");
+		const row = section.element.children.find((n) => n.className === "settings-type-row");
+		const box = row.children.find((n) => n.tagName === "input");
 		select.value = "system";
 		select.fire("change");
 		box.checked = true;
@@ -123,4 +127,70 @@ test("style.css keeps the mono alias and scopes the sans stack to the one attrib
 	// No other rule is retargeted: code keeps naming --mono directly.
 	const composer = readFileSync(new URL("./composer.css", import.meta.url), "utf8");
 	expect(composer).toMatch(/var\(--mono\)/);
+});
+
+const INTERACTIVE = new Set(["input", "select", "textarea", "button"]);
+
+function walk(node, out = []) {
+	out.push(node);
+	for (const kid of node.children ?? []) walk(kid, out);
+	return out;
+}
+
+function isInteractive(node) {
+	if (INTERACTIVE.has(node.tagName)) return true;
+	return node.tagName === "a" && node.getAttribute?.("href") != null;
+}
+
+function nameOf(root, node) {
+	const aria = node.getAttribute?.("aria-label");
+	if (aria) return aria;
+	const ref = node.getAttribute?.("aria-labelledby");
+	if (ref) {
+		return ref
+			.split(/\s+/)
+			.map((id) => walk(root).find((row) => row.id === id)?.textContent ?? "")
+			.join(" ")
+			.trim();
+	}
+	if (node.id) {
+		const label = walk(root).find(
+			(row) => row.tagName === "label" && row.getAttribute("for") === node.id,
+		);
+		if (label) return (label.textContent ?? "").trim();
+	}
+	if (node.tagName === "button" || node.tagName === "a")
+		return (node.textContent ?? "").trim();
+	return "";
+}
+
+test("the spellcheck control has an accessible name from its visible label", () => {
+	const h = rig();
+	try {
+		const section = mountSettingsType();
+		section.render({});
+		const row = section.element.children.find((n) => n.className === "settings-type-row");
+		const box = row.children.find((n) => n.tagName === "input");
+		expect(nameOf(section.element, box)).toBe("Spellcheck in composer");
+	} finally {
+		h.restore();
+	}
+});
+
+test("every interactive control in the Font section has an accessible name", () => {
+	const h = rig();
+	try {
+		const section = mountSettingsType();
+		section.render({});
+		const interactive = walk(section.element).filter(isInteractive);
+		expect(interactive.length).toBeGreaterThan(1);
+		for (const node of interactive) {
+			expect(
+				nameOf(section.element, node),
+				`${node.tagName} "${node.className}" has no accessible name`,
+			).not.toBe("");
+		}
+	} finally {
+		h.restore();
+	}
 });

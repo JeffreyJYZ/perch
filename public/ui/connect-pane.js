@@ -1,6 +1,7 @@
 // The loopback server block's live state. Status exposes only the port and the path; the token
 // is read through the pairing controller and only ever lands in a link href or the clipboard.
 import { createPairing } from "./pairing-link.js";
+import { tokenRows } from "./connect-token-dom.js";
 
 let nextId = 0;
 
@@ -10,77 +11,48 @@ function message(error) {
 }
 
 /** Status, token path and a reveal-on-demand token, appended to the existing toggle block. */
-export function mount(ctx, host, toggle) {
+export function mount(ctx, host, toggle, statusElement) {
 	const id = `connect-token-${++nextId}`;
 	const element = document.createElement("div");
 	element.className = "connect-pane";
 
-	const status = document.createElement("p");
-	status.className = "field-hint connect-status";
-	status.setAttribute("aria-live", "polite");
-	status.textContent = "Off";
+	const ownStatus = !statusElement;
+	const status = statusElement ?? document.createElement("p");
+	if (ownStatus) {
+		status.className = "field-hint connect-status";
+		status.setAttribute("aria-live", "polite");
+		status.textContent = "Server: off";
+		if (toggle) {
+			status.id = `connect-state-${nextId}`;
+			toggle.setAttribute("aria-describedby", status.id);
+		}
+	}
 
-	const pathRow = document.createElement("div");
-	pathRow.className = "connect-row";
-	const pathLabel = document.createElement("span");
-	pathLabel.className = "about-label";
-	pathLabel.textContent = "Token file";
-	const path = document.createElement("span");
-	path.className = "about-value connect-token-path";
-	path.textContent = "—";
-	const copyPath = document.createElement("button");
-	copyPath.type = "button";
-	copyPath.className = "about-copy-button";
-	copyPath.textContent = "Copy token path";
-	copyPath.setAttribute("aria-label", "Copy token path");
-	const pathTip = document.createElement("span");
-	pathTip.className = "copy-tip";
-	pathTip.setAttribute("role", "status");
-	pathRow.append(pathLabel, path, copyPath, pathTip);
-
-	const tokenRow = document.createElement("div");
-	tokenRow.className = "connect-row connect-token-row";
-	tokenRow.hidden = true;
-	const tokenLabel = document.createElement("span");
-	tokenLabel.className = "about-label";
-	tokenLabel.textContent = "Token";
-	const token = document.createElement("span");
-	token.className = "about-value connect-token";
-	token.id = id;
-	token.hidden = true;
-	const copyToken = document.createElement("button");
-	copyToken.type = "button";
-	copyToken.className = "about-copy-button connect-copy-token";
-	copyToken.textContent = "Copy token";
-	copyToken.setAttribute("aria-label", "Copy token");
-	copyToken.hidden = true;
-	const tokenTip = document.createElement("span");
-	tokenTip.className = "copy-tip";
-	tokenTip.setAttribute("role", "status");
-	tokenRow.append(tokenLabel, token, copyToken, tokenTip);
-
-	const controls = document.createElement("div");
-	controls.className = "connect-controls";
-	const reveal = document.createElement("button");
-	reveal.type = "button";
-	reveal.className = "connect-reveal";
-	reveal.textContent = "Reveal token";
-	reveal.setAttribute("aria-label", "Reveal token");
-	reveal.setAttribute("aria-controls", id);
-	reveal.setAttribute("aria-expanded", "false");
-	const hide = document.createElement("button");
-	hide.type = "button";
-	hide.className = "connect-hide";
-	hide.textContent = "Hide token";
-	hide.setAttribute("aria-label", "Hide token");
-	hide.hidden = true;
-	controls.append(reveal, hide);
+	const {
+		pathRow,
+		path,
+		copyPath,
+		pathTip,
+		tokenRow,
+		token,
+		copyToken,
+		tokenTip,
+		controls,
+		reveal,
+		hide,
+	} = tokenRows(id);
 
 	const line = document.createElement("p");
 	line.className = "field-hint connect-line";
 	line.setAttribute("aria-live", "polite");
 
-	element.append(status, pathRow, tokenRow, controls, line);
+	// Unusable while the server is off: hidden until a status says otherwise, then
+	// the status line explains why the token block is not on screen yet.
+	pathRow.hidden = true;
+	controls.hidden = true;
+
+	if (ownStatus) element.append(status);
+	element.append(pathRow, tokenRow, controls, line);
 	host.append(element);
 
 	const pairing = createPairing({
@@ -124,20 +96,27 @@ export function mount(ctx, host, toggle) {
 		tokenTip.textContent = "";
 	}
 
+	const OFF_REASON = "Turn the server on to see its token.";
+
 	function draw(state) {
 		const enabled = state?.enabled === true;
 		status.textContent = enabled
 			? state.url
-				? `Running at ${state.url}`
-				: "Running"
-			: "Off";
+				? `Server: running at ${state.url}`
+				: "Server: running"
+			: "Server: off";
 		const tokenPath =
 			enabled && typeof state.tokenPath === "string" ? state.tokenPath : "";
 		path.textContent = tokenPath || "—";
 		copyPath.disabled = !tokenPath;
+		pathRow.hidden = !enabled;
+		controls.hidden = !enabled;
 		if (!enabled) {
 			hideToken();
 			pairing.clear();
+			line.textContent = OFF_REASON;
+		} else if (line.textContent === OFF_REASON) {
+			line.textContent = "";
 		}
 	}
 

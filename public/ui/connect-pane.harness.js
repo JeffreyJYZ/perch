@@ -2,6 +2,7 @@
 // records app commands and plugin calls separately, and a fake clipboard records writes.
 import { find, make } from "./test-dom.js";
 import { mount } from "./connect-pane.js";
+import { serverField } from "./server-field.js";
 
 export const SECRET = "6b3f9c-secret-server-token";
 export const SERVER_URL = "http://127.0.0.1:4317";
@@ -52,17 +53,18 @@ export function harness({
 			},
 		},
 	};
-	const host = make("div");
-	const toggle = make("input");
-	const pane = mount({}, host, toggle);
+	const field = serverField();
+	const pane = mount({}, field.wrap, field.input, field.state);
 	return {
-		host,
+		host: field.wrap,
+		field,
+		state: field.state,
 		pane,
 		calls,
 		plugins,
 		written,
-		toggle,
-		byClass: (cls) => find(host, cls),
+		toggle: field.input,
+		byClass: (cls) => find(field.wrap, cls),
 		restore() {
 			if (savedNav) Object.defineProperty(globalThis, "navigator", savedNav);
 			else delete globalThis.navigator;

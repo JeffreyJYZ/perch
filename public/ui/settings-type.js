@@ -70,6 +70,10 @@ export function mountSettingsType() {
 	fontHint.setAttribute("id", `${FONT_ID}-hint`);
 	fontHint.textContent = "System changes prose and controls; code stays mono.";
 
+	// A row, not a head plus a lone square: label left, control right, like every
+	// other toggle in the pane. The visible label is the accessible name.
+	const spellRow = document.createElement("div");
+	spellRow.className = "settings-type-row";
 	const spellLabel = document.createElement("label");
 	spellLabel.className = "field-label";
 	spellLabel.textContent = "Spellcheck in composer";
@@ -78,11 +82,11 @@ export function mountSettingsType() {
 	spell.type = "checkbox";
 	spell.className = "field-input field-checkbox";
 	spell.setAttribute("id", SPELL_ID);
-	spell.setAttribute("aria-label", "Spellcheck in composer");
+	spellRow.append(spellLabel, spell);
 
 	font.addEventListener("change", () => applyFont(font.value));
 	spell.addEventListener("change", () => applySpellcheck(spell.checked === true));
-	element.append(fontLabel, font, fontHint, spellLabel, spell);
+	element.append(fontLabel, font, fontHint, spellRow);
 
 	return {
 		element,

@@ -3,24 +3,32 @@
 	margin-top: 8px;
 }
 
-/* Status is a word, not a dot. */
-.connect-status {
-	font-size: calc(10px * var(--scale));
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-	color: var(--text-faint);
+/* Status is a value with a prefix, not a bare word: sentence case, mono, quiet. */
+#settings .settings .connect-status {
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+	color: var(--p-fg-3);
 }
 
+/* A label/value/action row, not a field-like box: the action is a sibling cell,
+   so nothing reads as a control nested inside another. Rows divide by hairline. */
 .connect-row {
-	display: flex;
+	display: grid;
+	grid-template-columns: minmax(96px, auto) minmax(0, 1fr) auto;
 	align-items: center;
-	gap: 8px;
-	margin: 6px 0;
-	padding: 8px 12px;
-	background: var(--bg-layer);
-	border: 1px solid var(--line);
-	border-radius: var(--radius, 4px);
-	font-size: calc(12px * var(--scale));
+	gap: var(--p-space-3);
+	margin: var(--p-space-2) 0;
+	padding: var(--p-space-2) 0;
+	background: var(--p-none);
+	border: 0;
+	border-bottom: var(--p-hairline) solid var(--p-line);
+	border-radius: 0;
+	font-size: var(--p-type-xs-size);
+}
+
+.connect-row:last-of-type {
+	border-bottom: 0;
 }
 
 .connect-token-path,
