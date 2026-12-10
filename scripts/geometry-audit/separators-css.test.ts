@@ -39,11 +39,18 @@ test("the head's own rule and one group divider are the two edges a band can hol
 		(item) => item.side === "bottom" && item.selector.includes("> .field-label") && item.width === 1,
 	);
 	expect(head).toHaveLength(1);
-	// Exactly one divider paints a top edge on a non-first child.
+	// Exactly one divider paints a top edge on a non-first child. Its exclusion
+	// list is part of the selector: the empty card's copy is not a group, and the
+	// list form keeps the divider's specificity off the head cancellation's ladder.
 	const dividers = pane.filter(
-		(item) => item.side === "top" && item.selector.includes(":not(:first-child)") && item.width === 1,
+		(item) =>
+			item.side === "top" &&
+			item.selector.includes("> :not(") &&
+			item.selector.includes(":first-child") &&
+			item.width === 1,
 	);
 	expect(dividers).toHaveLength(1);
+	expect(dividers[0]!.selector).toContain(".settings-empty");
 });
 
 test("wave107 cancels the first group's top edge after every head shape the pane paints", () => {

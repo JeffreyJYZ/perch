@@ -43,10 +43,30 @@ test("the group after a head does not repeat that edge", () => {
 	}
 });
 
-test("the divider still exists for every later group", () => {
-	const divider = block(W107, "#settings .settings > :not(.settings-index) > :not(:first-child)");
+test("the divider still exists for every later group, and skips the empty copy", () => {
+	// The exclusion is the fix: an empty card's copy is the card's own text, not a
+	// group after the head, so the divider never matches it. The selector list form
+	// keeps the divider's specificity where the head-adjacency cancellation expects
+	// it; a second :not() here would outrank that rule and repaint every first group.
+	const divider = block(
+		W107,
+		"#settings .settings > :not(.settings-index) > :not(.settings-empty, :first-child)",
+	);
 	expect(divider).toContain("border-top: var(--p-hairline) solid var(--p-line)");
 	expect(divider).toContain("padding-top: var(--sw103-field-gap)");
+	expect(divider).toContain(".settings-empty");
+});
+
+test("the sheet's margin reset leaves the copy and the model id their own gap", () => {
+	// The copy's top margin and the free-text model id's top margin are owned by
+	// settings-empty.css; forcing a zero here is what made that sheet reach for
+	// !important. :where() keeps this reset's weight unchanged by the exclusion.
+	const reset = block(
+		W107,
+		"#settings .settings section > :where(:not(.settings-empty)),\n#settings .settings .field > :where(:not(.settings-empty, .model-id)),\n#settings .settings .provider-pane > *,\n#settings .settings .settings-appearance-accent > *,\n#settings .settings .connect-pane > *",
+	);
+	expect(reset).toContain("margin: 0 0 var(--sw103-field-gap) !important");
+	expect(reset).toContain(":not(.settings-empty, .model-id)");
 });
 
 test("a label that wraps its control is not a head band", () => {
