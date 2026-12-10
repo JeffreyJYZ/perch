@@ -6,10 +6,14 @@
 /* An empty list states its case inside the card. The list itself is display:none
    while empty (settings-wave103.css), so the card's height is its head plus this
    copy and the section's own inset supplies the one body inset: no reserved box.
-   The trailing margin stays zero so the copy ends at that inset. */
+   Copy is not a group: the sheet's group divider would paint a second hairline
+   under the head and its padding would double the gap, so both are cancelled
+   here. The bottom margin stays: wave107 pays that gap out of the card inset. */
 #settings .settings .settings-models > .settings-empty,
 #settings .settings .settings-worktrees > .settings-empty {
-	margin: var(--p-space-3) 0 0 !important;
+	margin-top: var(--p-space-3) !important;
+	padding-top: 0 !important;
+	border-top: 0 !important;
 	font-size: calc(12px * var(--scale));
 	line-height: 1.5;
 	color: var(--text-muted);

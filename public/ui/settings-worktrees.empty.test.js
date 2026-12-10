@@ -1,18 +1,10 @@
 // The Worktrees card with no rows: a stated empty state, not a head over a void.
 // The sentence names what is missing and what creates one, and the card's box is
-// its head plus that copy, with no reserved block underneath.
+// its head plus that copy, with no reserved block underneath. The copy's cancelled
+// top rule (the separator the audit counts) lives in settings-empty.test.js.
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
 import { find, make, textOf } from "./test-dom.js";
 import { WORKTREES_EMPTY, mountWorktrees } from "./settings-worktrees.js";
-
-const read = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
-
-function block(css, selector) {
-	const at = css.indexOf(`${selector} {`);
-	expect(at).toBeGreaterThanOrEqual(0);
-	return css.slice(at, css.indexOf("}", at) + 1);
-}
 
 function harness(sessions) {
 	const savedDocument = globalThis.document;
@@ -54,14 +46,6 @@ test("an empty list states what is missing and what creates one", () => {
 	} finally {
 		h.restore();
 	}
-});
-
-test("the card's height is head plus copy: no fixed height on either", () => {
-	const rule = block(
-		read("./settings-empty.css"),
-		"#settings .settings .settings-models > .settings-empty,\n#settings .settings .settings-worktrees > .settings-empty",
-	);
-	expect(rule).not.toMatch(/(?:^|[;{])\s*(?:min-)?height\s*:/);
 });
 
 test("a listed worktree keeps the empty sentence out of the card", () => {

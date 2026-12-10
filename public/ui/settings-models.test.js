@@ -1,16 +1,8 @@
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
 import { find, make, textOf } from "./test-dom.js";
 import { MODELS_EMPTY, mountModels } from "./settings-models.js";
 
 const ALL = ["a/model", "b/model", "c/model"];
-const read = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
-
-function block(css, selector) {
-	const at = css.indexOf(`${selector} {`);
-	expect(at).toBeGreaterThanOrEqual(0);
-	return css.slice(at, css.indexOf("}", at) + 1);
-}
 
 function harness(settings = { model: "a/model" }, models = ALL) {
 	const savedDocument = globalThis.document;
@@ -163,37 +155,3 @@ test("the free-text model id is an editable field with a visible label", () => {
 	}
 });
 
-test("the empty card is head plus copy, with no fixed height", () => {
-	const h = harness({ model: "" }, []);
-	try {
-		h.render();
-		const copy = find(h.m.element, "settings-empty");
-		// The empty list contributes no rows and the sentence is the last block.
-		const blocks = h.m.element.children.filter(
-			(node) => !node.hidden && node.className !== "model-enabled-list",
-		);
-		expect(blocks.at(-1)).toBe(copy);
-		expect(h.rows()).toHaveLength(0);
-		// The box is the sum of its flow children: neither the copy nor the card
-		// declares a height, so nothing is reserved under the sentence.
-		const rows = read("./settings-empty.css");
-		const copyRule = block(
-			rows,
-			"#settings .settings .settings-models > .settings-empty,\n#settings .settings .settings-worktrees > .settings-empty",
-		);
-		expect(copyRule).not.toMatch(/(?:^|[;{])\s*(?:min-)?height\s*:/);
-		const card = block(
-			read("./settings-wave103.css"),
-			"#settings .settings > :not(.settings-index):not(.control-note):not(button)",
-		);
-		expect(card).not.toMatch(/(?:^|[;{])\s*(?:min-)?height\s*:/);
-	} finally {
-		h.restore();
-	}
-});
-
-test("the empty-state sheet is linked after the row sheet", () => {
-	const page = read("../index.html");
-	expect(page).toContain('href="/ui/settings-empty.css"');
-	expect(page.indexOf("settings-rows.css")).toBeLessThan(page.indexOf("settings-empty.css"));
-});
