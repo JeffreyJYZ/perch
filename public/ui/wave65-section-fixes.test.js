@@ -69,7 +69,8 @@ test("appearance rows wrap with a gap, and neither row uses absolute positioning
 
 test("zoom row uses the styled class and buttons keep the bordered 12px look", () => {
 	expect(src("./page-zoom.js")).toContain('row.className = "appearance-rail-row"');
-	expect(src("./page-zoom.js")).toContain('button.className = "appearance-rail-move"');
+	expect(src("./page-zoom.js")).toContain('button.className = "appearance-zoom-reset"');
+	expect(src("./page-zoom.js")).not.toContain('button.className = "appearance-rail-move"');
 	expect(src("./settings-appearance.js")).toContain('wrap.className = "appearance-rail-row"');
 	expect(src("./settings-appearance.js")).toContain('btn.className = "appearance-rail-move"');
 	const button = rule(css("../style.css"), "button");

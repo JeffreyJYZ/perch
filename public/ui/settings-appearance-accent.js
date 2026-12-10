@@ -83,7 +83,7 @@ export function mountAccentPicker(ctx) {
 		group.append(button);
 	}
 	const caption = document.createElement("span");
-	caption.className = "appearance-accent-label";
+	caption.className = "label appearance-accent-label";
 	caption.textContent = ACCENT_CHOICES.find((choice) => choice.value === current)?.label ?? "System default";
 	section.append(caption);
 

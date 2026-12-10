@@ -20,8 +20,11 @@
 	cursor: pointer;
 }
 
-.appearance-accent-swatch[data-accent="system"] {
+#settings .settings .appearance-accent-swatch[data-accent="system"] {
 	background: var(--p-line);
+	/* A ring one step lighter than the fill, so the near-black swatch reads as a
+	   colour choice, not the empty card behind it. */
+	border-color: var(--p-fg-3);
 }
 
 .appearance-accent-swatch[data-accent="indigo"] {
@@ -49,9 +52,10 @@
 	outline-offset: var(--p-hairline);
 }
 
-.appearance-accent-label {
-	font-size: var(--p-type-xs-size);
-	color: var(--p-fg-2);
+/* The selected colour's name is a label like its own heading: micro uppercase,
+   the same tracking, and no rule of its own to drift from the heading. */
+#settings .settings .appearance-accent-label {
+	margin: var(--p-space-2) 0 0;
 }
 
 /* Rail-tab editor: sentence case like the tabs it edits, one 36px baseline
@@ -123,8 +127,8 @@
 	cursor: default;
 }
 
-/* Zoom row: label left, value right-aligned against its action, one token gap.
-   Neither the value nor Reset is full-width. */
+/* Zoom row: label, its chord hint, value right-aligned against its action, one
+   token gap. Neither the value nor Reset is full-width. */
 #settings .settings .appearance-rail-row[data-page-zoom-row] {
 	display: flex;
 	align-items: baseline;
@@ -133,8 +137,15 @@
 }
 
 #settings .settings .appearance-rail-row[data-page-zoom-row] > .field-label {
+	flex: 0 0 auto;
+	margin: var(--p-none);
+}
+
+/* The muted chord hint grows, so the value and Reset sit together at the end. */
+#settings .settings .appearance-rail-row[data-page-zoom-row] > .appearance-zoom-hint {
 	flex: 1 1 auto;
 	margin: var(--p-none);
+	white-space: nowrap;
 }
 
 #settings .settings .appearance-rail-row[data-page-zoom-row] > [data-page-zoom-value] {
@@ -143,8 +154,15 @@
 	white-space: nowrap;
 }
 
-#settings .settings .appearance-rail-row[data-page-zoom-row] > .appearance-rail-move {
+/* Reset owns its look: the same control height and weight as the pane's buttons,
+   never the rail arrows' 28px icon box or their class. */
+#settings .settings .appearance-rail-row[data-page-zoom-row] > .appearance-zoom-reset {
+	box-sizing: border-box;
 	width: auto;
 	min-width: var(--p-row-md);
+	min-height: var(--sw103-control-height);
 	padding: var(--p-space-2) var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	cursor: pointer;
 }

@@ -1,8 +1,16 @@
 // Accent picker. Fake DOM and fake bridge; the only writes are one JSON key and one
 // root attribute. No app, no network, no literal colours.
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { make } from "./test-dom.js";
 import { ACCENT_CHOICES, applyAccent, mountAccentPicker } from "./settings-appearance-accent.js";
+
+const CSS = readFileSync(new URL("./settings-appearance.css", import.meta.url), "utf8");
+function block(selector) {
+	const at = CSS.indexOf(`${selector} {`);
+	expect(at).toBeGreaterThanOrEqual(0);
+	return CSS.slice(at, CSS.indexOf("}", at) + 1);
+}
 
 function harness(stored = "system") {
 	const previous = globalThis.document;
@@ -125,4 +133,37 @@ test("applyAccent is inert without a document and never writes a hue from a bad 
 	} finally {
 		globalThis.document = previous;
 	}
+});
+
+const findClass = (node, cls) => {
+	if ((node.className || "").split(/\s+/).includes(cls)) return node;
+	for (const kid of node.children || []) {
+		const hit = findClass(kid, cls);
+		if (hit) return hit;
+	}
+	return null;
+};
+
+test("the selected colour's name is a label like its heading, not a sentence", () => {
+	const h = harness();
+	try {
+		const caption = findClass(h.view.element, "appearance-accent-label");
+		expect(caption.textContent).toBe("System default");
+		// Sharing `.label` is what makes the heading and the name resolve the same
+		// text-transform and letter-spacing; the accent rule must not override either.
+		expect(String(caption.className).split(/\s+/)).toContain("label");
+		const own = block("#settings .settings .appearance-accent-label");
+		expect(own).not.toContain("text-transform");
+		expect(own).not.toContain("letter-spacing");
+		expect(own).not.toContain("font-size");
+	} finally {
+		globalThis.document = h.previous;
+	}
+});
+
+test("the near-black system swatch carries a ring its fill cannot hide", () => {
+	const rule = block('#settings .settings .appearance-accent-swatch[data-accent="system"]');
+	expect(rule).toContain("background: var(--p-line)");
+	expect(rule).toContain("border-color: var(--p-fg-3)");
+	expect(rule).not.toContain("border-color: var(--p-line)");
 });

@@ -1,10 +1,25 @@
 // Real page zoom. The root element's `zoom` scales layout, not just text. The
 // independent --scale/fontSize setting is never touched here.
+import { DEFAULT_CHORDS } from "./keymap-catalog.js";
+import { formatChord } from "./keymap-glyphs.js";
 
 export const ZOOM_MIN = 50;
 export const ZOOM_MAX = 200;
 export const ZOOM_STEP = 10;
 export const ZOOM_DEFAULT = 100;
+
+/** The zoom handler's own chord table: the in/out keys it answers to, plus the
+ *  catalog's reset chord, so the Appearance hint reads the bindings, not a sentence. */
+export const ZOOM_CHORDS = Object.freeze({
+	in: "mod+=",
+	out: "mod+-",
+	reset: DEFAULT_CHORDS.zoomReset,
+});
+
+/** One muted line assembled from the chords, never a hardcoded sentence. */
+export function zoomHintText() {
+	return `${formatChord(ZOOM_CHORDS.in)} / ${formatChord(ZOOM_CHORDS.out)} to zoom, ${formatChord(ZOOM_CHORDS.reset)} resets`;
+}
 
 /** Clamp both ends and keep the value on the ten-point grid. */
 export function clampZoom(value) {
@@ -73,17 +88,21 @@ export function createPageZoom({
 		const label = create("span");
 		label.className = "field-label";
 		label.textContent = "Page zoom";
+		const hint = create("span");
+		hint.className = "field-hint appearance-zoom-hint";
+		hint.setAttribute?.("data-page-zoom-hint", "");
+		hint.textContent = zoomHintText();
 		const value = create("span");
 		value.className = "control-note";
 		value.setAttribute?.("data-page-zoom-value", "");
 		value.setAttribute?.("aria-live", "polite");
 		const button = create("button");
 		button.type = "button";
-		button.className = "appearance-rail-move";
+		button.className = "appearance-zoom-reset";
 		button.textContent = "Reset";
 		button.setAttribute?.("aria-label", "Reset page zoom");
 		button.addEventListener?.("click", () => reset());
-		row.append(label, value, button);
+		row.append(label, hint, value, button);
 		host.append(row);
 		valueNode = value;
 		return row;
