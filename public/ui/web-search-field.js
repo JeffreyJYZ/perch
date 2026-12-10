@@ -15,6 +15,7 @@ export function mountWebSearch() {
 
 	const input = document.createElement("input");
 	input.type = "text";
+	input.id = "search-endpoint-input";
 	input.className = "field-input";
 	input.setAttribute("aria-label", "Search endpoint");
 	input.setAttribute("aria-describedby", "search-endpoint-hint");
@@ -22,11 +23,14 @@ export function mountWebSearch() {
 	input.autocapitalize = "none";
 	input.autocorrect = "off";
 	input.spellcheck = false;
+	// Empty is the documented default, so the placeholder shows the shape, not a demand.
+	input.placeholder = "https://search.example/v1";
+	label.htmlFor = input.id;
 
 	const hint = document.createElement("p");
 	hint.className = "field-hint";
 	hint.id = "search-endpoint-hint";
-	hint.textContent = "Leave empty to use the built-in endpoint.";
+	hint.textContent = "Built-in search is used unless you set an endpoint here.";
 
 	element.append(heading, label, input, hint);
 

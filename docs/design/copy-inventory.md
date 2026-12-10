@@ -151,5 +151,5 @@ CSS class lists and protocol names are excluded. Dynamic values are shown as `�
 - **transcript-selection** — public/ui/transcript-selection.js:54 "Quote selection"
 - **transcript-skin-rows** — public/ui/transcript-skin-rows.js:28 "trs-row trs-turn trs-turn-…" · public/ui/transcript-skin-rows.js:86 "trs-diff-line …" · public/ui/transcript-skin-rows.js:117 "Tool result" · public/ui/transcript-skin-rows.js:120 "exit …" · public/ui/transcript-skin-rows.js:141 "Loading transcript…"
 - **usage-dialog** — public/ui/usage-dialog.js:15 "request failed" · public/ui/usage-dialog.js:49 "session total" · public/ui/usage-dialog.js:71 "Usage" · public/ui/usage-dialog.js:77 "Close"
-- **web-search-field** — public/ui/web-search-field.js:10 "Web search" · public/ui/web-search-field.js:14 "Search endpoint" · public/ui/web-search-field.js:29 "Leave empty to use the built-in endpoint."
+- **web-search-field** — public/ui/web-search-field.js:10 "Web search" · public/ui/web-search-field.js:14 "Search endpoint" · public/ui/web-search-field.js:33 "Built-in search is used unless you set an endpoint here."
 - **worktree-filter** — public/ui/worktree-filter.js:32 "Filter worktrees"

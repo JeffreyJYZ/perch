@@ -164,7 +164,9 @@ test("Web search group shows the saved endpoint, its label and its hint", () => 
 		const field = h.byAria("Search endpoint");
 		expect(field.value).toBe("https://saved.test/api");
 		expect(field.getAttribute("aria-describedby")).toBe("search-endpoint-hint");
-		expect(textOf(find(section, "field-hint"))).toBe("Leave empty to use the built-in endpoint.");
+		expect(textOf(find(section, "field-hint"))).toBe(
+			"Built-in search is used unless you set an endpoint here.",
+		);
 	} finally {
 		h.restore();
 	}
