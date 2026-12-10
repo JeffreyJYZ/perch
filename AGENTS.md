@@ -6,7 +6,7 @@
 - **A `no-seam` row is not a failure by itself** — `shootSurface` refuses to retry it, because retrying re-reads the same empty mapping. `undeclaredNoSeam` is the run-level gate that fails when the surface table never declared that reason.
 - **Surface rows are derived from the pane's own nav, never a guess** — `scripts/capture-surfaces/surfaces-sections.ts` and its test mount the real settings pane and read `sectionsOf()`. A section added to the pane fails that test until it gains a row.
 - **`settings.open` carries a section value the index resolves**, matched against `section-<id>` or the nav label case-insensitively. Web search and MCP servers paint no id, so their rows pass the label.
-- **A settings section frame is a real capture of one section**, not a scrolled whole-pane shot: both themes, `<section>-<theme>-real.png`, 2500 ms.
+- **A settings section frame is scrolled so the named section parks under the head band, and the sections below it stay in shot** — it is not a crop of one card, so judge the named section at the top of the frame and read the rest as context; both themes, `<section>-<theme>-real.png`, 2500 ms.
 
 ## Geometry audit
 
