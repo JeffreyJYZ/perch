@@ -83,7 +83,7 @@ test("each preset fills the exact URL and makes no save call", () => {
 			["Ollama", "http://127.0.0.1:11434/v1"],
 			["LM Studio", "http://127.0.0.1:1234/v1"],
 		]) {
-			h.byAria(`${label} base URL`).fire("click");
+			h.byAria(`Fill base URL with ${label}`).fire("click");
 			expect(h.byAria("Base URL").value).toBe(url);
 		}
 		expect(h.commands).toHaveLength(0);
@@ -98,7 +98,7 @@ test("Custom focuses the field and changes nothing", () => {
 	try {
 		const base = h.byAria("Base URL");
 		const before = base.value;
-		h.byAria("Custom base URL").fire("click");
+		h.byAria("Type a custom base URL").fire("click");
 		expect(base.value).toBe(before);
 		expect(base.focused).toBe(true);
 		expect(h.commands).toHaveLength(0);
@@ -114,7 +114,7 @@ test("a preset never reads the stored key into the DOM or into the save payload"
 		const key = h.byAria("API key (write only)");
 		expect(key.value).toBe("");
 		expect(key.placeholder).toBe("API key stored");
-		h.byAria("OpenRouter base URL").fire("click");
+		h.byAria("Fill base URL with OpenRouter").fire("click");
 		h.form().fire("submit");
 		await flush();
 		const save = h.commands.find(([name]) => name === "settings.save");

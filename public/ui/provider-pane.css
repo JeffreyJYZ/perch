@@ -1,0 +1,25 @@
+/* The provider catalogue row: five shortcuts that write the Base URL field, never
+   a selection. The provider select above owns the choice, and a chip only fills a
+   field that Save settings persists afterwards. A dashed edge is the app's
+   placeholder language, and it is what keeps five equal boxes in a row from
+   reading as the active one of a segmented control. */
+#settings .settings .preset-chip {
+	border-style: dashed;
+	background: var(--p-none);
+}
+
+/* Pressed is a step, not a highlight: the edge solidifies under the pointer and
+   the chip takes a 1px drop, so the click reads as an action that already ran. */
+#settings .settings .preset-chip:hover,
+#settings .settings .preset-chip:active {
+	border-style: solid;
+}
+
+#settings .settings .preset-chip:active {
+	transform: translateY(1px);
+}
+
+/* The fill notice only takes a line once a chip has run. */
+#settings .settings .preset-note:empty {
+	display: none;
+}

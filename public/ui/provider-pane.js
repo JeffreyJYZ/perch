@@ -22,32 +22,42 @@ export function mountProvider(ctx, onClear) {
 	base.placeholder = "https://provider.example/v1";
 	base.setAttribute("aria-label", "Base URL");
 
+	// Five shortcuts that write the Base URL field, never a selector: nothing here is
+	// chosen, nothing is saved, and the chips keep a dashed edge so they cannot read as
+	// the selected one of a set. The provider select above owns the choice.
 	const presets = document.createElement("div");
 	presets.className = "field-presets";
 	presets.setAttribute("role", "group");
-	presets.setAttribute("aria-label", "Base URL presets");
+	presets.setAttribute("aria-label", "Fill base URL from a provider");
+	const presetNote = document.createElement("p");
+	presetNote.className = "field-hint preset-note";
+	presetNote.setAttribute("role", "status");
+	presetNote.setAttribute("aria-live", "polite");
 	for (const preset of PROVIDER_CATALOG) {
 		const chip = document.createElement("button");
 		chip.type = "button";
 		chip.className = "preset-chip";
 		chip.textContent = preset.label;
-		chip.setAttribute("aria-label", `${preset.label} base URL`);
+		// The accessible name carries the verb, so the button says what it does.
+		const url = presetUrl(preset.label);
+		chip.setAttribute("aria-label", url === null ? "Type a custom base URL" : `Fill base URL with ${preset.label}`);
 		// A chip only fills the field; only Save settings persists it. The key is
 		// never touched here, and Custom just focuses the field, changing nothing.
 		chip.addEventListener("click", () => {
-			const url = presetUrl(preset.label);
 			if (url === null) {
 				base.focus();
+				presetNote.textContent = "Type your own endpoint in the Base URL field.";
 				return;
 			}
 			base.value = url;
+			presetNote.textContent = `Filled with ${preset.label}. Choose Save settings to keep it.`;
 		});
 		presets.append(chip);
 	}
 
 	const baseHint = document.createElement("p");
 	baseHint.className = "field-hint";
-	baseHint.textContent = "Provider endpoint, without a trailing slash.";
+	baseHint.textContent = "The active provider's endpoint, without a trailing slash.";
 
 	const checkRow = document.createElement("div");
 	checkRow.className = "field-check-row";
@@ -152,7 +162,7 @@ export function mountProvider(ctx, onClear) {
 	check.addEventListener("click", () => void runCheck());
 
 	// Accounts sit above the catalogue row, which fills the active provider's base URL field.
-	element.append(accounts.element, presets, baseLabel, base, baseHint, checkRow, keyLabel, key, clearKey, saveKey, keyState);
+	element.append(accounts.element, presets, presetNote, baseLabel, base, baseHint, checkRow, keyLabel, key, clearKey, saveKey, keyState);
 
 	return {
 		element,
@@ -160,7 +170,11 @@ export function mountProvider(ctx, onClear) {
 		takeKey,
 		render(s) {
 			accounts.render(s);
-			if (document.activeElement !== base) base.value = s.baseUrl || "";
+			if (document.activeElement !== base) {
+				base.value = s.baseUrl || "";
+				// The field is back on the saved value, so a fill notice no longer holds.
+				presetNote.textContent = "";
+			}
 			// Condition in the helper, action in the placeholder: one instruction, not two.
 			key.placeholder = s.keyStored ? "API key stored" : "Paste a new API key and save.";
 			keyState.textContent = s.keyStored

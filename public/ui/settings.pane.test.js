@@ -77,10 +77,10 @@ const flush = () => Bun.sleep(0);
 test("a preset chip fills Base URL without saving or checking", () => {
 	const h = harness();
 	try {
-		for (const label of ["OpenRouter base URL", "OpenAI base URL", "Ollama base URL", "LM Studio base URL"]) {
+		for (const label of ["Fill base URL with OpenRouter", "Fill base URL with OpenAI", "Fill base URL with Ollama", "Fill base URL with LM Studio"]) {
 			expect(h.byAria(label)).not.toBeNull();
 		}
-		h.byAria("OpenRouter base URL").fire("click");
+		h.byAria("Fill base URL with OpenRouter").fire("click");
 		expect(h.byAria("Base URL").value).toBe("https://openrouter.ai/api/v1");
 		expect(h.commands).toHaveLength(0);
 		expect(h.calls).toHaveLength(0);
