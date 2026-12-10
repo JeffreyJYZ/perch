@@ -13,14 +13,9 @@
 import { GRID_TOL } from "./constants.ts";
 import { label, type ElementRecord, type Violation } from "./dump.ts";
 import { sides } from "./styles.ts";
+import { merge, RULE_TOL, rulesOf } from "./separator-edges.ts";
 
-/** A control's own box edge is not a separator; only a container draws one. */
-const CONTROLS = new Set(["input", "select", "button", "textarea", "option"]);
 const HEAD_TAGS = /^(label|h[1-6])$/;
-/** A hairline's centre sits half its width inside the edge it is drawn on. */
-const RULE_TOL = 0.75;
-/** A container rule spans the section's content box; an inset pill's does not. */
-const EDGE_TOL = 2;
 
 /**
  * A dump that never carried the border keys cannot measure this rule. Measured
@@ -96,33 +91,6 @@ function insideOf(
 ): boolean {
 	if (row.i === root.i) return true;
 	return (childrenOf.get(root.i) ?? []).some((kid) => insideOf(row, childrenOf, kid));
-}
-
-/** Every painted horizontal hairline a non-control container draws on its own edges. */
-function rulesOf(row: ElementRecord, contentLeft: number, contentWidth: number): number[] {
-	if (CONTROLS.has(row.tag)) return [];
-	if (row.rect.w < contentWidth - EDGE_TOL) return [];
-	if (Math.abs(row.rect.x - contentLeft) > EDGE_TOL) return [];
-	const out: number[] = [];
-	const top = Number.parseFloat(row.style.borderTopWidth ?? "");
-	const bottom = Number.parseFloat(row.style.borderBottomWidth ?? "");
-	// An unread key is not a zero-width border: the dump is older than this rule.
-	if (Number.isNaN(top) || Number.isNaN(bottom)) return [];
-	const painted = (style: string | undefined): boolean => (style ?? "none") !== "none";
-	if (top > 0 && painted(row.style.borderTopStyle)) out.push(row.rect.y + top / 2);
-	if (bottom > 0 && painted(row.style.borderBottomStyle)) out.push(row.rect.bottom - bottom / 2);
-	return out;
-}
-
-/** Rules merged where two boxes paint the same edge; a doubled edge is one line. */
-function merge(y: number[]): number[] {
-	const sorted = [...y].sort((a, b) => a - b);
-	const out: number[] = [];
-	for (const value of sorted) {
-		if (out.length && Math.abs(out[out.length - 1]! - value) <= RULE_TOL) continue;
-		out.push(value);
-	}
-	return out;
 }
 
 /** Count one head's separators, or nothing when no content row sits below it. */

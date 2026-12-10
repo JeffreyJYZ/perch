@@ -24,13 +24,13 @@ import { mount as mountProjectPicker, wrapPickerRouter } from "./project-picker.
 import { mount as mountOnboarding } from "./onboarding.js";
 import { mount as mountHome } from "./home.js";
 import { createCommander } from "./commands.js";
-import { mountStatus, ACTIVE_KEY } from "./status.js";
+import { mountStatus } from "./status.js";
 import { mountKeyboardSheet } from "./keyboard-sheet.js";
 import { mountStateTick } from "./state-tick.js";
 import { mountFilesRail } from "./file-tree.js";
 import { mount as mountSources } from "./sources.js";
 import { mountInspector } from "./panes-mount.js";
-import { applyBoot, wrapRouter } from "./deeplink.js";
+import { wrapRouter } from "./deeplink.js";
 import { mount as mountTabs, wrapTabsRouter } from "./tabs.js";
 import { mount as mountNotify } from "./notify-ui.js";
 import { mount as mountTerminal } from "./terminal.js";
@@ -38,6 +38,7 @@ import { invoke as bridgeInvoke, note as bridgeNote, applyTheme, setLocale } fro
 import { createHistory } from "./history.js";
 import { makeHomeToggle } from "./home-toggle.js";
 import { createSessionBoot } from "./session-boot.js";
+import { loadBoot } from "./app-boot-data.js";
 import { reportError } from "./page-error-report.js";
 
 // One session-history recorder for the whole window; travel does not feed it.
@@ -170,31 +171,7 @@ export async function boot() {
 		note("Bridge unavailable — open this page from crust. No commands can run.");
 		return;
 	}
-	await window.crust.ready;
-	const [settings, models, sessions] = await Promise.all([
-		invoke("settings.get", {}, { boot: true }),
-		invoke("model.list", {}, { boot: true }),
-		invoke("session.list", {}, { boot: true }),
-	]);
-	if (settings) {
-		ctx.state.set("settings", settings);
-		applyTheme(settings.theme);
-		controls.stateTick.seed(settings);
-	}
-	if (models) ctx.state.set("models", models);
-	bootSessions.seed(sessions);
-
-	// The restore owns the boot window; a switch made while it runs claims the sequence.
-	await bootSessions.restore((restoreOpen) =>
-		applyBoot({
-			search: globalThis.window?.location?.search,
-			sessions,
-			activeKey: ACTIVE_KEY,
-			invoke,
-			refreshSessions,
-			openSession: restoreOpen,
-		}),
-	);
+	await loadBoot({ ctx, invoke, controls, bootSessions, refreshSessions, openSession });
 }
 
 // A page load starts the app; a test imports the same module and calls boot() with its own DOM.

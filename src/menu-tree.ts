@@ -6,39 +6,13 @@
  * data so a test proves item → action without AppKit. Other rows park a page action on the
  * ui-state channel; the page's tick drains the mailbox.
  */
+import type { MenuActionName, MenuActions, MenuItem } from "./menu-types.ts";
 import { COMMANDS } from "./protocol.ts";
 import { push } from "./ui-state.ts";
 
-export const ACTION_NAMES = [
-  "app.quit",
-  "edit.undo",
-  "edit.redo",
-  "view.settings",
-  "view.search",
-  "view.zoomIn",
-  "view.zoomOut",
-  "view.zoomReset",
-  "session.new",
-  "session.compact",
-  "session.undo",
-] as const;
-
-export type MenuActionName = (typeof ACTION_NAMES)[number];
-
-export type MenuAction = () => unknown | Promise<unknown>;
-export type MenuActions = Record<MenuActionName, MenuAction>;
-
-/** `role` is deliberately absent: crust 0.2.6 has no role concept in its menu spec. */
-export interface MenuItem {
-  label: string;
-  id: string;
-  accelerator?: string;
-  action?: MenuActionName;
-  onClick?: MenuAction;
-  submenu?: MenuItem[];
-  /** crust's menu-spec draws a native separator; no selection id is dispatched for it. */
-  separator?: boolean;
-}
+// Re-exported so every importer keeps depending on `menu-tree.ts`, not the split-out types file.
+export { ACTION_NAMES } from "./menu-types.ts";
+export type { MenuAction, MenuActionName, MenuActions, MenuItem } from "./menu-types.ts";
 
 /** Menu rows, with the action names fixed here so the test can map them to spies. */
 export function buildMenu(

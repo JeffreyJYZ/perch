@@ -2,7 +2,7 @@
 import { mount as mountMcp } from "./mcp-pane.js";
 import { mountSkills } from "./settings-skills.js";
 import { mount as mountKeybinds } from "./keybinds-pane.js";
-import { apply as applyTheme, DEFAULT_FONT, fontRefusal, FONT_MAX, FONT_MIN, setLocale } from "./theme.js";
+import { apply as applyTheme, DEFAULT_FONT, fontRefusal, setLocale } from "./theme.js";
 import { mountModels, NO_LIST } from "./settings-models.js";
 import { mountWorktrees } from "./settings-worktrees.js";
 import { mountLocale } from "./settings-locale.js";
@@ -20,6 +20,7 @@ import { mountRailAppearance } from "./settings-appearance.js";
 import { applyType, mountSettingsType } from "./settings-type.js";
 import { createKeyGuard } from "./settings-key-guard.js";
 import { mountIndex } from "./settings-index.js";
+import { fontField, themeField } from "./settings-theme-field.js";
 
 function msg(e) {
 	if (e == null) return "request failed";
@@ -42,41 +43,15 @@ export function mount(root, ctx) {
 	const type = mountSettingsType();
 	// One Appearance section: the rail group owns the heading, motion rides inside it.
 	appearance.element.append(motion.element);
-	const themeWrap = document.createElement("div");
-	themeWrap.className = "field";
-	const themeLabel = document.createElement("label");
-	themeLabel.className = "field-label";
-	themeLabel.textContent = "Theme";
-	const theme = document.createElement("select");
-	theme.className = "field-input";
-	theme.setAttribute("aria-label", "Theme");
-	for (const value of ["dark", "light"]) {
-		const option = document.createElement("option");
-		option.value = value;
-		option.textContent = value;
-		theme.append(option);
-	}
-	themeWrap.append(themeLabel, theme);
+	const themeInput = themeField();
+	const theme = themeInput.select;
 
 	const server = serverField();
 	mountConnect(ctx, server.wrap, server.input, server.state);
 
-	const fontWrap = document.createElement("div");
-	fontWrap.className = "field";
-	const fontLabel = document.createElement("label");
-	fontLabel.className = "field-label";
-	fontLabel.textContent = "Font size";
-	const font = document.createElement("input");
-	font.type = "number";
-	font.min = String(FONT_MIN);
-	font.max = String(FONT_MAX);
-	font.step = "1";
-	font.className = "field-input";
-	font.setAttribute("aria-label", `Font size (${FONT_MIN}–${FONT_MAX})`);
-	const fontHint = document.createElement("p");
-	fontHint.className = "field-hint";
-	fontHint.setAttribute("aria-live", "polite");
-	fontWrap.append(fontLabel, font, fontHint);
+	const fontInput = fontField();
+	const font = fontInput.input;
+	const fontHint = fontInput.hint;
 
 	const permissions = mountPermissions();
 	const webSearch = mountWebSearch();
@@ -91,7 +66,7 @@ export function mount(root, ctx) {
 	const keys = mountKeybinds(ctx);
 	keys.element.id = "section-keybinds";
 	const about = mountAbout(ctx);
-	form.append(provider.element, models.element, worktrees.element, locale.element, shell.element, notifications.element, timeline.element, appearance.element, themeWrap, type.element, server.wrap, fontWrap, permissions.element, webSearch.element, keys.element, note, save);
+	form.append(provider.element, models.element, worktrees.element, locale.element, shell.element, notifications.element, timeline.element, appearance.element, themeInput.wrap, type.element, server.wrap, fontInput.wrap, permissions.element, webSearch.element, keys.element, note, save);
 	mountMcp(form, ctx);
 	mountSkills(form, ctx);
 	form.append(about.element); // About stays the last section in the pane.

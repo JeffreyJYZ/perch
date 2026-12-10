@@ -10,7 +10,14 @@ import { resolve, sep } from "node:path";
 
 const ROOT = resolve(import.meta.dir, "..");
 const PUBLIC = resolve(ROOT, "public");
-const STUB = resolve(ROOT, "scripts", "preview-stub.js");
+// The stub is four source parts concatenated into one classic script, in this order, so the single
+// <script> tag and its synchronous install stay exactly as they were.
+const STUB_PARTS = [
+	"preview-stub-data.js",
+	"preview-stub-fixtures.js",
+	"preview-stub-handlers.js",
+	"preview-stub.js",
+].map((name) => resolve(ROOT, "scripts", name));
 const HOST = "127.0.0.1";
 const PORT = 4317;
 
@@ -73,6 +80,18 @@ async function wrapper(): Promise<Response> {
 	});
 }
 
+/** One classic script: the four parts joined and wrapped, so the page still sees one tag. */
+async function stub(): Promise<Response> {
+	for (const part of STUB_PARTS) {
+		if (!(await Bun.file(part).exists())) {
+			return new Response(`${part.split("/").pop()} is missing`, { status: 404 });
+		}
+	}
+	const pieces = await Promise.all(STUB_PARTS.map((part) => Bun.file(part).text()));
+	const body = `(() => {\n"use strict";\n${pieces.join("\n")}\n})();\n`;
+	return new Response(body, { headers: { "Content-Type": TYPES[".js"]!, "Cache-Control": "no-store" } });
+}
+
 const server = Bun.serve({
 	hostname: HOST,
 	port: PORT,
@@ -82,15 +101,7 @@ const server = Bun.serve({
 			return new Response("method not allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
 		}
 		if (url.pathname === "/") return await wrapper();
-		if (url.pathname === "/preview-stub.js") {
-			const stub = Bun.file(STUB);
-			if (!(await stub.exists())) {
-				return new Response("scripts/preview-stub.js is missing", { status: 404 });
-			}
-			return new Response(stub, {
-				headers: { "Content-Type": TYPES[".js"]!, "Cache-Control": "no-store" },
-			});
-		}
+		if (url.pathname === "/preview-stub.js") return await stub();
 		const path = resolvePublic(url.pathname);
 		if (!path) return new Response("not found", { status: 404 });
 		const file = Bun.file(path);

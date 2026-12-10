@@ -6,7 +6,12 @@ import { resolve, sep } from "node:path";
 const ROOT = resolve(import.meta.dir, "..");
 const PUBLIC = resolve(ROOT, "public");
 const DESIGN = resolve(ROOT, "docs", "design");
-const STUB = resolve(ROOT, "scripts", "preview-stub.js");
+const STUB_PARTS = [
+	"preview-stub-data.js",
+	"preview-stub-fixtures.js",
+	"preview-stub-handlers.js",
+	"preview-stub.js",
+].map((name) => resolve(ROOT, "scripts", name));
 const HARNESS = resolve(DESIGN, "wave122-harness.html");
 const MODULE = resolve(DESIGN, "wave122-harness.js");
 const HOST = "127.0.0.1";
@@ -42,6 +47,13 @@ function respond(file: string): Response {
 	});
 }
 
+/** The four stub parts joined into one classic script, matching preview.ts. */
+async function stub(): Promise<Response> {
+	const pieces = await Promise.all(STUB_PARTS.map((part) => Bun.file(part).text()));
+	const body = `(() => {\n"use strict";\n${pieces.join("\n")}\n})();\n`;
+	return new Response(body, { headers: { "Content-Type": TYPES[".js"]!, "Cache-Control": "no-store" } });
+}
+
 const server = Bun.serve({
 	hostname: HOST,
 	port: PORT,
@@ -52,7 +64,7 @@ const server = Bun.serve({
 		}
 		if (url.pathname === "/") return respond(HARNESS);
 		if (url.pathname === "/wave122.js") return respond(MODULE);
-		if (url.pathname === "/preview-stub.js") return respond(STUB);
+		if (url.pathname === "/preview-stub.js") return stub();
 		const path = resolvePublic(url.pathname);
 		return path ? respond(path) : new Response("not found", { status: 404 });
 	},
