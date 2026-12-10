@@ -30,6 +30,20 @@ function button(label, aria) {
 	return el;
 }
 
+/** One form cell: a micro-mono label stacked over its control, sharing the grid. */
+function field(label, control) {
+	const wrap = document.createElement("label");
+	wrap.className = "mcp-field";
+	if (typeof label === "string") {
+		const tag = document.createElement("span");
+		tag.className = "mcp-field-label";
+		tag.textContent = label;
+		label = tag;
+	}
+	wrap.append(label, control);
+	return wrap;
+}
+
 /** Refusals name the field that is wrong, before anything is sent to the store. */
 function validate(list) {
 	const seen = new Set();
@@ -53,12 +67,13 @@ export function mount(root, ctx) {
 	const title = document.createElement("h3");
 	title.className = "label";
 	title.textContent = "MCP servers";
+	const body = document.createElement("div");
+	body.className = "mcp-body mcp-rows";
 	const list = document.createElement("div");
 	list.className = "mcp-list";
 	const note = document.createElement("p");
-	note.className = "field-hint";
+	note.className = "field-hint mcp-note";
 	note.setAttribute("aria-live", "polite");
-
 	const name = input("server-name", "MCP server name");
 	const transport = document.createElement("select");
 	transport.className = "field-input";
@@ -72,22 +87,26 @@ export function mount(root, ctx) {
 		option.textContent = label;
 		transport.append(option);
 	}
-	const target = input("command, e.g. npx server", "MCP command or URL");
+	transport.value = "stdio";
+	const target = input("npx server", "MCP command or URL");
 	const targetLabel = document.createElement("span");
-	targetLabel.className = "mcp-target-label";
+	targetLabel.className = "mcp-field-label mcp-target-label";
 	const add = button("Add server", "Add MCP server");
 	const addRow = document.createElement("div");
 	addRow.className = "mcp-add";
-	addRow.append(name, transport, targetLabel, target, add);
+	const targetField = field(targetLabel, target);
+	targetField.className = "mcp-field mcp-field-target";
+	addRow.append(field("Name", name), field("Transport", transport), targetField, add);
 
-	box.append(title, list, note, addRow);
+	body.append(list, addRow, note);
+	box.append(title, body);
 	root.append(box);
 	let servers = [];
 
 	function targetHint() {
 		const local = transport.value === "stdio";
 		targetLabel.textContent = local ? "Command" : "URL";
-		target.placeholder = local ? "command, e.g. npx server" : "https://example.com/mcp";
+		target.placeholder = local ? "npx server" : "https://example.com/mcp";
 		target.setAttribute("aria-label", local ? "MCP command" : "MCP URL");
 	}
 
@@ -138,8 +157,8 @@ export function mount(root, ctx) {
 		list.replaceChildren();
 		if (servers.length === 0) {
 			const empty = document.createElement("p");
-			empty.className = "field-hint";
-			empty.textContent = "No MCP servers configured. Add a server to connect a tool.";
+			empty.className = "mcp-empty";
+			empty.textContent = "No servers configured yet. Add one below.";
 			list.append(empty);
 			return;
 		}

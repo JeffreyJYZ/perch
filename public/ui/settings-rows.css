@@ -162,14 +162,47 @@
 	color: var(--text-base);
 }
 
+/* The add form is one grid: every control is a stacked micro-mono label over
+   its field, two fields share the top row, the target spans the form and the
+   action closes it, right-aligned. */
 .mcp-add {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	align-items: end;
 	gap: 12px;
-	margin-top: 12px;
+	margin-top: 0;
 }
 
-.mcp-add > button { grid-column: 1 / -1; }
+.mcp-field {
+	display: grid;
+	gap: 4px;
+	min-width: 0;
+}
+
+.mcp-field > .mcp-field-label {
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-micro-size);
+	line-height: var(--p-type-micro-line);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--p-fg-3);
+}
+
+.mcp-field-target { grid-column: 1 / -1; }
+
+.mcp-add > button { grid-column: 1 / -1; justify-self: end; }
+
+/* The empty list carries real copy, not a hidden line inside a zero-height box. */
+.mcp-empty {
+	margin: 0;
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+	color: var(--p-fg-3);
+}
+
+/* The live note only takes a line when it has something to say. */
+.mcp-note:empty { display: none; }
 
 /* Appearance: label, zoom value and Reset share one wrapping flex line, so the
    value can never run into the action. Up/Down keep the global button look. */

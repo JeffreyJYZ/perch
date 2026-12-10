@@ -166,7 +166,7 @@ test("MCP refusals name the field and every change goes through settings.save", 
 		const add = find(h.root, "Add MCP server");
 		const name = find(h.root, "MCP server name");
 		const target = find(h.root, "MCP command");
-		const note = findClass(h.root, "mcp-pane").children[2];
+		const note = findClass(h.root, "mcp-note");
 		name.value = "";
 		target.value = "x";
 		add.fire("click");
