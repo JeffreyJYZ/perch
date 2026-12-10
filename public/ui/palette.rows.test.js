@@ -50,6 +50,9 @@ function harness({ settings, sessions = [] } = {}) {
 			palette.input.fire("input");
 		},
 		restore() {
+			// Cancel the 120ms search debounce before the stub document leaves: a timer that
+			// outlives this file fires its draw against the next file's document and throws.
+			palette.close();
 			globalThis.document = savedDocument;
 		},
 	};
