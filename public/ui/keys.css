@@ -3,20 +3,26 @@
 .app[data-sidebar="hidden"] { grid-template-columns: minmax(0, 1fr); }
 .app[data-sidebar="hidden"] > .sidebar { display: none; }
 
-/* One bordered card per chord. The field is mono on --bg-deep; the actions
-   sit at the end of the row the way every other settings action does. */
+/* One hairline card per shortcut list: the section's own `.field` draws the
+   border, so rows are transparent bands divided by a hairline, never filled
+   pills inside the card. The label sits above the chord field; the actions
+   ride the end of the row the way every other settings action does. */
 .keybinds .keybind-row {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto auto;
 	grid-template-areas: "label label label" "input record unbind";
 	align-items: center;
 	gap: 6px 8px;
-	margin: 8px 0;
-	padding: 10px 12px;
-	background: var(--bg-layer);
-	border: 1px solid var(--line);
-	border-radius: var(--radius, 4px);
+	margin: 0;
+	padding: 10px 0;
+	background: var(--p-none);
+	border: 0;
+	border-bottom: var(--p-hairline) solid var(--p-line);
+	border-radius: 0;
 }
+
+/* The card's own edge closes the list, so the last band draws no second rule. */
+.keybind-row:last-of-type { border-bottom: 0; }
 
 .keybind-row > .field-label {
 	grid-area: label;

@@ -23,6 +23,22 @@ export { BINDABLE, FIXED_SEND, MODIFIERS, NAMED_KEYS, DEFAULT_CHORDS };
  * @typedef {{ chords: Record<string,string>, refusals: string[], accepted: Record<string,string> }} Resolved
  */
 
+/**
+ * The words a person reads for an action id. The settings label is uppercased by CSS, so
+ * `newSession` must arrive here as "New session" or the row reads NEWSESSION. Every camelCase,
+ * letter-digit and underscore boundary becomes one space; no acronym needs an override here.
+ * @param {string} action
+ */
+export function actionLabel(action) {
+  const spaced = String(action)
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Za-z])([0-9])/g, "$1 $2")
+    .replace(/_/g, " ")
+    .toLowerCase()
+    .trim();
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
 /** @returns {Chord} */
 export function parse(text) {
   if (typeof text !== "string" || text.trim() === "") throw new Error("a chord is not empty");

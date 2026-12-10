@@ -148,7 +148,7 @@ test("chord edits ride the same settings.save as every other field", () => {
 	const h = harness();
 	try {
 		mount(h.root, h.ctx);
-		const search = find(h.root, "Keybind for search");
+		const search = find(h.root, "Keybind for Search");
 		expect(search).not.toBeNull();
 		search.value = "mod+j";
 		h.root.children[0].fire("submit");

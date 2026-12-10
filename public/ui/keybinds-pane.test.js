@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { normalizeTable } from "./keymap-catalog.js";
-import { BINDABLE, DEFAULT_CHORDS, resolve, resolveTable } from "./keymap.js";
+import { BINDABLE, DEFAULT_CHORDS, actionLabel, resolve, resolveTable } from "./keymap.js";
 import { mount } from "./keybinds-pane.js";
 import { make } from "./test-dom.js";
 
@@ -48,7 +48,7 @@ test("the pane has one field per bindable action and reads back only overrides",
 	try {
 		const inputs = [];
 		for (const action of BINDABLE) {
-			const input = findByAria(h.pane.element, action);
+			const input = findByAria(h.pane.element, actionLabel(action));
 			expect(input, `no chord field for ${action}`).not.toBeNull();
 			inputs.push([action, input]);
 		}
@@ -83,11 +83,11 @@ test("a conflict shows the store's own sentence, not a rewritten one", () => {
 test("recording mod+y saves it, shows the capture first, and kills the old chord", () => {
 	const h = harness();
 	try {
-		const search = findByAria(h.pane.element, "search");
-		const record = findByAria(h.pane.element, "Record search");
+		const search = findByAria(h.pane.element, "Search");
+		const record = findByAria(h.pane.element, "Record Search");
 		record.click();
 		record.fire("keydown", cmd("y"));
-		expect(h.pane.capture.textContent).toBe("Captured mod+y for search");
+		expect(h.pane.capture.textContent).toBe("Captured mod+y for Search");
 		expect(search.value).toBe("mod+y");
 		expect(h.calls).toEqual([["settings.save", { keybinds: { search: "mod+y" } }]]);
 		const chords = resolveTable(h.pane.read()).chords;
@@ -101,8 +101,8 @@ test("recording mod+y saves it, shows the capture first, and kills the old chord
 test("Esc during record changes nothing", () => {
 	const h = harness();
 	try {
-		const search = findByAria(h.pane.element, "search");
-		const record = findByAria(h.pane.element, "Record search");
+		const search = findByAria(h.pane.element, "Search");
+		const record = findByAria(h.pane.element, "Record Search");
 		search.value = "mod+j";
 		record.click();
 		record.fire("keydown", press("Escape"));
@@ -119,11 +119,11 @@ test("Esc during record changes nothing", () => {
 test("a recorded conflict names both actions in the store's refusal and saves nothing", () => {
 	const h = harness();
 	try {
-		const search = findByAria(h.pane.element, "search");
-		const record = findByAria(h.pane.element, "Record search");
+		const search = findByAria(h.pane.element, "Search");
+		const record = findByAria(h.pane.element, "Record Search");
 		record.click();
 		record.fire("keydown", cmd("k"));
-		expect(h.pane.capture.textContent).toBe("Captured mod+k for search");
+		expect(h.pane.capture.textContent).toBe("Captured mod+k for Search");
 		const refusal = resolveTable({ ...DEFAULT_CHORDS, search: "mod+k" }).refusals[0];
 		expect(h.pane.hint.textContent).toBe(refusal);
 		expect(refusal).toContain("search");
@@ -138,9 +138,9 @@ test("a recorded conflict names both actions in the store's refusal and saves no
 test("Unbind writes an explicit null and leaves the action answerless", () => {
 	const h = harness();
 	try {
-		const search = findByAria(h.pane.element, "search");
+		const search = findByAria(h.pane.element, "Search");
 		search.value = "mod+y";
-		findByAria(h.pane.element, "Unbind search").click();
+		findByAria(h.pane.element, "Unbind Search").click();
 		expect(h.calls.at(-1)).toEqual(["settings.save", { keybinds: { search: null } }]);
 		expect(search.value).toBe("");
 		const chords = resolveTable(normalizeTable(h.pane.read())).chords;
@@ -156,7 +156,7 @@ test("the keybinds list carries the composer cycle chord", () => {
 	const h = harness();
 	try {
 		expect(BINDABLE).toContain("cycleMode");
-		const field = findByAria(h.pane.element, "cycleMode");
+		const field = findByAria(h.pane.element, "Cycle mode");
 		expect(field).not.toBeNull();
 		expect(field.placeholder).toBe("mod+.");
 		expect(resolve(cmd("."))).toBe("cycleMode");
@@ -168,13 +168,13 @@ test("the keybinds list carries the composer cycle chord", () => {
 test("Reset all clears the saved table and restores every default", () => {
 	const h = harness();
 	try {
-		findByAria(h.pane.element, "search").value = "mod+y";
-		findByAria(h.pane.element, "palette").value = "mod+g";
+		findByAria(h.pane.element, "Search").value = "mod+y";
+		findByAria(h.pane.element, "Palette").value = "mod+g";
 		h.pane.reset.click();
 		expect(h.calls.at(-1)).toEqual(["settings.save", { keybinds: {} }]);
 		expect(h.pane.read()).toEqual({});
 		expect(resolveTable(h.pane.read()).chords).toEqual(DEFAULT_CHORDS);
-		expect(findByAria(h.pane.element, "search").value).toBe(DEFAULT_CHORDS.search);
+		expect(findByAria(h.pane.element, "Search").value).toBe(DEFAULT_CHORDS.search);
 	} finally {
 		h.restore();
 	}

@@ -10,7 +10,7 @@ import {
 	normalizeTable,
 	storedChord,
 } from "./keymap-catalog.js";
-import { format, parse, resolveTable } from "./keymap.js";
+import { actionLabel, format, parse, resolveTable } from "./keymap.js";
 
 export function mount(ctx) {
 	const element = document.createElement("div");
@@ -22,26 +22,27 @@ export function mount(ctx) {
 
 	const controls = {};
 	for (const action of BINDABLE) {
+		const labelText = actionLabel(action);
 		const row = document.createElement("div");
 		row.className = "keybind-row";
 		const label = document.createElement("label");
 		label.className = "field-label";
-		label.textContent = action;
+		label.textContent = labelText;
 		const input = document.createElement("input");
 		input.type = "text";
 		input.className = "field-input";
 		input.placeholder = chordText(DEFAULT_CHORDS[action]) || "unbound";
-		input.setAttribute("aria-label", `Keybind for ${action}`);
+		input.setAttribute("aria-label", `Keybind for ${labelText}`);
 		const record = document.createElement("button");
 		record.type = "button";
 		record.className = "keybind-record";
 		record.textContent = "Record";
-		record.setAttribute("aria-label", `Record ${action}`);
+		record.setAttribute("aria-label", `Record ${labelText}`);
 		const unbind = document.createElement("button");
 		unbind.type = "button";
 		unbind.className = "keybind-unbind";
 		unbind.textContent = "Unbind";
-		unbind.setAttribute("aria-label", `Unbind ${action}`);
+		unbind.setAttribute("aria-label", `Unbind ${labelText}`);
 		row.append(label, input, record, unbind);
 		element.append(row);
 		controls[action] = { input, record, unbind };
@@ -99,6 +100,7 @@ export function mount(ctx) {
 	}
 
 	for (const action of BINDABLE) {
+		const labelText = actionLabel(action);
 		const { input, record, unbind } = controls[action];
 		record.addEventListener("click", () => {
 			if (recording) stop();
@@ -107,7 +109,7 @@ export function mount(ctx) {
 			record.textContent = "Recording…";
 			record.focus();
 			capture.textContent = "";
-			hint.textContent = `Press a chord for ${action}; Esc cancels.`;
+			hint.textContent = `Press a chord for ${labelText}; Esc cancels.`;
 		});
 		record.addEventListener("keydown", (event) => {
 			if (recording !== action) return;
@@ -116,7 +118,7 @@ export function mount(ctx) {
 			if (event.key === "Escape" || event.key === "Esc") {
 				input.value = before; // Esc leaves the draft and the saved table alone
 				capture.textContent = "";
-				hint.textContent = `Recording ${action} cancelled.`;
+				hint.textContent = `Recording ${labelText} cancelled.`;
 				stop();
 				return;
 			}
@@ -129,11 +131,11 @@ export function mount(ctx) {
 			try {
 				chord = format(parse(text));
 			} catch (error) {
-				capture.textContent = `Captured ${text} for ${action}`;
+				capture.textContent = `Captured ${text} for ${labelText}`;
 				fail(`${text} is not a chord: ${error.message}`);
 				return;
 			}
-			capture.textContent = `Captured ${chord} for ${action}`; // shown before it is written
+			capture.textContent = `Captured ${chord} for ${labelText}`; // shown before it is written
 			const { refusals } = resolveTable(normalizeTable({ ...values(), [action]: chord }));
 			if (refusals.length) {
 				fail(refusals.join(" "));
@@ -141,13 +143,13 @@ export function mount(ctx) {
 			}
 			input.value = chord;
 			stop();
-			save(`${chord} now answers ${action}.`);
+			save(`${chord} now answers ${labelText}.`);
 		});
 		unbind.addEventListener("click", () => {
 			if (recording) stop();
 			input.value = "";
-			capture.textContent = `${action} unbound`;
-			save(`${action} answers nothing.`);
+			capture.textContent = `${labelText} unbound`;
+			save(`${labelText} answers nothing.`);
 		});
 	}
 
