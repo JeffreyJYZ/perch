@@ -31,11 +31,12 @@ test("the group after a head does not repeat that edge", () => {
 		"#settings .settings > :not(.settings-index) > .field-label + :not(input):not(select):not(button):not(textarea)",
 	);
 	expect(rule).toContain("border-top: 0");
-	// Every head shape the pane paints is cancelled, and the paragraph case shares
-	// the one declaration: a second `border-top: 0` block would be a second fix.
-	for (const head of [".label +", "h3.field-label +", "p:not(:first-child)"]) {
+	// Every head shape the pane paints is cancelled; one declaration, never two.
+	for (const head of [".label +", "h3.field-label +"]) {
 		expect(rule).toContain(head);
 	}
+	// The empty cards' copy cancels its own edge in settings-empty.css, not here.
+	expect(W107).not.toContain("p:not(:first-child)");
 	// A control's own box is not a separator, so a head followed by one keeps its look.
 	for (const control of ["input", "select", "button", "textarea"]) {
 		expect(W107).toContain(`:not(${control})`);
@@ -71,13 +72,6 @@ test("a card's foot is its own inset, not the inset plus a gap", () => {
 	// A hidden trailing note is still the last child, so no last-child/last-of-type
 	// reset can find the last painted row; the arithmetic is invariant to it.
 	expect(rule).not.toContain(":last-");
-});
-
-test("copy under a block never opens with a rule", () => {
-	// An empty Worktrees card keeps its disabled filter between the head and the
-	// note, so adjacency alone cannot see that the note is the first painted row.
-	const rule = block(W107, "#settings .settings > :not(.settings-index) > p:not(:first-child)");
-	expect(rule).toContain("border-top: 0");
 });
 
 test("the fix adds no colour and no literal measure", () => {

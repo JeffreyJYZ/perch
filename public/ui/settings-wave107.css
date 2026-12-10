@@ -27,11 +27,7 @@
    so a control keeps its border and only a group loses its top edge. */
 #settings .settings > :not(.settings-index) > .field-label + :not(input):not(select):not(button):not(textarea),
 #settings .settings > :not(.settings-index) > .label + :not(input):not(select):not(button):not(textarea),
-#settings .settings > :not(.settings-index) > h3.field-label + :not(input):not(select):not(button):not(textarea),
-/* Copy under a block is not a new group, so a paragraph never opens with a rule.
-   Adjacency alone cannot see it: an empty Worktrees card keeps its disabled
-   filter between the head and the note, which put the divider back under a head. */
-#settings .settings > :not(.settings-index) > p:not(:first-child) {
+#settings .settings > :not(.settings-index) > h3.field-label + :not(input):not(select):not(button):not(textarea) {
 	border-top: 0;
 }
 
