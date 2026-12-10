@@ -1,6 +1,9 @@
-// Probe-only config: the same app, but the process is never activated. `testing.activation: "none"`
-// is crust 0.2.9's own policy, so a capture run leaves the frontmost app unchanged; page-level testing
-// and `window.capture` need no activation. Daily development keeps crust.config.ts.
+// Probe-only config: the same app, but the process is never activated and every window lands on a
+// Space no display shows. `testing.activation: "none"` leaves the frontmost app unchanged, and
+// `testing.space: "own"` keeps the webview compositing while the owner switches apps, so a capture
+// run measures a real page instead of timing out on a covered window. Both are crust policies;
+// page-level testing and `window.capture` need neither an activation nor the current Space. Daily
+// development keeps crust.config.ts.
 //
 // A covered WKWebView is suspended, so the capture seam floats the window with
 // `window:setAlwaysOnTop` before `window.capture` and clears it after the PNG is written. That grant
@@ -21,6 +24,6 @@ if (!capabilities.some((capability) => capability.name === "window")) {
 
 export default {
 	...base,
-	testing: { activation: "none" as const },
+	testing: { activation: "none" as const, space: "own" as const },
 	security: { ...base.security, capabilities },
 };

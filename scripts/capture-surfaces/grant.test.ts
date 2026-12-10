@@ -7,7 +7,7 @@ type Config = {
 		capabilities: Array<{ name: string; actions?: string[] }>;
 		grants: Record<string, string[]>;
 	};
-	testing?: { activation?: string };
+	testing?: { activation?: string; space?: string };
 };
 
 const windowActions = (config: Config) =>
@@ -18,6 +18,8 @@ test("the probe config grants the raise and its readback to the main window", ()
 	expect(windowActions(probe)).toContain("window:isAlwaysOnTop");
 	expect(probe.security.grants.main).toContain("window");
 	expect(probe.testing?.activation).toBe("none");
+	// `testing.space: "own"` is what lets the probe measure while the owner works.
+	expect(probe.testing?.space).toBe("own");
 	// Every shipped action stays granted; the probe only adds the two raise verbs.
 	for (const action of windowActions(shipped)) expect(windowActions(probe)).toContain(action);
 });

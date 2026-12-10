@@ -2,6 +2,10 @@
 export const SEAM_FILES = [
 	"main.ts",
 	"crust.config.ts",
+	// The probe config carries `testing.activation: "none"` and `testing.space: "own"`. Without
+	// it the worktree boots HEAD's config, so a probe launched on the owner's Space measures a
+	// covered window and every row reads zero elements.
+	"crust.probe.config.ts",
 	// The screen→action seam itself. Without these two the worktree boots HEAD's
 	// mapping, so a section added here silently parks nothing and reads as `no-seam`
 	// while the run stays green.
@@ -23,6 +27,9 @@ export const SEAM_FILES = [
 	"public/ui/settings-appearance.css",
 	// Wave 108: the swallowed boot error is now logged, so a probe can read it.
 	"public/ui/app.js",
+	// The working-tree app.js imports this new module; without it the page dies
+	// "Importing a module script failed" and every surface reads as a page error.
+	"public/ui/app-boot-data.js",
 	"public/ui/capture-action.js",
 	"public/ui/page-error-report.js",
 	"public/ui/overlay.js",

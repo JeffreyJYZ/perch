@@ -17,6 +17,7 @@ const REASONS = [
 	new RegExp(OFF_SPACE.replace(/[()]/g, "\\$&")),
 	/theme-pixel [^|]+/,
 	/convergence: [^|]+/,
+	/space (?:refused|not placed): [^|]+/,
 	/boot timeout: [^|]+/,
 	/budget exhausted[^|]*/,
 	/needs-activation[^|]*/,

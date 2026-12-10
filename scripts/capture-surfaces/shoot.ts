@@ -11,6 +11,7 @@ import { landFrame, type Landed } from "./frame-copy.ts";
 import { OFF_SPACE, offActiveSpace } from "./failure.ts";
 import { themeSurface, themeSurfaceOk, type ThemeSurface } from "./luminance.ts";
 import { readMetrics } from "./metrics.ts";
+import { nativeShoot } from "./native-shot.ts";
 import { NATIVE_PANEL, type Surface } from "./surfaces.ts";
 import type { Row } from "./util.ts";
 
@@ -42,6 +43,19 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 			dims: "—",
 			evidence: `${NATIVE_PANEL} ${surface.nativePanel}`,
 		};
+	}
+	if (surface.nativeCapture) {
+		return nativeShoot({
+			cache,
+			preview,
+			previewLabel: options.previewLabel,
+			worktree,
+			surface,
+			captureMs: surface.captureMs,
+			deadline: options.deadline,
+			track: options.track,
+			trackGroup: options.trackGroup,
+		});
 	}
 	const parked = surface.screen ? actions(surface.screen) : [];
 	// Home's welcome screen is real even though `screenActions("home")` parks nothing.
@@ -83,9 +97,10 @@ export async function shoot(options: ShootOptions): Promise<Row> {
 	const space = offActiveSpace(boot.logText) ? `${OFF_SPACE} | ` : "";
 	if (boot.error) {
 		// The attempt wrapper prints the one progress line; this row carries the reason.
-		const evidence = boot.error.startsWith("boot timeout:")
-			? boot.error
-			: `page error: ${boot.error}`;
+		const evidence =
+			boot.error.startsWith("boot timeout:") || boot.error.startsWith("space ")
+				? boot.error
+				: `page error: ${boot.error}`;
 		return row(surface, `${space}${evidence}`);
 	}
 	// A two-session surface must not report a frame taken before both opens landed.

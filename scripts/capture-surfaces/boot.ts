@@ -11,6 +11,7 @@ import {
 	type DispatchRequirement,
 } from "./boot-wait.ts";
 import { psGroups, readPid, waitForFrame } from "./launcher.ts";
+import { spaceProblem } from "./space.ts";
 
 // Kept for the older imports; the implementations live in launcher.ts.
 export { LAUNCHER, png, waitForLog, waitForPng } from "./launcher.ts";
@@ -46,6 +47,10 @@ export async function bootSurface(options: {
 	deadline?: number;
 	/** Every backend dispatch that must land before the frame is trusted. */
 	required?: DispatchRequirement[];
+	/** Runs after boot is proven, before the frame wait and the close. Native captures use it. */
+	whileUp?: (logText: string) => Promise<string>;
+	/** Skip the webview PNG wait: a native surface photographs the whole window instead. */
+	native?: boolean;
 	track?: (pid: number) => void;
 	trackGroup?: (pid: number) => void;
 }): Promise<Boot> {
@@ -88,11 +93,23 @@ export async function bootSurface(options: {
 	const bootMs = Math.min(options.bootTimeoutMs ?? BOOT_TIMEOUT_MS, remaining - CLOSE_RESERVE_MS);
 	const boot = await waitForBoot(log, bootMs, 100, options.required ?? []);
 	const focusDuring = await frontmost();
+	// A native surface's own trigger runs here, while the window is up and before it is closed.
+	let nativeError = "";
+	if (options.whileUp && boot.state) {
+		try {
+			nativeError = await options.whileUp(await Bun.file(log).text());
+		} catch (error) {
+			nativeError = `native capture failed: ${error instanceof Error ? error.message : String(error)}`;
+		}
+	}
 	const pngMs = Math.min(
 		30_000,
 		options.deadline === undefined ? 30_000 : options.deadline - Date.now() - CLOSE_RESERVE_MS,
 	);
-	const waited = boot.state && pngMs > 0 ? await waitForFrame(frame, log, pngMs) : undefined;
+	const waited =
+		!options.native && boot.state && pngMs > 0
+			? await waitForFrame(frame, log, pngMs)
+			: undefined;
 	const written = waited?.frame ?? false;
 	const close = async (): Promise<string[]> => {
 		try {
@@ -128,11 +145,13 @@ export async function bootSurface(options: {
 			.map((entry) => `${entry.pid}:${entry.command}`);
 	};
 	const focusAfter = await frontmost();
+	const logText = await Bun.file(log).text();
 	return {
 		log,
 		frame: written ? frame : "",
-		error: boot.state ? (waited?.failure ?? "") : boot.error,
-		logText: await Bun.file(log).text(),
+		// A Space refusal is the cause, not the page: name it before the boot's own error.
+		error: nativeError || spaceProblem(logText, boot.state) || (boot.state ? (waited?.failure ?? "") : boot.error),
+		logText,
 		focusChanged: focusBefore !== focusDuring || focusBefore !== focusAfter,
 		focusBefore,
 		focusDuring,

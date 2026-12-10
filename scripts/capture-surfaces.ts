@@ -10,6 +10,7 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { assertNoActivation, frontmost } from "./capture-surfaces/activation.ts";
+import { assertOwnSpace } from "./capture-surfaces/space.ts";
 import { LAUNCHER } from "./capture-surfaces/boot.ts";
 import { classifyFocus } from "./capture-surfaces/focus-classify.ts";
 import { createRestorer, recordFrontmost } from "./capture-surfaces/focus-restore.ts";
@@ -78,6 +79,7 @@ async function main(): Promise<number> {
 	const configUrl = pathToFileURL(join(REPO, "crust.probe.config.ts")).href;
 	const config = (await import(configUrl)).default as Parameters<typeof assertNoActivation>[0];
 	assertNoActivation(config);
+	assertOwnSpace(config);
 	// Every launch below — each theme HOME and each seam overlay — goes through one
 	// guard, so the baseline/after pair covers all of them, not just the first frame.
 	// One lease owns exactly the path this run creates, so a signal, a throw or a
