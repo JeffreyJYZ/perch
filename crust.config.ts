@@ -2,9 +2,13 @@ import { homedir } from "node:os";
 import type { CrustConfig } from "crust";
 import { WINDOW_DEFAULT, WINDOW_MIN } from "./src/window-size.ts";
 
-// The local type shim predates `fs`; keep the config honest at runtime, where crust validates
-// fs.scope itself. homedir() is absolute on every host, never the root the brief forbids.
-type Config = CrustConfig & { fs?: { scope: string[] } };
+// The local type shim predates `fs` and `pty.envPassthrough`; keep the config honest at runtime,
+// where crust validates both itself. homedir() is absolute on every host, never the root the brief
+// forbids.
+type Config = CrustConfig & {
+	fs?: { scope: string[] };
+	pty?: { shell?: string; envPassthrough?: string[] };
+};
 
 export default {
 	app: { id: "app.crust.perch-crust", name: "perch-crust", version: "0.1.0" },
@@ -33,7 +37,35 @@ export default {
 	// crust 0.2.9 surfaces. The terminal runs the host's login shell; the preview panel reads a file
 	// inside the same fs.scope; the embedded browser may load only these origins, and each is scheme
 	// plus host with no path. Edit the list to allow another site — it is read at launch.
-	pty: {},
+	//
+	// crust 0.2.33 made every spawn an explicit environment: PATH HOME TMPDIR TMP TEMP LANG LC_ALL
+	// SHELL USER LOGNAME SSH_AUTH_SOCK USERPROFILE SystemRoot plus this list, and nothing else. That
+	// is the security fix — a child that prints its environment must never see CRUST_BRIDGE_TOKEN,
+	// CRUST_DEV_FILE or CRUST_CRASH_GUARD_TOKEN — so the entries below are names only, never a
+	// wildcard and never process.env. SSH_AUTH_SOCK is already in that base list; naming it pins the
+	// intent if the base ever narrows. A login shell re-sources ~/.zshrc, but this machine exports
+	// none of the rest from an rc, so without these names the dock's terminal loses its git transport
+	// (no push over ssh, no askpass helper) and its proxy on the first command a user types.
+	pty: {
+		envPassthrough: [
+			"SSH_AUTH_SOCK",
+			"GIT_ASKPASS",
+			"GIT_TERMINAL_PROMPT",
+			"GIT_SSH",
+			"GIT_SSH_COMMAND",
+			"GIT_SSH_VARIANT",
+			"GIT_DIR",
+			"GIT_WORK_TREE",
+			"HTTP_PROXY",
+			"HTTPS_PROXY",
+			"NO_PROXY",
+			"ALL_PROXY",
+			"http_proxy",
+			"https_proxy",
+			"no_proxy",
+			"all_proxy",
+		],
+	},
 	preview: { width: 560, height: 420 },
 	browser: { origins: ["https://github.com", "https://developer.mozilla.org"] },
 	// The page calls `window.crust.invoke(name, args)` — the two-argument app form, which the client
