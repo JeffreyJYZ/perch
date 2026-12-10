@@ -1,5 +1,6 @@
-/* Field controls: preset chips, check toggles and the clear-key action share one
-   bordered, muted chip recipe; the permission field stacks its select and input. */
+/* Field controls: check toggles and the clear-key action share one bordered, muted
+   chip recipe; the permission field stacks its select and input. The preset chips
+   carry the same recipe in provider-pane.css, their single owner. */
 .field-presets {
 	display: flex;
 	flex-wrap: wrap;
@@ -7,7 +8,6 @@
 	margin: 8px 0;
 }
 
-.preset-chip,
 .field-check,
 .field-clear-key {
 	min-height: 30px;
@@ -19,7 +19,6 @@
 	font-size: calc(13px * var(--scale));
 }
 
-.preset-chip:hover,
 .field-check:hover,
 .field-clear-key:hover {
 	border-color: var(--line-strong);

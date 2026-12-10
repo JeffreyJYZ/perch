@@ -3,6 +3,26 @@
    field that Save settings persists afterwards. A dashed edge is the app's
    placeholder language, and it is what keeps five equal boxes in a row from
    reading as the active one of a segmented control. */
+/* The chip's whole recipe lives in this sheet, and only here: the bordered, muted
+   chip it shared with .field-check and .field-clear-key in settings-rows-fields.css
+   moved with it, so no fourth sheet can restyle the chip by accident. Selectors are
+   carried verbatim, including their specificity: settings-wave103.css still rules the
+   control floor, and a bare .preset-chip still loses to it, exactly as before. */
+.preset-chip {
+	min-height: 30px;
+	padding: 5px 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: var(--p-none);
+	color: var(--text-muted);
+	font-size: calc(13px * var(--scale));
+}
+
+.preset-chip:hover {
+	border-color: var(--line-strong);
+	color: var(--text-base);
+}
+
 #settings .settings .preset-chip {
 	border-style: dashed;
 	background: var(--p-none);

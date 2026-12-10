@@ -77,13 +77,17 @@ test("fields, hints and buttons carry unscaled control floors", () => {
 	for (const selector of [
 		".settings-head button",
 		".field-pick",
-		".preset-chip, .field-check, .field-clear-key",
+		".field-check, .field-clear-key",
 		".mcp-row > button, .mcp-add > button",
 	]) {
 		const text = pane.includes(selector) ? pane : rows;
 		expect(rule(text, selector)).toContain("min-height: 30px");
 		expect(rule(text, selector)).toContain("padding: 5px 12px");
 	}
+	// The preset chip carries the same recipe from its single owner, provider-pane.css.
+	const own = css("./provider-pane.css");
+	expect(rule(own, ".preset-chip")).toContain("min-height: 30px");
+	expect(rule(own, ".preset-chip")).toContain("padding: 5px 12px");
 	for (const [selector, height] of [
 		[".check-line", "16px"],
 		[".model-enabled-row", "34px"],

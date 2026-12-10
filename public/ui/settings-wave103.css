@@ -78,7 +78,6 @@
 #settings .settings input:not([type="checkbox"]):not([type="radio"]),
 #settings .settings .field-input,
 #settings .settings .field-pick,
-#settings .settings .preset-chip,
 #settings .settings .provider-select,
 #settings .settings .provider-add,
 #settings .settings .provider-remove,

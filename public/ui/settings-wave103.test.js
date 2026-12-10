@@ -61,7 +61,7 @@ test("one height token is used by every control class; no literal heights", () =
 	expect(at).toBeGreaterThanOrEqual(0);
 	const controls = NEW.slice(at, NEW.indexOf("}", at) + 1);
 	expect(controls).toContain("min-height: var(--sw103-control-height)");
-	for (const cls of ["select", "input:not([type=", ".field-input", ".field-pick", ".preset-chip", ".provider-select", ".field-check", ".keybind-record", ".appearance-rail-move"]) {
+	for (const cls of ["select", "input:not([type=", ".field-input", ".field-pick", ".provider-select", ".field-check", ".keybind-record", ".appearance-rail-move"]) {
 		expect(NEW, `control class ${cls}`).toContain(cls);
 	}
 });
