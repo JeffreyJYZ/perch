@@ -13,6 +13,7 @@
 		"allowJs": true,
 		"paths": {
 			"crust": ["./types/crust.d.ts"],
+			"crust/plugin": ["./types/crust.d.ts"],
 			"crust/native/darwin": ["./types/crust.d.ts"],
 			"@/*": ["./node_modules/crust/src/*"]
 		}

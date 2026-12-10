@@ -71,3 +71,85 @@ declare module "crust/native/darwin" {
 	export function darwinMenuAdapter(options?: { appName?: string }): unknown;
 	export function darwinNotificationAdapter(): unknown;
 }
+
+/**
+ * `crust/plugin` is a real entry the app mounts; without this declaration it resolves to
+ * `src/plugins/index.ts`, whose own imports drag crust's whole implementation into the check. Only
+ * the members this app uses are declared, which is the point: the typecheck stays about our code.
+ */
+declare module "crust/plugin" {
+	/** Loosely typed on purpose: the app passes plans through, it never reads their fields. */
+	export type MenuItemPlan = unknown;
+
+	/** The native menu half, as the app implements it in tests and receives it from crust. */
+	export interface MenuAdapter {
+		setAppMenu(items: readonly MenuItemPlan[]): void;
+		showContext(items: readonly MenuItemPlan[], at: { readonly x: number; readonly y: number }): void;
+		reset(): void;
+		read?(): readonly unknown[];
+		isDefault?(): boolean;
+		onSelect(handler: (id: string) => void): () => void;
+	}
+
+	export interface PluginDefinition<
+		Commands = Record<string, (args?: unknown, ctx?: unknown) => unknown>,
+	> {
+		readonly name: string;
+		readonly commands: Commands;
+	}
+
+	/** A platform keychain driver; never typed in full because the app treats it opaquely. */
+	export interface KeychainAdapter {
+		set(args: { service: string; account: string; secret: string }): unknown;
+		get(args: { service: string; account: string }): unknown;
+		delete(args: { service: string; account: string }): unknown;
+		list?(args: { service?: string }): unknown;
+	}
+
+	export function createKeychainPlugin(
+		adapter?: KeychainAdapter,
+		platform?: string,
+	): PluginDefinition<{
+		set(args?: { service?: string; account?: string; secret?: string }): unknown;
+		get(args?: { service?: string; account?: string }): unknown;
+		delete(args?: { service?: string; account?: string }): unknown;
+		list(args?: { service?: string }): unknown;
+	}>;
+	export const keychainPlugin: ReturnType<typeof createKeychainPlugin>;
+
+	export function createMenuPlugin(
+		adapter?: MenuAdapter,
+	): PluginDefinition<{
+		setAppMenu(args?: unknown, ctx?: unknown): Record<string, unknown>;
+		showContext(args?: unknown, ctx?: unknown): Record<string, unknown>;
+		reset(): Record<string, unknown>;
+	}>;
+
+	export function createNotificationPlugin(
+		adapter?: unknown,
+	): PluginDefinition<{
+		requestPermission(): Promise<unknown>;
+		notify(options: { title: string; body?: string }): Promise<unknown>;
+	}>;
+
+	/** The launch URL crust holds after `app.run()`; `null` when the OS delivered none. */
+	export const deepLink: {
+		url(): string | null;
+	};
+}
+
+/**
+ * The two logging tests reach crust's logger through the app's `@/*` alias, which at runtime maps
+ * into crust's `src/logging`. Declaring it here keeps that resolution out of the typecheck, so the
+ * tests still exercise the real module while the program only sees the four calls they make.
+ */
+declare module "@/logging" {
+	export function configureLogger(options: {
+		root?: string;
+		level?: "trace" | "debug" | "info" | "warn" | "error";
+		console?: boolean;
+	}): void;
+	export function flushLogger(): Promise<void>;
+	export function loggerPaths(): { file: string };
+	export function resetLogger(): void;
+}
