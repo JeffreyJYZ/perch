@@ -16,7 +16,8 @@ export function overlayChangedFiles(repo: string, worktree: string, spec = proce
 	for (const file of listed) assertInside(repo, worktree, file);
 	let copied = 0;
 	for (const file of listed) {
-		const from = resolve(repo, file);
+		const sourceFile = file === "crust.config.ts" ? "crust.probe.config.ts" : file;
+		const from = resolve(repo, sourceFile);
 		if (!existsSync(from)) continue;
 		const to = resolve(worktree, file);
 		mkdirSync(dirname(to), { recursive: true });

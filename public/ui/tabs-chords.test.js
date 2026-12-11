@@ -46,8 +46,12 @@ test("no tab chord shadows an existing binding", () => {
 });
 
 test("the config grants the page the notification capability it needs", async () => {
-  const config = await Bun.file(new URL("../../crust.config.ts", import.meta.url)).text();
-  expect(config).toContain("notification:notify");
-  expect(config).not.toContain("notification:requestPermission");
-  expect(config).toContain('"notification"');
+  const module = await import("../../crust.config.ts");
+  const config = module.default ?? module.config;
+  const notification = config.security.capabilities.find((capability) => capability.name === "notification");
+  expect(notification).toBeDefined();
+  expect(notification.actions).toContain("notification:notify");
+  expect(notification.actions).not.toContain("notification:requestPermission");
+  const granted = config.security.grants.main;
+  expect(granted).toContain("notification");
 });

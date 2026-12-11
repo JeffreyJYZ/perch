@@ -2,6 +2,8 @@
 export const SEAM_FILES = [
 	"main.ts",
 	"crust.config.ts",
+	// The probe config imports this instead of crust.config.ts, so the worktree must carry it too.
+	"crust.base.config.ts",
 	// The probe config carries `testing.activation: "none"` and `testing.space: "own"`. Without
 	// it the worktree boots HEAD's config, so a probe launched on the owner's Space measures a
 	// covered window and every row reads zero elements.

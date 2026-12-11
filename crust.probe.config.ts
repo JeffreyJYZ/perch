@@ -15,7 +15,7 @@
 // the dock view has never drawn, so `screencapture -l` photographs the page behind an empty hole.
 // `fs:readTextFile` is the release signal the native path writes after the PNG, and both grants are
 // probe-only: the shipped config keeps `testing:["testing:click"]` and writes-only fs.
-import base from "./crust.config.ts";
+import base from "./crust.base.config.ts";
 
 const RAISE_ACTIONS = ["window:setAlwaysOnTop", "window:isAlwaysOnTop"];
 const HOLD_ACTIONS = ["testing:hold", "testing:release"];

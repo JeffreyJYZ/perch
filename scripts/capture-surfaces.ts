@@ -76,10 +76,6 @@ async function main(): Promise<number> {
 	mkdirSync(join(CACHE, "logs"), { recursive: true });
 	mkdirSync(dirname(WORKTREE), { recursive: true });
 	writeFileSync(join(CACHE, "launcher.ts"), LAUNCHER, { mode: 0o700 });
-	const configUrl = pathToFileURL(join(REPO, "crust.probe.config.ts")).href;
-	const config = (await import(configUrl)).default as Parameters<typeof assertNoActivation>[0];
-	assertNoActivation(config);
-	assertOwnSpace(config);
 	// Every launch below — each theme HOME and each seam overlay — goes through one
 	// guard, so the baseline/after pair covers all of them, not just the first frame.
 	// One lease owns exactly the path this run creates, so a signal, a throw or a
@@ -104,6 +100,12 @@ async function main(): Promise<number> {
 		symlinkSync(join(REPO, "node_modules"), join(WORKTREE, "node_modules"), "dir");
 		console.log(`overlay ${overlayWorktree(REPO, WORKTREE)} working-tree files (theme seam included)`);
 		installMetrics(WORKTREE);
+		// Assert on the file crust actually loads in the worktree (crust.config.ts, now the probe
+		// config), not on a sibling that nothing reads.
+		const loadedUrl = pathToFileURL(join(WORKTREE, "crust.config.ts")).href;
+		const loaded = (await import(loadedUrl)).default as Parameters<typeof assertNoActivation>[0];
+		assertNoActivation(loaded);
+		assertOwnSpace(loaded);
 		const actions = await screenActions(WORKTREE);
 		focusStart = await frontmost();
 		// Kill only the PIDs this run recorded. No name-pattern sweep: that reached

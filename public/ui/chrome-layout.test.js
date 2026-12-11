@@ -8,7 +8,7 @@ const LAYOUT = read("./chrome-layout.css");
 const MENU = read("./sidebar-menu.css");
 const TOKENS = read("./chrome-tokens.css");
 const BASE_TOKENS = read("./tokens.css");
-const CONFIG = read("../../crust.config.ts");
+const CONFIG = read("../../crust.base.config.ts");
 const MAIN = read("../../main.ts");
 
 function rule(text, selector) {

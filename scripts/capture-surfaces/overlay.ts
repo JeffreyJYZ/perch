@@ -22,7 +22,12 @@ export function overlayWorktree(
 		existsSync(resolve(repo, item)),
 	);
 	for (const item of overlay) {
-		const from = resolve(repo, item);
+		// The worktree's crust.config.ts must be the probe config, not the daily one: crust
+		// reads crust.config.ts by default, and the probe policy lives only in the probe file.
+		// A straight copy would import itself (the probe file imports the base), so source it
+		// from the probe file instead.
+		const sourceItem = item === "crust.config.ts" ? "crust.probe.config.ts" : item;
+		const from = resolve(repo, sourceItem);
 		const to = resolve(worktree, item);
 		if (!from.startsWith(`${repo}/`) || !to.startsWith(`${worktree}/`))
 			throw new Error(`overlay path outside the repo: ${item}`);
