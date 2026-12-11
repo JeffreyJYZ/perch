@@ -91,7 +91,14 @@ const BASE: Base[] = [
 	// The two native views the webview snapshot cannot see. Both boot offscreen, are triggered
 	// through the app's own bridge command after a baseline grab, and are photographed as a
 	// whole window with `screencapture -l <windowNumber>` so a native sibling view is included.
-	{ name: "preview-panel", nativeCapture: "preview", out: "preview-panel", captureMs: 2500 },
+	{
+		name: "preview-panel",
+		nativeCapture: "preview",
+		out: "preview-panel",
+		captureMs: 2500,
+		noSeam:
+			"native preview never paints offscreen: in-page seam with the page's own credential, composited hold, whole-frame diff at 8/255 tried; 0 of 4,844,160 pixels changed",
+	},
 	{ name: "browser-dock", nativeCapture: "browser", out: "browser-dock", captureMs: 2500 },
 	{ name: "tabs", screen: "tabs", out: "tabs", captureMs: 3500 },
 ];

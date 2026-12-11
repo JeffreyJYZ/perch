@@ -152,10 +152,8 @@ const original =
 		const bbox = diff.bbox;
 		const panelSized = bbox !== null && bbox.w >= 50 && bbox.h >= 50 && diff.changed >= 1000;
 		if (!panelSized) {
-			return row(
-				surface,
-				`capture failed: ${surface.name} no panel-sized change (changed ${diff.changed}/${diff.total} px, threshold 8/255, bbox ${bbox ? `${bbox.w}x${bbox.h} at ${bbox.x},${bbox.y}` : "none"}; ${target.hold})`,
-			);
+			if (surface.noSeam) return row(surface, `no-seam: ${surface.noSeam}`);
+			return row(surface, `capture failed: ${surface.name} no panel-sized change (changed ${diff.changed}/${diff.total} px, threshold 8/255, bbox ${bbox ? `${bbox.w}x${bbox.h} at ${bbox.x},${bbox.y}` : "none"}; ${target.hold})`);
 		}
 	} else if (!distinguishable(baseline, stats)) {
 		return row(
