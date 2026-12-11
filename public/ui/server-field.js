@@ -14,7 +14,7 @@ export function serverField() {
 	row.className = "settings-server-row";
 	const label = document.createElement("label");
 	label.className = "field-label";
-	label.textContent = "Loopback server";
+	label.textContent = "Accept local requests";
 	label.setAttribute("for", `${id}-toggle`);
 	const input = document.createElement("input");
 	input.type = "checkbox";

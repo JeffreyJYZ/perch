@@ -158,7 +158,7 @@ test("the loopback state line describes the checkbox it belongs to", async () =>
 		const label = walk(h.host).find(
 			(row) => row.tagName === "label" && row.getAttribute("for") === h.toggle.getAttribute("id"),
 		);
-		expect(textOf(label)).toBe("Loopback server");
+		expect(textOf(label)).toBe("Accept local requests");
 	} finally {
 		h.restore();
 	}
