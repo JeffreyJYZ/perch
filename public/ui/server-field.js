@@ -6,7 +6,7 @@ let nextId = 0;
 export function serverField() {
 	const id = `settings-server-${++nextId}`;
 	const wrap = document.createElement("div");
-	wrap.className = "field";
+	wrap.className = "field settings-server-field";
 	const label = document.createElement("label");
 	label.className = "field-label";
 	label.textContent = "Loopback server";

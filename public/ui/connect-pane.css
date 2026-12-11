@@ -101,3 +101,11 @@
 	border-color: var(--line-strong);
 	color: var(--text-base);
 }
+
+/* Loopback toggle matches the pane's label-left / control-right row. */
+#settings .settings .settings-server-field {
+	display: flex;
+	align-items: center;
+	gap: var(--p-space-3);
+	min-height: var(--sw103-control-height);
+}

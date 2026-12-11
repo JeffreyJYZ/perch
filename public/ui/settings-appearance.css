@@ -166,3 +166,11 @@
 	border-radius: var(--p-radius);
 	cursor: pointer;
 }
+
+/* Reduce motion toggle matches the pane's label-left / control-right row. */
+#settings .settings .settings-appearance-motion {
+	display: flex;
+	align-items: center;
+	gap: var(--p-space-3);
+	min-height: var(--sw103-control-height);
+}
