@@ -1,6 +1,6 @@
 # Geometry baseline
 
-Commit `7993817` · `PERCH_GEOMETRY=1` seam · `scripts/geometry-audit.ts` · 68 surfaces · **0 violations** · **0 unmeasured** · **0 warnings** · harness **0** · ignored:a11y-hidden **492** · unknown-background **0** · scroll-overflow **11330** · computed-offset **8** · spacing-mixed **4894** (none scored). Lower is better.
+Commit `0c82b4b` · `PERCH_GEOMETRY=1` seam · `scripts/geometry-audit.ts` · 68 surfaces · **0 violations** · **0 unmeasured** · **0 warnings** · harness **7** · ignored:a11y-hidden **492** · unknown-background **0** · scroll-overflow **11392** · computed-offset **8** · spacing-mixed **4922** (none scored). Lower is better.
 Verdicts: **violations** means the UI broke a rule; **unmeasured** means the harness could not see the UI (zero elements, named per row) and fails the run; **warnings** means a real measurement shrank under 10% of the previous committed count and is listed with both numbers, never failed; **harness** counts leftover processes, capture and dump mismatches.
 Flags: none (full baseline). A partial flag set is a scratch run, never the committed baseline.
 
@@ -35,7 +35,7 @@ No violations.
 
 ## settings (dark)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 359 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 361 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -43,7 +43,7 @@ No violations.
 
 ## appearance (dark)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 334 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 336 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -51,7 +51,7 @@ No violations.
 
 ## extensions (dark)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 356 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 358 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -59,7 +59,7 @@ No violations.
 
 ## about (dark)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 352 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 354 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -67,7 +67,7 @@ No violations.
 
 ## timeline (dark)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 348 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 350 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -81,7 +81,7 @@ No violations.
 
 ## search-all (dark)
 
-Elements 232 / reported 239 · harness 0 · ignored:a11y-hidden 7 · grid-edge 187→0 · unknown-background 0 · scroll-overflow 55 · computed-offset 1 · spacing-mixed 49 · violations **0**. capture ok, parsed 239/239
+Elements 233 / reported 240 · harness 0 · ignored:a11y-hidden 7 · grid-edge 187→0 · unknown-background 0 · scroll-overflow 56 · computed-offset 1 · spacing-mixed 49 · violations **0**. capture ok, parsed 240/240
 
 No violations.
 
@@ -149,7 +149,7 @@ No violations.
 
 ## browser (dark)
 
-Elements 117 / reported 124 · harness 0 · ignored:a11y-hidden 7 · grid-edge 59→0 · unknown-background 0 · scroll-overflow 12 · computed-offset 0 · spacing-mixed 34 · violations **0**. capture ok, parsed 124/124
+Elements 117 / reported 124 · harness 1 · ignored:a11y-hidden 7 · grid-edge 57→0 · unknown-background 0 · scroll-overflow 14 · computed-offset 0 · spacing-mixed 33 · violations **0**. capture missing, parsed 124/124
 
 No violations.
 
@@ -161,7 +161,7 @@ No violations.
 
 ## browser-dock (dark)
 
-Elements 107 / reported 114 · harness 0 · ignored:a11y-hidden 7 · grid-edge 52→0 · unknown-background 0 · scroll-overflow 0 · computed-offset 0 · spacing-mixed 31 · violations **0**. capture ok, parsed 114/114
+Elements 107 / reported 114 · harness 1 · ignored:a11y-hidden 7 · grid-edge 52→0 · unknown-background 0 · scroll-overflow 0 · computed-offset 0 · spacing-mixed 31 · violations **0**. capture missing, parsed 114/114
 
 No violations.
 
@@ -173,7 +173,7 @@ No violations.
 
 ## provider (dark)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 358 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 360 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -181,7 +181,7 @@ No violations.
 
 ## models (dark)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 366 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 368 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -189,7 +189,7 @@ No violations.
 
 ## worktrees (dark)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 369 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 1 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 371 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture missing, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -197,7 +197,7 @@ No violations.
 
 ## language (dark)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 363 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 365 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -205,7 +205,7 @@ No violations.
 
 ## tool-shell (dark)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 361 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 363 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -213,7 +213,7 @@ No violations.
 
 ## notifications (dark)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 358 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 360 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -221,7 +221,7 @@ No violations.
 
 ## font (dark)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 365 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 365 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -229,7 +229,7 @@ No violations.
 
 ## web-search (dark)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 358 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 360 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -237,7 +237,7 @@ No violations.
 
 ## keyboard-shortcuts (dark)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 347 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 349 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -245,7 +245,7 @@ No violations.
 
 ## mcp-servers (dark)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 356 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 358 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -271,7 +271,7 @@ No violations.
 
 ## settings (light)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 359 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 1 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 361 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture missing, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -279,7 +279,7 @@ No violations.
 
 ## appearance (light)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 334 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 1 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 336 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture missing, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -287,7 +287,7 @@ No violations.
 
 ## extensions (light)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 356 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 358 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -295,7 +295,7 @@ No violations.
 
 ## about (light)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 352 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 354 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -303,7 +303,7 @@ No violations.
 
 ## timeline (light)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 347 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 350 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -317,7 +317,7 @@ No violations.
 
 ## search-all (light)
 
-Elements 232 / reported 239 · harness 0 · ignored:a11y-hidden 7 · grid-edge 187→0 · unknown-background 0 · scroll-overflow 55 · computed-offset 1 · spacing-mixed 49 · violations **0**. capture ok, parsed 239/239
+Elements 233 / reported 240 · harness 0 · ignored:a11y-hidden 7 · grid-edge 187→0 · unknown-background 0 · scroll-overflow 56 · computed-offset 1 · spacing-mixed 49 · violations **0**. capture ok, parsed 240/240
 
 No violations.
 
@@ -355,7 +355,7 @@ No violations.
 
 ## digest (light)
 
-Elements 232 / reported 239 · harness 0 · ignored:a11y-hidden 7 · grid-edge 189→0 · unknown-background 0 · scroll-overflow 55 · computed-offset 1 · spacing-mixed 49 · violations **0**. capture ok, parsed 239/239
+Elements 233 / reported 240 · harness 0 · ignored:a11y-hidden 7 · grid-edge 189→0 · unknown-background 0 · scroll-overflow 56 · computed-offset 1 · spacing-mixed 49 · violations **0**. capture ok, parsed 240/240
 
 No violations.
 
@@ -385,7 +385,7 @@ No violations.
 
 ## browser (light)
 
-Elements 117 / reported 124 · harness 0 · ignored:a11y-hidden 7 · grid-edge 59→0 · unknown-background 0 · scroll-overflow 14 · computed-offset 0 · spacing-mixed 34 · violations **0**. capture ok, parsed 124/124
+Elements 117 / reported 124 · harness 0 · ignored:a11y-hidden 7 · grid-edge 57→0 · unknown-background 0 · scroll-overflow 14 · computed-offset 0 · spacing-mixed 33 · violations **0**. capture ok, parsed 124/124
 
 No violations.
 
@@ -409,7 +409,7 @@ No violations.
 
 ## provider (light)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 358 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 360 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -417,7 +417,7 @@ No violations.
 
 ## models (light)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 366 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 368 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -425,7 +425,7 @@ No violations.
 
 ## worktrees (light)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 369 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 371 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -433,7 +433,7 @@ No violations.
 
 ## language (light)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 363 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 1 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 365 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture missing, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -441,7 +441,7 @@ No violations.
 
 ## tool-shell (light)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 361 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 363 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -449,7 +449,7 @@ No violations.
 
 ## notifications (light)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 358 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 1 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 360 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture missing, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -457,7 +457,7 @@ No violations.
 
 ## font (light)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 365 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 365 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -465,7 +465,7 @@ No violations.
 
 ## web-search (light)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 358 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 360 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -473,7 +473,7 @@ No violations.
 
 ## keyboard-shortcuts (light)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 347 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 349 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
@@ -481,7 +481,7 @@ No violations.
 
 ## mcp-servers (light)
 
-Elements 528 / reported 536 · harness 0 · ignored:a11y-hidden 8 · grid-edge 450→0 · unknown-background 0 · scroll-overflow 356 · computed-offset 0 · spacing-mixed 113 · violations **0**. capture ok, parsed 536/536
+Elements 530 / reported 538 · harness 0 · ignored:a11y-hidden 8 · grid-edge 452→0 · unknown-background 0 · scroll-overflow 358 · computed-offset 0 · spacing-mixed 114 · violations **0**. capture ok, parsed 538/538
 
 Separators: 14/14 section heads banded · Provider 1 · Model 0 · Enabled models 1 · Worktrees 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1 · no band Language.
 
