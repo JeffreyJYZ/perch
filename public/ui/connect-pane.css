@@ -102,10 +102,15 @@
 	color: var(--text-base);
 }
 
-/* Loopback toggle matches the pane's label-left / control-right row. */
-#settings .settings .settings-server-field {
+/* Loopback toggle row: label left, control right, Notifications shape. */
+#settings .settings .settings-server-row {
 	display: flex;
 	align-items: center;
 	gap: var(--p-space-3);
 	min-height: var(--sw103-control-height);
+}
+
+#settings .settings .settings-server-row > .field-label {
+	flex: 1 1 auto;
+	margin: 0;
 }

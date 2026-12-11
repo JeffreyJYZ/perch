@@ -7,6 +7,11 @@ export function serverField() {
 	const id = `settings-server-${++nextId}`;
 	const wrap = document.createElement("div");
 	wrap.className = "field settings-server-field";
+	const head = document.createElement("h3");
+	head.className = "label";
+	head.textContent = "Loopback server";
+	const row = document.createElement("div");
+	row.className = "settings-server-row";
 	const label = document.createElement("label");
 	label.className = "field-label";
 	label.textContent = "Loopback server";
@@ -26,6 +31,7 @@ export function serverField() {
 	state.setAttribute("aria-live", "polite");
 	state.textContent = "Server: off";
 	input.setAttribute("aria-describedby", `${id}-hint ${id}-state`);
-	wrap.append(label, input, hint, state);
+	row.append(label, input);
+	wrap.append(head, row, hint, state);
 	return { wrap, input, state };
 }

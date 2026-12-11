@@ -17,9 +17,8 @@ test("the label is tied to the checkbox and the state line describes it", () => 
 	const restore = rig();
 	try {
 		const field = serverField();
-		const label = field.wrap.children.find(
-			(row) => row.tagName === "label",
-		);
+		const row = field.wrap.children.find((n) => n.className === "settings-server-row");
+		const label = row.children.find((n) => n.tagName === "label");
 		expect(label.getAttribute("for")).toBe(field.input.getAttribute("id"));
 		expect(label.textContent).toBe("Loopback server");
 
