@@ -45,6 +45,12 @@ test("onboarding.css imports the new sheet exactly once at the top and keeps its
 	expect(OLD).toContain(".onboarding-host:empty { display: none; }");
 });
 
+test("the project path sits on the 11px type ladder step, not the old 10px", () => {
+	const rule = blockOf(OLD, ".onboarding-project-path");
+	expect(rule).toContain("calc(11px * var(--scale))");
+	expect(rule).not.toContain("calc(10px * var(--scale))");
+});
+
 test("the new sheet is token-only: no hex, px, shadow or extra radius", () => {
 	expect(NEW).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
 	expect(NEW).not.toMatch(/\d+px\b/);
