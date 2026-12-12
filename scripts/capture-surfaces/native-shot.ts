@@ -32,7 +32,7 @@ async function captureBoot(
 	seam: string | undefined,
 	out: string,
 	settleMs: number,
-	hold?: { marker: string; wait?: (log: string, timeoutMs: number) => Promise<{ ok: boolean; line: string }> },
+	hold?: { marker: string; wait?: (log: string, timeoutMs: number) => Promise<{ ok: boolean; line: string }>; browserCapture?: boolean; targetPath?: string },
 ): Promise<BootResult> {
 	let main = 0;
 	let holdLine = "";
@@ -71,10 +71,16 @@ async function captureBoot(
 			}
 			holdLine += ` | ${dock.line}`;
 			await Bun.sleep(settleMs);
-			try {
-				shotWindow(main, out);
-			} finally {
-				writeFileSync(hold.marker, "release\n");
+			if (hold.browserCapture) {
+				const until = Date.now() + 10_000;
+				while (!png(out) && Date.now() < until) await Bun.sleep(200);
+				if (!png(out)) throw new Error("browser.capture wrote no PNG");
+			} else {
+				try {
+					shotWindow(main, out);
+				} finally {
+					writeFileSync(hold.marker, "release\n");
+				}
 			}
 			const released = await waitForRelease(logPath, RELEASE_WAIT_MS);
 			holdLine += ` | ${released.line || "release unanswered"}`;
@@ -107,14 +113,8 @@ export async function nativeShoot(options: NativeShootOptions): Promise<Row> {
 	mkdirSync(frames, { recursive: true });
 	const baselinePath = join(frames, `${name}.baseline.png`);
 	const targetPath = join(frames, `${name}.png`);
-	const env: Record<string, string> = {
-		PERCH_THEME: surface.theme,
-		PERCH_ACCENT: surface.accent ?? "green",
-		PERCH_PROBE_SPACE: "off",
-	};
-	const common = { cache, worktree, env, captureMs: options.captureMs, deadline: options.deadline };
-	const screen = mode === "browser" ? "browser" : undefined;
-	const base = await captureBoot(
+	const env: Record<string, string> = { PERCH_THEME: surface.theme, PERCH_ACCENT: surface.accent ?? "green" };
+	const common = { cache, worktree, env, captureMs: options.captureMs, deadline: options.deadline }; const screen = mode === "browser" ? "browser" : undefined; const base = await captureBoot(
 		{ ...common, name: `${name}-base`, track: options.track, trackGroup: options.trackGroup },
 		undefined,
 		baselinePath,
@@ -122,12 +122,11 @@ export async function nativeShoot(options: NativeShootOptions): Promise<Row> {
 	);
 	if (base.error) return row(surface, base.error);
 	const marker = join(cache, "home", name, "native-hold-release");
-	const fixture = join(cache, "home", name, "preview-fixture.txt");	mkdirSync(join(cache, "home", name), { recursive: true });
-	writeFileSync(fixture, "preview fixture\n"); const previewFiles = [fixture];
+	const fixture = join(cache, "home", name, "preview-fixture.txt"); mkdirSync(join(cache, "home", name), { recursive: true }); writeFileSync(fixture, "preview fixture\n"); const previewFiles = [fixture];
 const original =
 		mode === "preview"
 			? injectPreviewHoldDriver(worktree, marker, previewFiles)
-			: injectHoldDriver(worktree, marker);
+			: injectHoldDriver(worktree, marker, "main", mode === "browser" ? targetPath : undefined);
 	let target: BootResult;
 	try {
 		target = await captureBoot(
@@ -138,6 +137,8 @@ const original =
 			{
 				marker,
 				wait: mode === "preview" ? waitForPreview : waitForDock,
+				browserCapture: mode === "browser",
+				targetPath: mode === "browser" ? targetPath : undefined,
 			},
 		);
 	} finally {
@@ -176,7 +177,7 @@ const original =
 			dest: destination,
 			bytes: String(landed.bytes),
 			dims: `${meta.width}x${meta.height}`,
-			evidence: `native ${mode} window ${target.main} | ${target.hold} | baseline median ${baseline.median} mean ${baseline.mean} | target median ${stats.median} mean ${stats.mean}${previewDiff ? ` | changed ${previewDiff.changed}/${previewDiff.total} px (thr 8/255) bbox ${previewDiff.bbox ? `${previewDiff.bbox.w}x${previewDiff.bbox.h} at ${previewDiff.bbox.x},${previewDiff.bbox.y}` : "none"}` : ""} | screencapture -l ${target.main}`,
+			evidence: `native ${mode} window ${target.main} | ${target.hold} | baseline median ${baseline.median} mean ${baseline.mean} | target median ${stats.median} mean ${stats.mean}${previewDiff ? ` | changed ${previewDiff.changed}/${previewDiff.total} px (thr 8/255) bbox ${previewDiff.bbox ? `${previewDiff.bbox.w}x${previewDiff.bbox.h} at ${previewDiff.bbox.x},${previewDiff.bbox.y}` : "none"}` : ""} | ${mode === "browser" ? "browser.capture perch-browser" : `screencapture -l ${target.main}`}`,
 			luminance: stats.median,
 			hash: landed.hash,
 		};
