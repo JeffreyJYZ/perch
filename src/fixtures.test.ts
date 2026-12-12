@@ -1,4 +1,4 @@
-// Wave 93q — the seeded fixtures must look like a used session. These are data
+// Wave 93q, the seeded fixtures must look like a used session. These are data
 // assertions: the inspector's own derivation and threshold classes are imported,
 // never redefined here, so a renderer change cannot drift the fixture silently.
 import { expect, test } from "bun:test";

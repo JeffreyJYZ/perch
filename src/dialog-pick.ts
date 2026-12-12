@@ -8,7 +8,7 @@
  *
  * A panel pick is then classified here: one adapter call, one outcome line, one answer the page can
  * read. A pick is `{ paths }`, a human cancel is `{ paths: [] }`, and a failure either throws or
- * names itself in `message`. Never log the chosen folder — except the `PERCH_PICK_DIR` dev
+ * names itself in `message`. Never log the chosen folder, except the `PERCH_PICK_DIR` dev
  * validation seam below, whose whole purpose is to name the folder it resolved.
  */
 import { statSync } from "node:fs";
@@ -160,7 +160,7 @@ export const dirExists: DirCheck = (path) => {
 
 /**
  * The one `worktree.pick` decision. With `PERCH_PICK_DIR` set in dev, return that absolute
- * directory through the same `{path, reason?}` contract after one log line — the native panel
+ * directory through the same `{path, reason?}` contract after one log line, the native panel
  * is never called. Any other case (env absent, or a built bundle) falls through to `pickFolder`,
  * so the real adapter path is byte-for-byte unchanged. `checkDir`/`logLine` are injected in tests.
  */
