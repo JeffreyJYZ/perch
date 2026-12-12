@@ -19,11 +19,12 @@ import base from "./crust.base.config.ts";
 const HOLD_ACTIONS = ["testing:hold", "testing:release"];
 const READ_ACTION = "fs:readTextFile";
 const BROWSER_CAPTURE = "browser:capture";
+const BROWSER_TOGGLE = "browser:toggle";
 
 const EXTEND: Record<string, string[]> = {
 	testing: HOLD_ACTIONS,
 	fs: [READ_ACTION],
-	browser: [BROWSER_CAPTURE],
+	browser: [BROWSER_CAPTURE, BROWSER_TOGGLE],
 };
 
 const capabilities = base.security.capabilities.map((capability) =>
