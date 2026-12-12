@@ -33,7 +33,7 @@ test("open sends the reserved host rect as bounds, then reads state once", async
 			args: { label: SURFACE_LABEL, url: DEFAULT_URL, bounds: RECT_A },
 		});
 		expect(h.calls.map((call) => call.command)).toEqual(["open", "state"]);
-		expect(textOf(find(h.host(), "browser-status"))).toBe(""); // the strip clears on success
+		expect(textOf(find(h.host(), "browser-status"))).toBe("Loaded in the native view"); // unattached loads report in the status strip
 	} finally {
 		h.restore();
 	}

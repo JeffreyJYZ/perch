@@ -37,7 +37,7 @@ test("a finished load hides the strip and the placeholder", async () => {
 		await h.pane.open();
 		expect(textOf(find(h.host(), "browser-status"))).toBe("Loading github.com\u2026");
 		await settle();
-		expect(textOf(find(h.host(), "browser-status"))).toBe("");
+		expect(textOf(find(h.host(), "browser-status"))).toBe("Loaded in the native view");
 		expect(find(h.host(), "browser-surface").className).not.toContain("is-loading");
 	} finally {
 		await h.pane.close();

@@ -45,10 +45,11 @@ export function paint(view, phase, detail = {}) {
 			surface.classList.add("is-loading");
 			break;
 		case "ready":
-			view.status.textContent = "";
+			view.status.textContent = attached === false ? "Loaded in the native view" : "";
 			view.error.textContent = "";
 			view.retry.hidden = true;
 			view.placeholder.classList.remove(ANIM);
+			view.placeholder.hidden = true;
 			surface.hidden = false;
 			surface.classList.remove("is-loading");
 			break;

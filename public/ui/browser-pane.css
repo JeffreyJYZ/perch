@@ -3,7 +3,7 @@
 .browser-pane {
 	display: flex;
 	flex-direction: column;
-	flex: 1 1 auto;
+	flex: 0 0 auto;
 	min-block-size: 0;
 	gap: var(--p-space-2);
 	margin: 0;
@@ -96,10 +96,10 @@ main:has(> .browser-pane) #banner { display: none; }
 
 .browser-retry:hover { color: var(--text-base); }
 
-/* The surface is the only growing child: it takes what the transcript leaves and shrinks with
-   the pane, down to a floor that still leaves a usable rectangle for setBounds. */
+/* The surface sizes to its floor so the dock never reserves a void below the native view;
+   the page scrolls inside the webview instead of being sliced by a black band. */
 .browser-surface {
-	flex: 1 1 auto;
+	flex: 0 0 auto;
 	min-block-size: 120px;
 	border: var(--p-hairline) solid var(--p-line);
 	border-radius: var(--p-radius);
