@@ -6,7 +6,7 @@ import { tintCommandDiffs } from "./transcript-diff.js";
 import { highlightBlock } from "./transcript-syntax.js";
 import { EXTRA_KINDS, fixtureRow } from "./transcript-items-extra.js";
 
-const COLLAPSED = "4.5em"; // three whole lines at the 1.5 line-height, so a preview never clips mid-glyph
+const COLLAPSED = "4.8em"; // three whole lines at the 1.6 line-height of .tr-tool-detail pre, so a preview never clips mid-glyph
 let detailSeq = 0;
 
 function make(cls, tag = "div") {

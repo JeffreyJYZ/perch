@@ -13,7 +13,7 @@
 
 /* Readable prose column. Idle is plain text; the field border appears on edit. */
 .notes-dialog .notes-input {
-	max-inline-size: 64ch;
+	max-inline-size: 100%;
 	min-block-size: calc(var(--p-row-md) * 6);
 	font: var(--p-type-prose-size)/var(--p-type-prose-line) var(--p-type-prose-family);
 	color: var(--p-fg-1);
