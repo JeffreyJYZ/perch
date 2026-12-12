@@ -47,12 +47,11 @@ const INPUT_BG_LIGHT = "#f4f6f9";
 const INPUT_BG_DARK = "#171717";
 
 test("light placeholder token clears 4.5:1 on the input surface", () => {
-	const fg = hex(root["p-base-text-placeholder"] ? root["p-base-text-placeholder"] : "#a9a9a9");
-	// light overrides the dark value
-	const lightFg = hex(light["p-base-text-placeholder"]);
+	const lightFg = hex(light["p-fg-placeholder"]);
 	expect(ratio(lightFg, hex(INPUT_BG_LIGHT))).toBeGreaterThanOrEqual(4.5);
 });
 
 test("dark placeholder token is unchanged", () => {
-	expect(root["p-base-text-placeholder"]).toBe(DARK_PLACEHOLDER);
+	expect(root["p-fg-placeholder"]).toBe(DARK_PLACEHOLDER);
+	expect(root["p-base-text-placeholder"]).toBe("var(--p-fg-placeholder)");
 });

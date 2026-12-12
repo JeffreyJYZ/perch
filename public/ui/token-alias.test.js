@@ -45,13 +45,19 @@ const ALIASES = {
 	"--p-base-canvas": "--p-bg-canvas",
 	"--p-base-deep": "--p-bg-panel",
 	"--p-base-layer": "--p-bg-raised",
+	"--p-base-hover": "--p-bg-hover",
+	"--p-base-active": "--p-bg-active",
 	"--p-base-text": "--p-fg-1",
 	"--p-base-text-muted": "--p-fg-2",
 	"--p-base-text-faint": "--p-fg-3",
+	"--p-base-text-placeholder": "--p-fg-placeholder",
 	"--p-base-line": "--p-line",
 	"--p-base-line-strong": "--p-line-strong",
 	"--p-base-accent": "--p-accent",
+	"--p-base-accent-text": "--p-accent-line",
+	"--p-base-danger": "--p-danger-soft-text",
 	"--p-base-user-fill": "--p-accent-soft",
+	"--p-base-code-fill": "--p-code-fill",
 };
 
 // Names that must agree because they denote one role, including the style.css dialect.
@@ -67,6 +73,11 @@ const ROLES = {
 	accent: ["--p-accent", "--p-base-accent", "--accent"],
 	"accent-text": ["--p-accent-line", "--p-base-accent-text", "--accent-text", "--link"],
 	"user-fill": ["--p-accent-soft", "--p-base-user-fill", "--user-fill"],
+	hover: ["--p-bg-hover", "--p-base-hover", "--bg-hover"],
+	active: ["--p-bg-active", "--p-base-active", "--bg-active"],
+	placeholder: ["--p-fg-placeholder", "--p-base-text-placeholder", "--text-placeholder"],
+	"danger-soft-text": ["--p-danger-soft-text", "--p-base-danger", "--danger", "--error"],
+	"code-fill": ["--p-code-fill", "--p-base-code-fill", "--code-fill"],
 };
 
 test("every legacy alias resolves to the design primary it duplicates", () => {
@@ -101,18 +112,28 @@ test("the line role paints the intended hairline once, in both themes", () => {
 	expect(resolve(dark, "--p-base-line")).not.toBe("#404040");
 });
 
-test("unmapped legacy names still carry a literal, not a borrowed primary", () => {
-	// No design primary exists for these roles; they must not silently borrow one.
-	const unmapped = [
-		"--p-base-hover",
-		"--p-base-active",
-		"--p-base-text-placeholder",
-		"--p-base-danger",
-		"--p-base-code-fill",
-	];
+test("the alias layer carries no literal colour, every name delegates", () => {
 	for (const theme of THEMES) {
-		for (const name of unmapped) {
-			expect(resolve(theme, name).startsWith("var("), `${theme.name} ${name}`).toBe(false);
+		for (const name of theme.table.keys()) {
+			if (!name.startsWith("--p-base-")) continue;
+			expect(theme.table.get(name).startsWith("var("), `${theme.name} ${name} is a literal`).toBe(
+				true,
+			);
 		}
+	}
+});
+
+test("each promoted primary paints its documented value in both themes", () => {
+	const [dark, light] = THEMES;
+	const PAINT = {
+		"--p-bg-hover": ["#303030", "#e1e6ef"],
+		"--p-bg-active": ["#3a3a3a", "#d5dce8"],
+		"--p-fg-placeholder": ["#a9a9a9", "#495463"],
+		"--p-danger-soft-text": ["#fca5a5", "#b3261e"],
+		"--p-code-fill": ["rgba(255, 255, 255, 0.08)", "rgba(16, 21, 33, .06)"],
+	};
+	for (const [name, [darkValue, lightValue]] of Object.entries(PAINT)) {
+		expect(resolve(dark, name), `dark ${name}`).toBe(darkValue);
+		expect(resolve(light, name), `light ${name}`).toBe(lightValue);
 	}
 });
