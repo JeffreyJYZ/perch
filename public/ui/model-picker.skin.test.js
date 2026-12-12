@@ -47,6 +47,7 @@ test("the segment label and the control share one baseline and sit together", ()
 	expect(caption).not.toContain("flex: 1");
 	expect(caption).not.toContain("margin-right: auto");
 	const selected = block(CSS, '.pick-variant-btn[aria-pressed="true"] {');
-	expect(selected).toContain("background: var(--p-bg-raised)");
+	expect(selected).not.toContain("background: var(--p-bg-raised)");
+	expect(selected).toContain("border: var(--p-hairline) solid var(--p-accent)");
 	expect(selected).toContain("color: var(--p-fg-1)");
 });

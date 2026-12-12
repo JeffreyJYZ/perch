@@ -9,7 +9,7 @@ import type { Base } from "./surfaces.ts";
 
 export const SETTINGS_SECTIONS: Base[] = [
 	{ name: "provider", screen: "provider", out: "provider", captureMs: 2500 },
-	{ name: "models", screen: "models", out: "models", captureMs: 2500 },
+	{ name: "model", screen: "models", out: "model", captureMs: 2500 },
 	{ name: "worktrees", screen: "worktrees", out: "worktrees", captureMs: 2500 },
 	{ name: "language", screen: "language", out: "language", captureMs: 2500 },
 	{ name: "tool-shell", screen: "tool-shell", out: "tool-shell", captureMs: 2500 },
