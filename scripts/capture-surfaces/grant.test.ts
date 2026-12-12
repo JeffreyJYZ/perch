@@ -15,14 +15,14 @@ const windowActions = (config: Config) =>
 const actionsOf = (config: Config, name: string) =>
 	config.security.capabilities.find((capability) => capability.name === name)?.actions ?? [];
 
-test("the probe config grants the raise and its readback to the main window", () => {
-	expect(windowActions(probe)).toContain("window:setAlwaysOnTop");
-	expect(windowActions(probe)).toContain("window:isAlwaysOnTop");
+test("the probe config grants no raise verbs to the main window", () => {
+	expect(windowActions(probe)).not.toContain("window:setAlwaysOnTop");
+	expect(windowActions(probe)).not.toContain("window:isAlwaysOnTop");
 	expect(probe.security.grants.main).toContain("window");
 	expect(probe.testing?.activation).toBe("none");
 	// `testing.space: "own"` is what lets the probe measure while the owner works.
 	expect(probe.testing?.space).toBe("own");
-	// Every shipped action stays granted; the probe only adds the two raise verbs.
+	// Every shipped action stays granted; the probe only adds the hold pair and the release read.
 	for (const action of windowActions(shipped)) expect(windowActions(probe)).toContain(action);
 });
 
@@ -35,9 +35,11 @@ test("the probe config grants the hold pair and the release-marker read, and onl
 	expect(actionsOf(shipped, "fs")).not.toContain("fs:readTextFile");
 });
 
-test("the shipped config grants no raise, in the object and in the file", async () => {
+test("the probe and shipped configs grant no raise, in the object and in the file", async () => {
+	expect(windowActions(probe)).not.toContain("window:setAlwaysOnTop");
+	expect(windowActions(probe)).not.toContain("window:isAlwaysOnTop");
 	expect(windowActions(shipped)).not.toContain("window:setAlwaysOnTop");
 	expect(windowActions(shipped)).not.toContain("window:isAlwaysOnTop");
-	const text = await Bun.file(new URL("../../crust.config.ts", import.meta.url)).text();
-	expect(text).not.toContain("setAlwaysOnTop");
+	const shippedText = await Bun.file(new URL("../../crust.config.ts", import.meta.url)).text();
+	expect(shippedText).not.toContain("setAlwaysOnTop");
 });
