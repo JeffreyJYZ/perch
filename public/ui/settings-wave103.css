@@ -25,8 +25,7 @@
 
 /* A section head owns its band; the first control never touches it. */
 #settings .settings > :not(.settings-index) > .field-label,
-#settings .settings > :not(.settings-index) > .label,
-#settings .settings > :not(.settings-index) > h3.field-label {
+#settings .settings > :not(.settings-index) > .label {
 	margin: 0 0 var(--sw103-group-gap);
 	padding: 0 0 var(--p-space-3);
 	border-bottom: var(--p-hairline) solid var(--p-line);

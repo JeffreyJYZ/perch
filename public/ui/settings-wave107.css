@@ -136,3 +136,11 @@
 #settings .settings > :not(.settings-index):not(.control-note):not(button):not(:has(> .skills-list)) {
 	padding-bottom: calc(var(--sw103-inset) - var(--sw103-field-gap));
 }
+
+/* Language is a card whose head wraps its own select; give that head the same
+   hairline as every other card head, without a second line under the select. */
+#settings .settings .settings-locale > .field-label {
+	border-bottom: var(--p-hairline) solid var(--p-line);
+	padding: 0 0 var(--p-space-3);
+	margin: 0 0 var(--sw103-group-gap);
+}

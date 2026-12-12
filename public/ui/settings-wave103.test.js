@@ -81,7 +81,7 @@ test("one rhythm: field, group and section gaps all come from space tokens", () 
 });
 
 test("section heads are not adjacent to controls", () => {
-	const head = block("#settings .settings > :not(.settings-index) > .field-label,\n#settings .settings > :not(.settings-index) > .label,\n#settings .settings > :not(.settings-index) > h3.field-label");
+	const head = block("#settings .settings > :not(.settings-index) > .field-label,\n#settings .settings > :not(.settings-index) > .label");
 	expect(head).toContain("margin: 0 0 var(--sw103-group-gap)");
 	expect(head).toContain("border-bottom: var(--p-hairline) solid var(--p-line)");
 	expect(NEW).toContain("#settings .settings > :not(.settings-index) > .field:first-of-type");

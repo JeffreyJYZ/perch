@@ -97,9 +97,6 @@ test("single section: nav labels are unique and Model/Enabled models stay one bl
 	const heads = all(models, "field-label").map(textOf);
 	expect(heads.filter((text) => text === "Model")).toHaveLength(1);
 	expect(heads.filter((text) => text === "Enabled models")).toHaveLength(1);
-	expect(block(".settings-root .settings-models > h3.field-label")).toContain(
-		"border-top: var(--p-hairline) solid var(--p-line)",
-	);
 });
 
 test("one control height and one header row", () => {

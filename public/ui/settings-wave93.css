@@ -151,13 +151,8 @@
 	color: var(--p-on-accent);
 }
 
-/* One section per nav item: each subheading owns its own hairline, so Model
-   and Enabled models read as their own blocks, not as tails of Provider. */
-.settings-root .settings-models > h3.field-label {
-	margin-top: var(--p-space-4);
-	padding-top: var(--p-space-3);
-	border-top: var(--p-hairline) solid var(--p-line);
-}
+/* Enabled models is a group label inside the MODEL card, not its own section:
+   it keeps the light unruled label form and draws no hairline of its own. */
 
 /* One control height and one field recipe: chips and rows share one floor. */
 .settings-root .settings > :not(.settings-index) button,

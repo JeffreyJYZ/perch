@@ -21,7 +21,7 @@ function group(css, selector) {
 }
 
 test("the head owns the section separator", () => {
-	const head = block(W103, "#settings .settings > :not(.settings-index) > .field-label,\n#settings .settings > :not(.settings-index) > .label,\n#settings .settings > :not(.settings-index) > h3.field-label");
+	const head = block(W103, "#settings .settings > :not(.settings-index) > .field-label,\n#settings .settings > :not(.settings-index) > .label");
 	expect(head).toContain("border-bottom: var(--p-hairline) solid var(--p-line)");
 });
 
