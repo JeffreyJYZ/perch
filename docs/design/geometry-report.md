@@ -1,6 +1,6 @@
 # Geometry baseline
 
-Commit `f45121a` · `PERCH_GEOMETRY=1` seam · `scripts/geometry-audit.ts` · 68 surfaces · **0 violations** · **0 unmeasured** · **0 warnings** · harness **0** · ignored:a11y-hidden **492** · unknown-background **0** · scroll-overflow **11390** · computed-offset **8** · spacing-mixed **4922** (none scored). Lower is better.
+Commit `8dc2405` · `PERCH_GEOMETRY=1` seam · `scripts/geometry-audit.ts` · 68 surfaces · **0 violations** · **0 unmeasured** · **0 warnings** · harness **0** · ignored:a11y-hidden **492** · unknown-background **0** · scroll-overflow **11394** · computed-offset **8** · spacing-mixed **4922** (none scored). Lower is better.
 Verdicts: **violations** means the UI broke a rule; **unmeasured** means the harness could not see the UI (zero elements, named per row) and fails the run; **warnings** means a real measurement shrank under 10% of the previous committed count and is listed with both numbers, never failed; **harness** counts leftover processes, capture and dump mismatches.
 Flags: none (full baseline). A partial flag set is a scratch run, never the committed baseline.
 
@@ -23,7 +23,7 @@ No violations.
 
 ## transcript-bottom (dark)
 
-Elements 227 / reported 234 · harness 0 · ignored:a11y-hidden 7 · grid-edge 183→0 · unknown-background 0 · scroll-overflow 21 · computed-offset 1 · spacing-mixed 46 · violations **0**. capture ok, parsed 234/234
+Elements 227 / reported 234 · harness 0 · ignored:a11y-hidden 7 · grid-edge 183→0 · unknown-background 0 · scroll-overflow 23 · computed-offset 1 · spacing-mixed 46 · violations **0**. capture ok, parsed 234/234
 
 No violations.
 
@@ -259,7 +259,7 @@ No violations.
 
 ## transcript-bottom (light)
 
-Elements 227 / reported 234 · harness 0 · ignored:a11y-hidden 7 · grid-edge 183→0 · unknown-background 0 · scroll-overflow 21 · computed-offset 1 · spacing-mixed 46 · violations **0**. capture ok, parsed 234/234
+Elements 227 / reported 234 · harness 0 · ignored:a11y-hidden 7 · grid-edge 183→0 · unknown-background 0 · scroll-overflow 23 · computed-offset 1 · spacing-mixed 46 · violations **0**. capture ok, parsed 234/234
 
 No violations.
 
