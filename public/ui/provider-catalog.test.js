@@ -113,7 +113,7 @@ test("a preset never reads the stored key into the DOM or into the save payload"
 	try {
 		const key = h.byAria("API key (write only)");
 		expect(key.value).toBe("");
-		expect(key.placeholder).toBe("API key stored");
+		expect(key.placeholder).toBe("Paste a new API key to replace it");
 		h.byAria("Fill base URL with OpenRouter").fire("click");
 		h.form().fire("submit");
 		await flush();

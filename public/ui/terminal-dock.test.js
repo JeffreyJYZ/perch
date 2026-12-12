@@ -94,7 +94,7 @@ test("the empty state gives one line and the focus chord, then hides on output",
 	try {
 		await h.api.open();
 		expect(h.api.empty.hidden).toBe(false);
-		expect(textOf(h.api.empty)).toContain("No output yet.");
+		expect(textOf(h.api.empty)).toContain("Command output appears here after each run.");
 		expect(textOf(h.api.empty)).toContain("mod+shift+` focuses the terminal");
 		h.fire("pty-data", { id: "pty-1", chunk: btoa("ready\n") });
 		expect(h.api.empty.hidden).toBe(true);

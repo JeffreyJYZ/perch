@@ -176,9 +176,9 @@ export function mountProvider(ctx, onClear) {
 				presetNote.textContent = "";
 			}
 			// Condition in the helper, action in the placeholder: one instruction, not two.
-			key.placeholder = s.keyStored ? "API key stored" : "Paste a new API key and save.";
+			key.placeholder = s.keyStored ? "Paste a new API key to replace it" : "Paste a new API key and save.";
 			keyState.textContent = s.keyStored
-				? "API key stored. The value is never shown; paste a new one to replace it."
+				? "API key stored. The value is never shown."
 				: "No API key stored.";
 		},
 	};

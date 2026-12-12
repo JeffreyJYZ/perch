@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { normalizeTable } from "./keymap-catalog.js";
-import { BINDABLE, DEFAULT_CHORDS, actionLabel, resolve, resolveTable } from "./keymap.js";
-import { mount } from "./keybinds-pane.js";
+import { BINDABLE, DEFAULT_CHORDS, resolve, resolveTable } from "./keymap.js";
+import { mount, rowLabel } from "./keybinds-pane.js";
 import { make } from "./test-dom.js";
 
 const press = (key, mods = {}) => ({
@@ -48,7 +48,7 @@ test("the pane has one field per bindable action and reads back only overrides",
 	try {
 		const inputs = [];
 		for (const action of BINDABLE) {
-			const input = findByAria(h.pane.element, actionLabel(action));
+			const input = findByAria(h.pane.element, rowLabel(action));
 			expect(input, `no chord field for ${action}`).not.toBeNull();
 			inputs.push([action, input]);
 		}

@@ -12,6 +12,15 @@ import {
 } from "./keymap-catalog.js";
 import { actionLabel, format, parse, resolveTable } from "./keymap.js";
 
+// The card head already says "Keyboard shortcuts", so this row names the action
+// its chord performs instead of repeating the pane's own title.
+const ROW_LABELS = { shortcuts: "Show cheat sheet" };
+
+/** The words this pane draws for an action's row. */
+export function rowLabel(action) {
+	return ROW_LABELS[action] ?? actionLabel(action);
+}
+
 export function mount(ctx) {
 	const element = document.createElement("div");
 	element.className = "field keybinds";
@@ -22,7 +31,7 @@ export function mount(ctx) {
 
 	const controls = {};
 	for (const action of BINDABLE) {
-		const labelText = actionLabel(action);
+		const labelText = rowLabel(action);
 		const row = document.createElement("div");
 		row.className = "keybind-row";
 		const label = document.createElement("label");
@@ -100,7 +109,7 @@ export function mount(ctx) {
 	}
 
 	for (const action of BINDABLE) {
-		const labelText = actionLabel(action);
+		const labelText = rowLabel(action);
 		const { input, record, unbind } = controls[action];
 		record.addEventListener("click", () => {
 			if (recording) stop();
