@@ -6,9 +6,25 @@
 import { mkdirSync, openSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { frontmost } from "./capture-surfaces/activation.ts";
-import { waitForLog } from "./capture-surfaces/boot.ts";
 import { RuntimeGuard } from "./capture-surfaces/processes.ts";
+
+/** Read-only frontmost token; `lsappinfo` neither moves nor focuses anything. */
+async function frontmost(): Promise<string> {
+	const proc = Bun.spawn(["lsappinfo", "front"], { stdout: "pipe", stderr: "ignore" });
+	const out = (await new Response(proc.stdout).text()).trim();
+	await proc.exited;
+	return out;
+}
+
+/** Poll a growing log; a timeout is a result, never a silent hang. */
+async function waitForLog(path: string, needle: string, timeoutMs: number): Promise<boolean> {
+	const until = Date.now() + timeoutMs;
+	while (Date.now() < until) {
+		if ((await Bun.file(path).text()).includes(needle)) return true;
+		await Bun.sleep(250);
+	}
+	return false;
+}
 
 const LAUNCHER = `#!/usr/bin/env bun
 const [pidFile, childFile, home, worktree] = Bun.argv.slice(2);

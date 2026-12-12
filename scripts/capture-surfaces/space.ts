@@ -36,11 +36,16 @@ export function spacePlacement(logText: string): string {
  * then "". `booted` gates the missing-proof case so a launch that failed earlier reports its own
  * cause rather than a second guess about the window it never created.
  */
-export function spaceProblem(logText: string, booted: boolean, native = false): string {
+export function spaceProblem(
+	logText: string,
+	booted: boolean,
+	native = false,
+	spaceOwned = false,
+): string {
 	const refusal = spaceRefusal(logText);
 	if (refusal) return `space refused: ${refusal}`;
 	if (native) return "";
-	if (booted && !spacePlacement(logText))
+	if (booted && !spaceOwned && !spacePlacement(logText))
 		return "space not placed: no hidden-Space line for the probe window, so it may sit on the owner's Space";
 	return "";
 }

@@ -100,7 +100,7 @@ export function parseDump(logText: string): ElementRecord[] {
 			} catch {
 				continue;
 			}
-		} else if (line.includes(" log.write ")) {
+		} else if (line.includes(ELEMENT_PREFIX)) {
 			message = line.slice(line.indexOf(ELEMENT_PREFIX) + ELEMENT_PREFIX.length);
 		}
 		if (message.startsWith(ELEMENT_PREFIX)) message = message.slice(ELEMENT_PREFIX.length);

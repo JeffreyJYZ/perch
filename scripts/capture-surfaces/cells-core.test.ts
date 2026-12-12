@@ -1,0 +1,65 @@
+import { expect, test } from "bun:test";
+import { mkdtempSync, copyFileSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { withHold } from "./cell-hold.ts";
+import { auditLanded } from "./frame-copy.ts";
+import { landRow, nativeRow } from "./cells-core.ts";
+import { SURFACES } from "./surfaces.ts";
+
+const surface = (name: string, theme = "dark") =>
+	SURFACES.find((s) => s.name === name && s.theme === theme)!;
+
+test("a native panel and a native preview declare a row and write no file", () => {
+	const panel = nativeRow(surface("preview"));
+	const preview = nativeRow(surface("preview-panel"));
+	expect(panel?.path).toBe("—");
+	expect(panel?.dest).toBeUndefined();
+	expect(panel?.evidence.startsWith("native-panel:")).toBe(true);
+	expect(preview?.path).toBe("—");
+	expect(preview?.dest).toBeUndefined();
+	expect(preview?.evidence.startsWith("native-panel:")).toBe(true);
+	expect(nativeRow(surface("home"))).toBeNull();
+});
+
+test("a landed frame that is corrupted after the copy fails the audit", async () => {
+	const dir = mkdtempSync(join(tmpdir(), "perch-cell-"));
+	try {
+		const cache = join(dir, "cache.png");
+		copyFileSync("docs/design/preview/home-dark-real.png", cache);
+		const dest = join(dir, "dest.png");
+		const landed = await landRow(surface("home"), cache, dest);
+		expect(landed.failure).toBeUndefined();
+		expect(readFileSync(dest).length).toBeGreaterThan(1024);
+		writeFileSync(dest, readFileSync(dest).subarray(0, 400));
+		const failures = auditLanded([landed.row as never]);
+		expect(failures.length).toBe(1);
+		expect(failures[0]).toContain("changed after landing");
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
+
+test("a failing capture still releases the held window", async () => {
+	const calls: string[] = [];
+	const app = {
+		invoke: async (namespace: string, command: string) => {
+			calls.push(`${namespace}.${command}`);
+			return { ok: true };
+		},
+	};
+	await expect(
+		withHold(app, "main", async () => {
+			throw new Error("boom");
+		}),
+	).rejects.toThrow("boom");
+	expect(calls).toEqual(["testing.hold", "testing.release"]);
+});
+
+test("--only naming no surface exits non-zero", () => {
+	const proc = Bun.spawnSync(["bun", "scripts/capture-surfaces/cells.ts", "--only", "nope"], {
+		cwd: new URL("../..", import.meta.url).pathname,
+	});
+	expect(proc.exitCode).toBe(1);
+	expect(proc.stderr.toString()).toContain("unknown surface");
+});

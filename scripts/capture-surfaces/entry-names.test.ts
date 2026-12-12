@@ -11,7 +11,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
-const ENTRY = new URL("../capture-surfaces.ts", import.meta.url);
+const ENTRY = new URL("./cells.ts", import.meta.url);
 
 /** Globals the entry may call without importing them. */
 const GLOBALS = new Set([
@@ -84,7 +84,7 @@ function names(source: string): { known: Set<string>; called: Set<string> } {
 	}
 	// Top-level declarations, including `async function`.
 	for (const [, name] of body.matchAll(
-		/(?:^|\n)(?:export\s+)?(?:async\s+)?(?:const|let|var|function|class|type|interface)\s+([A-Za-z_$][\w$]*)/g,
+		/(?:^|\n)\s*(?:export\s+)?(?:async\s+)?(?:const|let|var|function|class|type|interface)\s+([A-Za-z_$][\w$]*)/g,
 	)) {
 		known.add(String(name));
 	}
@@ -112,16 +112,16 @@ test("every identifier the capture entry calls is imported, declared, or a globa
 test("the checker actually sees the entry's calls and imports", () => {
 	// A guard that reads nothing is worse than none: prove the scan found both.
 	const { known, called } = names(readFileSync(ENTRY, "utf8"));
-	expect(called.size).toBeGreaterThan(20);
-	expect(known.has("classifyFocus")).toBe(true);
-	expect(called.has("classifyFocus")).toBe(true);
-	expect(called.has("createRestorer")).toBe(true);
+	expect(called.size).toBeGreaterThan(8);
+	expect(known.has("runFailures")).toBe(true);
+	expect(called.has("nativeRow")).toBe(true);
+	expect(called.has("landRow")).toBe(true);
 });
 
 test("a dropped import is what the checker catches", () => {
-	// The real defect: `classifyFocus` was imported, then lost in a refactor.
-	const source = readFileSync(ENTRY, "utf8").replace(/import \{ classifyFocus \}[^\n]*\n/, "");
+	// The real defect: an import was lost in a refactor.
+	const source = readFileSync(ENTRY, "utf8").replace(/import \{ landRow, nativeRow \}[^\n]*\n/, "");
 	const { known, called } = names(source);
-	expect(called.has("classifyFocus")).toBe(true);
-	expect(known.has("classifyFocus")).toBe(false);
+	expect(called.has("landRow")).toBe(true);
+	expect(known.has("landRow")).toBe(false);
 });

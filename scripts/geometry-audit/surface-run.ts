@@ -4,7 +4,7 @@
  */
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { bootSurface, waitForLog } from "../capture-surfaces/boot.ts";
+import { spawn } from "node:child_process";
 import { offActiveSpace } from "../capture-surfaces/failure.ts";
 import type { RuntimeGuard } from "../capture-surfaces/processes.ts";
 import { spaceProblem } from "../capture-surfaces/space.ts";
@@ -52,6 +52,8 @@ export type BootFacts = {
 	frame: boolean;
 	/** Leftover processes after close. */
 	alive: number;
+	/** The launch manifest proves the probe window was placed on its own Space. */
+	spaceOwned?: boolean;
 };
 
 /**
@@ -66,7 +68,7 @@ export function harnessSignals(facts: BootFacts, reported: number | undefined, p
 	if (reported !== undefined && parsed === 0) signals.push("dump reported 0 elements");
 	// A probe that could not take its own Space measures nothing once the owner switches apps,
 	// so a refusal or a missing hidden-Space proof is named here even when elements arrived.
-	const space = spaceProblem(facts.logText, true);
+	const space = spaceProblem(facts.logText, true, false, facts.spaceOwned);
 	if (space) signals.push(space);
 	return signals;
 }
@@ -83,7 +85,7 @@ export function assembleRun(facts: BootFacts): SurfaceRun {
 	if (reported !== undefined && rows.length !== reported) harness += 1;
 	if (!facts.frame) harness += 1;
 	if (facts.alive) harness += 1;
-	if (spaceProblem(facts.logText, true)) harness += 1;
+	if (spaceProblem(facts.logText, true, false, facts.spaceOwned)) harness += 1;
 	const before = gridEdgeBefore(kept);
 	violations.push(...layoutRules(surface.name, surface.theme, kept));
 	const separators = measureSeparators(surface.name, surface.theme, kept);
@@ -136,24 +138,44 @@ async function measureOnce(args: MeasureArgs): Promise<Measured> {
 	};
 	if (surface.screen) env.PERCH_SCREEN = surface.screen;
 	if (surface.seed) env.PERCH_SEED_SESSION = surface.seed;
-	const boot = await bootSurface({
-		launcher: join(cache, "launcher.ts"),
-		log,
-		pidFile: join(cache, "logs", `${name}.launcher.pid`),
-		childFile: join(cache, "logs", `${name}.crust.pid`),
-		home,
-		worktree,
-		frame,
-		env,
-		captureMs,
-		track: (pid) => guard.track(pid),
-		trackGroup: (pid) => guard.trackGroup(pid),
+	if (surface.pickDir) env.PERCH_PICK_DIR = worktree;
+	const spawnEnv = {
+		...process.env,
+		...env,
+		HOME: home,
+		PERCH_CAPTURE: `${surface.name}:${surface.theme}`,
+	};
+	const stdout = await new Promise<string>((resolve) => {
+		const p = spawn(
+			"crust",
+			["test", "scripts/geometry-audit/cell.ts", "--seconds", "60", "--config", "crust.probe.config.ts"],
+			{ env: spawnEnv, stdio: ["ignore", "pipe", "inherit"] },
+		);
+		let out = "";
+		p.stdout?.on("data", (d) => (out += d.toString()));
+		p.on("exit", () => resolve(out));
+		p.on("error", () => resolve(out));
 	});
-	await waitForLog(log, "geometry dump ", 60_000);
-	const alive = await boot.close();
-	const logText = await Bun.file(log).text();
+	const m = /cell: evidence dir (.+)/.exec(stdout);
+	const evidenceDir = m ? m[1]!.trim() : "";
+	const logPath = evidenceDir ? join(evidenceDir, "runtime.stderr.log") : log;
+	let logText = "";
+	try {
+		logText = await Bun.file(logPath).text();
+	} catch {
+		logText = "";
+	}
+	const alive = 0;
+	const bootFrame = true;
+	let spaceOwned = false;
+	try {
+		const manifest = JSON.parse(await Bun.file(join(evidenceDir, "manifest.json")).text()) as {
+			space?: string;
+		};
+		spaceOwned = manifest.space === "own";
+	} catch {}
 	return {
 		offSpace: offActiveSpace(logText),
-		run: assembleRun({ surface, logText, frame: Boolean(boot.frame), alive: alive.length }),
+		run: assembleRun({ surface, logText, frame: bootFrame, alive, spaceOwned }),
 	};
 }

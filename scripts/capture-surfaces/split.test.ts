@@ -1,33 +1,33 @@
-/** The entry stays orchestration-only: under the cap, with every import a real export. */
+/** The matrix entry stays orchestration-only: under the cap, with every import a real export. */
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const CAP = 200;
 const here = import.meta.dir;
-const entryPath = join(here, "..", "capture-surfaces.ts");
+const entryPath = join(here, "cells.ts");
 const entry = readFileSync(entryPath, "utf8");
 const lines = (path: string) => readFileSync(path, "utf8").split("\n").length;
 
-test("entry file stays under the line cap", () => {
+test("matrix entry file stays under the line cap", () => {
 	expect(lines(entryPath)).toBeLessThan(CAP);
 });
 
 const modules = [
-	"activation",
-	"boot",
-	"evidence",
+	"cell",
+	"cell-hold",
+	"cells-core",
+	"failure",
+	"frame-copy",
 	"luminance",
 	"lock",
 	"metrics",
-	"native",
-	"native-shot",
-	"overlay",
 	"processes",
-	"shoot",
+	"report",
+	"run-check",
 	"surfaces",
+	"surfaces-sections",
 	"util",
-	"worktree",
 ];
 
 test.each(modules)("%s.ts stays under the line cap", (name) => {
@@ -35,7 +35,7 @@ test.each(modules)("%s.ts stays under the line cap", (name) => {
 });
 
 test("every value the entry imports is exported by its module", async () => {
-	const pattern = /import\s*\{([^}]+)\}\s*from\s*"\.\/capture-surfaces\/([a-z-]+)\.ts"/g;
+	const pattern = /import\s*\{([^}]+)\}\s*from\s*"\.\/([a-z-]+)\.ts"/g;
 	const imports = [...entry.matchAll(pattern)];
 	expect(imports.length).toBeGreaterThan(0);
 	for (const match of imports) {
