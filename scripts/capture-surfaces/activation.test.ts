@@ -7,7 +7,7 @@ import { assertNoActivation, type ProbeConfig } from "./activation.ts";
 const offline: ProbeConfig = {
 	app: { activate: "never" },
 	testing: { activation: "none" },
-	windows: [{ activate: false }],
+	windows: [{}],
 };
 
 describe("assertNoActivation", () => {
@@ -23,13 +23,23 @@ describe("assertNoActivation", () => {
 		}
 	});
 
-	test("refuses an app or window raise", () => {
+	test("refuses an app raise", () => {
 		expect(() => assertNoActivation({ ...offline, app: { activate: "always" } })).toThrow(
 			/app\.activate/,
 		);
+	});
+
+	test("refuses a configured window carrying an activate key", () => {
 		expect(() => assertNoActivation({ ...offline, windows: [{ activate: true }] })).toThrow(
-			/window\.activate/,
+			/windows\[\]\.activate/,
 		);
+		expect(() => assertNoActivation({ ...offline, windows: [{ activate: false }] })).toThrow(
+			/windows\[\]\.activate/,
+		);
+	});
+
+	test("accepts a configured window with no activate key", () => {
+		expect(() => assertNoActivation({ ...offline, windows: [{}] })).not.toThrow();
 	});
 });
 

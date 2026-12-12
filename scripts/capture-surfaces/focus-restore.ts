@@ -111,7 +111,19 @@ export function createRestorer(
 				}
 				return ok;
 			}
-			// Different from both: the human moved. Their choice becomes the new owner.
+			// Different from both: frontmost changed without this run activating anything,
+			// so do not attribute the change to the human. Adopt it as the new owner so
+			// nothing fights it, but log the observation and the evidence only.
+			if (activations === 0) {
+				current = now;
+				lastSeen = now;
+				switches += 1;
+				lastSwitchedTo = now.name;
+				io.note(`frontmost now ${now.name}, this run sent 0 activations`);
+				return false;
+			}
+			// Different from both after a restore of ours: the human moved. Their choice
+			// becomes the new owner.
 			current = now;
 			lastSeen = now;
 			switches += 1;

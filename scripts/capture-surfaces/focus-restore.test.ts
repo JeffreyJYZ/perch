@@ -40,7 +40,7 @@ test("a human switch is adopted, never activated", async () => {
 	const restorer = createRestorer(OWNER, api);
 	expect(await restorer.restore()).toBe(false);
 	expect(focus).not.toHaveBeenCalled();
-	expect(notes).toEqual(["owner switched to Brave Browser; not restoring"]);
+	expect(notes).toEqual(["frontmost now Brave Browser, this run sent 0 activations"]);
 	expect(restorer.owner?.name).toBe("Brave Browser");
 	expect(restorer.activations).toBe(0);
 });
