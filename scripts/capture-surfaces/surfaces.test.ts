@@ -22,8 +22,8 @@ test("preview is a native panel in both themes, never a no-seam row or a fake fr
 });
 
 test("every frame carries the default green accent into the capture seam", () => {
-	// 24 app surfaces (two are native `screencapture` rows) + 10 settings sections, per theme.
-	expect(SURFACES).toHaveLength(68);
+	// 25 app surfaces (two native `screencapture` rows + one chrome companion) + 10 settings sections, per theme.
+	expect(SURFACES).toHaveLength(70);
 	for (const surface of SURFACES) expect(surface.accent).toBe("green");
 });
 
@@ -43,7 +43,8 @@ test("the two native views are screencapture rows, not a native-panel excuse", (
 		}
 	}
 	expect(DISTINCT).toContain("preview-panel");
-	expect(DISTINCT).toContain("browser-dock");
+	expect(DISTINCT).toContain("browser-dock-chrome");
+	expect(DISTINCT).not.toContain("browser-dock");
 });
 
 test("every surface owns a distinct destination name", () => {

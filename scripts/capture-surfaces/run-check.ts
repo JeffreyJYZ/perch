@@ -30,6 +30,17 @@ export function runFailures(rows: Row[]): string[] {
 			}
 		}
 	}
+	// A light/dark pair that is byte-identical is only honest when the table declares why.
+	const declaredInvariant = new Set(
+		SURFACES.filter((surface) => surface.themeInvariant).map((surface) => surface.name),
+	);
+	for (const name of new Set(rows.map((row) => row.surface))) {
+		const light = rows.find((row) => row.surface === name && row.theme === "light");
+		const dark = rows.find((row) => row.surface === name && row.theme === "dark");
+		if (light?.hash && dark?.hash && light.hash === dark.hash && !declaredInvariant.has(name)) {
+			failures.push(`${name}: light and dark frames byte-identical`);
+		}
+	}
 	failures.push(...undeclaredNoSeam(rows, DECLARED));
 	failures.push(...auditLanded(rows));
 	return failures;

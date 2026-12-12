@@ -25,6 +25,8 @@ export type Surface = {
 	nativePanel?: string;
 	/** A native view that `screencapture -l <windowNumber>` photographs as a whole window. */
 	nativeCapture?: "preview" | "browser";
+	/** Declared reason a light/dark frame pair may be byte-identical. */
+	themeInvariant?: string;
 	/** The pick seam resolves PERCH_PICK_DIR to the capture worktree, never a native panel. */
 	pickDir?: boolean;
 };
@@ -99,7 +101,15 @@ const BASE: Base[] = [
 		noSeam:
 			"native preview never paints offscreen: in-page seam with the page's own credential, composited hold, whole-frame diff at 8/255 tried; 0 of 4,844,160 pixels changed",
 	},
-	{ name: "browser-dock", nativeCapture: "browser", out: "browser-dock", captureMs: 2500 },
+	{
+		name: "browser-dock",
+		nativeCapture: "browser",
+		out: "browser-dock",
+		captureMs: 2500,
+		themeInvariant:
+			"the frame captures the native page only, no app chrome is in shot, and github.com does not follow the app theme",
+	},
+	{ name: "browser-dock-chrome", screen: "browser", out: "browser-dock-chrome", captureMs: 2500 },
 	{ name: "tabs", screen: "tabs", out: "tabs", captureMs: 3500 },
 ];
 
@@ -119,6 +129,6 @@ export const SURFACES: Surface[] = THEMES.flatMap((theme) =>
 );
 
 /** Frames in this group must never be byte-identical: each names a different surface. */
-export const DISTINCT = BASE_ROWS.filter((surface) => !surface.nativePanel).map(
+export const DISTINCT = BASE_ROWS.filter((surface) => !surface.nativePanel && !surface.themeInvariant).map(
 	(surface) => surface.name,
 );
