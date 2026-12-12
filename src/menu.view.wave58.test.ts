@@ -57,7 +57,7 @@ test("Sidebar, Terminal and Reload each park the action their chord or palette a
   clear();
 });
 
-test("no View row names devtools — crust exposes no devtools call", () => {
+test("no View row names devtools, crust exposes no devtools call", () => {
   const rows = viewRows();
   expect(rows.some((item) => /devtools/i.test(`${item.label} ${item.id}`))).toBe(false);
 });

@@ -41,7 +41,7 @@ function openInNewWindowAction(
 		}
 		enqueue("window.create", {
 			label: windowLabel(id),
-			title: `perch — ${id}`,
+			title: `perch: ${id}`,
 			url: `/?session=${encodeURIComponent(id)}`,
 		});
 	};

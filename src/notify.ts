@@ -4,7 +4,7 @@
  * crust 0.2.6's `notification.requestPermission` has no synchronous state probe for the post-shaped
  * darwin adapter: authorization is asked by the first `notify` itself. That is reported as one
  * `warn` line, not a dialog loop, and a refusal is remembered so later posts no-op. `delivered` is
- * the OS's own word — status 0 only — so it is the grant signal here, never an assumed "granted".
+ * the OS's own word, status 0 only, so it is the grant signal here, never an assumed "granted".
  */
 
 import { createNotificationPlugin } from "crust/plugin";

@@ -102,7 +102,7 @@ test("the Go bar holds six rows in order, none with an accelerator of its own", 
   ]);
 });
 
-test("the Session menu no longer carries New Session — it has one home, in File", () => {
+test("the Session menu no longer carries New Session, it has one home, in File", () => {
   const session = buildMenu(spies().table).find((item) => item.id === "session");
   expect(session?.submenu?.map((item) => item.label)).toEqual(["Compact Session", "Undo Turn"]);
   expect(leaves(buildMenu(spies().table)).filter((item) => item.label === "New Session")).toHaveLength(1);

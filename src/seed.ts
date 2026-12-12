@@ -2,7 +2,7 @@
  * Dev-only transcript seeding. `PERCH_SEED_SESSION=<name>` copies one committed
  * fixture into the real session store at boot and parks the same `session.select`
  * the rail uses, so a screenshot needs no model call. The fixture is a normal
- * `<id>.meta.json` + `<id>.jsonl` pair — the format the store already reads —
+ * `<id>.meta.json` + `<id>.jsonl` pair, the format the store already reads,
  * never a second, seed-only shape. A built bundle refuses before touching disk.
  */
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
