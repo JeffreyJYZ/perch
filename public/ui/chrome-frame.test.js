@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 import { inspectorData } from "./panes-mount.js";
+import { NO_BRANCH } from "./header-facts.js";
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
 const LAYOUT = read("./chrome-layout.css");
@@ -68,7 +69,7 @@ test("inspector data is derived from state, not invented", () => {
 	};
 	const data = inspectorData(ctx);
 	expect(data.meter.percent).toBe(60);
-	expect(data.branch.name).toBe("demo");
+	expect(data.branch.name).toBe(NO_BRANCH);
 	expect(data.session).toEqual({ current: 1, total: 1 });
 	expect(data.files).toEqual([]);
 	expect(data.todo).toEqual([]);

@@ -31,7 +31,9 @@ function branchName(ctx, meta) {
 	const raw =
 		typeof shared === "string" && shared.trim()
 			? shared.trim()
-			: meta.branch || meta.worktree?.split(/[\\/]/).pop() || NO_BRANCH;
+			: typeof meta.branch === "string" && meta.branch.trim()
+				? meta.branch.trim()
+				: NO_BRANCH;
 	return branchLabel(raw);
 }
 
