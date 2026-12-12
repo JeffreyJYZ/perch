@@ -1,5 +1,5 @@
 import { connectTestApp } from "crust/test";
-import { writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { withHold } from "./cell-hold.ts";
 import { SURFACES } from "./surfaces.ts";
@@ -27,14 +27,13 @@ if (surface.nativePanel || surface.nativeCapture === "preview") {
 	process.exit(0);
 }
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let code = 0;
 const app = await connectTestApp();
 try {
 	const waited = await app.waitFor("#app", { timeoutMs: 10000 });
 	if (!waited?.found) throw new Error(`waitFor #app failed (found=${waited?.found})`);
 
-	let buf: Buffer;
-	let dims = "";
 	if (surface.name === "browser-dock") {
 		await withHold(app, "main", async () => {
 			const until = Date.now() + 15000;
@@ -47,27 +46,32 @@ try {
 						break;
 					}
 				} catch {}
-				await new Promise((r) => setTimeout(r, 250));
+				await sleep(250);
 			}
 			if (!dockOk) throw new Error("dock never opened");
-			await new Promise((r) => setTimeout(r, 1500));
+			await sleep(1500);
 			const shot = await app.invoke("browser", "capture", { label: "perch-browser" });
 			if (!shot?.png) throw new Error(`browser.capture failed ${JSON.stringify(shot)}`);
-			buf = Buffer.from(shot.png, "base64");
-			dims = `${shot.width}x${shot.height}`;
+			if (!cachePath) throw new Error("PERCH_FRAME_CACHE is unset");
+			mkdirSync(dirname(cachePath), { recursive: true });
+			writeFileSync(cachePath, Buffer.from(shot.png, "base64"));
+			console.log(`cell: cache ${cachePath} ${shot.width}x${shot.height}`);
 		});
 	} else {
-		const result = await app.capture();
-		if (!result?.ok || !result.png) throw new Error(`capture failed: ${JSON.stringify(result)}`);
-		buf = Buffer.from(result.png, "base64");
-		dims = `${result.width}x${result.height}`;
+		// The app's own probe seam arms at PERCH_CAPTURE_MS and calls window.capture with
+		// ignoreOcclusion and prime, the proven path for a view WebKit stopped compositing.
+		const until = Date.now() + Math.max(20000, surface.captureMs + 10000);
+		let bytes = 0;
+		while (Date.now() < until) {
+			try {
+				bytes = readFileSync(cachePath).length;
+				if (bytes > 1024) break;
+			} catch {}
+			await sleep(250);
+		}
+		if (bytes <= 1024) throw new Error(`seam frame never landed (${bytes} bytes)`);
+		console.log(`cell: seam ${cachePath} bytes=${bytes}`);
 	}
-
-	if (buf.length < 1024) throw new Error(`capture too small (${buf.length} bytes)`);
-	if (!cachePath) throw new Error("PERCH_FRAME_CACHE is unset");
-	mkdirSync(dirname(cachePath), { recursive: true });
-	writeFileSync(cachePath, buf);
-	console.log(`cell: cache ${cachePath} ${dims} bytes=${buf.length}`);
 } catch (err) {
 	console.error(`cell: ${err instanceof Error ? err.message : String(err)}`);
 	code = 1;

@@ -33,8 +33,10 @@ for (const s of targets) {
 		console.log(`cell ${label} native-panel (no frame)`);
 		continue;
 	}
-	const cachePath = join(CACHE, `${s.name.replace(/\s+/g, "-")}-${s.theme}.png`);
 	const home = mkdtempSync(join(CACHE, "home-"));
+	const frameDir = join(home, "Library", "Caches", "perch-capture");
+	mkdirSync(frameDir, { recursive: true });
+	const cachePath = join(frameDir, `${s.name.replace(/\s+/g, "-")}-${s.theme}.png`);
 	const env = {
 		...process.env,
 		HOME: home,

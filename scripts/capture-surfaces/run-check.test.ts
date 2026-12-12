@@ -33,6 +33,14 @@ test("two distinct surfaces with one hash fail the run", () => {
 	expect(runFailures(rows)).toEqual(["transcript/dark and home/dark byte-identical"]);
 });
 
+test("a whole theme of shell-only frames fails the run", () => {
+	const surfaces = ["home", "tool-shell", "settings", "transcript", "about"];
+	const rows = surfaces.map((surface) => row({ surface, hash: "5b67755e" }));
+	const failures = runFailures(rows);
+	expect(failures.length).toBeGreaterThan(0);
+	expect(failures[0]).toContain("byte-identical");
+});
+
 test("a transcript that fits its viewport is not a duplicate-frame finding", () => {
 	const rows = [
 		row({ surface: "transcript", hash: "same", metrics: { scrollHeight: 400, clientHeight: 400, scrollTop: 0 } }),
