@@ -42,8 +42,7 @@ test("tool status and target share the same AA-safe step", () => {
 
 test("fg-3 clears 4.5:1 on the assistant bubble and the tinted user bubble", () => {
 	const fg = hex(token("p-color-text-3"));
-	const extra = read("tokens-extra.css");
-	const baseLayer = hex(/--p-base-layer:\s*([^;]+);/.exec(extra)[1].trim());
+	const baseLayer = hex(token("p-color-raised"));
 	const canvas = hex(token("p-color-canvas"));
 	const tint = /rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/.exec(token("p-color-accent-soft"));
 	expect(tint).not.toBeNull();

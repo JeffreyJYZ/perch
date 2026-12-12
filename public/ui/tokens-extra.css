@@ -2,18 +2,21 @@
    Custom properties only. Every name is --p-<group>-<name>, dark values are the exact
    literals they replace, and every raw colour gains a light value. */
 :root {
-	/* legacy app ramp — exact dark values from style.css */
-	--p-base-canvas: #0a0a0a;
-	--p-base-deep: #171717;
-	--p-base-layer: #262626;
+	/* Legacy names delegate to the design primaries, so the second vocabulary in
+	   style.css can never paint a value the design tokens do not: one role, one value.
+	   Roles with no primary (hover, active, placeholder, danger, code-fill) keep their
+	   literal and are reported as unmapped by the token-drift audit. */
+	--p-base-canvas: var(--p-bg-canvas);
+	--p-base-deep: var(--p-bg-panel);
+	--p-base-layer: var(--p-bg-raised);
 	--p-base-hover: #303030;
 	--p-base-active: #3a3a3a;
-	--p-base-text: #f5f5f5;
-	--p-base-text-muted: #a3a3a3;
+	--p-base-text: var(--p-fg-1);
+	--p-base-text-muted: var(--p-fg-2);
 	--p-base-text-faint: var(--p-fg-3);
 	--p-base-text-placeholder: #a9a9a9;
-	--p-base-line: #404040;
-	--p-base-line-strong: #525252;
+	--p-base-line: var(--p-line);
+	--p-base-line-strong: var(--p-line-strong);
 	/* Wave 101: legacy accent aliases follow the chosen hue; decoration does not. */
 	--p-base-accent: var(--p-color-accent);
 	--p-base-accent-text: var(--p-accent-line);
@@ -62,17 +65,17 @@
 
 /* Light values: no dark slab survives a native dialog, raised surface or dot. */
 [data-theme="light"] {
-	--p-base-canvas: #ffffff;
-	--p-base-deep: #f4f6f9;
-	--p-base-layer: #e9edf3;
+	--p-base-canvas: var(--p-bg-canvas);
+	--p-base-deep: var(--p-bg-panel);
+	--p-base-layer: var(--p-bg-raised);
 	--p-base-hover: #e1e6ef;
 	--p-base-active: #d5dce8;
-	--p-base-text: #101521;
-	--p-base-text-muted: #2f3948;
+	--p-base-text: var(--p-fg-1);
+	--p-base-text-muted: var(--p-fg-2);
 	--p-base-text-faint: var(--p-fg-3);
 	--p-base-text-placeholder: #495463;
-	--p-base-line: #c6cedb;
-	--p-base-line-strong: #9ba6b8;
+	--p-base-line: var(--p-line);
+	--p-base-line-strong: var(--p-line-strong);
 	--p-base-accent: var(--p-color-accent);
 	--p-base-accent-text: var(--p-accent-line);
 	--p-base-danger: #b3261e;
