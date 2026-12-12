@@ -32,10 +32,19 @@ function worktreeOf(id: string): string {
 	return worktree;
 }
 
+/** Git prints these instead of a branch name when HEAD is detached. */
+function isDetachedMarker(name: string): boolean {
+	return name === "HEAD" || (name.startsWith("(") && name.endsWith(")"));
+}
+
 /** `%(HEAD)` marks the current branch with `*`, so one git call supplies both fields. */
-function split(lines: string[]): { current: string; branches: string[] } {
-	const clean = lines.map((line) => line.replace(/^[* ]/, "").trim()).filter(Boolean);
-	const current = lines.find((line) => line.startsWith("*"))?.slice(1).trim() ?? "";
+export function split(lines: string[]): { current: string; branches: string[] } {
+	const clean = lines
+		.map((line) => line.replace(/^[* ]/, "").trim())
+		.filter(Boolean)
+		.filter((name) => !isDetachedMarker(name));
+	const rawCurrent = lines.find((line) => line.startsWith("*"))?.slice(1).trim() ?? "";
+	const current = isDetachedMarker(rawCurrent) ? "" : rawCurrent;
 	const sorted = clean.sort();
 	return {
 		current,

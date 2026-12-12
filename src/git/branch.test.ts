@@ -6,7 +6,7 @@ import { GIT_MISSING, pinGitBinary, resetGitBinary } from "../agent/git/git-bina
 import { git } from "../agent/git/git-run.ts";
 import { resetDataDir, setDataDir } from "../store/paths.ts";
 import { writeMeta } from "../store/session-files.ts";
-import { worktreeBranch, worktreeCheckout } from "./branch.ts";
+import { split, worktreeBranch, worktreeCheckout } from "./branch.ts";
 
 let dir: string;
 let repo: string;
@@ -124,4 +124,21 @@ test("a real git failure still surfaces its reason", async () => {
 test("a missing git binary still surfaces its reason", async () => {
 	pinGitBinary(null);
 	await expect(worktreeBranch("s1")).rejects.toThrow(GIT_MISSING);
+});
+
+test("split treats detached HEAD markers as no branch", () => {
+	expect(split(["* HEAD", "  main"])).toEqual({ current: "", branches: ["main"] });
+	expect(split(["* (no branch)", "  main"])).toEqual({ current: "", branches: ["main"] });
+	expect(split(["* (HEAD detached at abc1234)", "  main"])).toEqual({ current: "", branches: ["main"] });
+	expect(split(["* (HEAD detached from abc1234)", "  main"])).toEqual({ current: "", branches: ["main"] });
+	expect(split(["* main", "  dev"])).toEqual({ current: "main", branches: ["main", "dev"] });
+});
+
+test("a detached worktree yields no current branch", async () => {
+	command(["checkout", "--detach", "HEAD"]);
+	expect(await worktreeBranch("s1")).toEqual({
+		ok: true,
+		branch: "",
+		branches: ["alpha", "dev", "main"],
+	});
 });
