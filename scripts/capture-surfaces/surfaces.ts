@@ -89,10 +89,9 @@ const BASE: Base[] = [
 		captureMs: 4000,
 		pickDir: true,
 	},
-	{ name: "browser", screen: "browser", out: "browser", captureMs: 3000 },
-	// The two native views the webview snapshot cannot see. Both boot offscreen, are triggered
-	// through the app's own bridge command after a baseline grab, and are photographed as a
-	// whole window with `screencapture -l <windowNumber>` so a native sibling view is included.
+	// The two native views the webview snapshot cannot see. preview-panel is still a whole-window
+	// screencapture; browser-dock captures the embedded page via browser.capture (page pixels) and
+	// browser-dock-chrome captures the app's own webview via window.capture (chrome around the dock).
 	{
 		name: "preview-panel",
 		nativeCapture: "preview",
