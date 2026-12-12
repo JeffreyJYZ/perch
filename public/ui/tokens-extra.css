@@ -2,24 +2,30 @@
    Custom properties only. Every name is --p-<group>-<name>, dark values are the exact
    literals they replace, and every raw colour gains a light value. */
 :root {
-	/* legacy app ramp — exact dark values from style.css */
-	--p-base-canvas: #0a0a0a;
-	--p-base-deep: #171717;
-	--p-base-layer: #262626;
-	--p-base-hover: #303030;
-	--p-base-active: #3a3a3a;
-	--p-base-text: #f5f5f5;
-	--p-base-text-muted: #a3a3a3;
+	/* One primary per promoted role, then the legacy names delegate to the design
+	   primaries; every value is exactly what ships, so naming is the only change. */
+	--p-bg-hover: #303030;
+	--p-bg-active: #3a3a3a;
+	--p-fg-placeholder: #a9a9a9;
+	--p-danger-soft-text: #fca5a5;
+	--p-code-fill: rgba(255, 255, 255, 0.08);
+	--p-base-canvas: var(--p-bg-canvas);
+	--p-base-deep: var(--p-bg-panel);
+	--p-base-layer: var(--p-bg-raised);
+	--p-base-hover: var(--p-bg-hover);
+	--p-base-active: var(--p-bg-active);
+	--p-base-text: var(--p-fg-1);
+	--p-base-text-muted: var(--p-fg-2);
 	--p-base-text-faint: var(--p-fg-3);
-	--p-base-text-placeholder: #a9a9a9;
-	--p-base-line: #404040;
-	--p-base-line-strong: #525252;
+	--p-base-text-placeholder: var(--p-fg-placeholder);
+	--p-base-line: var(--p-line);
+	--p-base-line-strong: var(--p-line-strong);
 	/* Wave 101: legacy accent aliases follow the chosen hue; decoration does not. */
 	--p-base-accent: var(--p-color-accent);
 	--p-base-accent-text: var(--p-accent-line);
-	--p-base-danger: #fca5a5;
+	--p-base-danger: var(--p-danger-soft-text);
 	--p-base-user-fill: var(--p-accent-soft);
-	--p-base-code-fill: rgba(255, 255, 255, 0.08);
+	--p-base-code-fill: var(--p-code-fill);
 
 	/* surfaces and tints that had local fallbacks in quick-open and search */
 	--p-surface-raised: #262629;
@@ -62,22 +68,27 @@
 
 /* Light values: no dark slab survives a native dialog, raised surface or dot. */
 [data-theme="light"] {
-	--p-base-canvas: #ffffff;
-	--p-base-deep: #f4f6f9;
-	--p-base-layer: #e9edf3;
-	--p-base-hover: #e1e6ef;
-	--p-base-active: #d5dce8;
-	--p-base-text: #101521;
-	--p-base-text-muted: #2f3948;
+	--p-bg-hover: #e1e6ef;
+	--p-bg-active: #d5dce8;
+	--p-fg-placeholder: #495463;
+	--p-danger-soft-text: #b3261e;
+	--p-code-fill: rgba(16, 21, 33, .06);
+	--p-base-canvas: var(--p-bg-canvas);
+	--p-base-deep: var(--p-bg-panel);
+	--p-base-layer: var(--p-bg-raised);
+	--p-base-hover: var(--p-bg-hover);
+	--p-base-active: var(--p-bg-active);
+	--p-base-text: var(--p-fg-1);
+	--p-base-text-muted: var(--p-fg-2);
 	--p-base-text-faint: var(--p-fg-3);
-	--p-base-text-placeholder: #495463;
-	--p-base-line: #c6cedb;
-	--p-base-line-strong: #9ba6b8;
+	--p-base-text-placeholder: var(--p-fg-placeholder);
+	--p-base-line: var(--p-line);
+	--p-base-line-strong: var(--p-line-strong);
 	--p-base-accent: var(--p-color-accent);
 	--p-base-accent-text: var(--p-accent-line);
-	--p-base-danger: #b3261e;
+	--p-base-danger: var(--p-danger-soft-text);
 	--p-base-user-fill: var(--p-accent-soft);
-	--p-base-code-fill: rgba(16, 21, 33, .06);
+	--p-base-code-fill: var(--p-code-fill);
 	--p-surface-raised: #e9edf3;
 	--p-accent-tint: rgba(15, 122, 88, .18);
 	--p-accent-line: #0b6a4b;

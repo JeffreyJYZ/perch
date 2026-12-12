@@ -67,8 +67,7 @@ test("style.css holds both palettes and the legacy alias block", () => {
 	expect(dark).toContain("--bg-base: var(--p-base-canvas)");
 	expect(light).toContain("--bg-base: var(--p-base-canvas)");
 	const palette = readFileSync(new URL("./tokens-extra.css", import.meta.url), "utf8");
-	expect(palette).toContain("--p-base-canvas: #0a0a0a;");
-	expect(palette).toContain("--p-base-canvas: #ffffff;");
+	expect(palette).toContain("--p-base-canvas: var(--p-bg-canvas);");
 	expect(dark).toContain("--ui: var(--mono)");
 	expect(dark).toContain("--radius: 4px");
 	expect(dark).toMatch(/--canvas:\s*var\(--bg-base\)/);

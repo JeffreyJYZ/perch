@@ -24,9 +24,9 @@ test("both themes paint the boot canvas from the blocking script", () => {
 	expect(BOOT_CSS).toContain("background: var(--bg-base)");
 	expect(BOOT_CSS).toContain("color: var(--text-faint)");
 	expect(BASE).toContain("--text-faint: var(--p-base-text-faint)");
-	expect(EXTRA).toMatch(/--p-base-canvas:\s*#0a0a0a/);
+	expect(EXTRA).toMatch(/--p-base-canvas:\s*var\(--p-bg-canvas\)/);
 	const light = EXTRA.slice(EXTRA.indexOf('[data-theme="light"]'));
-	expect(light).toMatch(/--p-base-canvas:\s*#ffffff/);
+	expect(light).toMatch(/--p-base-canvas:\s*var\(--p-bg-canvas\)/);
 });
 
 test("the boot shell lives in the app root and is removed, not hidden, on mount", async () => {

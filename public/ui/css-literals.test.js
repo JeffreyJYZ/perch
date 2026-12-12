@@ -56,9 +56,9 @@ test("every wave-95 token has a dark value and a light value", () => {
 	expect(names.length).toBeGreaterThan(30);
 	for (const name of names) expect(light.has(name), `${name} has no light value`).toBe(true);
 	expect(light.get("--p-dialog-sheet")).toBe("#ffffff");
-	expect(light.get("--p-base-canvas")).toBe("#ffffff");
+	expect(light.get("--p-base-canvas")).toBe("var(--p-bg-canvas)");
 	expect(dark.get("--p-dialog-sheet")).toBe("#0e1115");
-	expect(dark.get("--p-base-canvas")).toBe("#0a0a0a");
+	expect(dark.get("--p-base-canvas")).toBe("var(--p-bg-canvas)");
 });
 
 test("tokens.css imports the extra token table before its own declarations", () => {
