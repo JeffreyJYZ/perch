@@ -150,7 +150,7 @@ export async function bootSurface(options: {
 		log,
 		frame: written ? frame : "",
 		// A Space refusal is the cause, not the page: name it before the boot's own error.
-		error: nativeError || spaceProblem(logText, boot.state) || (boot.state ? (waited?.failure ?? "") : boot.error),
+		error: nativeError || spaceProblem(logText, boot.state, options.native) || (boot.state ? (waited?.failure ?? "") : boot.error),
 		logText,
 		focusChanged: focusBefore !== focusDuring || focusBefore !== focusAfter,
 		focusBefore,

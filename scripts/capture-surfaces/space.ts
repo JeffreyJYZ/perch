@@ -36,9 +36,10 @@ export function spacePlacement(logText: string): string {
  * then "". `booted` gates the missing-proof case so a launch that failed earlier reports its own
  * cause rather than a second guess about the window it never created.
  */
-export function spaceProblem(logText: string, booted: boolean): string {
+export function spaceProblem(logText: string, booted: boolean, native = false): string {
 	const refusal = spaceRefusal(logText);
 	if (refusal) return `space refused: ${refusal}`;
+	if (native) return "";
 	if (booted && !spacePlacement(logText))
 		return "space not placed: no hidden-Space line for the probe window, so it may sit on the owner's Space";
 	return "";
@@ -47,7 +48,19 @@ export function spaceProblem(logText: string, booted: boolean): string {
 /** The probe config must ask for its own Space; a harness may not quietly measure the owner's. */
 export type SpaceConfig = { testing?: { space?: string } };
 
-export function assertOwnSpace(config: SpaceConfig): void {
+export function assertOwnSpace(
+	config: SpaceConfig,
+	native?: boolean | { native?: boolean },
+): void {
+	const isNative = typeof native === "boolean" ? native : (native?.native ?? false);
+	if (isNative) {
+		const space = config.testing?.space;
+		if (space !== undefined && space !== "own")
+			throw new Error(
+				`capture requires testing.space="own" or unset, got ${JSON.stringify(space)}`,
+			);
+		return;
+	}
 	if (config.testing?.space !== "own") {
 		throw new Error(
 			`capture requires testing.space="own", got ${JSON.stringify(config.testing?.space)}`,

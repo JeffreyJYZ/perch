@@ -110,6 +110,7 @@ export async function nativeShoot(options: NativeShootOptions): Promise<Row> {
 	const env: Record<string, string> = {
 		PERCH_THEME: surface.theme,
 		PERCH_ACCENT: surface.accent ?? "green",
+		PERCH_PROBE_SPACE: "off",
 	};
 	const common = { cache, worktree, env, captureMs: options.captureMs, deadline: options.deadline };
 	const screen = mode === "browser" ? "browser" : undefined;

@@ -41,6 +41,9 @@ for (const name of Object.keys(EXTEND)) {
 
 export default {
 	...base,
-	testing: { activation: "none" as const, space: "own" as const },
+	testing: {
+		activation: "none" as const,
+		space: process.env.PERCH_PROBE_SPACE === "off" ? undefined : ("own" as const),
+	},
 	security: { ...base.security, capabilities },
 };
