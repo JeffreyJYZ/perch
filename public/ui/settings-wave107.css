@@ -33,6 +33,16 @@
 	border-top: 0;
 }
 
+/* Rows carry their own bottom hairline, so the group divider must not add a
+   top edge to a row, or each boundary would paint two rules 13 CSS pixels apart. */
+#settings .settings .about-row,
+#settings .settings .skills-row,
+#settings .settings .model-enabled-row,
+#settings .settings .worktree-row,
+#settings .settings .mcp-row {
+	border-top: 0 !important;
+}
+
 /* Single-control rows: label in a fixed column of three space-8 units,
    control after it. Taller fields keep their stacked label above the control. */
 #settings .settings .provider-accounts {

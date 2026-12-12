@@ -56,7 +56,7 @@ test("the head's own rule and one group divider are the two edges a band can hol
 test("wave107 cancels the first group's top edge after every head shape the pane paints", () => {
 	const sheet = css("settings-wave107.css");
 	const cancels = borders(sheet).filter((item) => item.side === "top" && item.width === 0);
-	expect(cancels).toHaveLength(1);
+	expect(cancels).toHaveLength(2);
 	// The pane paints a head as `.field-label`, `.label` or `h3.field-label`; a shape
 	// left out of this selector doubles the rule on whichever section uses it.
 	const selector = cancels[0]!.selector;
