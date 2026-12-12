@@ -84,7 +84,7 @@ test("Back and Forward rows drive the existing controls.history", () => {
 	}
 });
 
-test("no Go row carries an accelerator — the chord is the one keyboard route", () => {
+test("no Go row carries an accelerator, the chord is the one keyboard route", () => {
   for (const row of goRows()) {
     expect(row.accelerator, `${row.label} states no accelerator`).toBeUndefined();
   }

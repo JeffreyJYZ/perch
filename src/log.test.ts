@@ -97,7 +97,7 @@ test("a secret-shaped argument never reaches the file", async () => {
 		save: ({ apiKey, text }) => ({ saved: Boolean(apiKey && text) }),
 	});
 	const text = await textAfter(() => dispatch("save", { apiKey: secret, text: prompt }));
-	// The shape is logged; the values are not — this assertion reads the file itself.
+	// The shape is logged; the values are not, this assertion reads the file itself.
 	expect(text).toContain('"apiKey"');
 	expect(text).toContain('"text"');
 	expect(text).not.toContain(secret);

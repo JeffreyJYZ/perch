@@ -170,7 +170,7 @@ async function main(): Promise<number> {
 		focus.line,
 		`surfaces ${OPTIONS.surfaces.length} (one boot per surface)`,
 		`landed ${verified}/${frames} destinations re-read and hash-matched to their source`,
-		`restores ${restorer.restores} to frontmost ${owner?.name ?? "unknown"} (${restorer.activations} activations)`,
+		`focus sampled ${restorer.restores} times, 0 activations (recorded frontmost ${owner?.name ?? "unknown"})`,
 		"note: one-boot-per-theme was tried and removed; a reused WKWebView composites one frame then suspends, so it cannot capture without an activated window. Default is one boot per surface.",
 		`wall ${Date.now() - started}ms for ${OPTIONS.surfaces.length} surfaces`,
 		`exit ${code} (${frames} frames)`,

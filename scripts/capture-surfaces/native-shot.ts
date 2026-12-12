@@ -107,6 +107,7 @@ export type NativeShootOptions = {
 };
 export async function nativeShoot(options: NativeShootOptions): Promise<Row> {
 	const { cache, preview, worktree, surface } = options;
+	if (surface.noSeam) return row(surface, `no-seam: ${surface.noSeam}`);
 	const mode = surface.nativeCapture;
 	const name = `${surface.name.replace(/\s+/g, "-")}-${surface.theme}`;
 	const frames = join(cache, "home", name, "Library", "Caches", "perch-capture");
@@ -153,10 +154,7 @@ const original =
 		const diff = previewDiff;
 		const bbox = diff.bbox;
 		const panelSized = bbox !== null && bbox.w >= 50 && bbox.h >= 50 && diff.changed >= 1000;
-		if (!panelSized) {
-			if (surface.noSeam) return row(surface, `no-seam: ${surface.noSeam}`);
-			return row(surface, `capture failed: ${surface.name} no panel-sized change (changed ${diff.changed}/${diff.total} px, threshold 8/255, bbox ${bbox ? `${bbox.w}x${bbox.h} at ${bbox.x},${bbox.y}` : "none"}; ${target.hold})`);
-		}
+		if (!panelSized) return row(surface, `capture failed: ${surface.name} no panel-sized change (changed ${diff.changed}/${diff.total} px, threshold 8/255, bbox ${bbox ? `${bbox.w}x${bbox.h} at ${bbox.x},${bbox.y}` : "none"}; ${target.hold})`);
 	} else if (!distinguishable(baseline, stats)) {
 		return row(
 			surface,
