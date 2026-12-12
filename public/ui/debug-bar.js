@@ -1,5 +1,5 @@
 // The run's own log, in the window. `logging` is a plugin namespace, so this is the
-// three-argument invoke form — crust.invoke("logging", "tail", args) — not the app form.
+// three-argument invoke form, crust.invoke("logging", "tail", args), not the app form.
 // The answer is `{ records: ParsedLine[] }`; extra record fields stay in each row's title.
 
 const LEVELS = ["trace", "debug", "info", "warn", "error"];
@@ -137,7 +137,7 @@ export function mount(root, ctx) {
 		let answer;
 		try {
 			const crust = globalThis.window?.crust;
-			if (!crust?.invoke) throw new Error("Bridge unavailable — open this page from crust");
+			if (!crust?.invoke) throw new Error("Bridge unavailable: open this page from crust");
 			answer = await crust.invoke("logging", "tail", { limit: LIMIT, level: level.value });
 		} catch (error) {
 			refuse(error);
@@ -167,7 +167,7 @@ export function mount(root, ctx) {
 		if (!text) return;
 		try {
 			const crust = globalThis.window?.crust;
-			if (!crust?.invoke) throw new Error("Bridge unavailable — open this page from crust");
+			if (!crust?.invoke) throw new Error("Bridge unavailable: open this page from crust");
 			const answer = await crust.invoke("dialog", "savePanel", { suggestedName: "perch-log.txt" });
 			const path = answer?.paths?.[0];
 			if (!path) return; // cancelled: no write, no status line

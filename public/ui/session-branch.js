@@ -73,7 +73,7 @@ export function mountBranch(row, ctx, note, buttons, active, before) {
 			const answer = await ctx.invoke("worktree.branch", { id });
 			current = answer?.branch ?? "";
 			button.textContent = branchLabel(current);
-			button.title = `Branch: ${branchLabel(current)} — show and switch this session's worktree branch`;
+			button.title = `Branch: ${branchLabel(current)}, show and switch this session's worktree branch`;
 			ctx.state?.set?.("branch", current);
 		} catch {
 			button.textContent = NO_BRANCH;
@@ -107,7 +107,7 @@ export function mountBranch(row, ctx, note, buttons, active, before) {
 			const answer = await ctx.invoke("worktree.branch", { id });
 			current = answer?.branch ?? "";
 			button.textContent = branchLabel(current);
-			button.title = `Branch: ${branchLabel(current)} — show and switch this session's worktree branch`;
+			button.title = `Branch: ${branchLabel(current)}, show and switch this session's worktree branch`;
 			ctx.state?.set?.("branch", current);
 			const names = Array.isArray(answer?.branches) ? answer.branches : [];
 			options = names.map((name) => {

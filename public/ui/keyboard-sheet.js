@@ -13,7 +13,7 @@ function markRows(root, seen) {
 		seen.add(row);
 		if (row.hasAttribute("tabindex")) continue;
 		row.setAttribute("tabindex", "0");
-		row.setAttribute("aria-label", "Message row — Tab reaches its actions");
+		row.setAttribute("aria-label", "Message row: Tab reaches its actions");
 	}
 }
 

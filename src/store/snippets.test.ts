@@ -1,5 +1,5 @@
 // Snippet store: disk round trip, 0600, unique names, caps and corrupt reads.
-// Injected temp dir only — no user data, no network, no app launch.
+// Injected temp dir only, no user data, no network, no app launch.
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

@@ -42,13 +42,13 @@ test("foreground ask plays the tone and posts nothing", async () => {
 	expect(h.notifyCalls()).toEqual([]);
 });
 
-test("a hidden ask posts one notice titled perch — Needs an answer", async () => {
+test("a hidden ask posts one notice titled perch, Needs an answer", async () => {
 	const h = harness({ visibility: "hidden" });
 	h.alert.onEvent(asked(4), h.ctx);
 	await Bun.sleep(0);
 	expect(h.played.ask).toBe(1);
 	expect(h.notifyCalls()).toEqual([
-		["notification", "notify", { title: "perch — Needs an answer", body: "A question is waiting" }],
+		["notification", "notify", { title: "perch: Needs an answer", body: "A question is waiting" }],
 	]);
 });
 

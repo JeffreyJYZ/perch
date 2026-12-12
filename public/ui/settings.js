@@ -113,10 +113,10 @@ export function mount(root, ctx) {
 					if (after) after();
 				})
 				.catch((e) => {
-					note.textContent = fail + " — " + msg(e);
+					note.textContent = fail + ": " + msg(e);
 				});
 		} catch (e) {
-			note.textContent = fail + " — " + msg(e);
+			note.textContent = fail + ": " + msg(e);
 		}
 	}
 

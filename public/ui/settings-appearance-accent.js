@@ -1,4 +1,4 @@
-// Appearance — accent. Five swatches plus "system default", all painted by tokens.
+// Appearance, accent. Five swatches plus "system default", all painted by tokens.
 // One JSON key (`settings.save { accent }`), one root attribute (`data-accent`),
 // and the same value re-applied on every settings render, including after reload.
 

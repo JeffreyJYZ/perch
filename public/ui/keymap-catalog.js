@@ -1,4 +1,4 @@
-// The one chord alphabet and action catalog. No DOM and no event matching — those live in
+// The one chord alphabet and action catalog. No DOM and no event matching, those live in
 // keymap.js. Split from keymap.js so the grammar and the bindings each stay under the line cap.
 
 export const MODIFIERS = ["mod", "ctrl", "alt", "shift"];

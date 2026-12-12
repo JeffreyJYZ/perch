@@ -1,5 +1,5 @@
 // The `/` command list. Open only while the composer is choosing a command name
-// — a leading slash with no space yet. Filtering is literal; Enter selects,
+//, a leading slash with no space yet. Filtering is literal; Enter selects,
 // a second Enter runs, Escape leaves ordinary typing. Split from composer.js so
 // both stay under the 200-line cap.
 

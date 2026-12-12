@@ -1,5 +1,5 @@
 // Shared view state. Mounted first so every other page module can render from
-// `ctx.state` alone. No DOM, no bridge calls — only the event fold lives here.
+// `ctx.state` alone. No DOM, no bridge calls, only the event fold lives here.
 
 import { keysInclude } from "./state-keys.js";
 

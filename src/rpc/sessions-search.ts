@@ -1,5 +1,5 @@
 // Global search over every session's append-only log. Read-only: no event, no
-// write, no second index. Tool payloads and reasoning are skipped by default —
+// write, no second index. Tool payloads and reasoning are skipped by default,
 // the person's words and the assistant's answer are what they look for.
 import type { AgentEvent, Item } from "../protocol.ts";
 import { list } from "../store/session.ts";

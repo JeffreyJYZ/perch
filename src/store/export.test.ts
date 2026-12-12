@@ -54,7 +54,7 @@ test("markdown is byte-stable for the same log and collapses tool calls to one l
 	const md = bytes.toString("utf8");
 	const tools = md.split("\n").filter((line) => line.startsWith("tool "));
 	expect(tools).toHaveLength(2);
-	expect(tools[0]).toBe("tool write [failed] a.txt — boom nope");
+	expect(tools[0]).toBe("tool write [failed] a.txt: boom nope");
 	expect(md).toContain("user: hello");
 	rmSync(first.path);
 	const second = exportSession(id, "markdown");

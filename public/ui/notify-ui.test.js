@@ -47,7 +47,7 @@ test("a hidden turn boundary posts exactly one notification with the session tit
   h.notifier.onStatus(running(1), h.ctx);
   h.notifier.onStatus(idle(2), h.ctx);
   expect(h.notifyCalls()).toEqual([
-    ["notification", "notify", { title: "perch — One", body: "turn finished" }],
+    ["notification", "notify", { title: "perch: One", body: "turn finished" }],
   ]);
 });
 
@@ -62,7 +62,7 @@ test("two hidden boundaries post twice, and repeated idle events at one boundary
   const h = harness();
   h.notifier.onStatus(running(1), h.ctx);
   h.notifier.onStatus(idle(2), h.ctx);
-  h.notifier.onStatus(idle(3), h.ctx); // same boundary, another event — silent
+  h.notifier.onStatus(idle(3), h.ctx); // same boundary, another event, silent
   expect(h.notifyCalls()).toHaveLength(1);
   h.notifier.onStatus(running(4), h.ctx);
   h.notifier.onStatus(idle(5), h.ctx);
@@ -128,7 +128,7 @@ test("a mount makes zero plugin calls until a hidden turn ends", async () => {
   expect(calls).toEqual([]);
   ctx.state.applyEvents([running(1), idle(2)]);
   expect(calls).toEqual([
-    ["notification", "notify", { title: "perch — session", body: "turn finished" }],
+    ["notification", "notify", { title: "perch: session", body: "turn finished" }],
   ]);
 });
 

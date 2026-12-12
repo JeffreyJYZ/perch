@@ -1,4 +1,4 @@
-// Wave 101 — five presets in both themes, every recorded ratio re-measured from the tokens.
+// Wave 101, five presets in both themes, every recorded ratio re-measured from the tokens.
 // Decoration is demoted in the token layer; selection, focus and primary action keep the hue.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";

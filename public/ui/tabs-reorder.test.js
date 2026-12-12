@@ -1,6 +1,6 @@
 // Reorder: native HTML drag-and-drop on the tab, with Alt+Shift+Left/Right as the
 // keyboard path. Both write the same persisted store order, so reorder is not mouse-only.
-// No app launch, no cursor, no network — plain store and fake DOM.
+// No app launch, no cursor, no network, plain store and fake DOM.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { all, make } from "./test-dom.js";
 import { harness, ids } from "./tabs-harness.js";

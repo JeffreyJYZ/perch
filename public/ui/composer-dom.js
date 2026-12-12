@@ -7,8 +7,8 @@ export const DISABLED_PLACEHOLDER = "Start a session to write…";
 export const DISABLED_HINT = "Choose a project above before sending.";
 export const NO_MODEL_PLACEHOLDER = "Choose a model to write…";
 export const EMPTY_HINT = "Write something or attach an image before sending.";
-export const WAIT_HINT = "Waiting for approval — answer the question above to continue.";
-export const LOADING_HINT = "Attaching images — wait for them to finish.";
+export const WAIT_HINT = "Waiting for approval: answer the question above to continue.";
+export const LOADING_HINT = "Attaching images: wait for them to finish.";
 export const REASON_ID = "composer-reason";
 
 function byId(node, id) {

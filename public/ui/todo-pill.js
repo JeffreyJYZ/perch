@@ -1,6 +1,6 @@
 // One 11px ghost pill above the composer textarea: `2/5 todos`. Click opens a read-only
 // list; Escape closes it and returns focus to the pill. The list comes only from
-// `todo.list`, re-read on idle and on session open — never polled, never edited here.
+// `todo.list`, re-read on idle and on session open, never polled, never edited here.
 
 import { keysInclude } from "./state-keys.js";
 

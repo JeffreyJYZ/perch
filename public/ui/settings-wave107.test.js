@@ -1,4 +1,4 @@
-// Wave 107 — one separator between a section head and the first group under it.
+// Wave 107, one separator between a section head and the first group under it.
 // A head draws its own hairline; the group after it must not repeat that edge.
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";

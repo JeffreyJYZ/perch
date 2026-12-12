@@ -1,4 +1,4 @@
-// Wave 93k — first screen skin. The welcome is not a void, recent rows carry
+// Wave 93k, first screen skin. The welcome is not a void, recent rows carry
 // real metadata, and notes has a visible idle/edit contract. No app launch.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";

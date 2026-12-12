@@ -1,4 +1,4 @@
-// Wave 93d — keyboard-only focus class for the window chrome. The class marks
+// Wave 93d, keyboard-only focus class for the window chrome. The class marks
 // that keys, not a pointer, drove the last interaction; CSS still uses the
 // browser's own :focus-visible to decide which element draws the ring.
 

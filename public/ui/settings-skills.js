@@ -1,4 +1,4 @@
-// Extensions: discovered skills. The backend's `skills.list` is the only source —
+// Extensions: discovered skills. The backend's `skills.list` is the only source,
 // the one discover() walker behind it sweeps the roots; this pane only draws them.
 let styles = false;
 function linkStyles() {

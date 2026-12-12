@@ -1,6 +1,6 @@
 // Next project: walk the distinct worktrees in rail order (most recent session
 // first), then open the newest session of the next one, wrapping. One open path
-// only — ctx.command("session.select") is the same router the rail uses.
+// only, ctx.command("session.select") is the same router the rail uses.
 
 export function distinctWorktrees(sessions) {
   const out = [];

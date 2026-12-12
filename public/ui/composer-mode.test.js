@@ -51,7 +51,7 @@ test("a saved plan shows one muted prefix inside the input line", () => {
 	expect(prefix.hidden).toBe(false);
 	expect(inputWrap.className).toContain("has-prefix");
 	expect(ui.rows()[1].detail).toBe(PLAN_HINT);
-	expect(PLAN_HINT).toBe("PLAN — read-only");
+	expect(PLAN_HINT).toBe("PLAN: read-only");
 });
 
 test("choosing Plan from the menu persists and paints the prefix", async () => {

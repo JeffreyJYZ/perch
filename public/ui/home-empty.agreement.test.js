@@ -1,5 +1,5 @@
 // The rendered welcome through the real mount: one screen cannot both say "pick
-// a model" and show the model already chosen. The harness stub is the point —
+// a model" and show the model already chosen. The harness stub is the point,
 // settings carry a model, and the checklist must agree with them.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { all, find, textOf } from "./test-dom.js";

@@ -1,6 +1,6 @@
 // Live activity row for a running turn. One node at the tail of the transcript: THINKING while
 // nothing has appeared, then an expanded REASONING disclosure while reasoning streams. A tool card
-// or assistant draft removes the row entirely — that item is the activity. transcript.js only
+// or assistant draft removes the row entirely, that item is the activity. transcript.js only
 // needs one additive call per render; this module owns the node and its phase.
 import { MOTION_ATTRIBUTE, REDUCE_VALUE } from "./motion.js";
 

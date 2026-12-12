@@ -1,4 +1,4 @@
-// Wave 93s — the inspector reads the session it is showing, not a constant.
+// Wave 93s, the inspector reads the session it is showing, not a constant.
 // Stored usage arrives with session.open; pins/todos/branch come from that session's
 // meta in shared state. Live turn state is the fallback while a turn is running.
 import { NO_BRANCH, branchLabel } from "./header-facts.js";

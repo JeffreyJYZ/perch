@@ -1,4 +1,4 @@
-// Wave 93f — overlay shell and dialog frames. The backdrop is a sibling of the
+// Wave 93f, overlay shell and dialog frames. The backdrop is a sibling of the
 // panel: it dims, never blurs or gradients. Colour only through --p- tokens.
 
 export const OVERLAY_LINK = "perch-overlay-css";

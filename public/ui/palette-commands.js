@@ -1,5 +1,5 @@
 // Commands section for the palette. Search goes through the backend's
-// commands.search — no second protocol list lives here. A result whose name
+// commands.search, no second protocol list lives here. A result whose name
 // matches an existing palette ACTION reuses that action's own command/payload;
 // one with no action is a non-selectable reference row, never a fake command.
 

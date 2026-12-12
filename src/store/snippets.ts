@@ -1,6 +1,6 @@
 // Saved prompt snippets. One JSON file under <dataDir>, mode 0600, whole-file
-// atomic replace. A snippet holds prompt text only — never a key, token or other
-// credential — and dispatch logs argument names only, so text never reaches a log.
+// atomic replace. A snippet holds prompt text only, never a key, token or other
+// credential, and dispatch logs argument names only, so text never reaches a log.
 
 import {
 	chmodSync,

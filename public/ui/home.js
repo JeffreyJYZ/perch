@@ -1,7 +1,7 @@
 // Home lane: the quiet landing when sessions exist and none is active. Onboarding
 // owns the empty case; the transcript owns the open one. Rows reuse the rail's
 // session.select path; the filter reuses sidebar-search.js's visible()/noMatch()
-// rule — one rule, not a second copy — as a pure draw, no backend call.
+// rule, one rule, not a second copy, as a pure draw, no backend call.
 
 import { isFullRedraw, keysInclude } from "./state-keys.js";
 import { noMatch, visible } from "./sidebar-search.js";

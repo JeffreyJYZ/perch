@@ -23,7 +23,7 @@ export function parentDir(path) {
 const DOCS_URL = "https://crust.jyz.land";
 
 /** Help rows open something outside the page through crust's opener plugin. A refusal is one
- *  console line, never a transcript note — the same quiet rule the Window bar uses. */
+ *  console line, never a transcript note, the same quiet rule the Window bar uses. */
 export function createHelpActions({ invoke, crust, warn = (line) => console.warn(line) }) {
 	const opener = async (cmd, args, label) => {
 		try {

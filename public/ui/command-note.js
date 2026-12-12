@@ -1,5 +1,5 @@
 // Renders a `/` command answer: a sentence plus optional per-file diff blocks.
-// Kept beside transcript.js to respect its 200-line cap — `make` and `label`
+// Kept beside transcript.js to respect its 200-line cap, `make` and `label`
 // are injected so this file never imports the builders that import it.
 
 export function buildCommandNote(item, { make, label }) {

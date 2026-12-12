@@ -1,5 +1,5 @@
 // First launch. Shown from real state only: a stored provider key and the session
-// list. No dismiss flag, no storage — once a session exists this never renders.
+// list. No dismiss flag, no storage, once a session exists this never renders.
 // The draft button and the project rows share one opener: ctx.command("session.new", { worktree }).
 import { projectsBlock, stepNotice, welcome } from "./home-empty.js";
 import { currentProject, hasStoredKey } from "./home-steps.js";

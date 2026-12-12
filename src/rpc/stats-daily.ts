@@ -2,7 +2,7 @@
  * Seven-day digest from the real session logs. No stored index, no estimates: the
  * only numbers here are metas created in the window and events carrying a usable
  * timestamp. A field a journal never wrote stays absent, so the page cannot show
- * a fabricated zero — least of all money.
+ * a fabricated zero, least of all money.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

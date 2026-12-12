@@ -1,4 +1,4 @@
-// Turn-done notification. One OS notification per hidden turn boundary — the running→idle edge is
+// Turn-done notification. One OS notification per hidden turn boundary, the running→idle edge is
 // the boundary, so repeated idle events and per-event chatter can never draw a second one. The
 // foreground is silent for the OS notice. Sounds are separate: a failed turn sounds even while the
 // window is visible. `notify` asks for authorization itself; the permission probe is not
@@ -7,7 +7,7 @@ import { createSound } from "./notify-sound.js";
 import { mount as mountApprovalAlert } from "./approval-alert.js";
 import { mount as mountQuestionDock } from "./question-dock.js";
 
-const PREFIX = "perch — ";
+const PREFIX = "perch: ";
 const BODY = "turn finished";
 const FAILED = "turn failed:";
 const Q_TITLE = "Needs an answer";

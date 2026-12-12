@@ -1,4 +1,4 @@
-// Wave 93f — right pane: context meter, branch, pinned files, todo, session counter.
+// Wave 93f, right pane: context meter, branch, pinned files, todo, session counter.
 // Builds DOM with a p- vocabulary; panes.css skins it. Colour only through --p- tokens.
 
 import { NO_BRANCH, branchLabel } from "./header-facts.js";

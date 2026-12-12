@@ -74,7 +74,7 @@ test("two worktrees draw two counted headers, newest group first", async () => {
 	}
 });
 
-test("one worktree renders no group header — today's flat list is unchanged", async () => {
+test("one worktree renders no group header, today's flat list is unchanged", async () => {
 	const h = harness([
 		{ id: "a", title: "One", worktree: "/repo/alpha" },
 		{ id: "b", title: "Two", worktree: "/repo/alpha" },

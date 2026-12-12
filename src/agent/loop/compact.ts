@@ -1,6 +1,6 @@
 /**
- * Context compaction. The estimate is deliberately coarse — four characters per token, counted
- * over the whole wire message including role and punctuation — and says so. When a conversation
+ * Context compaction. The estimate is deliberately coarse, four characters per token, counted
+ * over the whole wire message including role and punctuation, and says so. When a conversation
  * outgrows the model's window, the oldest exchanges become one summary message while the recent
  * tail is kept byte for byte. The transcript gets a note naming both counts.
  */

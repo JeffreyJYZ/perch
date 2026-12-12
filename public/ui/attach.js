@@ -60,7 +60,7 @@ export function acceptFiles(files, state, setNote, update) {
 			state.attachments = state.attachments.concat(added);
 		})
 		.catch((e) => {
-			setNote("Attach image — " + (e?.message || String(e)));
+			setNote("Attach image: " + (e?.message || String(e)));
 		})
 		.finally(() => {
 			state.loading -= result.accepted.length;

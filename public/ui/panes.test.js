@@ -1,4 +1,4 @@
-// Wave 93f — meter geometry and thresholds, single stylesheet insert, token-only skin.
+// Wave 93f, meter geometry and thresholds, single stylesheet insert, token-only skin.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 import {

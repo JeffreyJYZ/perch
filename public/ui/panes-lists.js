@@ -1,4 +1,4 @@
-// Wave 93f — pinned-file and todo lists. Empty states are copy plus a quiet hint,
+// Wave 93f, pinned-file and todo lists. Empty states are copy plus a quiet hint,
 // never a blank box. No colour here; panes.css supplies the skin.
 
 function el(doc, tag, cls, text) {

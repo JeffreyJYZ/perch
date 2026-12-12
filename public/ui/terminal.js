@@ -58,7 +58,7 @@ export function mount(ctx = {}, options = {}) {
 
 	async function call(command, args) {
 		if (!crust?.invoke) {
-			refusal({ message: "Bridge unavailable — the terminal needs crust." });
+			refusal({ message: "Bridge unavailable: the terminal needs crust." });
 			return null;
 		}
 		try {

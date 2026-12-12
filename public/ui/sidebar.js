@@ -59,10 +59,10 @@ export function mount(root, ctx) {
 		note.textContent = "";
 		try {
 			Promise.resolve(ctx.command(name, args)).catch((e) => {
-				note.textContent = fail + " — " + msg(e);
+				note.textContent = fail + ": " + msg(e);
 			});
 		} catch (e) {
-			note.textContent = fail + " — " + msg(e);
+			note.textContent = fail + ": " + msg(e);
 		}
 	}
 	const renameAct = {

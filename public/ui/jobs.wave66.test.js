@@ -1,4 +1,4 @@
-// Wave 66 — the dock is closed by default. The chip and mod+j share one toggle;
+// Wave 66, the dock is closed by default. The chip and mod+j share one toggle;
 // rows and counts still update behind a closed dock. No app launch, no network.
 import { expect, test } from "bun:test";
 import { all, make, textOf } from "./test-dom.js";

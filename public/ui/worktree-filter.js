@@ -1,7 +1,7 @@
 // In-memory filter for the Worktrees rows. One lowercased substring test across
 // path, title and branch; nothing is stored, so clearing the field restores all
 // rows. The label and <search> wrapper keep the control discoverable by touch and
-// by assistive tech — the field is not a bare unlabelled input.
+// by assistive tech, the field is not a bare unlabelled input.
 
 export function filterText(descriptor) {
   return [descriptor?.path, descriptor?.title, descriptor?.branch]

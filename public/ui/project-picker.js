@@ -1,6 +1,6 @@
 // The New session chooser. It uses the same div-based overlay panel as the palette
 // and quick-open, so window.capture sees it: no native top layer. Every choice
-// still goes through session.new — the command the native folder path uses too.
+// still goes through session.new, the command the native folder path uses too.
 import { worktreeName } from "./home-groups.js";
 import { createOverlay } from "./overlay.js";
 import { dialogHead, ensureDialogChrome } from "./dialog-chrome.js";
@@ -82,7 +82,7 @@ export function mount(host, ctx, { now = () => Date.now() } = {}) {
       row.setAttribute("aria-selected", "false");
       const isDefault = entry.worktree === defaultOf();
       const project = worktreeName(entry.worktree);
-      row.setAttribute("aria-label", `${project}${isDefault ? " — Default" : ""}`);
+      row.setAttribute("aria-label", `${project}${isDefault ? ": Default" : ""}`);
       const name = doc.createElement("span");
       name.className = "project-name";
       name.textContent = project;

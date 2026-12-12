@@ -1,4 +1,4 @@
-// Wave 93c — the token layer is additive and inert. These tests pin the approved values,
+// Wave 93c, the token layer is additive and inert. These tests pin the approved values,
 // the link order that makes them consumable, and one declaration per token name.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";

@@ -168,7 +168,7 @@ export async function boot() {
 	mountMeter(byId("session-meta"), ctx);
 
 	if (!window.crust) {
-		note("Bridge unavailable — open this page from crust. No commands can run.");
+		note("Bridge unavailable: open this page from crust. No commands can run.");
 		return;
 	}
 	await loadBoot({ ctx, invoke, controls, bootSessions, refreshSessions, openSession });

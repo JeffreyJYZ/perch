@@ -1,4 +1,4 @@
-// Wave 93v — one fact per header field, one branch source, no model no send.
+// Wave 93v, one fact per header field, one branch source, no model no send.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 import { find, make, textOf } from "./test-dom.js";

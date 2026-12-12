@@ -1,4 +1,4 @@
-// Wave 93s — the inspector reads the active session: stored usage, pins, todos and
+// Wave 93s, the inspector reads the active session: stored usage, pins, todos and
 // branch. No live turn means the empty copy; warn/danger fixtures cross their classes.
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";

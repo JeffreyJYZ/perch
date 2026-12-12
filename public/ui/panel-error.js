@@ -1,5 +1,5 @@
-// One replacement error line per panel. A refusal names the fault here — never in the
-// transcript and never in the banner — and stays until an event or a user action retries.
+// One replacement error line per panel. A refusal names the fault here, never in the
+// transcript and never in the banner, and stays until an event or a user action retries.
 
 export function mountPanelError(root) {
 	const line = document.createElement("p");

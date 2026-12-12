@@ -1,4 +1,4 @@
-// Wave 93f — overlay open/close and focus trap, every dialog's empty state,
+// Wave 93f, overlay open/close and focus trap, every dialog's empty state,
 // single stylesheet insert, dim-only backdrop with a hairline panel.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";

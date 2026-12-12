@@ -1,5 +1,5 @@
-// Tiny syntax highlighter for transcript code and diff lines. Builds spans only —
-// no innerHTML — so untrusted model text stays inert. The class names map 1:1 to
+// Tiny syntax highlighter for transcript code and diff lines. Builds spans only,
+// no innerHTML, so untrusted model text stays inert. The class names map 1:1 to
 // the --p-syntax-* ramp in tokens.css; plain text inherits the punctuation colour.
 
 // One alternation keeps token priority: comment, string, number, keyword,

@@ -33,7 +33,7 @@ export function currentProject(folder, entries = []) {
 /** The copy, once: number, heading and each step's own status, in this order.
     A status states the step's condition and never its destination: the primary
     button is the one control that goes to Settings. Neutral by design, because a
-    missing key is not this row's to explain — the refusal notice on this step
+    missing key is not this row's to explain, the refusal notice on this step
     carries the real reason from the backend. */
 export const STEPS = [
 	["01", "Choose a project", "Set where this session runs"],

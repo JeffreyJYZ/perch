@@ -57,7 +57,7 @@ test("a hidden card posts one notice named Needs approval with only the tool nam
 	await Bun.sleep(0);
 	expect(h.played.ask).toBe(1);
 	expect(h.notifyCalls()).toEqual([
-		["notification", "notify", { title: "perch — Needs approval", body: "Tool: bash" }],
+		["notification", "notify", { title: "perch: Needs approval", body: "Tool: bash" }],
 	]);
 	const body = h.notifyCalls()[0][2].body;
 	expect(body).not.toContain("/private/key");
@@ -74,7 +74,7 @@ test("answering then a new card at a new seq alerts again", async () => {
 	expect(h.notifyCalls()).toHaveLength(2);
 });
 
-// A repeated card at the same seq does not re-alert even after the first was answered —
+// A repeated card at the same seq does not re-alert even after the first was answered,
 // answering clears the null→object edge, so only the seq guard can suppress this second card.
 test("a second card at the same seq does not re-alert after the first is answered", async () => {
 	const h = harness();

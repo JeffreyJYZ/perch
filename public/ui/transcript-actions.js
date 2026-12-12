@@ -32,7 +32,7 @@ function legacyCopy(text) {
 	try { doc.execCommand("copy"); } finally { field.remove?.(); }
 }
 
-// Quote targets the real composer textarea — the same id the palette/picker focus.
+// Quote targets the real composer textarea, the same id the palette/picker focus.
 export function quoteIntoComposer(text) {
 	const ta = globalThis.document?.getElementById?.("prompt");
 	if (!ta) return false;

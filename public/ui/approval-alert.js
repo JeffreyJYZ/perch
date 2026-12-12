@@ -1,12 +1,12 @@
 // Permission-card alert. At the permission event seam, a null→object edge of
 // `state.approval` (a card arriving) plays the low tone once and posts one OS
-// notice only while the window is hidden — the same foreground-silent rule as a
+// notice only while the window is hidden, the same foreground-silent rule as a
 // turn. A repeated card at the same seq is silent; answering clears the edge so
 // the next card alerts again. Approval text never enters a notice beyond the
 // tool name and the written label `Needs approval`.
 import { createSound } from "./notify-sound.js";
 
-const PREFIX = "perch — ";
+const PREFIX = "perch: ";
 const TITLE = "Needs approval";
 
 export function createApprovalAlert({

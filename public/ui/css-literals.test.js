@@ -1,4 +1,4 @@
-// Wave 95 — colour literals live only in the token layer. The declared exception is
+// Wave 95, colour literals live only in the token layer. The declared exception is
 // tokens.css plus the tokens-extra.css it imports: both are custom-property tables.
 // Every other stylesheet under public/ must consume a --p- token instead of painting
 // a raw hex/rgb/hsl/named value, so a theme switch can never leave a dark slab behind.

@@ -1,4 +1,4 @@
-// Wave 112 — the blocking notice is a dock above the composer, and one semantic family.
+// Wave 112, the blocking notice is a dock above the composer, and one semantic family.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 import { all, make, textOf } from "./test-dom.js";

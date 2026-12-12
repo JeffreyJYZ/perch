@@ -12,7 +12,7 @@ export interface ApprovalPermissions {
 	alwaysAllowed: string[];
 }
 
-/** The read half of the tool set — safe to run without a card in readOnly mode. */
+/** The read half of the tool set, safe to run without a card in readOnly mode. */
 export const READ_ONLY_TOOLS = ["read", "glob", "grep", "search", "fetch", "todo"] as const;
 const READ_ONLY = new Set<string>(READ_ONLY_TOOLS);
 

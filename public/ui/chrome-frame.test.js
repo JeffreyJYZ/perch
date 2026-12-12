@@ -1,4 +1,4 @@
-// Wave 93n — one title, no orphan divider, inspector at default, token radius.
+// Wave 93n, one title, no orphan divider, inspector at default, token radius.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 import { inspectorData } from "./panes-mount.js";

@@ -1,5 +1,5 @@
 // Status strings and DOM painting for the embedded browser pane. Pure: no crust, no timers.
-// Hosts are bare hostnames — never credentials, port, path or query.
+// Hosts are bare hostnames, never credentials, port, path or query.
 import { MOTION_ATTRIBUTE, REDUCE_VALUE } from "./motion.js";
 
 export const EMPTY_HINT = "Enter a URL";

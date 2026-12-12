@@ -1,4 +1,4 @@
-// Wave 93l — one header owner, wrap-before-overflow, one window-size source.
+// Wave 93l, one header owner, wrap-before-overflow, one window-size source.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 import { WINDOW_DEFAULT, WINDOW_MIN } from "../../src/window-size.ts";

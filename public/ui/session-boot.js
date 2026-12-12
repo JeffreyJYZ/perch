@@ -4,13 +4,13 @@
 // the person put it. Commands wait for the restore and for any switch already running, so a
 // prompt is sent to the session whose id the header shows, never the one the restore reopened.
 // A wait is bounded: a bridge call that never answers releases the queue and says so once,
-// instead of freezing the composer until the next boot. The attempt is not retired — a slow
+// instead of freezing the composer until the next boot. The attempt is not retired, a slow
 // answer may still apply while nothing newer has claimed the sequence.
 
 export const HOLD_TIMEOUT_MS = 10_000;
 export const HOLD_TIMEOUT_LINE = `Session wait timed out after ${
 	HOLD_TIMEOUT_MS / 1000
-}s — queued actions released.`;
+}s, queued actions released.`;
 
 const SWITCHES = new Set(["session.new", "session.select", "session.import"]);
 

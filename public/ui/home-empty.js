@@ -60,7 +60,7 @@ function stepItem({ index, heading, hint, done }) {
 	// The strike is visual only, so the row states its own state as words too.
 	if (done) {
 		item.setAttribute("data-done", "true");
-		item.setAttribute("aria-label", `${index} ${heading}: ${hint} — done`);
+		item.setAttribute("aria-label", `${index} ${heading}: ${hint}, done`);
 	}
 	return item;
 }

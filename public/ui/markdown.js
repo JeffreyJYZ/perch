@@ -1,5 +1,5 @@
 // Small, safe markdown renderer for untrusted model and tool text.
-// Builds DOM nodes only — never innerHTML. Deliberate subset:
+// Builds DOM nodes only, never innerHTML. Deliberate subset:
 //   bold **x**, inline code `x`, fenced code blocks, lists, links.
 // Everything else (headings, italics, tables, images, raw HTML, ...) stays literal text.
 

@@ -88,7 +88,7 @@ test("the key notice is attached to the model step, not the page foot", async ()
 	await flush();
 	const steps = all(h.root, "home-empty-step");
 	expect(steps).toHaveLength(3);
-	// Exactly one notice, and it belongs to step 02 — never to the page foot.
+	// Exactly one notice, and it belongs to step 02, never to the page foot.
 	expect(all(h.root, "home-step-notice")).toHaveLength(1);
 	expect(all(h.root, "notice-refusal")).toHaveLength(0);
 	expect(find(steps[1], "home-step-notice").parent).toBe(steps[1]);

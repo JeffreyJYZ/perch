@@ -71,9 +71,9 @@ export function mountNotes(row, ctx, keyOf) {
 	button.type = "button";
 	button.className = "session-notes";
 	button.textContent = "Notes";
-	button.title = "Open a session — notes belong to a worktree";
+	button.title = "Open a session: notes belong to a worktree";
 	button.dataset.title = button.title;
-	button.dataset.titleOff = "Home has no worktree — open a session to write notes";
+	button.dataset.titleOff = "Home has no worktree: open a session to write notes";
 	row.append(button);
 
 	const dialog = document.createElement("dialog");

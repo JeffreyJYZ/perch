@@ -1,7 +1,7 @@
 /**
  * The one dispatch wrapper. Page commands, the scheduler and the HTTP routes all call this handle,
  * so a command's name, duration and failure sentence are written once, from one place. A capability
- * refusal never reaches here — crust's `bridge.refuse` already names the capability.
+ * refusal never reaches here, crust's `bridge.refuse` already names the capability.
  */
 import { commandLine } from "../log.ts";
 

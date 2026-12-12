@@ -45,7 +45,7 @@ export async function invoke(ctx, name, args = {}, options = {}) {
   try {
     // The two-argument form is the app form: `invoke(name, args)` reaches `app.invoke`, which
     // runs `app.command(name)`. Passing "app" as the first argument takes the *plugin* form
-    // instead and asks for `app.<name>`, a command no app registers — every call came back
+    // instead and asks for `app.<name>`, a command no app registers, every call came back
     // `unknown-command` while the bridge, the grants and the handlers were all fine.
     const answer = await window.crust.invoke(name, args);
     clearRefusal(ctx, name);

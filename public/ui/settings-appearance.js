@@ -1,4 +1,4 @@
-// Appearance — Rail tabs. Sessions is always on; Files and Sources toggle.
+// Appearance, Rail tabs. Sessions is always on; Files and Sources toggle.
 // Up/Down reorder the three rows and the rail itself follows through the state
 // bus. Reduce motion lives in the motion lane's sibling file, one writer per file.
 

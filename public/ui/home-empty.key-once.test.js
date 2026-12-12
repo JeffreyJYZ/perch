@@ -1,7 +1,7 @@
 // One screen, one home per fact. The header states the configuration, the step
 // says what to do next, the refusal notice gives the real reason, and the button
 // is the only control that goes to Settings. Counted, not eyeballed, in both the
-// unkeyed and the completed state — a stale instruction is the same bug reversed.
+// unkeyed and the completed state, a stale instruction is the same bug reversed.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { refusalFor } from "./refusal-notice.js";
 import { flush, harness } from "./onboarding-harness.js";

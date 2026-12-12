@@ -1,6 +1,6 @@
 // File-row actions. One popover menu serves every row; the path stays row-owned and
 // every read goes through the Files rail's confined command. A refused or truncated
-// read ends here — one warn line, no save panel, no rail note.
+// read ends here, one warn line, no save panel, no rail note.
 import { parentDir } from "./command-support.js";
 import { createPreview } from "./file-preview.js";
 

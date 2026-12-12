@@ -24,7 +24,7 @@ export async function runSlash({ ctx, invoke, payload, controls, refreshSessions
 	}
 	const id = active();
 	if (!id) {
-		answer(ctx, { text: `/${name} needs a session — open one first.` });
+		answer(ctx, { text: `/${name} needs a session: open one first.` });
 		return;
 	}
 	// A side question draws one note and never enters the session log.
@@ -39,7 +39,7 @@ export async function runSlash({ ctx, invoke, payload, controls, refreshSessions
 		const result = await invoke(name, wire);
 		// A thrown refusal is already drawn verbatim by invoke(); only the
 		// typed { ok:false, reason } answers need drawing here. The reason
-		// is the backend's own sentence — never wrapped or rephrased.
+		// is the backend's own sentence, never wrapped or rephrased.
 		if (result === undefined) return;
 		if (result.ok === false) {
 			answer(ctx, { text: textOf(result.reason) });

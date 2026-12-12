@@ -59,7 +59,7 @@ function countOf(head) {
 	return match ? Number(match[1]) : 0;
 }
 
-/** `1 job`, `2 jobs`, `2 scheduled` — one chip per non-empty bucket. */
+/** `1 job`, `2 jobs`, `2 scheduled`, one chip per non-empty bucket. */
 export function labels(jobs, schedule) {
 	const out = [];
 	if (jobs > 0) out.push(`${jobs} job${jobs === 1 ? "" : "s"}`);

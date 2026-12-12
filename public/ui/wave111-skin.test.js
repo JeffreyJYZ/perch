@@ -1,4 +1,4 @@
-// Wave 111 — the details that are never designed by accident: scrollbars, selection,
+// Wave 111, the details that are never designed by accident: scrollbars, selection,
 // zoom layout and the 80 ms pressed state. Styling only; no page logic is asserted here.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";

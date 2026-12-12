@@ -1,5 +1,5 @@
 // Move to background: the tab leaves the strip, the session does not. No app launch,
-// no network — plain tab store and the same fake DOM the other tab tests use.
+// no network, plain tab store and the same fake DOM the other tab tests use.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { all, make } from "./test-dom.js";
 

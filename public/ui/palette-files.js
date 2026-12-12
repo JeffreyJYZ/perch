@@ -1,5 +1,5 @@
 // Palette helpers for the Files section. Search goes through the backend's
-// files.search command — no second walker, and a chosen path rides the existing
+// files.search command, no second walker, and a chosen path rides the existing
 // file.open route into the Files rail's viewer. No second viewer lives here.
 
 export const MIN_QUERY = 2;

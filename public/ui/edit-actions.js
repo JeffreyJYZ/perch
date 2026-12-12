@@ -1,6 +1,6 @@
 // The native Edit rows park page actions on the ui-state channel; menu-nav.js hands them here.
 // One implementation for cut/copy/delete/selectAll: the focused editable is the target when there
-// is one, otherwise a live transcript selection. With neither, the action answers nothing — a menu
+// is one, otherwise a live transcript selection. With neither, the action answers nothing, a menu
 // click never invents an empty clipboard string. Delete is stricter: it needs a real selection, so
 // a collapsed caret does nothing instead of behaving like Backspace. Paste is the platform's own
 // Cmd+V, not a page action: WebKit handles it natively and clipboard.readText is refused here.

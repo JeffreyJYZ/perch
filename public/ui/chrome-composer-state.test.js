@@ -1,4 +1,4 @@
-// Wave 93x — one disabled condition, one model fallback, one number vocabulary.
+// Wave 93x, one disabled condition, one model fallback, one number vocabulary.
 import { expect, test } from "bun:test";
 import { find, make, textOf } from "./test-dom.js";
 import { modelValue } from "./header-facts.js";
@@ -55,7 +55,7 @@ test("no model anywhere disables Send with one reason and a matching placeholder
 		expect(find(h.root, "composer-input").placeholder).toBe(NO_MODEL_PLACEHOLDER);
 		expect(find(h.root, "composer-send").disabled).toBe(true);
 		expect(find(h.root, "composer-hint")).toBeNull(); // the bar carries no hint node
-		expect(textOf(find(h.root, "composer-reason"))).toBe("No model selected — choose one in Settings.");
+		expect(textOf(find(h.root, "composer-reason"))).toBe("No model selected: choose one in Settings.");
 		expect(find(h.root, "composer-send").getAttribute("aria-describedby")).toBe("composer-reason");
 	} finally { h.restore(); }
 });

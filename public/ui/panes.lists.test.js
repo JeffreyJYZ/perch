@@ -1,4 +1,4 @@
-// Wave 93f/y — pinned-file and todo list states, including designed empty copy
+// Wave 93f/y, pinned-file and todo list states, including designed empty copy
 // and the per-line strikethrough on a done item that wraps.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";

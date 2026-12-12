@@ -1,10 +1,10 @@
 // Saved prompt snippets in a small native <dialog>. The picker edits the draft at
-// the caret — inserting never sends a turn and never clears the rest of the draft.
+// the caret, inserting never sends a turn and never clears the rest of the draft.
 
 import { dialogHead, ensureDialogChrome } from "./dialog-chrome.js";
 import { build, doc, el } from "./snippets-dom.js";
 
-const EMPTY = "No snippets yet — save a draft with the action below.";
+const EMPTY = "No snippets yet: save a draft with the action below.";
 
 const STYLE_ID = "snippets-styles";
 function ensureStyles(document) {
@@ -82,7 +82,7 @@ export function mount(root, ctx, ta) {
 			const row = el(document, "button", `snippets-row${index === 0 ? " is-first" : ""}`);
 			row.type = "button";
 			row.setAttribute?.("role", "option");
-			row.setAttribute?.("aria-label", `${entry.name} — Shift+Enter replaces the draft`);
+			row.setAttribute?.("aria-label", `${entry.name}: Shift+Enter replaces the draft`);
 			row.append(el(document, "span", "snippets-row-name", entry.name));
 			row.append(el(document, "span", "snippets-row-text", entry.text.slice(0, 60)));
 			row.addEventListener?.("click", (ev) => apply(entry, ev?.shiftKey === true));

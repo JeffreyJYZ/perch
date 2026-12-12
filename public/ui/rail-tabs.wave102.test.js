@@ -1,4 +1,4 @@
-// Wave 102 — rail tabs are underlined text, not a boxed status cell. CSS and the
+// Wave 102, rail tabs are underlined text, not a boxed status cell. CSS and the
 // three class-set sites are read as evidence; no app launch, no cursor, no network.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";

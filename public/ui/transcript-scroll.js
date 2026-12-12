@@ -1,4 +1,4 @@
-// Wave 93p — transcript scroll ownership: open at the first row, and only pin
+// Wave 93p, transcript scroll ownership: open at the first row, and only pin
 // to the tail once the reader has actually been there. Split from transcript.js
 // to keep that file inside the 200-line cap.
 import { move } from "./transcript-nav.js";

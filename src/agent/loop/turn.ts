@@ -112,7 +112,7 @@ export async function runTurn(deps: TurnDeps): Promise<void> {
 	// The goal is a system line on every request while it is not paused. Added after
 	// compaction so a fold rewrites history but never this line, and unshifted so it
 	// is the first system message even when the fold inserted its own summary. A
-	// paused goal is deliberately omitted entirely — no line, not an empty one.
+	// paused goal is deliberately omitted entirely, no line, not an empty one.
 	// Referenced sessions ride on the same boundary: the fold can rewrite history,
 	// never this line either.
 	const refs = deps.references ?? [];

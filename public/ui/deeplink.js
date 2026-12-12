@@ -1,5 +1,5 @@
 // Page half of deep links and the multi-window menu row. Every action arrives on
-// ctx.command — the same ui-state channel the menus use — never a second bridge path.
+// ctx.command, the same ui-state channel the menus use, never a second bridge path.
 export function bootTarget(search) {
 	const params = new URLSearchParams(search ?? "");
 	return { session: params.get("session"), worktree: params.get("worktree") };

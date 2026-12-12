@@ -8,10 +8,10 @@ export function invoke(ctx, setNote) {
 		setNote("");
 		try {
 			Promise.resolve(ctx.command(name, args)).catch((e) => {
-				setNote(fail + " — " + msg(e));
+				setNote(fail + ": " + msg(e));
 			});
 		} catch (e) {
-			setNote(fail + " — " + msg(e));
+			setNote(fail + ": " + msg(e));
 		}
 	}
 
@@ -26,9 +26,9 @@ export function invoke(ctx, setNote) {
 					items[at - 1] = { text: args.text };
 					ctx.state.set("queue", items);
 				})
-				.catch((e) => setNote("Prompt: not sent — " + msg(e)));
+				.catch((e) => setNote("Prompt: not sent, " + msg(e)));
 		} catch (e) {
-			setNote("Prompt: not sent — " + msg(e));
+			setNote("Prompt: not sent, " + msg(e));
 		}
 	}
 

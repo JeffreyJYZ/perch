@@ -1,4 +1,4 @@
-// Wave 99 — settings keyboard contract. Every assertion drives a real key or
+// Wave 99, settings keyboard contract. Every assertion drives a real key or
 // focus event through the fake document; no cursor, no synthesized page calls.
 import { expect, test } from "bun:test";
 import { make } from "./test-dom.js";

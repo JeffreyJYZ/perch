@@ -1,6 +1,6 @@
 // Pure helpers for the home landing: project labels from projects.list, time
 // groups from each session's own timestamp, and the recently-closed resolver.
-// No DOM and no command of its own — the mount owns the redraw.
+// No DOM and no command of its own, the mount owns the redraw.
 
 const COLORS = ["blue", "green", "amber"];
 let saved = {};

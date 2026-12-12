@@ -1,6 +1,6 @@
 /**
  * Rate-limit headers, read as unknown data and narrowed to finite numbers.
- * No header, a partial pair, or a non-finite value yields nothing at all —
+ * No header, a partial pair, or a non-finite value yields nothing at all,
  * never a zero that would draw a fake `0/0` tray.
  */
 

@@ -1,6 +1,6 @@
 // DOM construction for the tab strip. Re-renders from the store; no app launch, no
 // network. Reordering changes the store's order, so DOM, keyboard and reading order
-// stay aligned — there is no CSS `order` trick.
+// stay aligned, there is no CSS `order` trick.
 
 import { CLOSE_GROUPS } from "./tabs-store.js";
 import { overflowIcon, tabMenuKeys } from "./tab-menu-focus.js";
@@ -25,7 +25,7 @@ export function createStrip(host, store, view, state, commands) {
       tab.type = "button";
       tab.className = "tab";
       tab.setAttribute("role", "tab");
-      tab.setAttribute("aria-label", `${view.titleOf(id)} — Alt+Shift+arrows to reorder`);
+      tab.setAttribute("aria-label", `${view.titleOf(id)}: Alt+Shift+arrows to reorder`);
       tab.setAttribute("aria-selected", String(id === active));
       tab.setAttribute("data-tab-id", id);
       tab.setAttribute("draggable", "true");

@@ -1,4 +1,4 @@
-// Wave 103 — one rhythm, one control height, real insets, no empty boxes.
+// Wave 103, one rhythm, one control height, real insets, no empty boxes.
 // Every assertion reads the new sheet or the mounted section tree; no app launch.
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";

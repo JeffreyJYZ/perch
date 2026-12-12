@@ -3,7 +3,7 @@
 // backend tool loop, not the control, refuses mutating calls in Plan.
 
 export const MODES = ["build", "plan"];
-export const PLAN_HINT = "PLAN — read-only";
+export const PLAN_HINT = "PLAN: read-only";
 const LABELS = { build: "Build", plan: "Plan" };
 
 /** The stored mode, or build for a page that has not read settings yet. */

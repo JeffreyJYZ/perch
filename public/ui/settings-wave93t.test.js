@@ -1,4 +1,4 @@
-// Wave 93t — settings reads like a form. Six defects, each pinned by a test:
+// Wave 93t, settings reads like a form. Six defects, each pinned by a test:
 // one axis, no stray empty field, one primary, one section per nav item,
 // one control height, one header row. All new declarations stay in the sheet.
 import { beforeAll, afterAll, expect, test } from "bun:test";

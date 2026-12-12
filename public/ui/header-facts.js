@@ -1,9 +1,9 @@
-// Wave 93v — one fact per field in the header. The seed fixture's model id is
+// Wave 93v, one fact per field in the header. The seed fixture's model id is
 // not a project label; the branch has one source; the model has one gate.
 import { projectName } from "./home-groups.js";
 
 export const NO_BRANCH = "—";
-export const NO_MODEL = "No model selected — choose one in Settings.";
+export const NO_MODEL = "No model selected: choose one in Settings.";
 export const SEED_MODEL = /^seed\//;
 
 function activeMeta(ctx) {

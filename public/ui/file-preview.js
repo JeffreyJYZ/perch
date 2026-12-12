@@ -1,6 +1,6 @@
 // The Preview row action. It shows a file in crust's own system panel and draws a
 // refusal verbatim under the row. A refusal NEVER falls back to opening another app:
-// crust's Linux refusal text even names opener.openPath — that is a sentence, not a call.
+// crust's Linux refusal text even names opener.openPath, that is a sentence, not a call.
 
 const lines = new WeakMap();
 const announcers = new WeakMap();

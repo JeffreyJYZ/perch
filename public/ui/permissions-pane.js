@@ -2,9 +2,9 @@
 // Kept in its own pane so settings.js stays under the file cap, like keybinds-pane/mcp-pane.
 
 const MODES = [
-	["off", "off — ask every time"],
-	["readOnly", "readOnly — skip read-only tools"],
-	["all", "all — skip every card"],
+	["off", "off: ask every time"],
+	["readOnly", "readOnly: skip read-only tools"],
+	["all", "all: skip every card"],
 ];
 
 export function mount() {

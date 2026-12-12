@@ -1,6 +1,6 @@
 /**
  * One host owns every configured server. `reconcile` connects, keeps or drops only what changed,
- * and this host is itself a ToolExecutor — the loop sees remote tools beside the built-ins.
+ * and this host is itself a ToolExecutor, the loop sees remote tools beside the built-ins.
  */
 import type { ToolCall, ToolContext, ToolExecutor, ToolInfo, ToolResult } from "../tools/types.ts";
 import { configKey, transportOf, type McpServerConfig } from "./config.ts";

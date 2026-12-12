@@ -77,7 +77,7 @@ test("brackets parse and format like any other single key", () => {
 	expect(format(parse("mod+["))).toBe("mod+[");
 	expect(format(parse("mod+shift+]"))).toBe("mod+shift+]");
 	expect(resolve(ev("]", { ctrlKey: true }))).toBe("nextSession");
-	// a real US keyboard reports } for Shift+] — the stored bracket chord still fires
+	// a real US keyboard reports } for Shift+], the stored bracket chord still fires
 	expect(resolve(ev("}", { metaKey: true, shiftKey: true }))).toBe("nextUnread");
 	expect(resolve(ev("{", { metaKey: true, shiftKey: true }))).toBe("previousUnread"); // Shift+[ folds to the bracket
 });

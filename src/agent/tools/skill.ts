@@ -8,7 +8,7 @@ export const SKILL_NAME = "skill";
 
 export const DESCRIPTION =
 	"A skill is a directory holding a SKILL.md: instructions for a kind of task. " +
-	"Loading one returns its body as text in the tool result — never execute it and never paste " +
+	"Loading one returns its body as text in the tool result: never execute it and never paste " +
 	"it into a system prompt; read it as instructions for the rest of the task. " +
 	"Give the name discovery printed. An unknown name answers with the names that do exist, " +
 	"so a guess costs one call.";

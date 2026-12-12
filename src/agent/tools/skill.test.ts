@@ -44,7 +44,7 @@ test("the model sees a name-only schema with no approval", () => {
 });
 
 test("loads a skill body verbatim as tool-result data", () => {
-	const body = "step one\nstep two — line with ünicode";
+	const body = "step one\nstep two, line with ünicode";
 	writeSkill("greet", body);
 	const got = out(tool().execute!(call({ name: "greet" }), ctx) as ToolResult);
 	expect(got.ok).toBe(true);

@@ -29,7 +29,7 @@ export function settingsPatchOf(args: Args): SettingsPatch {
 	if ("spellcheck" in args) patch.spellcheck = args.spellcheck;
 	// The pane's checkbox is a boolean; an absent field leaves the stored flag alone.
 	if (typeof args.server === "boolean") patch.server = args.server;
-	// A chord table is an object, so presence — not truthiness — is the signal.
+	// A chord table is an object, so presence, not truthiness, is the signal.
 	if ("keybinds" in args) patch.keybinds = args.keybinds;
 	// The approvals block is an object; presence, not truthiness, means apply.
 	if ("permissions" in args) patch.permissions = args.permissions;

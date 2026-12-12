@@ -1,4 +1,4 @@
-// Wave 111 — bar composition and refusal hierarchy, both proved from the sheets.
+// Wave 111, bar composition and refusal hierarchy, both proved from the sheets.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 

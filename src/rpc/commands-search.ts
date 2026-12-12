@@ -1,5 +1,5 @@
 // commands.search searches the app's own protocol names, not a second catalogue.
-// Descriptions are verbatim slices of the doc block in protocol/commands.ts —
+// Descriptions are verbatim slices of the doc block in protocol/commands.ts,
 // never paraphrased or invented. A name with no prose there gets no description.
 // A checked-in test proves every value below is a substring of that doc block.
 

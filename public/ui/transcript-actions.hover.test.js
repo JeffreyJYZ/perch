@@ -1,4 +1,4 @@
-// Wave 93w: message actions belong to their row — hidden at rest, revealed by
+// Wave 93w: message actions belong to their row, hidden at rest, revealed by
 // row hover or keyboard focus, positioned inside the row's own box.
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
@@ -77,7 +77,7 @@ test("actions are hidden by default and revealed on row hover or focus", () => {
 	const imports = sheet.split("\n").filter((line) => line.startsWith("@import"));
 	const firstRule = sheet.split("\n").findIndex((line) => line.trim() && !line.startsWith("@import") && !line.startsWith("/*"));
 	expect(imports.some((line) => line.includes("transcript-actions.css")), "actions sheet imported").toBe(true);
-	expect(firstRule, "the import precedes every rule — late @imports are ignored").toBeGreaterThan(imports.length);
+	expect(firstRule, "the import precedes every rule, late @imports are ignored").toBeGreaterThan(imports.length);
 	const css = read("transcript-actions.css") + sheet;
 	expect(css).toMatch(/\.tr-item\s*>\s*\.tr-actions[^}]*visibility:\s*hidden/);
 	expect(css).toMatch(/\.tr-item:hover\s*>\s*\.tr-actions[^}]*visibility:\s*visible/);

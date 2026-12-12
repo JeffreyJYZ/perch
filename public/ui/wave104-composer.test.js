@@ -1,4 +1,4 @@
-// Wave 104 — the bar shows three things. Everything else lives in one menu.
+// Wave 104, the bar shows three things. Everything else lives in one menu.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 import { make } from "./test-dom.js";

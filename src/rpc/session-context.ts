@@ -5,7 +5,7 @@
  * role and its text are copied: the `Wire` object (base URL, API key, model) and any
  * header are never passed in, so neither can reach this store. A page that asks about
  * a session that never ran gets the same empty answer as one that asks about an id it
- * never knew — no refusal, because there is nothing private to hide here.
+ * never knew, no refusal, because there is nothing private to hide here.
  */
 
 export interface ContextLine {

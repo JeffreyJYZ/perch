@@ -1,4 +1,4 @@
-// Wave 93d — composer chrome: tokenized box, dead state, model chip, keyboard class.
+// Wave 93d, composer chrome: tokenized box, dead state, model chip, keyboard class.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 import { make, has } from "./test-dom.js";

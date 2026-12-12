@@ -57,10 +57,10 @@ export function mountAccounts(ctx, status) {
 	function save(patch, fail) {
 		try {
 			void Promise.resolve(ctx.command("settings.save", patch)).catch((e) => {
-				status(`${fail} — ${e?.message || String(e)}`);
+				status(`${fail}: ${e?.message || String(e)}`);
 			});
 		} catch (e) {
-			status(`${fail} — ${e?.message || String(e)}`);
+			status(`${fail}: ${e?.message || String(e)}`);
 		}
 	}
 

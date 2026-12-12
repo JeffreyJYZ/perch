@@ -1,6 +1,6 @@
 // Group-close menu: close others / right / left / below. The pressed tab is never in
 // the removed set, the strip never empties, and the recently-closed stack keeps order.
-// No app launch, no cursor, no network — plain store and fake DOM.
+// No app launch, no cursor, no network, plain store and fake DOM.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { all, make } from "./test-dom.js";
 import { harness, ids, storage } from "./tabs-harness.js";

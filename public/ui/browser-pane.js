@@ -1,6 +1,6 @@
 // Embedded browser pane. The surface is a native sibling view, never DOM: the page reserves a
 // solid rectangle, sends its getBoundingClientRect() as bounds, and re-sends it on every resize.
-// No index.html edit — the host and its stylesheet link mount on first open.
+// No index.html edit, the host and its stylesheet link mount on first open.
 import { boundsOf, nextFrame, OPEN_FRAMES, usable } from "./browser-pane.frame.js";
 import { buildHost } from "./browser-pane.dom.js";
 import { hostOf, paint, reduced } from "./browser-pane.status.js";

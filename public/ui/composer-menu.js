@@ -56,7 +56,7 @@ export function mount(doc, ctx, { menu, overflow, pick, mode }) {
 			button.append(label, chord);
 			if (spec.detail) {
 				button.title = spec.detail;
-				button.setAttribute("aria-label", `${spec.label} — ${spec.detail}`);
+				button.setAttribute("aria-label", `${spec.label}: ${spec.detail}`);
 			}
 			button.addEventListener("click", () => {
 				spec.choose?.();

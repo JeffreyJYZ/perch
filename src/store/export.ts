@@ -67,7 +67,7 @@ function oneLine(text: string): string {
 
 function toolLine(item: Extract<Item, { kind: "tool" }>): string {
 	const where = item.target ? ` ${item.target}` : "";
-	return `tool ${item.name} [${item.status}]${where} — ${oneLine(item.output)}`;
+	return `tool ${item.name} [${item.status}]${where}: ${oneLine(item.output)}`;
 }
 
 /** The transcript as markdown. Tool calls are one line each, output collapsed. */

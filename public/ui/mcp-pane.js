@@ -1,4 +1,4 @@
-// MCP servers in the settings pane. Add, Enable/Disable and Remove go through settings.save —
+// MCP servers in the settings pane. Add, Enable/Disable and Remove go through settings.save,
 // the path that already reconciles the running host. Retry calls mcp.retry for that one server.
 
 const REFUSALS = {
@@ -175,7 +175,7 @@ export function mount(root, ctx) {
 		servers = next;
 		render();
 		void Promise.resolve(ctx.command("settings.save", { mcpServers: next })).catch((e) => {
-			note.textContent = "MCP servers: save failed — " + msg(e);
+			note.textContent = "MCP servers: save failed: " + msg(e);
 		});
 		return true;
 	}

@@ -1,7 +1,7 @@
 // Worktrees section. Distinct directories come from session.list on the state bus;
 // each row counts its sessions. Switch moves the active session through the same
 // session.move command the header's Move control uses. Reveal is the crust opener
-// plugin, called only on click — no second viewer, no removal (that is git's job).
+// plugin, called only on click, no second viewer, no removal (that is git's job).
 // A star writes defaultWorktree; New session's picker lists that path first.
 import { filterRows, mountWorktreeFilter } from "./worktree-filter.js";
 

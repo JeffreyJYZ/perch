@@ -1,5 +1,5 @@
 // The one provider catalogue. Pure data: labels and their canonical base URLs.
-// No DOM, no events, no save — provider-pane.js builds the row and wires clicks.
+// No DOM, no events, no save, provider-pane.js builds the row and wires clicks.
 // Split from provider-pane.js to respect the 200-line cap.
 export const PROVIDER_CATALOG = [
 	{ label: "OpenRouter", url: "https://openrouter.ai/api/v1" },

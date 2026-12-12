@@ -90,7 +90,7 @@ export function mountModels(ctx) {
 				overrides.set(id, box.checked);
 			});
 			const text = document.createElement("span");
-			text.textContent = model.name && model.name !== id ? `${id} — ${model.name}` : id;
+			text.textContent = model.name && model.name !== id ? `${id}: ${model.name}` : id;
 			row.append(box, text);
 			rows.push(row);
 		}

@@ -1,7 +1,7 @@
 /**
  * Dev-only first-paint probe. The blocking theme script sets `data-boot-frame` to
  * `<delay>|<absolute path>`; a built bundle never sets it, so this module is inert in
- * every shipped app. One frame per launch, captured from the webview itself — no OS
+ * every shipped app. One frame per launch, captured from the webview itself, no OS
  * input, no focus, no display grab. The PNG is written through the same bridge the
  * normal capture seam uses.
  */

@@ -1,4 +1,4 @@
-// Wave 93g — focus ring and scrim contracts. Both are bugs at HEAD: every field
+// Wave 93g, focus ring and scrim contracts. Both are bugs at HEAD: every field
 // suppresses its outline with no keyboard replacement, and each dialog invents its own veil.
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "bun:test";

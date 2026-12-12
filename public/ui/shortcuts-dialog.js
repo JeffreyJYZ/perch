@@ -1,6 +1,6 @@
 // Keyboard cheat sheet. A native <dialog> owns the top layer, Esc dismissal and focus
 // return; there is no key handler here. Every row is one action and the chord the
-// resolved keybind table actually holds — never a guessed symbol or a stale default.
+// resolved keybind table actually holds, never a guessed symbol or a stale default.
 
 import { CATEGORIES, DEFAULT_CHORDS, chordText } from "./keymap-catalog.js";
 import { formatChord } from "./keymap-glyphs.js";
