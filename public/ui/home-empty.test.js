@@ -86,7 +86,7 @@ test("the welcome block renders the settings context under the heading", () => {
 test("step copy is one fact per row in one voice, verbatim", () => {
 	expect(STEPS).toEqual([
 		["01", "Choose a project", "Set where this session runs"],
-		["02", "Pick a model", "No model chosen"],
+		["02", "Pick a model", "No model selected"],
 		["03", "Send a prompt", "Type below and press Enter"],
 	]);
 	// The button is the only control that goes to Settings, so no row names it.
@@ -111,7 +111,7 @@ test("three steps are present in order", () => {
 test("step 02 states its own condition and points at no destination", () => {
 	const h = harness();
 	const texts = all(h.root, "home-empty-text").map(textOf);
-	expect(texts[1]).toBe("No model chosen");
+	expect(texts[1]).toBe("No model selected");
 	expect(texts[1]).not.toMatch(/settings/i);
 	expect(texts[1]).not.toContain("session title");
 });

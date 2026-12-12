@@ -37,7 +37,7 @@ export function currentProject(folder, entries = []) {
     carries the real reason from the backend. */
 export const STEPS = [
 	["01", "Choose a project", "Set where this session runs"],
-	["02", "Pick a model", "No model chosen"],
+	["02", "Pick a model", "No model selected"],
 	["03", "Send a prompt", "Type below and press Enter"],
 ];
 

@@ -15,7 +15,7 @@ import { all, find, make, textOf } from "./test-dom.js";
 const MODEL = "baidu/ernie-5.5-flash-preview:free";
 const SHORT = "ernie 5.5 flash";
 const SET = { baseUrl: "https://openrouter.ai/api/v1", model: MODEL, keyStored: true };
-const OPEN_COPY = "No model chosen";
+const OPEN_COPY = "No model selected";
 
 let savedDocument;
 beforeAll(() => {

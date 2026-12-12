@@ -86,7 +86,7 @@ test("no key: the notice carries the backend reason and the step does not repeat
 	const step = all(h.root, "home-empty-step")[1];
 	const notice = find(step, "home-step-notice");
 	expect(textOf(find(notice, "notice-reason"))).toBe("provider key is not set");
-	expect(textOf(find(step, "home-empty-text"))).toBe("No model chosen");
+	expect(textOf(find(step, "home-empty-text"))).toBe("No model selected");
 });
 
 test("a key with no model: nothing instructs the reader to add a key", async () => {

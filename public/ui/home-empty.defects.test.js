@@ -121,7 +121,7 @@ test("an incomplete step carries no decoration", () => {
 	expect(step.className).not.toContain("is-done");
 	expect(step.getAttribute("data-done")).toBeUndefined();
 	const line = find(step, "home-empty-line");
-	expect(line.textContent).toBe("No model chosen");
+	expect(line.textContent).toBe("No model selected");
 	expect(line.style.textDecoration).toBeUndefined();
 	// The only strike rule is gated on .is-done, which this row does not carry.
 	expect(strikeRules()[0].selector).toContain(".is-done");

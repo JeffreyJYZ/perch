@@ -23,7 +23,7 @@ test("a stored model makes step 02 agree with the composer, and the action start
 	await flush();
 	const steps = all(h.root, "home-empty-step");
 	expect(steps).toHaveLength(3);
-	expect(textOf(steps[1])).not.toContain("No model chosen");
+	expect(textOf(steps[1])).not.toContain("No model selected");
 	expect(textOf(find(steps[1], "home-empty-text"))).toBe(SHORT);
 	expect(steps[1].className).toContain("is-done");
 	find(h.root, "onboarding-action").click();
@@ -35,7 +35,7 @@ test("no model keeps today's copy and is not marked done", async () => {
 		const h = harness({ keyStored, model: "" });
 		await flush();
 		const step = all(h.root, "home-empty-step")[1];
-		expect(textOf(find(step, "home-empty-text"))).toBe("No model chosen");
+		expect(textOf(find(step, "home-empty-text"))).toBe("No model selected");
 		expect(step.className).not.toContain("is-done");
 	}
 	const h = harness({ keyStored: false, model: "" });
