@@ -38,7 +38,9 @@ test("an empty project list shows the shared empty copy above the action", () =>
 	h.picker.open();
 	const empty = find(h.dialog, "project-empty");
 	expect(empty.hidden).toBe(false);
-	expect(textOf(find(empty, "p-empty-copy"))).toBe("No projects yet. Choose a project to add one.");
+	expect(textOf(find(empty, "p-empty-copy"))).toBe(
+		"No projects yet. A project groups the sessions in one directory; open one to start.",
+	);
 	expect(textOf(find(empty, "p-empty-hint"))).toBe("Recent projects appear here once one is open.");
 	const body = find(h.dialog, "p-panel-body");
 	expect(body.children.indexOf(empty)).toBeLessThan(body.children.indexOf(find(h.dialog, "project-folder")));

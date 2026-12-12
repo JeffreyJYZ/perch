@@ -11,12 +11,12 @@ const TOGGLES = [
 	{
 		key: "soundOnFail",
 		label: "Sound on failure",
-		hint: "A low tone when a turn fails, even in the foreground.",
+		hint: "A low tone when a turn fails.",
 	},
 	{
 		key: "soundOnAsk",
 		label: "Sound on approval",
-		hint: "A low tone when a permission card arrives, even in the foreground.",
+		hint: "A low tone when a permission card arrives.",
 	},
 ];
 
