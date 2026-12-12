@@ -1,12 +1,12 @@
 // The dev capture branch in isolation. A recording bridge proves the capture/retry order without
 // a real window, and no test writes a file: `fs.writeBinary` is only recorded.
 import { expect, test } from "bun:test";
-import { createCaptureAction, IGNORE_OCCLUSION_REASON } from "./capture-action.js";
+import { createCaptureAction, IGNORE_OCCLUSION_REASON, contentOf } from "./capture-action.js";
 
 const PATH = "/tmp/shot.png";
 const PNG = "iVBORw0KGgo=";
 
-function rig({ probe = true, answers = [PNG], writeError = null, captureError = null } = {}) {
+function rig({ probe = true, answers = [PNG], writeError = null, captureError = null, decode = undefined } = {}) {
 	const calls = [];
 	const logged = [];
 	const warns = [];
@@ -28,6 +28,7 @@ function rig({ probe = true, answers = [PNG], writeError = null, captureError = 
 		ownLabel: async () => "main",
 		logLine: async (level, message) => { logged.push([level, message]); },
 		warn: (line) => warns.push(line),
+		decode,
 	});
 	return { calls, logged, warns, action, run: async () => action({ path: PATH, probe }) };
 }
@@ -108,4 +109,40 @@ test("a missing bridge, path or label warns without calling anything", async () 
 	await action({ path: PATH, probe: true });
 	expect(calls).toEqual([]);
 	expect(warns).toEqual(["capture failed: no crust bridge"]);
+});
+
+test("contentOf: one colour is flat", () => {
+	const pixels = new Uint8Array([10, 20, 30, 255, 10, 20, 30, 255]);
+	const r = contentOf(pixels, 2, 1);
+	expect(r.colours).toBe(1);
+	expect(r.differing).toBe(0);
+});
+
+test("contentOf: two colours pass", () => {
+	const pixels = new Uint8Array([10, 20, 30, 255, 40, 50, 60, 255]);
+	const r = contentOf(pixels, 2, 1);
+	expect(r.colours).toBe(2);
+	expect(r.differing).toBe(1);
+});
+
+test("a flat picture fails before writing and names the line", async () => {
+	const r = rig({
+		answers: [PNG, PNG],
+		probe: true,
+		decode: async () => ({ pixels: new Uint8Array([7, 7, 7, 255, 7, 7, 7, 255]), width: 2, height: 1 }),
+	});
+	await r.run();
+	expect(verbs(r).filter((v) => v === "window:capture")).toHaveLength(2);
+	expect(lines(r)).toContain("capture failed: flat picture (1 colours, 0 differing pixels)");
+	expect(verbs(r)).not.toContain("fs:writeBinary");
+});
+
+test("a thrown decode is reported by name", async () => {
+	const r = rig({
+		probe: true,
+		decode: async () => { throw new Error("bitmap boom"); },
+	});
+	await r.run();
+	expect(lines(r)).toContain("capture failed: decode failed: bitmap boom");
+	expect(verbs(r)).not.toContain("fs:writeBinary");
 });

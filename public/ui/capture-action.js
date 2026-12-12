@@ -7,13 +7,58 @@
  * sufficient for an off-Space view, and raising a window is the one thing that could take the front.
  * `prime` is harness-only: crust refuses it before sending in a shipped bundle. A shipped app never
  * gets the flag, so it can never lift itself above the user's windows.
+ *
+ * A capture can also answer `ok` with a one-colour PNG when WebKit never composited the view, so on
+ * the probe path the PNG is decoded and its pixels are checked for content before it is written.
  */
 export const IGNORE_OCCLUSION_REASON = "capture ignoreOcclusion on (probe)";
 const NO_PNG = "capture failed: window.capture answered no png";
 const sentence = (error) => (error instanceof Error ? error.message : String(error));
 const hasPng = (shot) => typeof shot?.png === "string" && shot.png.length > 0;
 
-export function createCaptureAction({ crust, ownLabel, logLine, warn }) {
+export function contentOf(pixels, width, height) {
+	const colourSet = new Set();
+	let differing = 0;
+	const count = Math.floor((pixels?.length ?? 0) / 4);
+	if (count === 0) return { colours: 0, differing: 0 };
+	const firstR = pixels[0];
+	const firstG = pixels[1];
+	const firstB = pixels[2];
+	const firstA = pixels[3];
+	for (let i = 0; i < count; i += 1) {
+		const off = i * 4;
+		const r = pixels[off];
+		const g = pixels[off + 1];
+		const b = pixels[off + 2];
+		const a = pixels[off + 3];
+		colourSet.add(`${r},${g},${b},${a}`);
+		if (i > 0 && (r !== firstR || g !== firstG || b !== firstB || a !== firstA)) {
+			differing += 1;
+		}
+	}
+	return { colours: colourSet.size, differing };
+}
+
+async function defaultDecode(png) {
+	if (typeof createImageBitmap !== "function" || typeof OffscreenCanvas !== "function") {
+		return null;
+	}
+	const bytes = Uint8Array.from(atob(png), (c) => c.charCodeAt(0));
+	const blob = new Blob([bytes], { type: "image/png" });
+	const bitmap = await createImageBitmap(blob);
+	try {
+		const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+		const ctx = canvas.getContext("2d");
+		ctx.drawImage(bitmap, 0, 0);
+		const data = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+		return { pixels: data.data, width: bitmap.width, height: bitmap.height };
+	} finally {
+		bitmap.close?.();
+	}
+}
+
+export function createCaptureAction({ crust, ownLabel, logLine, warn, decode } = {}) {
+	const decodeFn = typeof decode === "function" ? decode : defaultDecode;
 	return async function captureAction(args) {
 		if (typeof crust?.invoke !== "function") {
 			// Nothing can reach the host log without the bridge; the console line is all that is left.
@@ -48,6 +93,41 @@ export function createCaptureAction({ crust, ownLabel, logLine, warn }) {
 			if (!hasPng(shot)) {
 				await logLine("warn", NO_PNG);
 				return;
+			}
+			// Probe-only content check: a flat picture means WebKit never composited the view.
+			if (probe) {
+				let decoded = null;
+				try {
+					decoded = await decodeFn(shot.png);
+				} catch (error) {
+					await logLine("warn", `capture failed: decode failed: ${sentence(error)}`);
+					return;
+				}
+				if (decoded) {
+					const { colours, differing } = contentOf(decoded.pixels, decoded.width, decoded.height);
+					if (colours < 2) {
+						// One retry with the same prime arguments: a second prime can wake the view.
+						shot = await crust.invoke("window", "capture", captureArgs);
+						if (!hasPng(shot)) {
+							await logLine("warn", NO_PNG);
+							return;
+						}
+						let decoded2 = null;
+						try {
+							decoded2 = await decodeFn(shot.png);
+						} catch (error) {
+							await logLine("warn", `capture failed: decode failed: ${sentence(error)}`);
+							return;
+						}
+						if (decoded2) {
+							const second = contentOf(decoded2.pixels, decoded2.width, decoded2.height);
+							if (second.colours < 2) {
+								await logLine("warn", `capture failed: flat picture (${second.colours} colours, ${second.differing} differing pixels)`);
+								return;
+							}
+						}
+					}
+				}
 			}
 			stage = "fs.writeBinary";
 			await crust.invoke("fs", "writeBinary", { path, bytes: { __crustBytes: shot.png } });
