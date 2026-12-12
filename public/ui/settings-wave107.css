@@ -122,8 +122,8 @@
 /* A label that wraps its own control is one row, not a section head. The head
    band would land under the control it wraps, dividing it from nothing, so the
    row keeps the field-label rhythm and draws no edge. */
-#settings .settings > :not(.settings-index) > .field-label:has(input, select, textarea),
-#settings .settings > :not(.settings-index) > .label:has(input, select, textarea) {
+#settings .settings > :not(.settings-index, .settings-locale) > .field-label:has(input, select, textarea),
+#settings .settings > :not(.settings-index, .settings-locale) > .label:has(input, select, textarea) {
 	margin: 0 0 var(--sw103-label-gap);
 	padding: 0;
 	border-bottom: 0;

@@ -74,7 +74,7 @@ test("a label that wraps its control is not a head band", () => {
 	// the control, dividing it from nothing.
 	const rule = block(
 		W107,
-		"#settings .settings > :not(.settings-index) > .field-label:has(input, select, textarea),\n#settings .settings > :not(.settings-index) > .label:has(input, select, textarea)",
+		"#settings .settings > :not(.settings-index, .settings-locale) > .field-label:has(input, select, textarea),\n#settings .settings > :not(.settings-index, .settings-locale) > .label:has(input, select, textarea)",
 	);
 	expect(rule).toContain("border-bottom: 0");
 	expect(rule).toContain("padding: 0");

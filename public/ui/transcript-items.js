@@ -53,6 +53,7 @@ function fillTool(rec, item) {
 	if (item.preview && !rec.preview) {
 		rec.preview = document.createElement("pre");
 		rec.preview.className = "tr-tool-preview";
+		rec.preview.style.cssText = "max-height:" + COLLAPSED + ";overflow:hidden";
 		rec.detail.insertBefore(rec.preview, rec.output);
 	}
 	if (rec.preview) rec.preview.replaceChildren(...highlightBlock(item.preview ?? "", document));
@@ -79,13 +80,12 @@ function toolCard(item) {
 	statusEl.className = "tr-tool-status";
 	meta.append(targetEl, statusEl);
 	head.append(name, meta);
-
 	const detail = document.createElement("div");
 	detail.className = "tr-tool-detail";
 	detail.id = "tr-tool-" + ++detailSeq;
-	detail.style.cssText = "max-height:" + COLLAPSED + ";overflow:hidden";
 	const output = document.createElement("pre");
 	output.className = "tr-tool-output";
+	output.style.cssText = "max-height:" + COLLAPSED + ";overflow:hidden";
 	detail.appendChild(output);
 	head.setAttribute("aria-controls", detail.id);
 	node.append(head, detail);
@@ -96,7 +96,7 @@ function toolCard(item) {
 	};
 	head.addEventListener("click", () => {
 		rec.expanded = !rec.expanded;
-		detail.style.maxHeight = rec.expanded ? "none" : COLLAPSED;
+		for (const pre of [rec.output, rec.preview].filter(Boolean)) pre.style.maxHeight = rec.expanded ? "none" : COLLAPSED;
 		head.setAttribute("aria-expanded", String(rec.expanded));
 	});
 	fillTool(rec, item);
