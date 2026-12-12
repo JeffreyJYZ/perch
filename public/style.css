@@ -17,6 +17,7 @@
 	--text-base: var(--p-base-text);
 	--text-muted: var(--p-base-text-muted);
 	--text-faint: var(--p-base-text-faint);
+	--text-placeholder: var(--p-base-text-placeholder);
 	--line: var(--p-base-line);
 	--line-strong: var(--p-base-line-strong);
 	--accent: var(--p-base-accent);
@@ -52,6 +53,7 @@
 	--text-base: var(--p-base-text);
 	--text-muted: var(--p-base-text-muted);
 	--text-faint: var(--p-base-text-faint);
+	--text-placeholder: var(--p-base-text-placeholder);
 	--line: var(--p-base-line);
 	--line-strong: var(--p-base-line-strong);
 	--accent: var(--p-base-accent);

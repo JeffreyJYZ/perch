@@ -102,6 +102,7 @@
 }
 
 .field-input:focus { border-color: var(--line-strong); }
+.field-input::placeholder { color: var(--text-placeholder); }
 
 select.field-input {
 	cursor: pointer;
