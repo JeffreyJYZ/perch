@@ -70,15 +70,25 @@ test("the sheet's margin reset leaves the copy and the model id their own gap", 
 });
 
 test("a label that wraps its control is not a head band", () => {
-	// Language's label contains its own select, so the head band would land under
-	// the control, dividing it from nothing.
+	// A wrapping label is a row whose head band would land under the control it
+	// holds, dividing it from nothing, so the row draws no edge.
 	const rule = block(
 		W107,
-		"#settings .settings > :not(.settings-index, .settings-locale) > .field-label:has(input, select, textarea),\n#settings .settings > :not(.settings-index, .settings-locale) > .label:has(input, select, textarea)",
+		"#settings .settings > :not(.settings-index) > .field-label:has(input, select, textarea),\n#settings .settings > :not(.settings-index) > .label:has(input, select, textarea)",
 	);
 	expect(rule).toContain("border-bottom: 0");
 	expect(rule).toContain("padding: 0");
 	expect(rule).toContain("var(--sw103-label-gap)");
+});
+
+test("the enabled-models group label draws no edge and no heading weight", () => {
+	// It is a label inside the MODEL card, not a card head: the divider above it
+	// and the head band below it are both cancelled, and the UA h3 weight gives
+	// way to the label's own so it cannot read as a second-level title.
+	const rule = block(W107, "#settings .settings > .settings-models > h3.field-label");
+	expect(rule).toContain("border-top: 0");
+	expect(rule).toContain("border-bottom: 0");
+	expect(rule).toContain("font-weight: normal");
 });
 
 test("a card's foot is its own inset, not the inset plus a gap", () => {

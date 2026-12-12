@@ -54,7 +54,7 @@ test("the Language select offers all four options and reads the saved value", ()
 	reset();
 	const field = mountLocale();
 	field.render({ locale: "ar" });
-	const select = field.element.children[0].children[0];
+	const select = field.element.children[1];
 	expect(select.getAttribute("aria-label")).toBe("Language");
 	expect(select.children.map((option) => option.value)).toEqual(["auto", "en", "zh", "ar"]);
 	expect(select.children.map((option) => option.textContent)).toEqual([
@@ -63,4 +63,20 @@ test("the Language select offers all four options and reads the saved value", ()
 	expect(field.read()).toBe("ar");
 	field.render({});
 	expect(field.read()).toBe("auto");
+});
+
+test("the Language label is the card head above the select, not a wrapper", () => {
+	// A label that contains its own control paints its head hairline under the
+	// control, so the card head and the select are siblings and the label points
+	// at the select by id.
+	reset();
+	const field = mountLocale();
+	const [label, select] = field.element.children;
+	expect(label.tagName).toBe("label");
+	expect(label.className).toBe("field-label");
+	expect(label.children).toHaveLength(0);
+	expect(select.tagName).toBe("select");
+	expect(select.className).toBe("field-input");
+	expect(select.id).toBe("settings-locale");
+	expect(label.getAttribute("for")).toBe("settings-locale");
 });

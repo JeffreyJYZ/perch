@@ -33,6 +33,15 @@
 	border-top: 0;
 }
 
+/* Enabled models is a group label inside the MODEL card, never a card head: it
+   keeps the light unruled label form, so the band rules above and below it are
+   both cancelled and the UA heading weight gives way to the label's own. */
+#settings .settings > .settings-models > h3.field-label {
+	border-top: 0;
+	border-bottom: 0;
+	font-weight: normal;
+}
+
 /* Rows carry their own bottom hairline, so the group divider must not add a
    top edge to a row, or each boundary would paint two rules 13 CSS pixels apart. */
 #settings .settings .about-row,
@@ -122,8 +131,8 @@
 /* A label that wraps its own control is one row, not a section head. The head
    band would land under the control it wraps, dividing it from nothing, so the
    row keeps the field-label rhythm and draws no edge. */
-#settings .settings > :not(.settings-index, .settings-locale) > .field-label:has(input, select, textarea),
-#settings .settings > :not(.settings-index, .settings-locale) > .label:has(input, select, textarea) {
+#settings .settings > :not(.settings-index) > .field-label:has(input, select, textarea),
+#settings .settings > :not(.settings-index) > .label:has(input, select, textarea) {
 	margin: 0 0 var(--sw103-label-gap);
 	padding: 0;
 	border-bottom: 0;
@@ -135,12 +144,4 @@
    the last child, so no `:last-child` reset can find the last painted row. */
 #settings .settings > :not(.settings-index):not(.control-note):not(button):not(:has(> .skills-list)) {
 	padding-bottom: calc(var(--sw103-inset) - var(--sw103-field-gap));
-}
-
-/* Language is a card whose head wraps its own select; give that head the same
-   hairline as every other card head, without a second line under the select. */
-#settings .settings .settings-locale > .field-label {
-	border-bottom: var(--p-hairline) solid var(--p-line);
-	padding: 0 0 var(--p-space-3);
-	margin: 0 0 var(--sw103-group-gap);
 }

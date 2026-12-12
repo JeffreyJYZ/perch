@@ -56,10 +56,10 @@ test("the head's own rule and one group divider are the two edges a band can hol
 test("wave107 cancels the first group's top edge after every head shape the pane paints", () => {
 	const sheet = css("settings-wave107.css");
 	const cancels = borders(sheet).filter((item) => item.side === "top" && item.width === 0);
-	expect(cancels).toHaveLength(2);
+	expect(cancels.length).toBeGreaterThanOrEqual(2);
 	// The pane paints a head as `.field-label`, `.label` or `h3.field-label`; a shape
 	// left out of this selector doubles the rule on whichever section uses it.
-	const selector = cancels[0]!.selector;
+	const selector = cancels.find((item) => item.selector.includes(".field-label +"))!.selector;
 	for (const head of [".field-label +", ".label +", "h3.field-label +"]) {
 		expect(selector, `${head} must be cancelled`).toContain(head);
 	}
@@ -68,6 +68,13 @@ test("wave107 cancels the first group's top edge after every head shape the pane
 	expect(selector).toContain(":not(select)");
 	expect(selector).toContain(":not(button)");
 	expect(selector).toContain(":not(textarea)");
+	// The enabled-models group label is not a head: both of its edges are
+	// cancelled, so the divider above and the head band below cannot double.
+	const label = borders(sheet).filter((item) =>
+		item.selector.includes("> .settings-models > h3.field-label"),
+	);
+	expect(label.map((item) => item.side).sort()).toEqual(["bottom", "top"]);
+	expect(label.every((item) => item.width === 0)).toBe(true);
 });
 
 test("only wave93's list rows still draw a bottom divider, and never a head band", () => {
