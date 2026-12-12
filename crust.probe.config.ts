@@ -38,8 +38,24 @@ for (const name of Object.keys(EXTEND)) {
 	}
 }
 
+// The display clamps a window taller than its visible frame, and the clamp varies per boot, so a
+// 900-tall probe window returns 806/811/813 CSS px and no two frames are comparable. The docs say
+// width/height are content points (a 900x640 window at scale 2 returns 1800x1280), so the app is
+// right to ask for 900; the probe alone asks for a height the display never clamps. Every other
+// window key stays, and a base minimum taller than 780 is clamped down so the override can take.
+const windows = base.windows.map((window) => ({
+	...window,
+	width: 1440,
+	height: 780,
+	minHeight:
+		typeof window.minHeight === "number"
+			? Math.min(window.minHeight, 780)
+			: window.minHeight,
+}));
+
 export default {
 	...base,
+	windows,
 	testing: {
 		activation: "none" as const,
 		space: "own" as const,

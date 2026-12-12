@@ -3,6 +3,7 @@ import probe from "../../crust.probe.config.ts";
 import shipped from "../../crust.config.ts";
 
 type Config = {
+	windows?: Array<{ width?: number; height?: number; minHeight?: number; [key: string]: unknown }>;
 	security: {
 		capabilities: Array<{ name: string; actions?: string[] }>;
 		grants: Record<string, string[]>;
@@ -33,6 +34,14 @@ test("the probe config grants the hold pair and the release-marker read, and onl
 	expect(actionsOf(shipped, "testing")).not.toContain("testing:hold");
 	expect(actionsOf(shipped, "testing")).not.toContain("testing:release");
 	expect(actionsOf(shipped, "fs")).not.toContain("fs:readTextFile");
+});
+
+test("probe windows stay below the display clamp while the shipped config keeps 900", () => {
+	// The display clamps a window taller than its visible frame and the clamp varies per boot, so a
+	// 900-tall probe window returns 806/811/813 CSS px and no two frames are comparable. The probe
+	// alone asks for a height the display never clamps; a real user keeps 900 in the shipped config.
+	for (const window of probe.windows ?? []) expect(window.height).toBeLessThanOrEqual(800);
+	expect((shipped.windows ?? []).some((window) => window.height === 900)).toBe(true);
 });
 
 test("the probe and shipped configs grant no raise, in the object and in the file", async () => {
