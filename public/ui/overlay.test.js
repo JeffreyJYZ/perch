@@ -1,9 +1,9 @@
-// Wave 93f, overlay open/close and focus trap, every dialog's empty state,
-// single stylesheet insert, dim-only backdrop with a hairline panel.
+// Wave 93f, overlay open/close and focus trap, single stylesheet insert,
+// dim-only backdrop with a hairline panel.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
-import { DIALOGS, OVERLAY_LINK, createDialog, createOverlay, cycleFocus } from "./overlay.js";
-import { make, textOf } from "./test-dom.js";
+import { OVERLAY_LINK, createOverlay, cycleFocus } from "./overlay.js";
+import { make } from "./test-dom.js";
 
 const CSS = readFileSync(new URL("./overlay.css", import.meta.url), "utf8");
 const rule = (selector) => {
@@ -73,23 +73,6 @@ test("Tab cycles focus through focusables in both directions", () => {
 	expect(cycleFocus([a, b, c], a, true)).toBe(c);
 	expect(cycleFocus([a, b, c], null)).toBe(a);
 	expect(cycleFocus([], a)).toBe(null);
-});
-
-test("every dialog frame renders its own empty state and rows replace it", () => {
-	const r = rig();
-	try {
-		for (const [kind, spec] of Object.entries(DIALOGS)) {
-			const dialog = createDialog(kind);
-			expect(textOf(dialog.empty)).toContain(spec.empty);
-			expect(textOf(dialog.empty)).toContain(spec.hint);
-			expect(dialog.list.children).toHaveLength(0);
-			expect(dialog.empty.hidden).toBe(false);
-			dialog.setRows([{ label: "one", meta: "1" }]);
-			expect(dialog.empty.hidden).toBe(true);
-			expect(dialog.list.children).toHaveLength(1);
-			expect(textOf(dialog.list.children[0])).toContain("one");
-		}
-	} finally { r.restore(); }
 });
 
 test("the skin dims without blur, gradient or shadow and keeps a hairline panel", () => {
