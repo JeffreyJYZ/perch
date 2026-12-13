@@ -75,7 +75,7 @@ test("zoom row uses the styled class and buttons keep the bordered 12px look", (
 	expect(src("./settings-appearance.js")).toContain('btn.className = "appearance-rail-move"');
 	const button = rule(css("../style.css"), "button");
 	expect(button).toContain("border: 1px solid var(--line)");
-	expect(button).toContain("font-size: calc(12px * var(--scale))");
+	expect(button).toContain("font-size: calc(var(--p-type-xs-size) * var(--scale))");
 	expect(css("./settings-rows.css")).not.toContain(".appearance-rail-move");
 	const page = src("../index.html");
 	expect(page).toContain('href="/ui/settings-rows.css"');

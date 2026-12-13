@@ -20,11 +20,19 @@ function rule(text, selector) {
 	return hit.body;
 }
 
-// First `Npx` after the property, so `calc(12px * var(--scale))` still measures as 12.
+// Resolve the size a declaration sets, in px: a literal `Npx` or a
+// `var(--p-type-*-size)` token looked up in tokens.css.
 const size = (body, prop) => {
-	const hit = body.match(new RegExp(`(?:^|;)\\s*${prop}:\\s*[^;]*?([\\d.]+)px`));
+	const hit = body.match(new RegExp(`(?:^|;)\\s*${prop}:\\s*([^;]+)`));
 	expect(hit).not.toBeNull();
-	return Number(hit[1]);
+	const value = hit[1].trim();
+	const token = value.match(/var\(--p-type-([a-z-]+)-size\)/);
+	if (token) {
+		return tokenPx(`p-type-${token[1]}-size`);
+	}
+	const px = value.match(/([\d.]+)px/);
+	expect(px).not.toBeNull();
+	return Number(px[1]);
 };
 
 test("the default rail is 220px and the two narrow breakpoints survive", () => {
@@ -57,7 +65,7 @@ test("the session header is a 15px title, an 11px muted path and 28px actions", 
 	const layout = css("../style-layout.css");
 	expect(rule(layout, ".main-head h1")).toContain("font-size: calc(15px * var(--scale))");
 	const path = rule(layout, ".main-head p");
-	expect(path).toContain("font: calc(11px * var(--scale))/1.5 var(--mono)");
+	expect(path).toContain("font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono)");
 	expect(path).toContain("color: var(--text-muted)");
 	expect(path).toContain("white-space: nowrap");
 	const action = rule(css("./sidebar-menu.css"), ".session-menu-row button");
