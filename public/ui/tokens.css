@@ -97,7 +97,8 @@
 	/* motion scale and the one modal veil */
 	--p-motion-fast: 120ms;
 	--p-motion-slow: 180ms;
-	--p-scrim: rgb(0 0 0 / 55%);
+	/* Dark alpha 70%: over the near-black canvas a lighter veil barely separates (55% measured 0.45x on the panel). */
+	--p-scrim: rgb(0 0 0 / 70%);
 }
 
 /* Light theme: every raw colour is re-declared, so no dark ramp value leaks through
@@ -128,4 +129,6 @@
 	--p-color-syntax-number: #8a5600;
 	--p-color-syntax-comment: #495463;
 	--p-color-syntax-punctuation: #3d4757;
+	/* Light alpha 40%: 55% over white washed the transcript to mid-grey behind every dialog. */
+	--p-scrim: rgb(0 0 0 / 40%);
 }

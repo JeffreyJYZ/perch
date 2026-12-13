@@ -66,7 +66,7 @@ const VALUES = {
 	"--p-hairline": "1px",
 	"--p-motion-fast": "120ms",
 	"--p-motion-slow": "180ms",
-	"--p-scrim": "rgb(0 0 0 / 55%)",
+	"--p-scrim": "rgb(0 0 0 / 70%)",
 };
 
 const stylesheetHrefs = [...HTML.matchAll(/<link\b[^>]*>/g)]
@@ -102,7 +102,8 @@ test("no token is declared twice within a theme, and light overrides only existi
 	expect(lightDuplicates, `duplicated: ${lightDuplicates.join(", ")}`).toEqual([]);
 	expect(lightNames.length).toBeGreaterThan(20);
 	for (const name of lightNames) {
-		expect(name.startsWith("--p-color-")).toBe(true);
+		// --p-scrim is the one non-colour override: its alpha is theme-paired (70% dark, 40% light).
+		expect(name.startsWith("--p-color-") || name === "--p-scrim").toBe(true);
 		expect(declarations).toContain(name);
 	}
 });

@@ -42,9 +42,12 @@ test("every focusable control keeps a tokenized focus-visible ring", () => {
 	}
 });
 
-test("exactly one scrim value is declared and one backdrop rule consumes it", () => {
-	expect(tokens.match(/--p-scrim:/g)).toHaveLength(1);
-	expect(tokens).toContain("--p-scrim: rgb(0 0 0 / 55%)");
+test("one scrim value per theme is declared and one backdrop rule consumes it", () => {
+	// Two declarations, one per theme block: 70% over the dark canvas separates, 55% did not;
+	// 40% over white veils without washing the transcript to mid-grey.
+	expect(tokens.match(/--p-scrim:/g)).toHaveLength(2);
+	expect(tokens).toContain("--p-scrim: rgb(0 0 0 / 70%)");
+	expect(tokens).toContain("--p-scrim: rgb(0 0 0 / 40%)");
 	const backdrop = base.match(/dialog::backdrop[^{]*\{([^}]*)\}/);
 	expect(backdrop).not.toBeNull();
 	expect(backdrop[1]).toContain("background: var(--p-scrim)");
