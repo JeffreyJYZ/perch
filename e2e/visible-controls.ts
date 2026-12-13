@@ -122,6 +122,14 @@ try {
 	check("home hidden after row reopen", !homeAfter.visible, `home visible=${homeAfter.visible}`);
 	check("reopen row gone after row reopen", !rowAfter.exists, `exists=${rowAfter.exists}`);
 
+	// Debug bar, initial state: never opened, so nothing from it paints.
+	const hostInitial = await query("#debug-host");
+	const chevInitial = await query(CHEVRON);
+	fact("debug.initial", { host: { visible: hostInitial.visible, rect: hostInitial.rect }, chevron: { exists: chevInitial.exists, visible: chevInitial.visible, rect: chevInitial.rect, "aria-expanded": chevInitial.attributes["aria-expanded"] ?? null } });
+	check("debug host zero height before first open", hostInitial.rect.height === 0, `host rect=${JSON.stringify(hostInitial.rect)}`);
+	check("chevron not visible before first open", chevInitial.exists && !chevInitial.visible && chevInitial.rect.height === 0, `visible=${chevInitial.visible} rect=${JSON.stringify(chevInitial.rect)}`);
+	check("chevron aria-expanded=false before first open", chevInitial.attributes["aria-expanded"] === "false", `aria-expanded=${JSON.stringify(chevInitial.attributes["aria-expanded"])}`);
+
 	// Debug bar: Cmd+Shift+D opens it (keys-actions "debug" case calls
 	// controls.debug.toggle()); the chevron is the visible control under test.
 	await app.key("d", { modifiers: { meta: true, shift: true } });

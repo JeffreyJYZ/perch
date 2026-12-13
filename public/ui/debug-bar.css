@@ -16,9 +16,9 @@
 	order: 7;
 }
 
-/* The wrap owns the strip: the head stays mounted, and its chevron stays
-   clickable, while the rows region below is hidden, so collapsing the log
-   never hides the only control that reopens it. */
+/* The wrap is hidden until the log first opens, then owns the strip: the
+   head stays mounted, and its chevron stays clickable, while the rows
+   region below is hidden, so collapsing never hides the reopen control. */
 .debug-bar-wrap {
 	display: flex;
 	flex-direction: column;
@@ -26,6 +26,9 @@
 	background: var(--bg-deep);
 	border-top: 1px solid var(--line);
 	font: var(--p-type-micro-size) / 1.5 var(--mono);
+}
+.debug-bar-wrap[hidden] {
+	display: none;
 }
 .debug-bar-wrap:not(.is-collapsed) {
 	height: 200px;

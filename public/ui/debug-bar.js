@@ -69,7 +69,7 @@ export function mount(root, ctx) {
 	linkStyles();
 	const wrap = node("div", "debug-bar-wrap is-collapsed");
 	const bar = node("div", "debug-bar");
-	bar.hidden = true;
+	bar.hidden = true; wrap.hidden = true; // nothing paints until the log first opens
 	bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Application log");
 	const head = node("div", "debug-bar-head");
 	const level = select("debug-level", LEVELS, "debug", "Minimum log level");
@@ -148,7 +148,7 @@ export function mount(root, ctx) {
 	function show() {
 		if (open) return;
 		open = true;
-		bar.hidden = false;
+		bar.hidden = false; wrap.hidden = false; // first open mounts the strip; it stays after collapse
 		syncChevron();
 		if (!stopped) {
 			timer = globalThis.setInterval(() => void refresh(), REFRESH_MS);
