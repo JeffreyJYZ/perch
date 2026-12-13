@@ -136,7 +136,11 @@ export function buildBranch(doc, data = {}) {
 export function sessionCount(value = {}) {
 	const current = Number.isFinite(value.current) ? value.current : 0;
 	const total = Number.isFinite(value.total) ? value.total : 0;
-	return total ? `${current} / ${total} sessions` : "No sessions";
+	if (!total) return "No sessions";
+	const noun = total === 1 ? "session" : "sessions";
+	// One shape for every case: a count plus its noun. The fraction appears only
+	// for a filtered subset, so an unfiltered single never reads "1 / 1 sessions".
+	return current < total ? `${current} / ${total} ${noun}` : `${total} ${noun}`;
 }
 
 export function mount(host, data = {}) {

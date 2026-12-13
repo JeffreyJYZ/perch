@@ -68,6 +68,11 @@ test("one idea per step with a real progress affordance", () => {
 	expect(blockOf(NEW, ".app .onboarding .home-empty-step")).toContain(
 		"min-height: calc(var(--p-row-md) + var(--p-space-1))",
 	);
+	// The inset under the last line clears the hairline below it by more than a
+	// descender, and it is the same inset on every step.
+	expect(blockOf(NEW, ".app .onboarding .home-empty-step")).toContain(
+		"padding: var(--p-space-2) var(--p-space-3) var(--p-space-4);",
+	);
 	const track = blockOf(NEW, ".sw93-progress > .sw93-progress-fill");
 	expect(track).toContain("width: var(--sw93-progress, 0%)");
 	expect(track).toContain("var(--p-accent)");

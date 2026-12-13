@@ -127,10 +127,10 @@ test("currentProject claims a folder only when every path it would start agrees"
 	expect(currentProject("", [{ worktree: "/a" }, { worktree: "/b" }])).toBe("");
 });
 
-test("the done treatment reuses the todo row's pair, adds no colour", async () => {
+test("the done treatment reuses the todo row's dim, adds no colour and no strike", async () => {
 	const css = await Bun.file(new URL("./home-empty.css", import.meta.url)).text();
 	const block = css.slice(css.indexOf(".onboarding.home-empty .home-empty-step.is-done"));
-	expect(block).toContain("text-decoration: line-through");
+	expect(block).not.toContain("line-through");
 	expect(block).toContain("color: var(--text-faint)");
 	expect(block).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
 	expect(block).not.toMatch(/--p-(?:danger|accent|success)/);

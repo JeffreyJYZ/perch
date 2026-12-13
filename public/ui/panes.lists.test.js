@@ -1,5 +1,5 @@
 // Wave 93f/y, pinned-file and todo list states, including designed empty copy
-// and the per-line strikethrough on a done item that wraps.
+// and the done treatment on an item that wraps: checked box plus dim, no strike.
 import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 import { emptyState, fileList, todoList } from "./panes-lists.js";
@@ -24,7 +24,7 @@ const declaration = (selector, prop) =>
 	rule(selector).match(new RegExp(`\\b${prop}: ([^;]+);`))?.[1]?.trim() ?? "";
 const cssPx = (value) =>
 	value.includes("var(") ? tokenPx(value.match(/var\((--[\w-]+)\)/)?.[1]) : Number(value.match(/([\d.]+)px/)?.[1]);
-/** Boxes from the CSS: row padding holds the strike clear of the row's own divider. */
+/** Boxes from the CSS: row height from row padding, label padding and lines. */
 function geometry(lines, done = false) {
 	const selector = done && CSS.includes(".p-todo-row.is-done {") ? ".p-todo-row.is-done" : ".p-todo-row";
 	const rowPad = cssPx(declaration(selector, "padding-block"));
@@ -34,8 +34,8 @@ function geometry(lines, done = false) {
 	return {
 		contentTop: rowPad,
 		contentBottom: rowPad + labelHeight,
-		strikeTop: rowPad + labelPad,
-		strikeBottom: rowPad + labelPad + lines * line,
+		textTop: rowPad + labelPad,
+		textBottom: rowPad + labelPad + lines * line,
 		height: 2 * rowPad + labelHeight + tokenPx("--p-hairline"),
 		labelPad,
 	};
@@ -80,7 +80,7 @@ test("todo rows render checked and unchecked state", () => {
 	expect(textOf(done)).toContain("ship");
 });
 
-test("a done two-line todo strikes each line box, never the wrapper", () => {
+test("a done two-line todo reads done through the check and the dim, never a strike", () => {
 	const text = "Fold cache reads into the prompt total";
 	const [done, open] = todoList(testDoc(), [
 		{ text, done: true },
@@ -89,8 +89,9 @@ test("a done two-line todo strikes each line box, never the wrapper", () => {
 	expect(parts(done).line.className).toBe("p-todo-line");
 	expect(parts(open).line.className).toBe("p-todo-line");
 	expect(textOf(parts(done).line)).toBe(text);
-	expect(rule(".p-todo-row.is-done .p-todo-label")).not.toContain("line-through");
-	expect(rule(".p-todo-row.is-done .p-todo-line")).toContain("text-decoration: line-through");
+	expect(CSS).not.toContain("line-through");
+	expect(rule(".p-todo-row.is-done .p-todo-label")).toContain("color: var(--p-fg-3)");
+	expect(rule(".p-todo-row.is-done .p-todo-label")).not.toContain("text-decoration");
 	expect(rule(".p-todo-line")).toContain("display: inline");
 	expect(rule(".p-todo-line")).toContain("line-height: inherit");
 });
@@ -117,13 +118,12 @@ test("checked and unchecked rows share height; checkbox aligns to the first line
 	expect(done.children[1]).toBe(parts(done).label);
 });
 
-test("a done two-line strike sits inside its row box and keeps the open row's height", () => {
+test("a done two-line todo keeps the open row's height", () => {
 	const box = geometry(2, true);
 	const open = geometry(2, false);
-	// Strict inset: neither the first nor the last strike touches the row's divider.
-	expect(box.strikeTop).toBeGreaterThan(box.contentTop);
-	expect(box.strikeBottom).toBeLessThan(box.contentBottom);
-	expect(box.contentBottom - box.strikeBottom).toBe(box.labelPad);
+	// Label padding insets the text from the row box on both sides.
+	expect(box.textTop).toBeGreaterThan(box.contentTop);
+	expect(box.contentBottom - box.textBottom).toBe(box.labelPad);
 	expect(rule(".p-todo-row")).toContain("border-bottom: var(--p-hairline) solid var(--p-line)");
 	// Equal line counts, equal total height; done adds no vertical geometry of its own.
 	expect(box.height).toBe(open.height);
@@ -132,12 +132,12 @@ test("a done two-line strike sits inside its row box and keeps the open row's he
 		.toBe(parts(todoList(testDoc(), [{ text: "x", done: false }]).list.children[0]).label.className);
 });
 
-test("the decorated box is the text's inline box, never the wrapper's block box", () => {
-	// An inline box is shrink-to-fit whatever its containing block does, so its rect equals the
-	// text it carries. Move the decoration to the blockified wrapper and the strike runs to the
-	// row's right edge past the words; that regression is what this rule set pins.
+test("no box in a done row carries a decoration", () => {
+	// Done is check plus dim only: neither the wrapper nor the inline text holder
+	// may draw a line through the words, on any wrapped line.
 	expect(rule(".p-todo-line")).toContain("display: inline");
 	expect(rule(".p-todo-row.is-done .p-todo-label")).not.toContain("text-decoration");
+	expect(CSS).not.toContain("line-through");
 	// The wrapper may fill the row (it has to, to know where to wrap) but never gains a width of
 	// its own, and the inline never becomes a box that could stretch.
 	for (const selector of [".p-todo-label", ".p-todo-line"]) {
@@ -147,15 +147,15 @@ test("the decorated box is the text's inline box, never the wrapper's block box"
 	expect(rule(".p-todo-label")).not.toContain("white-space: nowrap");
 });
 
-test("a long todo wraps with one decoration that covers every line box", () => {
-	// Wrapping is a layout fact the harness measured (two line boxes, strike on both). What a unit
-	// test can pin is the structure that makes it true: a blockified wrapper that may wrap, and a
-	// single inline child carrying the decoration, so one rule covers every line fragment.
+test("a long done todo wraps undecorated on every line", () => {
+	// Wrapping is a layout fact the harness measured (two line boxes). What a unit
+	// test can pin is the structure that makes it true: a blockified wrapper that
+	// may wrap and a single inline child, with no decoration on either.
 	const [done] = todoList(testDoc(), [{ text: "Fold cache reads into the prompt total", done: true }]).list.children;
 	expect(parts(done).label.children).toHaveLength(1);
 	expect(parts(done).line.className).toBe("p-todo-line");
 	expect(rule(".p-todo-line")).toContain("display: inline");
-	expect(rule(".p-todo-row.is-done .p-todo-line")).toContain("text-decoration: line-through");
+	expect(CSS).not.toContain("text-decoration: line-through");
 	// Wrap is allowed and unbounded: no nowrap, no clamp, no single-line truncation.
 	for (const selector of [".p-todo-label", ".p-todo-line"]) {
 		expect(rule(selector)).not.toMatch(/(?:^|;)\s*(?:white-space:\s*nowrap|text-overflow|overflow:\s*hidden)/);

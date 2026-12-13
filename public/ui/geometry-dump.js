@@ -14,6 +14,7 @@ const STYLE_KEYS = [
 	"overflowX",
 	"overflowY",
 	"textOverflow",
+	"textDecorationLine",
 	"clip",
 	"clipPath",
 	"backgroundImage",

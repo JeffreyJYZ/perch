@@ -16,7 +16,9 @@
 	align-items: baseline;
 	gap: var(--p-space-3);
 	min-height: calc(var(--p-row-md) + var(--p-space-1));
-	padding: var(--p-space-2) var(--p-space-3);
+	/* End padding clears the hairline below the step's last line box by more
+	   than a descender; every step pays the same inset, notice or not. */
+	padding: var(--p-space-2) var(--p-space-3) var(--p-space-4);
 	border-bottom: var(--p-hairline) solid var(--p-line);
 }
 

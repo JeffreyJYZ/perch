@@ -54,7 +54,12 @@ test("abbreviated figures match the fixture: 118.4k / 180.0k / $0.42", () => {
 	expect(meter.cost.value.textContent).toBe("$0.42");
 	expect(meter.pct.textContent).toBe("0%");
 	expect(sessionCount({ current: 3, total: 12 })).toBe("3 / 12 sessions");
+	expect(sessionCount({ current: 1, total: 1 })).toBe("1 session");
+	expect(sessionCount({ current: 12, total: 12 })).toBe("12 sessions");
+	expect(sessionCount({ current: 1, total: 12 })).toBe("1 / 12 sessions");
+	expect(sessionCount({ current: 0, total: 1 })).toBe("0 / 1 session");
 	expect(sessionCount({})).toBe("No sessions");
+	expect(sessionCount({ current: 0, total: 0 })).toBe("No sessions");
 });
 
 test("meterValues derives percent from prompt/window with no second parser", () => {

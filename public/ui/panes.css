@@ -108,7 +108,6 @@
 	align-items: flex-start;
 	gap: var(--p-space-2);
 	min-block-size: var(--p-row-sm);
-	/* The padding is the strike's clearance from this row's own divider. */
 	padding-block: var(--p-space-1);
 	border-bottom: var(--p-hairline) solid var(--p-line);
 }
@@ -136,9 +135,9 @@
 	overflow-wrap: anywhere;
 }
 .p-todo-line { display: inline; line-height: inherit; }
-/* The wrapper carries no rule: the inline line box draws one decoration per wrapped line. */
+/* Done reads through the checked box plus this dimmer tier. No strike: a line
+   through the words reads as a rendering fault, not as completion. */
 .p-todo-row.is-done .p-todo-label { color: var(--p-fg-3); }
-.p-todo-row.is-done .p-todo-line { text-decoration: line-through; }
 
 .p-session-count {
 	margin-block-start: auto;

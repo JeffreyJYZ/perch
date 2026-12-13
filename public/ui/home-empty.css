@@ -62,16 +62,12 @@
    decoration per wrapped line stops with the words instead of the panel edge. */
 .home-empty-line { display: inline; line-height: inherit; }
 
-/* A satisfied step reuses the app's one done treatment (the todo row's pair in
-   panes.css): the value drops to the muted tier and its line is struck, while the
-   number and heading stay as they are. No new colour, no new box. The wrapper
-   never carries the strike; only the inline text holder does. */
+/* A satisfied step reuses the app's one done treatment (the todo row's in
+   panes.css): the value drops to the faintest tier, while the number and
+   heading stay as they are. No strike through the words, no new colour, no
+   new box; the row still states "done" as words for assistive readers. */
 .onboarding.home-empty .home-empty-step.is-done .home-empty-text {
 	color: var(--text-faint);
-}
-.onboarding.home-empty .home-empty-step.is-done .home-empty-line {
-	text-decoration: line-through;
-	text-decoration-color: var(--text-faint);
 }
 
 .home-empty-actions {

@@ -1,6 +1,6 @@
 // Review defects a7af9f7: the boot label had a different owner than the command
-// it dispatched, and the done strike sat on a grid item that fills its column.
-// Both are checked through rendered nodes plus the stylesheet that decorates them.
+// it dispatched, and the done treatment must never draw a line through the words.
+// Both are checked through rendered nodes plus the stylesheet that skins them.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { make } from "./test-dom.js";
 import { mount } from "./onboarding.js";
@@ -70,27 +70,26 @@ test("null settings: the button's label and the command it sends are the same pa
 	]);
 });
 
-test("a done step decorates the inline text holder, never the grid item", () => {
-	const strikes = strikeRules();
-	expect(strikes).toHaveLength(1);
-	const target = strikes[0].selector.split(/\s+/).pop();
-	expect(strikes[0].selector).toContain(".is-done");
-	expect(target).toBe(".home-empty-line");
+test("a done step carries no strike on any box, only the dim", () => {
+	expect(strikeRules()).toHaveLength(0);
 
 	const done = all(stepList({ project: "/repo/perch", settings: SET }), "home-empty-step")[0];
 	expect(done.className).toContain("is-done");
-	const decorated = find(done, target.slice(1));
-	expect(decorated).not.toBeNull();
-	expect(decorated.tagName).toBe("span");
-	expect(decorated.children).toHaveLength(0);
-	expect(decorated.textContent).toBe("perch");
+	const line = find(done, "home-empty-line");
+	expect(line).not.toBeNull();
+	expect(line.tagName).toBe("span");
+	expect(line.children).toHaveLength(0);
+	expect(line.textContent).toBe("perch");
 	// The inline node is the whole text run and nothing else; its parent is the
 	// blockified grid child that stretches to the column edge.
-	expect(decorated.parent.className).toBe("home-empty-text");
-	expect(textOf(decorated.parent)).toBe("perch");
-	expect(decorated.parent.parent.className).toBe("home-empty-body");
+	expect(line.parent.className).toBe("home-empty-text");
+	expect(textOf(line.parent)).toBe("perch");
+	expect(line.parent.parent.className).toBe("home-empty-body");
 	expect(rule(".home-empty-body")).toContain("display: grid");
 	expect(rule(".home-empty-step")).toContain("display: grid");
+	expect(rule(".onboarding.home-empty .home-empty-step.is-done .home-empty-text")).toContain(
+		"color: var(--text-faint)",
+	);
 
 	// Shrink-to-fit: an inline box takes its text's width; no rule may stretch it.
 	expect(rule(".home-empty-line")).toContain("display: inline");
@@ -102,11 +101,7 @@ test("a done step decorates the inline text holder, never the grid item", () => 
 });
 
 test("the row and its block wrapper carry no strike of their own", () => {
-	for (const { selector, body } of strikeRules()) {
-		const target = selector.split(/\s+/).pop();
-		expect([".home-empty-line", ".home-empty-step", ".home-empty-text"]).toContain(target);
-		expect(target).toBe(".home-empty-line");
-	}
+	expect(strikeRules()).toHaveLength(0);
 	const done = all(stepList({ project: "/repo/perch", settings: SET }), "home-empty-step")[0];
 	const wrapper = find(done, "home-empty-text");
 	expect([done.style.textDecoration, wrapper.style.textDecoration]).toEqual([
@@ -123,6 +118,6 @@ test("an incomplete step carries no decoration", () => {
 	const line = find(step, "home-empty-line");
 	expect(line.textContent).toBe("No model selected");
 	expect(line.style.textDecoration).toBeUndefined();
-	// The only strike rule is gated on .is-done, which this row does not carry.
-	expect(strikeRules()[0].selector).toContain(".is-done");
+	// There is no strike rule at all, on this row or a done one.
+	expect(strikeRules()).toHaveLength(0);
 });
