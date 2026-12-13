@@ -89,7 +89,10 @@
 	--p-radius: 4px;
 	--p-transcript-column: 760px;
 	--p-hairline: 1px;
-
+	--p-optical-pad-3: 3px;
+	--p-optical-pad-5: 5px;
+	--p-optical-pad-6: 6px;
+	--p-optical-pad-10: 10px;
 	/* motion scale and the one modal veil */
 	--p-motion-fast: 120ms;
 	--p-motion-slow: 180ms;

@@ -14,8 +14,8 @@ const tokens = pxTokens(readFileSync(join(root, "public/ui/tokens.css"), "utf8")
 
 // Top three off-grid values from `docs/design/token-drift.md`, measured on HEAD.
 const GAPS = new Map([
-	["6", 71],
-	["10", 41],
+	["6", 69],
+	["10", 36],
 	["2", 32],
 ]);
 

@@ -97,7 +97,7 @@ test("the HTML entry links tokens.css before every other stylesheet", () => {
 });
 
 test("no token is declared twice within a theme, and light overrides only existing raw colours", () => {
-	expect(declarations.length).toBe(Object.keys(VALUES).length + 21);
+	expect(declarations.length).toBe(Object.keys(VALUES).length + 25);
 	expect(duplicates, `duplicated: ${duplicates.join(", ")}`).toEqual([]);
 	expect(lightDuplicates, `duplicated: ${lightDuplicates.join(", ")}`).toEqual([]);
 	expect(lightNames.length).toBeGreaterThan(20);

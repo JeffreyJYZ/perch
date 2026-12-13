@@ -29,7 +29,7 @@ dialog.notes-dialog::backdrop {
 	box-sizing: border-box;
 	inline-size: 100%;
 	min-height: calc(220px * var(--scale));
-	padding: calc(10px * var(--scale));
+	padding: calc(var(--p-optical-pad-10) * var(--scale));
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
 	background: var(--bg-deep);
@@ -53,7 +53,7 @@ dialog.notes-dialog::backdrop {
 }
 .notes-done {
 	min-block-size: calc(30px * var(--scale));
-	padding: 0 calc(10px * var(--scale));
+	padding: 0 calc(var(--p-optical-pad-10) * var(--scale));
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
 	background: var(--p-none);

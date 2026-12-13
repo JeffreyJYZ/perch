@@ -40,7 +40,7 @@ dialog.usage-dialog[open] {
 }
 .usage-dialog-close {
 	min-block-size: calc(30px * var(--scale, 1));
-	padding: 0 calc(10px * var(--scale, 1));
+	padding: 0 calc(var(--p-optical-pad-10) * var(--scale, 1));
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
 	background: var(--p-none);

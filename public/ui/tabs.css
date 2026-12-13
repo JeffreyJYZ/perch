@@ -24,7 +24,7 @@
   gap: calc(6px * var(--scale));
   flex: none;
   max-inline-size: calc(200px * var(--scale));
-  padding-inline: calc(10px * var(--scale));
+  padding-inline: calc(var(--p-optical-pad-10) * var(--scale));
   border: 0;
   background: var(--p-none);
   color: var(--text-muted);

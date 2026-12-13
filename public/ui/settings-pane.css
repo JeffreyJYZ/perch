@@ -93,7 +93,7 @@
 	width: 100%;
 	min-width: 0;
 	min-height: 34px;
-	padding: 6px 8px;
+	padding: var(--p-optical-pad-6) 8px;
 	background: var(--bg-deep);
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
@@ -112,7 +112,7 @@ select.field-input {
 /* The shared select padding above outranks .field-input on a select, so restate
    the field padding with the extra class: every field keeps 6px 8px. */
 .settings select.field-input {
-	padding: 6px 8px;
+	padding: var(--p-optical-pad-6) 8px;
 }
 
 .field-pick {

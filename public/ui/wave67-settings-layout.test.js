@@ -65,11 +65,11 @@ test("sections are 28px apart under a hairline, with 10px uppercase heads", () =
 
 test("fields, hints and buttons carry unscaled control floors", () => {
 	expect(rule(pane, ".field-input")).toContain("min-height: 34px");
-	expect(rule(pane, ".field-input")).toContain("padding: 6px 8px");
+	expect(rule(pane, ".field-input")).toContain("padding: var(--p-optical-pad-6) 8px");
 	expect(rule(pane, ".field-input")).toContain("font-size: calc(var(--p-type-sm-size) * var(--scale))");
 	expect(rule(pane, "select.field-input")).toContain("min-height: 34px");
 	// The shared select padding outranks .field-input; this exception restores it.
-	expect(rule(pane, ".settings select.field-input")).toContain("padding: 6px 8px");
+	expect(rule(pane, ".settings select.field-input")).toContain("padding: var(--p-optical-pad-6) 8px");
 	const shared = rule(pane, ".settings button, .settings select");
 	expect(shared).toContain("min-height: 30px");
 	expect(shared).toContain("padding: 5px 12px");
