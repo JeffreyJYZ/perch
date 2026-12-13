@@ -38,6 +38,17 @@ test("a second up at the first item leaves scrollTop untouched; down returns", (
 	expect(root.scrollTop).toBe(300 - CONTEXT);
 });
 
+test("a real HTMLCollection-shaped children (no filter method) still steps", () => {
+	const { root, nodes } = items([0, 300, 620], 0);
+	const kids = root.children;
+	root.children = {
+		length: kids.length,
+		[Symbol.iterator]: function* () { yield* kids; },
+	};
+	expect(move(root, 1)).toBe(nodes[1]);
+	expect(root.scrollTop).toBe(300 - CONTEXT);
+});
+
 test("down at the last item does nothing and never wraps", () => {
 	const { root, nodes } = items([0, 300], 300);
 	expect(move(root, 1)).toBeNull();

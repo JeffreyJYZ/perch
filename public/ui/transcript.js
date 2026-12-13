@@ -37,6 +37,8 @@ export function mount(root, ctx) {
 	globalThis.document?.addEventListener?.("selectionchange", () => selection.show(globalThis.document?.getSelection?.()));
 	let recs = []; // records parallel to the rendered items, keyed by identity
 	let placeToolbar = () => {};
+	// Arrows paint only with a session open holding messages; chords unaffected.
+	let navVisible = false;
 
 	// Review: one row per finished turn that wrote files. The row asks `diff`
 	// only when opened, once; a refusal becomes its own line and ends asking.
@@ -109,6 +111,7 @@ export function mount(root, ctx) {
 			scroller.markOpenAtTop();
 		}
 		const items = Array.isArray(state.items) ? state.items : [];
+		navVisible = Boolean(state.activeId) && items.length > 0;
 		empty.hidden = items.length > 0;
 		const next = [];
 		for (let i = 0; i < items.length; i++) {
@@ -172,22 +175,24 @@ export function mount(root, ctx) {
 	// re-renders its children on state changes, so placement runs on every
 	// transcript render and again when the strip replaces its children.
 	let toolbarHost = null;
-	try { toolbarHost = globalThis.document?.querySelector?.("#tab-strip") ?? null; } catch { toolbarHost = null; }
+	const findHost = () => { try { return globalThis.document?.querySelector?.("#tab-strip") ?? null; } catch { return null; } };
+	toolbarHost = findHost();
+	let observing = false;
+	const observeHost = () => {
+		if (observing || !toolbarHost) return;
+		try { new globalThis.MutationObserver(placeToolbar).observe(toolbarHost, { childList: true }); observing = true; } catch { /* no observer in the small test DOM */ }
+	};
 	placeToolbar = () => {
-		if (toolbarHost) {
-			const held = toolbarHost.children ? [...toolbarHost.children].includes(toolbar) : toolbarHost.contains?.(toolbar);
-			if (!held) toolbarHost.append(toolbar);
-		} else if (!toolbar.parent && !toolbar.parentNode) {
-			if (typeof root.insertBefore === "function" && root.children?.length) root.insertBefore(toolbar, root.children[0]);
-			else root.append(toolbar);
-		}
+		// Inside the tab strip or nowhere: content space never hosts the arrows.
+		toolbar.hidden = !navVisible;
+		toolbarHost ??= findHost();
+		if (!navVisible || !toolbarHost) { toolbar.remove?.(); return; }
+		observeHost();
+		const held = toolbarHost.children ? [...toolbarHost.children].includes(toolbar) : toolbarHost.contains?.(toolbar);
+		if (!held) toolbarHost.append(toolbar);
 	};
 	placeToolbar();
-	try {
-		if (toolbarHost && typeof globalThis.MutationObserver === "function") {
-			new globalThis.MutationObserver(placeToolbar).observe(toolbarHost, { childList: true });
-		}
-	} catch { /* no observer in the small test DOM */ }
+	observeHost();
 
 	return view;
 }

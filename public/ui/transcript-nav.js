@@ -7,7 +7,8 @@ export const FLASH_MS = 1500;
 const timers = new WeakMap();
 
 function itemsOf(root) {
-	return (root?.children ?? []).filter((node) =>
+	// A real element's children is an HTMLCollection with no filter method.
+	return [...(root?.children ?? [])].filter((node) =>
 		String(node.className ?? "").split(/\s+/).includes("tr-item"),
 	);
 }

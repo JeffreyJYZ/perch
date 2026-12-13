@@ -36,7 +36,13 @@
 .tr-quote-selection:hover { background: var(--bg-hover); }
 .tr-quote-selection:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* Message arrows live in the tab-strip header row, at its right end beside the
-   overflow menu, so the first message starts at the top of the scroll box. */
+   overflow menu, so the first message starts at the top of the scroll box.
+   A toolbar with nothing to step through, or one stranded in the transcript
+   root, never paints: hidden beats the inline-flex strip rule below. */
+.tab-strip .transcript-toolbar[hidden],
+.transcript .transcript-toolbar {
+	display: none;
+}
 .tab-strip .transcript-toolbar {
 	display: inline-flex;
 	align-items: center;
