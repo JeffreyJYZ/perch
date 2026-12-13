@@ -68,10 +68,31 @@
 	padding: var(--p-none);
 }
 
-/* Sessions is always on: the checkbox is a stated fact, not a live toggle. */
+/* Sessions is always on: the checkbox is a stated fact, not a live toggle.
+   Measured on a fresh capture: accent-color never paints these boxes in this
+   WebView (enabled face #282828 dark / #f3f3f3 light, disabled face 5 shades
+   darker/lighter, ΔE76 2.4/1.7), so the disabled box draws its own face: the
+   fg-3 fill separates it from the enabled face at a glance, and the check
+   stays drawn in the canvas colour, legible against that fill in both themes. */
 #settings .settings .appearance-rail-row[data-rail-tab] input:disabled {
-	accent-color: var(--p-fg-3);
+	appearance: none;
+	position: relative;
+	background: var(--p-fg-3);
+	border-color: var(--p-fg-3);
+	border-radius: var(--p-radius);
 	cursor: default;
+}
+
+#settings .settings .appearance-rail-row[data-rail-tab] input:disabled:checked::after {
+	content: "";
+	position: absolute;
+	left: 7px;
+	top: 8px;
+	width: 12px;
+	height: 9px;
+	border-left: 2px solid var(--p-bg-canvas);
+	border-bottom: 2px solid var(--p-bg-canvas);
+	transform: rotate(-45deg);
 }
 
 #settings .settings .appearance-rail-row[data-rail-tab] .field-label {
