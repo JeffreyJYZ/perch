@@ -3,7 +3,7 @@
 // key) leaves every model listed. A disabled id is never lost: it comes back as soon as
 // its id is typed in the model filter.
 const NO_LIST = "Could not save settings. Choose a model first.";
-export const MODELS_EMPTY = "No models are enabled. Choose one with Choose… above, or type its id in Model id.";
+export const MODELS_EMPTY = "No models are enabled. Choose one with Choose…, or type its id in Model id.";
 
 export function mountModels(ctx) {
 	const element = document.createElement("section");
@@ -91,7 +91,7 @@ export function mountModels(ctx) {
 			});
 			const text = document.createElement("span");
 			text.textContent = model.name && model.name !== id ? `${id}: ${model.name}` : id;
-			row.append(text, box);
+			row.append(box, text);
 			rows.push(row);
 		}
 		list.replaceChildren(...rows);

@@ -182,7 +182,7 @@ test("empty list is explicit and no session disables the action", async () => {
 	globalThis.document = { createElement: make, head: make("head"), getElementById: () => null };
 	const empty = harness([]);
 	await empty.picker.open();
-	expect(find(empty.root, "snippets-empty").textContent).toContain("No snippets yet");
+	expect(find(empty.root, "snippets-empty").textContent).toBe("No snippets yet. Use Save draft as snippet… to save a draft.");
 	expect(empty.picker.rows()).toHaveLength(0);
 	const off = harness([{ name: "x", text: "X" }], null);
 	expect(off.picker.button.disabled).toBe(true);

@@ -39,7 +39,7 @@ test("an empty list carries its own copy and the live note is a quiet line", () 
 		const list = find(h.root, "mcp-list");
 		expect(list.children).toHaveLength(1);
 		expect(list.children[0].className).toBe("mcp-empty");
-		expect(list.children[0].textContent).toBe("No servers configured yet. Add one below.");
+		expect(list.children[0].textContent).toBe("No servers configured yet. Add one with Add server.");
 		const note = find(h.root, "mcp-note");
 		expect(note).not.toBeNull();
 		expect(has(note, "field-hint")).toBe(true);

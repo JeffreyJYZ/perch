@@ -15,7 +15,7 @@ function el(tag, cls, text) {
 export function noMatch(query) {
 	const box = el("div", "pick-none");
 	box.append(
-		el("span", "pick-none-copy", `No models match "${query}"`),
+		el("span", "pick-none-copy", `No models match "${query}".`),
 		el("span", "pick-none-hint", NO_MATCH_HINT),
 	);
 	return box;

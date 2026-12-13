@@ -13,7 +13,7 @@ test("an unmatched filter echoes the query and carries one hint", async () => {
 		h.picker.input.value = "zzzz";
 		h.picker.input.fire("input");
 		expect(h.picker.rows()).toHaveLength(0);
-		expect(textOf(find(h.host, "pick-none-copy"))).toBe('No models match "zzzz"');
+		expect(textOf(find(h.host, "pick-none-copy"))).toBe('No models match "zzzz".');
 		expect(textOf(find(h.host, "pick-none-hint"))).toBe(NO_MATCH_HINT);
 	} finally {
 		h.restore();

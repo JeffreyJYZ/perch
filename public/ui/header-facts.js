@@ -3,7 +3,7 @@
 import { projectName } from "./home-groups.js";
 
 export const NO_BRANCH = "—";
-export const NO_MODEL = "No model selected: choose one in Settings.";
+export const NO_MODEL = "No model selected. Choose one in Settings.";
 export const SEED_MODEL = /^seed\//;
 
 function activeMeta(ctx) {

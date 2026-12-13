@@ -20,7 +20,7 @@ export function fileList(doc, files = []) {
 	const count = el(doc, "span", "p-list-count", "0");
 	head.append(el(doc, "span", "p-label", "Files in context"), count);
 	const list = el(doc, "div", "p-files-list");
-	const empty = emptyState(doc, "No files pinned", "Pin a file to keep it in context.");
+	const empty = emptyState(doc, "No files pinned.", "Pin a file to keep it in context.");
 	root.append(head, list, empty);
 
 	function render(items = []) {
@@ -47,7 +47,7 @@ export function todoList(doc, todos = []) {
 	const count = el(doc, "span", "p-list-count", "0");
 	head.append(el(doc, "span", "p-label", "Todos"), count);
 	const list = el(doc, "div", "p-todo-list");
-	const empty = emptyState(doc, "No todos", "Add a todo to track this session.");
+	const empty = emptyState(doc, "No todos.", "Add a todo to track this session.");
 	root.append(head, list, empty);
 
 	function render(items = []) {

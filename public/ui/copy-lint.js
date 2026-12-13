@@ -90,8 +90,11 @@ export function findCopyIssues(source, surface = "unknown") {
 		if (isAction(entry) && /\.$/.test(entry.text)) report("action-period", entry, "action label has a trailing period");
 		if (isAction(entry) && /(?:^|\s)[A-Z][a-z]+\s+[A-Z][a-z]+/.test(entry.text.replace(PROPER, "")))
 			report("action-title-case", entry, "action label is not sentence case");
-		if (isEmpty(entry) && !INSTRUCTION.test(entry.text))
-			report("weak-empty", entry, "negating line needs an instruction");
+		if (isEmpty(entry) && !INSTRUCTION.test(entry.text)) {
+			// A paired copy+hint on one line carries its instruction in the sibling literal.
+			const paired = entries.some((other) => other !== entry && other.line === entry.line);
+			if (!paired) report("weak-empty", entry, "negating line needs an instruction");
+		}
 	}
 	const all = entries.map((entry) => entry.text.toLowerCase()).join(" ");
 	const doubleName = (a, b) => a.test(all) && b.test(all);

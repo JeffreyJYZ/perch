@@ -102,7 +102,7 @@ test("a no-match query draws the shared empty copy with the query", async () => 
 		h.type("zz");
 		await Bun.sleep(5);
 		expect(h.palette.rows()).toHaveLength(0);
-		expect(textOf(find(h.host, "pick-none-copy"))).toBe('No commands match "zz"');
+		expect(textOf(find(h.host, "pick-none-copy"))).toBe('No commands match "zz".');
 	} finally {
 		h.restore();
 	}

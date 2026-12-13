@@ -158,7 +158,7 @@ export function mount(root, ctx) {
 		if (servers.length === 0) {
 			const empty = document.createElement("p");
 			empty.className = "mcp-empty";
-			empty.textContent = "No servers configured yet. Add one below.";
+			empty.textContent = "No servers configured yet. Add one with Add server.";
 			list.append(empty);
 			return;
 		}

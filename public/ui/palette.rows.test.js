@@ -161,7 +161,7 @@ test('an unmatched query draws the copy with the query and one hint', () => {
 		h.type("zzzz");
 		expect(h.palette.rows()).toHaveLength(0);
 		const copy = find(h.host, "pick-none-copy");
-		expect(textOf(copy)).toBe('No commands match "zzzz"');
+		expect(textOf(copy)).toBe('No commands match "zzzz".');
 		expect(textOf(find(h.host, "pick-none-hint"))).toBe(EMPTY_HINT);
 	} finally {
 		h.restore();

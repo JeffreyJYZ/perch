@@ -12,7 +12,7 @@ export function emptyState(query) {
 	box.className = "pick-none";
 	const copy = document.createElement("span");
 	copy.className = "pick-none-copy";
-	copy.textContent = `No commands match "${query}"`;
+	copy.textContent = `No commands match "${query}".`;
 	const hint = document.createElement("span");
 	hint.className = "pick-none-hint";
 	hint.textContent = EMPTY_HINT;
