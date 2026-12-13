@@ -92,10 +92,11 @@ test("rail-tab rows: sentence case, one baseline, 28px icon pair, extremes disab
 		expect(rowBlock).toContain("min-height: var(--sw103-control-height)");
 		const dimmed = block("#settings .settings .appearance-rail-row[data-rail-tab] input:disabled");
 		expect(dimmed).toContain("appearance: none");
-		expect(dimmed).toContain("background: var(--p-fg-3)");
+		expect(dimmed).toContain("background: var(--p-bg-canvas)");
+		expect(dimmed).toContain("border-color: var(--p-line-strong)");
 		expect(dimmed).toContain("cursor: default");
 		const glyph = block("#settings .settings .appearance-rail-row[data-rail-tab] input:disabled:checked::after");
-		expect(glyph).toContain("border-left: 2px solid var(--p-bg-canvas)");
+		expect(glyph).toContain("border-left: 2px solid var(--p-fg-3)");
 		const toggles = readFileSync(new URL("./settings-appearance-toggles.css", import.meta.url), "utf8");
 		const checkAt = toggles.indexOf('#settings .settings .appearance-rail-row[data-rail-tab] input[type="checkbox"]');
 		expect(checkAt).toBeGreaterThanOrEqual(0);
