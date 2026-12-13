@@ -21,26 +21,26 @@ const REPLACED = new Map([
 	["--p-type-md-size", 14],
 ]);
 
-// Census on HEAD: 220 declarations carried a literal px size.
+// Census on HEAD: 220 declarations carried a literal px size, plus 5 in the two root sheets.
 const BEFORE = new Map([
-	["11", 80],
-	["12", 65],
-	["13", 36],
+	["11", 82],
+	["12", 66],
+	["13", 37],
 	["14", 1],
-	["10", 31],
+	["10", 33],
 	["9", 3],
 	["12.5", 2],
 	["20", 1],
-	["15", 1],
+	["15", 2],
 ]);
 
 // After the refactor: only sizes with no token remain, all on `calc(* var(--scale))`.
 const AFTER = new Map([
-	["10", 31],
+	["10", 33],
 	["9", 3],
 	["12.5", 2],
 	["20", 1],
-	["15", 1],
+	["15", 2],
 ]);
 
 test("every token used resolves to the literal it replaced", () => {
@@ -65,7 +65,7 @@ test("replaced count is before minus after, and every gap is a tokenless size", 
 	const before = [...BEFORE.values()].reduce((sum, n) => sum + n, 0);
 	const after = [...AFTER.values()].reduce((sum, n) => sum + n, 0);
 	const tokenised = new Set([...REPLACED.values()].map(String));
-	expect(before - after).toBe(182);
+	expect(before - after).toBe(186);
 	for (const size of tokenised) expect(BEFORE.has(size)).toBe(true);
 	for (const size of AFTER.keys()) expect(tokenised.has(size)).toBe(false);
 });

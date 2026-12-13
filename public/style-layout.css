@@ -48,7 +48,7 @@
 
 .main-head p {
 	margin: 0;
-	font: calc(11px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-muted);
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -70,7 +70,7 @@
 	margin: 0;
 	padding: 0 24px;
 	min-height: 16px;
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	line-height: 16px;
 	color: var(--danger);
 }

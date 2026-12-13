@@ -42,11 +42,19 @@ export function declsOf(sheet: string, text: string): Decl[] {
 	return out;
 }
 
-/** Every font declaration across the shipped sheets. */
+/** Every font declaration across the shipped sheets, plus the two root sheets. */
 export function allDecls(root: string): Decl[] {
-	return shippedSheets(root).flatMap((sheet) =>
+	const ui = shippedSheets(root).flatMap((sheet) =>
 		declsOf(sheet, readFileSync(join(root, "public/ui", sheet), "utf8")),
 	);
+	const rootSheets = ["style.css", "style-layout.css"].flatMap((sheet) => {
+		try {
+			return declsOf(sheet, readFileSync(join(root, "public", sheet), "utf8"));
+		} catch {
+			return [];
+		}
+	});
+	return [...ui, ...rootSheets];
 }
 
 /** Token name to its resolved px number, for every px-valued custom property. */

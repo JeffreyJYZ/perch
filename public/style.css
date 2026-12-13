@@ -71,7 +71,7 @@ body {
 	margin: 0;
 	background: var(--bg-base);
 	color: var(--text-base);
-	font: calc(13px * var(--scale))/1.5 var(--ui);
+	font: calc(var(--p-type-sm-size) * var(--scale))/1.5 var(--ui);
 	-webkit-font-smoothing: antialiased;
 }
 
@@ -88,7 +88,7 @@ button {
 	border: 1px solid var(--line);
 	border-radius: var(--radius);
 	padding: 4px 10px;
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 	cursor: pointer;
 	white-space: nowrap;
 }
