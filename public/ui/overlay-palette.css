@@ -30,8 +30,11 @@
 	scroll-padding-block: calc(var(--p-space-6) * 2);
 }
 .pick-list.pick-scrolls {
-	/* While the list overflows, its bottom edge fades to 40% instead of erasing a row. */
-	mask-image: linear-gradient(to bottom, var(--p-fg-1) calc(100% - var(--p-space-6)), color-mix(in srgb, var(--p-fg-1) 40%, var(--p-none)));
+	/* While more rows sit below, the bottom edge fades out instead of erasing a row:
+	   solid until one row of scroll padding, 40% halfway through the fade, clear at
+	   the edge. The class is removed at the end of the list, so the fade never
+	   claims rows that are already on screen. */
+	mask-image: linear-gradient(to bottom, var(--p-fg-1) calc(100% - var(--p-space-6)), color-mix(in srgb, var(--p-fg-1) 40%, var(--p-none)) calc(100% - var(--p-space-3)), var(--p-none));
 }
 .pick-list:focus-visible {
 	outline: var(--p-hairline) solid var(--p-accent);

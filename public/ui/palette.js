@@ -63,6 +63,7 @@ export function mount(host, ctx) {
 	list.setAttribute("aria-label", "Commands and sessions");
 	input.setAttribute("aria-controls", list.id);
 
+	list.addEventListener("scroll", () => trackOverflow(list));
 	dialog.append(head, input, list);
 	host.append(dialog);
 	host.hidden = true;
@@ -87,6 +88,7 @@ export function mount(host, ctx) {
 		});
 		input.setAttribute("aria-activedescendant", rowEls[selected]?.id ?? "");
 		rowEls[selected]?.scrollIntoView?.({ block: "nearest" });
+		trackOverflow(list);
 	}
 
 	function draw() {

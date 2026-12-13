@@ -103,7 +103,8 @@ export function extremeIndex(entries, last) {
 	return index >= 0 && index < entries.length ? index : -1;
 }
 
-/** The list fades its bottom edge only while its content overflows the viewport. */
+/** The list fades its bottom edge only while more content sits below the fold. */
 export function trackOverflow(list, cls = "pick-scrolls") {
-	list.classList.toggle(cls, list.scrollHeight > list.clientHeight + 1);
+	const remaining = list.scrollHeight - (list.scrollTop ?? 0) - list.clientHeight;
+	list.classList.toggle(cls, remaining > 1);
 }
