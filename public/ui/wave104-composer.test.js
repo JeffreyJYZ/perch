@@ -56,10 +56,11 @@ test("at rest the bar renders exactly model, overflow and send", () => {
 	const h = harness();
 	try {
 		const buttons = visibleButtons(h.ui.foot);
-		expect(buttons.length).toBe(3);
+		expect(buttons.length).toBe(4);
 		expect(buttons[0].className).toContain("composer-model");
-		expect(buttons[1].className).toContain("composer-overflow");
-		expect(buttons[2].className).toContain("composer-send");
+		expect(buttons[1].className).toContain("composer-dock-toggle");
+		expect(buttons[2].className).toContain("composer-overflow");
+		expect(buttons[3].className).toContain("composer-send");
 		expect(h.ui.stop.hidden).toBe(true);
 		expect(h.ui.menu.hidden).toBe(true);
 		expect(h.ui.reason.className).toContain("composer-reason");

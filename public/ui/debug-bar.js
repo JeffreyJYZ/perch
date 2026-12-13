@@ -83,14 +83,16 @@ export function mount(root, ctx) {
 	const closeButton = node("button", "debug-close", "×");
 	closeButton.type = "button";
 	closeButton.setAttribute("aria-label", "Close log");
+	const chevron = node("button", "debug-chevron", "▾");
+	chevron.type = "button";
+	chevron.setAttribute("aria-label", "Toggle debug log");
 	const status = node("span", "debug-status");
 	status.setAttribute("role", "status");
-	head.append(node("span", "debug-bar-title", "Log"), level, source, copy, save, closeButton, status);
+	head.append(node("span", "debug-bar-title", "Log"), chevron, level, source, copy, save, closeButton, status);
 	const rows = node("div", "debug-rows");
 	rows.setAttribute("role", "log");
 	bar.append(head, rows);
 	if (root) root.appendChild(bar);
-
 	let open = false;
 	let timer = null;
 	let stopped = false;
@@ -187,10 +189,10 @@ export function mount(root, ctx) {
 			status.textContent = "Copy failed";
 		}
 	}
-
 	copy.addEventListener("click", () => void copyVisible());
 	save.addEventListener("click", () => void saveVisible());
 	closeButton.addEventListener("click", close);
+	chevron.addEventListener("click", () => (open ? close() : show()));
 	level.addEventListener("change", draw);
 	source.addEventListener("change", draw);
 

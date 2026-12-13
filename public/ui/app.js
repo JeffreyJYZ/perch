@@ -130,6 +130,8 @@ export async function boot() {
 	const settingsPanel = byId("settings");
 	controls.settings = mountSettingsOverlay(settingsPanel);
 	byId("settings-open").addEventListener("click", () => ctx.command("settings.open"));
+	byId("home-open")?.addEventListener?.("click", () => controls.home?.toggle?.());
+	byId("palette-open")?.addEventListener?.("click", () => controls.palette?.open?.());
 	byId("settings-close").addEventListener("click", () => ctx.command("settings.close"));
 	// Overlays mount before the key listener so the palette chord has a surface; actions route through the commander.
 	controls.palette = mountPalette(byId("palette-host"), ctx);

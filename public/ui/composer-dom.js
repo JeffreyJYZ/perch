@@ -103,6 +103,9 @@ function build() {
 	caret.setAttribute("aria-hidden", "true");
 	model.append(label, caret);
 	const actions = el("div", "composer-actions", "composer-actions");
+	const dockToggle = el("button", "dock-toggle", "composer-dock-toggle", "Dock");
+	dockToggle.type = "button";
+	dockToggle.setAttribute("aria-label", "Toggle bottom panel");
 	const overflow = el("button", "composer-menu-open", "composer-overflow");
 	overflow.type = "button";
 	overflow.setAttribute("aria-label", "More composer actions");
@@ -113,7 +116,7 @@ function build() {
 	const stop = el("button", "stop", "composer-attach composer-stop", "Stop");
 	stop.type = "button";
 	stop.hidden = true;
-	actions.append(overflow, send, stop);
+	actions.append(dockToggle, overflow, send, stop);
 	foot.append(model, actions);
 	const menu = el("div", "composer-menu", "composer-menu");
 	menu.setAttribute("role", "menu");
@@ -128,7 +131,7 @@ function build() {
 	form.append(inputWrap, chips, file, pick, foot, menu, reason, tip, note);
 	return {
 		form, ta, chips, file, pick, send, stop, note, foot, model, label, caret,
-		overflow, actions, menu, reason, tip, prefix, inputWrap,
+		overflow, actions, menu, reason, tip, prefix, inputWrap, dockToggle,
 	};
 }
 
@@ -149,6 +152,7 @@ export function buildComposer(root) {
 		model: get("composer-model"),
 		label: get("composer-model-label"),
 		overflow: get("composer-menu-open"),
+		dockToggle: get("dock-toggle"),
 		actions: get("composer-actions"),
 		menu: get("composer-menu"),
 		reason: get(REASON_ID),

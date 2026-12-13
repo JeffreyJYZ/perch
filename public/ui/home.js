@@ -70,7 +70,19 @@ export function mount(root, ctx) {
 	function drawClosed() {
 		if (!closedEl) return;
 		const store = createTabStore(ctx.storage);
+		const recent = store.recent ?? [];
 		closedEl.replaceChildren();
+		if (recent.length) {
+			const li = document.createElement("li");
+			const btn = document.createElement("button");
+			btn.type = "button";
+			btn.className = "home-reopen";
+			btn.textContent = "Reopen last closed";
+			btn.setAttribute("aria-label", "Reopen last closed");
+			btn.addEventListener("click", () => ctx.command?.("tab.reopen"));
+			li.append(btn);
+			closedEl.append(li);
+		}
 		for (const s of recentlyClosed(store.recent, sessions)) {
 			closedEl.append(sessionRow(ctx, s, "home-closed-row"));
 		}

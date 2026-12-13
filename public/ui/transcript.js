@@ -147,5 +147,26 @@ export function mount(root, ctx) {
 	const view = { render, following: () => scroller.following(), selection };
 	view.previousMessage = () => scroller.stepMessage(-1);
 	view.nextMessage = () => scroller.stepMessage(1);
+
+	const toolbar = document.createElement("div");
+	toolbar.className = "transcript-toolbar";
+	const prev = document.createElement("button");
+	prev.type = "button";
+	prev.id = "transcript-prev";
+	prev.className = "transcript-nav";
+	prev.textContent = "↑";
+	prev.setAttribute("aria-label", "Previous message");
+	prev.addEventListener("click", () => view.previousMessage());
+	const next = document.createElement("button");
+	next.type = "button";
+	next.id = "transcript-next";
+	next.className = "transcript-nav";
+	next.textContent = "↓";
+	next.setAttribute("aria-label", "Next message");
+	next.addEventListener("click", () => view.nextMessage());
+	toolbar.append(prev, next);
+	if (typeof root.insertBefore === "function" && root.children?.length) root.insertBefore(toolbar, root.children[0]);
+	else root.append(toolbar);
+
 	return view;
 }

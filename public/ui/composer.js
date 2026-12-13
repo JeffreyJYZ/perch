@@ -9,6 +9,7 @@ import { DISABLED_PLACEHOLDER, NO_MODEL_PLACEHOLDER, PLACEHOLDER, buildComposer,
 import { sendReason } from "./composer-reasons.js";
 import { mountMode } from "./composer-mode.js";
 import { mount as mountMenu } from "./composer-menu.js";
+import { toggleDock } from "./jobs.js";
 import { mount as mountTip } from "./composer-tip.js";
 import { grow } from "./composer-height.js";
 import { mountAddons } from "./composer-addons.js";
@@ -19,7 +20,7 @@ import { overflowSvg } from "./tab-menu-focus.js";
 
 export function mount(root, ctx) {
 	const parts = buildComposer(root);
-	const { form, ta, chips, file, pick, send, stop, note, reason } = parts;
+	const { form, ta, chips, file, pick, send, stop, note, reason, dockToggle } = parts;
 	if (!form.parentNode && !form.parent) root.append(form);
 	mountActivityChips(root, ctx, form);
 	const doc = root?.ownerDocument ?? globalThis.document;
@@ -178,6 +179,7 @@ export function mount(root, ctx) {
 	});
 	send?.addEventListener?.("click", submit);
 	stop?.addEventListener?.("click", cancel);
+	dockToggle?.addEventListener?.("click", () => toggleDock());
 
 	ctx.subscribe(update);
 	update();
