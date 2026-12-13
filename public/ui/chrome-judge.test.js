@@ -21,7 +21,7 @@ function rule(text, selector) {
 }
 
 test("no user-facing wordmark renders PERCH", () => {
-	expect(rule(RAIL, ".app .sidebar-foot::after")).toContain('content: "perch"');
+	expect(RAIL).not.toContain('content: "perch"');
 	expect(RAIL).not.toContain('content: "PERCH"');
 	for (const file of ["sidebar.js", "home-empty.js", "status.js", "app.js"]) {
 		expect(read(`./${file}`), `${file} renders PERCH`).not.toMatch(/["'>]PERCH["'<]/);

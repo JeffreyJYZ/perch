@@ -133,7 +133,7 @@
 	line-height: var(--p-type-xs-line);
 }
 
-/* ── rail footer identity ───────────────────────────────────────────────── */
+/* ── rail footer actions: Home and Settings only, full width ───────────── */
 .app .sidebar-foot {
 	display: flex;
 	align-items: center;
@@ -141,29 +141,7 @@
 	padding: var(--p-space-3);
 }
 
-.app .sidebar-foot::before {
-	content: "P";
-	display: grid;
-	place-items: center;
-	width: var(--p-avatar-size);
-	height: var(--p-avatar-size);
-	border: var(--p-hairline) solid var(--p-accent);
-	border-radius: var(--p-radius);
-	font-family: var(--p-font-mono);
-	font-size: var(--p-type-xs-size);
-	color: var(--p-accent);
-}
-
-.app .sidebar-foot::after {
-	content: "perch";
-	margin-right: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-	font-family: var(--p-font-mono);
-	font-size: var(--p-type-micro-size);
-	letter-spacing: var(--p-tracking-label);
-	color: var(--p-fg-3);
-}
-
-.app .sidebar-head #palette-open { flex: 0 1 auto; min-width: 0; height: var(--p-row-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .sidebar-head #palette-open { flex: 0 0 auto; margin-left: auto; min-width: 0; height: var(--p-row-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .app .sidebar-foot button {
 	height: var(--p-row-sm); flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
