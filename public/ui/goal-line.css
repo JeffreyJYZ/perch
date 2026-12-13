@@ -4,7 +4,7 @@
 	align-items: center;
 	gap: 8px;
 	padding: 0 0 6px;
-	font: calc(11px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-muted);
 	min-height: 1.5em;
 }

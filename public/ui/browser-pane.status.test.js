@@ -18,7 +18,7 @@ test("status lines use the host and a quiet ellipsis", () => {
 test("the status strip is 11px mono and muted", () => {
 	const at = CSS.indexOf(".browser-status {");
 	const rule = CSS.slice(at, CSS.indexOf("}", at));
-	expect(rule).toContain("calc(11px * var(--scale))");
+	expect(rule).toContain("calc(var(--p-type-micro-size) * var(--scale))");
 	expect(rule).toContain("var(--mono)");
 	expect(rule).toContain("var(--text-muted)");
 });

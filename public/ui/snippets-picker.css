@@ -33,7 +33,7 @@ dialog.snippets-dialog[open] { display: block; }
 .snippets-row.is-first { margin-block-start: 0; }
 .snippets-row-name {
     overflow: hidden;
-    font-size: calc(12px * var(--scale));
+    font-size: calc(var(--p-type-xs-size) * var(--scale));
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -41,7 +41,7 @@ dialog.snippets-dialog[open] { display: block; }
     grid-column: 1 / -1;
     overflow: hidden;
     color: var(--text-muted);
-    font: calc(11px * var(--scale)) var(--mono);
+    font: calc(var(--p-type-micro-size) * var(--scale)) var(--mono);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -49,7 +49,7 @@ dialog.snippets-dialog[open] { display: block; }
     margin: 0;
     padding: calc(12px * var(--scale)) calc(14px * var(--scale));
     color: var(--text-muted);
-    font-size: calc(12px * var(--scale));
+    font-size: calc(var(--p-type-xs-size) * var(--scale));
 }
 .snippets-save {
     inline-size: calc(100% - 28px * var(--scale));
@@ -60,7 +60,7 @@ dialog.snippets-dialog[open] { display: block; }
     background: var(--bg-deep);
     color: var(--text-base);
     font: inherit;
-    font-size: calc(12px * var(--scale));
+    font-size: calc(var(--p-type-xs-size) * var(--scale));
     cursor: pointer;
 }
 .snippets-save:hover { border-color: var(--line-strong); }
@@ -79,7 +79,7 @@ dialog.snippets-dialog[open] { display: block; }
     background: var(--bg-deep);
     color: var(--text-base);
     font: inherit;
-    font-size: calc(12px * var(--scale));
+    font-size: calc(var(--p-type-xs-size) * var(--scale));
 }
 .snippets-confirm {
     padding: calc(6px * var(--scale)) calc(10px * var(--scale));
@@ -88,7 +88,7 @@ dialog.snippets-dialog[open] { display: block; }
     background: var(--bg-hover);
     color: var(--text-base);
     font: inherit;
-    font-size: calc(12px * var(--scale));
+    font-size: calc(var(--p-type-xs-size) * var(--scale));
     cursor: pointer;
 }
 .composer-snippets { white-space: nowrap; }

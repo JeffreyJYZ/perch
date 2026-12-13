@@ -45,7 +45,7 @@
 }
 .project-name {
 	overflow: hidden;
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
@@ -53,7 +53,7 @@
 	grid-column: 1 / -1;
 	overflow: hidden;
 	color: var(--text-muted);
-	font: calc(11px * var(--scale)) var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale)) var(--mono);
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
@@ -75,7 +75,7 @@
 	background: var(--bg-deep);
 	color: var(--text-base);
 	font: inherit;
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 	cursor: pointer;
 }
 /* Hover strengthens the hairline; the accent is reserved for links and focus. */
@@ -91,7 +91,7 @@
 .project-picker-note {
 	margin: 0 calc(14px * var(--scale)) calc(12px * var(--scale));
 	color: var(--text-muted);
-	font-size: calc(13px * var(--scale));
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
 	line-height: 1.4;
 }
 .project-picker-note:empty {

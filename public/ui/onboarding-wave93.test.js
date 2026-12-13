@@ -47,7 +47,7 @@ test("onboarding.css imports the new sheet exactly once at the top and keeps its
 
 test("the project path sits on the 11px type ladder step, not the old 10px", () => {
 	const rule = blockOf(OLD, ".onboarding-project-path");
-	expect(rule).toContain("calc(11px * var(--scale))");
+	expect(rule).toContain("calc(var(--p-type-micro-size) * var(--scale))");
 	expect(rule).not.toContain("calc(10px * var(--scale))");
 });
 

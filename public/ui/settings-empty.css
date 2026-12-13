@@ -13,7 +13,7 @@
 #settings .settings .settings-models > .settings-empty,
 #settings .settings .settings-worktrees > .settings-empty {
 	margin: var(--p-space-3) 0 var(--sw103-field-gap);
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 	line-height: 1.5;
 	color: var(--text-muted);
 }

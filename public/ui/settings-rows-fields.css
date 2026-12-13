@@ -16,7 +16,7 @@
 	border-radius: var(--radius, 4px);
 	background: var(--p-none);
 	color: var(--text-muted);
-	font-size: calc(13px * var(--scale));
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
 }
 
 .field-check:hover,
@@ -37,7 +37,7 @@
 .check-line {
 	margin: 0;
 	min-height: 16px;
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 	line-height: 1.5;
 	color: var(--text-muted);
 }

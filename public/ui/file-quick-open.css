@@ -24,14 +24,14 @@ dialog.file-quick-open-dialog::backdrop {
 	background: var(--canvas);
 	border: 1px solid var(--line-strong);
 	border-radius: 6px;
-	font: 13px var(--mono, ui-monospace, monospace);
+	font: var(--p-type-sm-size) var(--mono, ui-monospace, monospace);
 }
 
 .file-quick-open-status,
 .file-quick-open-more {
 	margin: 10px 0 4px;
 	color: var(--muted);
-	font: 11px var(--mono, ui-monospace, monospace);
+	font: var(--p-type-micro-size) var(--mono, ui-monospace, monospace);
 }
 
 .file-quick-open-more {
@@ -55,7 +55,7 @@ dialog.file-quick-open-dialog::backdrop {
 	background: var(--p-none);
 	border: 1px solid var(--p-none);
 	border-radius: 5px;
-	font: 12px var(--mono, ui-monospace, monospace);
+	font: var(--p-type-xs-size) var(--mono, ui-monospace, monospace);
 	cursor: pointer;
 }
 

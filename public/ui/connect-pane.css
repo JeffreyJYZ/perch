@@ -35,7 +35,7 @@
 .connect-token {
 	min-width: 0;
 	overflow-wrap: anywhere;
-	font: calc(12px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-xs-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-base);
 }
 
@@ -58,7 +58,7 @@
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
 	color: var(--text-muted);
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 }
 
 .connect-reveal:hover,
@@ -94,7 +94,7 @@
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
 	color: var(--text-muted);
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 }
 
 .pairing-open:hover {

@@ -14,9 +14,9 @@
 	align-items: baseline;
 	justify-content: space-between;
 	gap: 8px;
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 }
-.meter-label { font-size: calc(11px * var(--scale)); color: var(--text-faint); }
+.meter-label { font-size: calc(var(--p-type-micro-size) * var(--scale)); color: var(--text-faint); }
 .meter-value {
 	font-family: var(--mono);
 	font-variant-numeric: tabular-nums;

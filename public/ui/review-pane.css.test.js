@@ -12,7 +12,7 @@ const rule = (selector) => {
 
 test("both empty-state copies are 13px muted, not red diagnostics", () => {
 	const hint = rule(".rp-nosession, .rp-empty");
-	expect(hint).toContain("calc(13px * var(--scale))");
+	expect(hint).toContain("calc(var(--p-type-sm-size) * var(--scale))");
 	expect(hint).toContain("color: var(--text-muted)");
 	expect(hint).not.toContain("var(--danger)");
 	expect(hint).not.toContain("font: calc(11px"); // distinct from the loading/refusal rows

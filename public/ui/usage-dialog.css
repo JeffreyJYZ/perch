@@ -46,7 +46,7 @@ dialog.usage-dialog[open] {
 	background: var(--p-none);
 	color: var(--text-muted);
 	font: inherit;
-	font-size: calc(13px * var(--scale, 1));
+	font-size: calc(var(--p-type-sm-size) * var(--scale, 1));
 	cursor: pointer;
 }
 .usage-dialog-close:hover,
@@ -87,7 +87,7 @@ dialog.usage-dialog[open] {
 	color: var(--text-faint);
 }
 .usage-dialog-body .meter-value {
-	font: calc(13px * var(--scale, 1))/1.5 var(--mono);
+	font: calc(var(--p-type-sm-size) * var(--scale, 1))/1.5 var(--mono);
 	font-variant-numeric: tabular-nums;
 	color: var(--text-base);
 	text-align: right;
@@ -104,6 +104,6 @@ dialog.usage-dialog[open] {
 	margin: 0;
 	padding: 0;
 	color: var(--danger);
-	font: calc(12px * var(--scale, 1))/1.5 var(--mono);
+	font: calc(var(--p-type-xs-size) * var(--scale, 1))/1.5 var(--mono);
 }
 .usage-dialog-error:empty { display: none; }

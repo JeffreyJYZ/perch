@@ -160,7 +160,7 @@ test("one real day keeps its rows between two quiet runs", () => {
 test("the dialog is 600px and the zero-state line is 13px muted", () => {
 	expect(rule(".digest-dialog")).toContain("width: min(600px, calc(100vw - 48px))");
 	const empty = rule(".digest-empty");
-	expect(empty).toContain("font-size: 13px");
+	expect(empty).toContain("font-size: var(--p-type-sm-size)");
 	expect(empty).toContain("color: var(--p-dialog-muted)");
 });
 

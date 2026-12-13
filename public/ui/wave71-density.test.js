@@ -37,7 +37,7 @@ test("the default rail is 220px and the two narrow breakpoints survive", () => {
 test("session titles are 12px mono on 34px rows, project rows 34px, counts 10px", () => {
 	const sidebar = css("./sidebar.css");
 	const title = rule(sidebar, ".session-title");
-	expect(title).toContain("font-size: calc(12px * var(--scale))");
+	expect(title).toContain("font-size: calc(var(--p-type-xs-size) * var(--scale))");
 	expect(title).not.toContain("font-family"); // inherits --ui, which resolves to --mono
 	const row = rule(sidebar, ".session-list li.session-row");
 	expect(row).toContain("min-height: calc(34px * var(--scale))");
@@ -47,7 +47,7 @@ test("session titles are 12px mono on 34px rows, project rows 34px, counts 10px"
 	expect(rule(groups, ".worktree-summary")).toContain("min-height: calc(34px * var(--scale))");
 	expect(rule(groups, ".worktree-count")).toContain("font-size: calc(10px * var(--scale))");
 	expect(rule(css("./sidebar-view.css"), ".session-view-segment")).toContain(
-		"font-size: calc(11px * var(--scale))",
+		"font-size: calc(var(--p-type-micro-size) * var(--scale))",
 	);
 	expect(rule(css("../style.css"), "body")).toContain("var(--ui)");
 	expect(css("../style.css")).toMatch(/--ui:\s*var\(--mono\)/);
@@ -62,7 +62,7 @@ test("the session header is a 15px title, an 11px muted path and 28px actions", 
 	expect(path).toContain("white-space: nowrap");
 	const action = rule(css("./sidebar-menu.css"), ".session-menu-row button");
 	expect(action).toContain("min-height: calc(28px * var(--scale))");
-	expect(action).toContain("font-size: calc(11px * var(--scale))");
+	expect(action).toContain("font-size: calc(var(--p-type-micro-size) * var(--scale))");
 	expect(action).toContain("display: inline-flex");
 });
 

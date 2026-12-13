@@ -38,7 +38,7 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 	color: var(--text-base);
 }
 
@@ -55,7 +55,7 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-	font: calc(11px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-faint);
 }
 
@@ -68,6 +68,6 @@
 
 .project-empty {
 	padding: 6px 8px;
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	color: var(--text-faint);
 }

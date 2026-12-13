@@ -29,7 +29,7 @@
   background: var(--p-none);
   color: var(--text-muted);
   font: inherit;
-  font-size: calc(13px * var(--scale));
+  font-size: calc(var(--p-type-sm-size) * var(--scale));
   line-height: 1;
   cursor: pointer;
 }
@@ -66,7 +66,7 @@
   visibility: hidden;
   flex: none;
   color: var(--text-muted);
-  font-size: calc(13px * var(--scale));
+  font-size: calc(var(--p-type-sm-size) * var(--scale));
   line-height: 1;
 }
 .tab:hover .tab-close,
@@ -80,7 +80,7 @@
   visibility: hidden;
   flex: none;
   color: var(--text-muted);
-  font-size: calc(13px * var(--scale));
+  font-size: calc(var(--p-type-sm-size) * var(--scale));
   line-height: 1;
 }
 .tab:hover .tab-more,
@@ -155,7 +155,7 @@
   background: var(--p-none);
   color: var(--text-base);
   font: inherit;
-  font-size: calc(12px * var(--scale));
+  font-size: calc(var(--p-type-xs-size) * var(--scale));
   text-align: start;
   cursor: pointer;
 }
@@ -171,14 +171,14 @@
   min-inline-size: 0;
   overflow: hidden;
   color: var(--text-base);
-  font-size: calc(13px * var(--scale));
+  font-size: calc(var(--p-type-sm-size) * var(--scale));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .tab-compact-count {
   flex: none;
   color: var(--text-muted);
-  font-size: calc(11px * var(--scale));
+  font-size: calc(var(--p-type-micro-size) * var(--scale));
   font-variant-numeric: tabular-nums;
 }
 .tab-compact-more { margin-inline-start: 0; }

@@ -19,7 +19,7 @@
 
 .home-label {
 	margin: 0 0 10px;
-	font-size: calc(13px * var(--scale));
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
 	font-weight: 500;
 	line-height: 1.5;
 	color: var(--text-base);
@@ -35,14 +35,14 @@
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
 	color: var(--text-base);
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 }
 .home-search::placeholder { color: var(--text-faint); }
 .home-search:focus { border-color: var(--line-strong); }
 
 .home-empty {
 	padding: 6px 0;
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	color: var(--text-faint);
 }
 
@@ -73,12 +73,12 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-	font-size: calc(13px * var(--scale));
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
 	color: var(--text-base);
 }
 .home-where,
 .home-when {
-	font: calc(11px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
 	white-space: nowrap;
 }
 .home-where {
@@ -101,7 +101,7 @@
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
 	color: var(--text-muted);
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 }
 .home-ghost:hover:not(:disabled) {
 	border-color: var(--line-strong);
@@ -122,7 +122,7 @@
 	align-items: center;
 	gap: 6px;
 	padding: 4px 0;
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	color: var(--text-muted);
 }
 .home-project-name {

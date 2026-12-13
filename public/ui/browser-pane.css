@@ -24,7 +24,7 @@ main:has(> .browser-pane) #banner { display: none; }
 
 .browser-label {
 	flex: 0 0 auto;
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	font-weight: 600;
 	letter-spacing: .08em;
 	text-transform: uppercase;
@@ -40,7 +40,7 @@ main:has(> .browser-pane) #banner { display: none; }
 	background: var(--bg-layer);
 	color: var(--text-base);
 	font: inherit;
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 }
 
 .browser-url:focus-visible {
@@ -57,7 +57,7 @@ main:has(> .browser-pane) #banner { display: none; }
 	background: var(--p-none);
 	color: var(--text-muted);
 	font: inherit;
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 }
 
 .browser-go:hover,
@@ -68,7 +68,7 @@ main:has(> .browser-pane) #banner { display: none; }
 
 .browser-status {
 	min-block-size: 1em;
-	font: calc(11px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-muted);
 }
 
@@ -76,7 +76,7 @@ main:has(> .browser-pane) #banner { display: none; }
 
 .browser-error {
 	margin: 0;
-	font: calc(11px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-base);
 }
 
@@ -89,7 +89,7 @@ main:has(> .browser-pane) #banner { display: none; }
 	border: 0;
 	background: var(--p-none);
 	color: var(--text-muted);
-	font: calc(11px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
 	text-decoration: underline;
 	text-underline-offset: 2px;
 }
@@ -176,6 +176,6 @@ main:has(> .browser-pane) #banner { display: none; }
 
 .browser-origins {
 	margin: 0;
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	color: var(--text-faint);
 }

@@ -20,7 +20,7 @@
 	border: 0;
 	background: none;
 	color: var(--text-muted);
-	font: calc(11px * var(--scale))/1 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale))/1 var(--mono);
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	cursor: pointer;
@@ -32,7 +32,7 @@
 }
 .composer-plan-hint {
 	min-width: 0;
-	font: calc(11px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
 	letter-spacing: 0.06em;
 	color: var(--text-faint);
 	white-space: nowrap;

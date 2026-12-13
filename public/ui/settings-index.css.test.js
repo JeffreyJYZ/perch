@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { TITLES } from "./settings-index.harness.js";
 
 const CSS = new URL("./settings-index.css", import.meta.url);
+const TOKENS = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
 
 test("the spy's edge is the sticky band's own height token", () => {
 	const tokens = readFileSync(new URL("./chrome-tokens.css", import.meta.url), "utf8");
@@ -23,7 +24,9 @@ test("CSS fits every nav label in the rail without truncation", () => {
 	const link = css.slice(css.indexOf(".settings-index-link {"), css.indexOf("@media (max-width: 719px)"));
 	expect(link).not.toContain("text-overflow: ellipsis");
 	expect(link).not.toContain("white-space: nowrap");
-	const size = Number(css.match(/\.settings-index-link\s*\{[^}]*font-size:\s*calc\((\d+)px/)?.[1]);
+	const token = css.match(/\.settings-index-link\s*\{[^}]*font-size:\s*calc\(var\((--p-type-[a-z]+-size)\)/)?.[1];
+	expect(token).toBeDefined();
+	const size = Number(new RegExp(`${token}:\\s*([\\d.]+)px`).exec(TOKENS)?.[1]);
 	const tracking = Number(css.match(/\.settings-index-link\s*\{[^}]*letter-spacing:\s*0\.(\d+)em/)?.[1]) / 100;
 	const paddingAndBorder = 8 + 8 + 2;
 	const longest = Math.max(...TITLES.map((title) => title.length));

@@ -3,7 +3,7 @@
    window. The row action hides until hover/focus like the other row actions. */
 
 .session-archive-chip {
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	line-height: 18px;
 	padding: 1px 7px;
 	color: var(--text-faint);

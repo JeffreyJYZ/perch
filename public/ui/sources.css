@@ -32,7 +32,7 @@
 	background: var(--p-none);
 	color: var(--text-muted);
 	text-align: left;
-	font: calc(11px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -45,7 +45,7 @@
 .source-count {
 	flex: none;
 	color: var(--text-faint);
-	font: calc(11px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
 }
@@ -53,7 +53,7 @@
 .source-empty {
 	margin: 0;
 	padding: 6px 8px;
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	line-height: 1.5;
 	color: var(--text-faint);
 }

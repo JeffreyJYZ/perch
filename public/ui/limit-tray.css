@@ -4,7 +4,7 @@
   align-items: baseline;
   gap: 0.5em;
   margin-left: 0.6em;
-  font: calc(11px * var(--scale))/1.4 var(--mono);
+  font: calc(var(--p-type-micro-size) * var(--scale))/1.4 var(--mono);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--text-faint);

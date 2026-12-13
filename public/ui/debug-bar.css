@@ -23,7 +23,7 @@
 	flex-direction: column;
 	background: var(--bg-deep);
 	border-top: 1px solid var(--line);
-	font: 11px / 1.5 var(--mono);
+	font: var(--p-type-micro-size) / 1.5 var(--mono);
 }
 .debug-bar[hidden] {
 	display: none;

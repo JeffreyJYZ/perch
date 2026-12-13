@@ -37,18 +37,18 @@
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
 	color: var(--text-muted);
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 }
 .onboarding-project:hover { border-color: var(--line-strong); color: var(--text-base); }
 .onboarding-project-path {
-	font: calc(11px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-faint);
 	word-break: break-all;
 }
 
 .onboarding-line {
 	margin: 10px 0 0;
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 	line-height: 1.5;
 	color: var(--p-danger-text);
 }

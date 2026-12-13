@@ -122,7 +122,7 @@
 }
 .tr-note-text {
 	color: var(--text-muted);
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 }
 .tr-body > :first-child { margin-top: 0; }
 .tr-body > :last-child { margin-bottom: 0; }
@@ -133,7 +133,7 @@
 	padding-left: 22px;
 }
 .tr-markdown pre {
-	font: calc(12px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-xs-size) * var(--scale))/1.5 var(--mono);
 	background: var(--code-fill, var(--bg-deep));
 	border: 1px solid var(--line);
 	border-radius: 4px;
@@ -143,14 +143,14 @@
 	position: relative;
 }
 .tr-markdown :not(pre) > code {
-	font: calc(12px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-xs-size) * var(--scale))/1.5 var(--mono);
 	background: var(--code-fill, var(--bg-deep));
 	padding: 1px 4px;
 	border-radius: 4px;
 }
 .tr-reasoning > .tr-body {
 	color: var(--text-muted);
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 	font-style: italic;
 }
 .tr-reasoning > summary {
@@ -161,7 +161,7 @@
 .tr-reasoning[open] > summary::before { content: "▾ "; }
 .tr-empty {
 	color: var(--text-faint);
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 }
 /* Jump to latest: a zero-height sticky anchor pins the control to the scrollport's
    bottom without adding flow height, so showing it never moves the transcript. */
@@ -179,7 +179,7 @@
 	border-radius: 4px;
 	padding: 3px 8px;
 	color: var(--text-muted);
-	font: calc(11px * var(--scale)) / 1.5 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale)) / 1.5 var(--mono);
 	cursor: pointer;
 }
 .tr-follow:hover { background: var(--bg-hover); color: var(--text-base); }

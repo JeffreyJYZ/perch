@@ -38,7 +38,7 @@
 /* Rail actions are bordered words, the reference's `+ New` shape. */
 .sidebar-foot button,
 .sidebar-head button {
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	padding: 3px 8px;
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
@@ -53,7 +53,7 @@
 }
 
 .sidebar-tools button {
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 	padding: 4px 10px;
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
@@ -62,7 +62,7 @@
 
 .control-note {
 	margin: 0;
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	line-height: 1.5;
 	color: var(--danger);
 }
@@ -79,11 +79,11 @@
 	border-bottom: 1px solid var(--p-none);
 	background: var(--p-none);
 	color: var(--text-base);
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 }
 .session-filter::placeholder { color: var(--text-faint); }
 .session-filter:focus { border-bottom-color: var(--line-strong); }
-.session-empty { padding: 6px 8px; font-size: calc(11px * var(--scale)); color: var(--text-faint); }
+.session-empty { padding: 6px 8px; font-size: calc(var(--p-type-micro-size) * var(--scale)); color: var(--text-faint); }
 
 .session-list {
 	list-style: none;
@@ -127,7 +127,7 @@
 	border: 0;
 	border-radius: 0;
 	padding: 0;
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 	font-weight: 500;
 	color: var(--text-muted);
 	overflow: hidden;
@@ -156,7 +156,7 @@
 
 /* Row metadata — worktree, branch, actions — stays mono 11px faint. */
 .session-action {
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	padding: 1px 5px;
 	color: var(--text-faint);
 }

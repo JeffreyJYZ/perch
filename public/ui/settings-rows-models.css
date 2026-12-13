@@ -14,7 +14,7 @@
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
 	color: var(--text-base);
-	font: calc(13px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-sm-size) * var(--scale))/1.5 var(--mono);
 	cursor: pointer;
 }
 

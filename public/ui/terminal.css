@@ -67,7 +67,7 @@
 	border-radius: var(--radius);
 	background: var(--bg-base);
 	color: var(--text-base);
-	font: calc(12px * var(--scale)) / 1.5 var(--mono);
+	font: calc(var(--p-type-xs-size) * var(--scale)) / 1.5 var(--mono);
 	white-space: pre;
 	overflow-wrap: normal;
 	tab-size: 8;
@@ -79,7 +79,7 @@
 	min-height: 1.4em;
 	margin: 0;
 	color: var(--danger);
-	font: calc(11px * var(--scale)) / 1.4 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale)) / 1.4 var(--mono);
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -98,7 +98,7 @@
 	border-radius: var(--radius);
 	background: var(--bg-base);
 	color: var(--text-base);
-	font: calc(12px * var(--scale)) / 1.5 var(--mono);
+	font: calc(var(--p-type-xs-size) * var(--scale)) / 1.5 var(--mono);
 	caret-color: var(--accent);
 }
 
