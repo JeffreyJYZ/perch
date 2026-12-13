@@ -107,7 +107,51 @@ test("a card's foot is its own inset, not the inset plus a gap", () => {
 test("the fix adds no colour and no literal measure", () => {
 	const at = W107.indexOf("/* One hairline per section head");
 	expect(at).toBeGreaterThanOrEqual(0);
-	const added = W107.slice(at);
+	// Scoped to the separator fix itself: later blocks own their own measures
+	// (the under-719px breakpoint repeats the index sheet's one value).
+	const end = W107.indexOf("/* Enabled models is a group label", at);
+	expect(end).toBeGreaterThan(at);
+	const added = W107.slice(at, end);
 	expect(added).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
 	expect(added).not.toMatch(/\d+px\b/);
+});
+
+test("a card whose head is nested in its first field draws the head hairline", () => {
+	// The wave103 head rule only reaches a direct-child label, so the Model
+	// card, whose head sits in the `.field` wrapper that is its first child,
+	// drew no rule and its band never closed. A `:has(direct head)` guard
+	// would miss it (the Enabled-models sub-head is a direct label), so the
+	// wrapper's `:first-child` position is the discriminator: every card
+	// with a direct head starts with that head, not with a wrapper.
+	const rule = block(
+		W107,
+		"#settings .settings > :not(.settings-index) > .field:first-child > .field-label:first-child",
+	);
+	expect(rule).toContain("border-bottom: var(--p-hairline) solid var(--p-line)");
+	expect(rule).toContain("padding-bottom: var(--p-space-3)");
+});
+
+test("cards are centred: the auto inline margins outrank the wave103 shorthand", () => {
+	// Wave93 declared the centring, but wave103's ID-weighted `margin`
+	// shorthand zeroed the inline margins, so the column hugged the nav side.
+	// Restated at the same weight in this later sheet, the auto margins apply
+	// and the gutters beside the 46rem measure come out equal.
+	const card = block(W107, "#settings .settings > :not(.settings-index):not(.control-note):not(button)");
+	expect(card).toContain("margin-inline: auto");
+	expect(card).toContain("margin-top: 0");
+	const form = block(W107, "#settings .settings");
+	expect(form).toContain("row-gap: var(--sw103-section-gap)");
+	expect(form).toContain("padding-top: calc(var(--sw103-inset) + var(--sw103-section-gap))");
+});
+
+test("between cards there is one gap, owned by the grid row gap", () => {
+	// Per-card top margins are what let card types separate by different
+	// values; the form's row gap is the single separator now. In the block
+	// layout under the index breakpoint row-gap is inert, so the same value
+	// returns to the card margin there, at the index sheet's breakpoint.
+	const form = block(W107, "#settings .settings");
+	expect(form).toContain("row-gap: var(--sw103-section-gap)");
+	const media = W107.slice(W107.indexOf("@media (max-width: 719px)"));
+	expect(media).toContain("margin-top: var(--sw103-section-gap)");
+	expect(media).toContain("padding-top: var(--sw103-inset)");
 });

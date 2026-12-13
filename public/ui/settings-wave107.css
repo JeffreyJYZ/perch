@@ -145,3 +145,46 @@
 #settings .settings > :not(.settings-index):not(.control-note):not(button):not(:has(> .skills-list)) {
 	padding-bottom: calc(var(--sw103-inset) - var(--sw103-field-gap));
 }
+
+/* One gap between cards, owned by the grid: cards leave their per-card top
+   margin and the form's row gap is the one section gap, so no card type can
+   separate itself by a different value. The first card keeps its old offset
+   from the form top, paid out of the form's top padding instead. Centring is
+   restated here at the same weight as the wave103 margin shorthand that
+   defeated the wave93 `margin-inline: auto`: the width and measure stay
+   wave93's, the auto inline margins now actually apply, so the column sits
+   centred in the space beside the nav with equal gutters. Under the index
+   breakpoint the form is a block, where row-gap does nothing, so the gap
+   returns to the card margin and the top padding to the plain inset. */
+#settings .settings {
+	row-gap: var(--sw103-section-gap);
+	padding-top: calc(var(--sw103-inset) + var(--sw103-section-gap));
+}
+
+#settings .settings > :not(.settings-index):not(.control-note):not(button) {
+	margin-top: 0;
+	margin-inline: auto;
+}
+
+@media (max-width: 719px) {
+	#settings .settings {
+		padding-top: var(--sw103-inset);
+	}
+
+	#settings .settings > :not(.settings-index):not(.control-note):not(button) {
+		margin-top: var(--sw103-section-gap);
+	}
+}
+
+/* A card whose head is nested in its first field wrapper draws the same
+   hairline the direct heads draw: the wave103 head rule only reaches a
+   `.field-label` that is a direct child of the card, and this card's head
+   ("Model") sits in the wrapper that is the card's first child, so its band
+   never closed. Requiring the wrapper to be that first child keeps every
+   card with a direct head (and the accounts row, whose wrapper is not a
+   `.field`) out, so no band gains a second rule: the direct heads keep
+   theirs and the accounts head keeps counting its divider. */
+#settings .settings > :not(.settings-index) > .field:first-child > .field-label:first-child {
+	padding-bottom: var(--p-space-3);
+	border-bottom: var(--p-hairline) solid var(--p-line);
+}
