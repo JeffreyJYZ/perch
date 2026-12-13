@@ -61,6 +61,17 @@ test("the shared panel traps Tab and closes on Escape", () => {
 	expect(all(h.dialog, "p-dialog-close")[0].focused).toBe(true);
 	h.dialog.fire("keydown", { key: "Escape" });
 	expect(h.picker.isOpen()).toBe(false);
+	// Dismissal hides the host too, or its veil keeps painting over the app.
+	expect(h.host.hidden).toBe(true);
+});
+
+test("a backdrop click closes the chooser and hides the host veil", () => {
+	const h = harness();
+	h.picker.open();
+	expect(h.host.hidden).toBe(false);
+	all(h.host, "p-backdrop")[0].fire("click", {});
+	expect(h.picker.isOpen()).toBe(false);
+	expect(h.host.hidden).toBe(true);
 });
 
 test("relative time keeps short spans short and rolls over to days", () => {

@@ -26,6 +26,13 @@ export function mount(host, ctx, { now = () => Date.now() } = {}) {
   shell.head = chrome.head;
   shell.closeButton = chrome.close;
   shell.focusables[0] = chrome.close;
+  // The shell's own Escape/backdrop close hides only its root; the pick host
+  // would keep painting its veil (and intercepting clicks) after dismissal.
+  // Route both through this picker's close(), which hides the host too.
+  shell.panel.addEventListener?.("keydown", (event) => {
+    if (event.key === "Escape") close();
+  });
+  shell.backdrop.addEventListener?.("click", () => close());
 
   const empty = doc.createElement("div");
   empty.className = "p-empty project-empty";

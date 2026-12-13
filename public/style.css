@@ -165,6 +165,9 @@ dialog::backdrop,
 	opacity: 1 !important;
 }
 
+/* A backdrop inside a pick host would veil twice: the host already paints the scrim. */
+.pick-host .p-backdrop { background: none !important; }
+
 dialog,
 .pick-dialog {
 	background: var(--bg-base);
