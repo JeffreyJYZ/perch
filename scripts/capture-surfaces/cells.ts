@@ -1,14 +1,13 @@
 import { SURFACES } from "./surfaces.ts";
 import { runBatch } from "./batch.ts";
+import { runFailures } from "./run-check.ts";
 import { printSummary } from "./report.ts";
 import type { Row } from "./util.ts";
 
 const args = process.argv.slice(2);
 const only: string[] = [];
-let batch = false;
 for (let i = 0; i < args.length; i++) {
 	if (args[i] === "--only") only.push(args[++i] ?? "");
-	else if (args[i] === "--batch") batch = true;
 	else only.push(args[i]!);
 }
 const targets = only.length ? SURFACES.filter((s) => only.includes(s.name)) : SURFACES;
@@ -22,7 +21,7 @@ const failures: string[] = [];
 const themes = [...new Set(targets.map((t) => t.theme))];
 for (const theme of themes) {
 	const names = targets.filter((t) => t.theme === theme).map((t) => t.name);
-	const res = await runBatch(theme, batch ? names : names);
+	const res = await runBatch(theme, names);
 	console.log(`batch ${theme}: ${res.elapsedMs}ms for ${res.surfaces} surfaces`);
 	rows.push(...res.rows);
 	failures.push(...res.failures);
