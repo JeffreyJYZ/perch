@@ -16,16 +16,33 @@
 	order: 7;
 }
 
-.debug-bar {
-	height: 200px;
-	width: 100%;
+/* The wrap owns the strip: the head stays mounted, and its chevron stays
+   clickable, while the rows region below is hidden, so collapsing the log
+   never hides the only control that reopens it. */
+.debug-bar-wrap {
 	display: flex;
 	flex-direction: column;
+	width: 100%;
 	background: var(--bg-deep);
 	border-top: 1px solid var(--line);
 	font: var(--p-type-micro-size) / 1.5 var(--mono);
 }
+.debug-bar-wrap:not(.is-collapsed) {
+	height: 200px;
+}
+.debug-bar {
+	flex: 1 1 auto;
+	min-height: 0;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+}
 .debug-bar[hidden] {
+	display: none;
+}
+.debug-bar-wrap.is-collapsed .debug-bar-head select,
+.debug-bar-wrap.is-collapsed .debug-bar-head button:not(.debug-chevron),
+.debug-bar-wrap.is-collapsed .debug-status {
 	display: none;
 }
 
@@ -62,6 +79,16 @@
 	min-height: 24px;
 	padding: 2px 8px;
 	cursor: pointer;
+}
+.debug-bar-head .debug-chevron {
+	min-width: 28px;
+	min-height: 28px;
+	padding: 0;
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	line-height: 1;
 }
 .debug-status {
 	color: var(--text-faint);

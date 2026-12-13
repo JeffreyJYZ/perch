@@ -29,9 +29,7 @@ function node(tag, className, text) {
 function select(cls, options, value, label) {
 	const el = node("select", cls);
 	for (const option of options) {
-		const item = node("option", "", option);
-		item.value = option;
-		el.appendChild(item);
+		const item = node("option", "", option); item.value = option; el.appendChild(item);
 	}
 	el.value = value;
 	el.setAttribute("aria-label", label);
@@ -69,35 +67,30 @@ const TONE = { warn: "debug-warn", error: "debug-error" };
 
 export function mount(root, ctx) {
 	linkStyles();
+	const wrap = node("div", "debug-bar-wrap is-collapsed");
 	const bar = node("div", "debug-bar");
 	bar.hidden = true;
-	bar.setAttribute("role", "region");
-	bar.setAttribute("aria-label", "Application log");
+	bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Application log");
 	const head = node("div", "debug-bar-head");
 	const level = select("debug-level", LEVELS, "debug", "Minimum log level");
 	const source = select("debug-source", SOURCES, "all", "Log source");
-	const copy = node("button", "debug-copy", "Copy");
-	copy.type = "button";
-	const save = node("button", "debug-save", "Save…");
-	save.type = "button";
-	const closeButton = node("button", "debug-close", "×");
-	closeButton.type = "button";
+	const copy = node("button", "debug-copy", "Copy"); copy.type = "button";
+	const save = node("button", "debug-save", "Save…"); save.type = "button";
+	const closeButton = node("button", "debug-close", "×"); closeButton.type = "button";
 	closeButton.setAttribute("aria-label", "Close log");
-	const chevron = node("button", "debug-chevron", "▾");
-	chevron.type = "button";
-	chevron.setAttribute("aria-label", "Toggle debug log");
+	const chevron = node("button", "debug-chevron", "▸"); chevron.type = "button";
+	chevron.setAttribute("aria-expanded", "false");
+	chevron.setAttribute("aria-label", "Expand debug log");
 	const status = node("span", "debug-status");
 	status.setAttribute("role", "status");
 	head.append(node("span", "debug-bar-title", "Log"), chevron, level, source, copy, save, closeButton, status);
 	const rows = node("div", "debug-rows");
 	rows.setAttribute("role", "log");
-	bar.append(head, rows);
-	if (root) root.appendChild(bar);
+	bar.append(rows);
+	wrap.append(head, bar); if (root) root.appendChild(wrap);
 	let open = false;
-	let timer = null;
-	let stopped = false;
-	let records = [];
-	let failure = "";
+	let timer = null, stopped = false;
+	let records = [], failure = "";
 
 	function shown() {
 		return stopped ? [] : records.filter((r) => passes(level.value, source.value, r));
@@ -123,9 +116,7 @@ export function mount(root, ctx) {
 		}
 	}
 	function stopTimer() {
-		if (timer === null) return;
-		globalThis.clearInterval?.(timer);
-		timer = null;
+		if (timer !== null) { globalThis.clearInterval?.(timer); timer = null; }
 	}
 	function refuse(error) {
 		failure = error?.message ? String(error.message) : String(error);
@@ -148,10 +139,17 @@ export function mount(root, ctx) {
 		records = Array.isArray(answer?.records) ? answer.records : [];
 		draw();
 	}
+	function syncChevron() {
+		chevron.setAttribute("aria-expanded", String(open));
+		chevron.setAttribute("aria-label", open ? "Collapse debug log" : "Expand debug log");
+		chevron.textContent = open ? "▾" : "▸";
+		wrap.classList.toggle("is-collapsed", !open);
+	}
 	function show() {
 		if (open) return;
 		open = true;
 		bar.hidden = false;
+		syncChevron();
 		if (!stopped) {
 			timer = globalThis.setInterval(() => void refresh(), REFRESH_MS);
 			void refresh();
@@ -161,6 +159,7 @@ export function mount(root, ctx) {
 		if (!open) return;
 		open = false;
 		bar.hidden = true;
+		syncChevron();
 		stopTimer(); // the moment the bar closes, the refresh stops
 	}
 	async function saveVisible() {
