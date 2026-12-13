@@ -34,7 +34,9 @@ test("a counted run prints every section's rule count, failing any above one", (
 			run({
 				separators: {
 					sections: 12,
+					heads: 15,
 					banded: 15,
+					subHeads: ["Enabled models (in Model)"],
 					perSection: [
 						{ section: "Provider", rules: 1, at: "40.5" },
 						{ section: "Notifications", rules: 2, at: "40.5, 52.5" },
@@ -54,7 +56,12 @@ test("a counted run prints every section's rule count, failing any above one", (
 		],
 		"abc1234",
 	);
-	expect(text).toContain("Separators: 15/12 section heads banded");
+	expect(text).toContain("Separators: 15/15 head bands counted · 12 sections");
+	expect(text).toContain("extra heads Enabled models (in Model)");
+	// The fraction is head bands out of heads, so it can never print above one.
+	const line = text.split("\n").find((value) => value.startsWith("Separators:")) ?? "";
+	const fraction = /(\d+)\/(\d+)/.exec(line);
+	expect(Number(fraction?.[1])).toBeLessThanOrEqual(Number(fraction?.[2]));
 	expect(text).toContain("Provider 1 · Notifications 2 **FAIL**");
 	expect(text).toContain("separator 1");
 });

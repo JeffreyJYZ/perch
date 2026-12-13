@@ -30,9 +30,13 @@ export type SectionRules = { section: string; rules: number; at: string };
 export type SeparatorMeasure = {
 	/** Section roots on the settings form; zero on any other surface. */
 	sections: number;
+	/** Every head discovered: a section's first heading plus its h3 sub-headings. */
+	heads: number;
 	/** Heads whose band could be counted (a heading and a row below it both exist). */
 	banded: number;
 	perSection: SectionRules[];
+	/** Heads sharing a section with an earlier head, named so the head count cannot hide them. */
+	subHeads: string[];
 	/** Section roots with no band to count, named so a gap is never silent. */
 	skipped: string[];
 	violations: Violation[];
@@ -127,31 +131,38 @@ export function measureSeparators(
 ): SeparatorMeasure {
 	const violations: Violation[] = [];
 	const perSection: SectionRules[] = [];
+	const subHeads: string[] = [];
 	const skipped: string[] = [];
 	const forms = rows.filter(isSettingsForm);
-	if (!forms.length) return { sections: 0, banded: 0, perSection, skipped, violations, unmeasurable: false };
+	if (!forms.length)
+		return { sections: 0, heads: 0, banded: 0, perSection, subHeads, skipped, violations, unmeasurable: false };
 	const childrenOf = new Map<number, ElementRecord[]>();
 	for (const row of rows) {
 		childrenOf.set(row.parent, [...(childrenOf.get(row.parent) ?? []), row]);
 	}
 	const formIds = new Set(forms.map((form) => form.i));
 	const roots = rows.filter((row) => isSectionRoot(row) && formIds.has(row.parent));
-	let banded = 0;
+	let heads = 0;
 	for (const root of roots) {
 		const inside = subtree(childrenOf, root.i);
 		const stub = root.id.replace(/^section-/, "") || root.classes[0] || "section";
-		const heads = headsOf(inside);
-		if (!heads.length) skipped.push(stub);
-		for (const head of heads) {
+		const sectionHeads = headsOf(inside);
+		heads += sectionHeads.length;
+		if (!sectionHeads.length) skipped.push(stub);
+		const parent = sectionHeads[0]?.text.trim() || stub;
+		for (const [index, head] of sectionHeads.entries()) {
+			const name = head.text.trim() || stub;
+			// A section carries a sub-heading of its own (Model → Enabled models), so
+			// this head is not a section root. Named here rather than folded silently
+			// into a section count it does not belong to.
+			if (index > 0) subHeads.push(`${name} (in ${parent})`);
 			const lines = band(root, inside, head, childrenOf);
 			if (!lines) {
 				// No row below the head: a label that wraps its own control (Language)
 				// is one row, so there is no band to divide. Named, never silently passed.
-				skipped.push(head.text.trim() || stub);
+				skipped.push(name);
 				continue;
 			}
-			banded += 1;
-			const name = head.text.trim() || stub;
 			const at = lines.map((y) => y.toFixed(1)).join(", ");
 			perSection.push({ section: name, rules: lines.length, at });
 			if (lines.length <= 1) continue;
@@ -165,5 +176,16 @@ export function measureSeparators(
 			});
 		}
 	}
-	return { sections: roots.length, banded, perSection, skipped, violations, unmeasurable: false };
+	// Bands are counted from the same list the line prints, so `banded` is never an
+	// independent number that can outgrow the heads it came from.
+	return {
+		sections: roots.length,
+		heads,
+		banded: perSection.length,
+		perSection,
+		subHeads,
+		skipped,
+		violations,
+		unmeasurable: false,
+	};
 }

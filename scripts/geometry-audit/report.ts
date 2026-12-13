@@ -23,8 +23,12 @@ export type SurfaceRun = {
 	/** Settings sections only: each section's separator count for the head band. */
 	separators?: {
 		sections: number;
+		/** Every head found, including sub-headings that share a section. */
+		heads: number;
 		banded: number;
 		perSection: { section: string; rules: number; at: string }[];
+		/** Heads that share a section with an earlier head, named so they are not silent. */
+		subHeads?: string[];
 		/** Roots with no head→row band to count, printed so a gap is never silent. */
 		skipped?: string[];
 	};
@@ -87,7 +91,7 @@ export function renderReport(
 		"Calibration `spacing`: only block/flex/grid/inline-flex/inline-grid boxes form groups; inline text runs and inline-block boxes are not layout rows. A parent whose direct children differ in tag, role or class family goes to `spacing-mixed` — section boundaries and internal row patterns are not a repeated-gap group. `margin` is scored only when a same-origin stylesheet declares a literal value; undeclared margins are skipped, and `auto`/percent/calc offsets go to `computed-offset` instead of the score.",
 		"Calibration `clipping`: children past a scroll container (`overflow: auto|scroll`) are expected and counted as `scroll-overflow`, outside the score; clipping is only an `overflow: hidden|clip` ancestor cutting content, or an element whose own scrollHeight exceeds clientHeight while hidden.",
 		"Calibration `hit-target`: only button, a[href], input, select, textarea, the listed roles and focusable tabindex are targets; descendant spans, svgs and labels are not. Harness failures (missing dump/capture, leftover processes, focus changes) are counted separately, never scored.",
-		"`separator`: a settings section head draws the hairline that closes its band, and the first content row below it must not draw a second. The rule counts painted horizontal borders that a non-control container spans the section's own content box with, whose centre lies between the head's baseline and the first row's top; rules within 0.75px are one edge. More than one is a finding. A control's own box edge is not a separator, so inputs, selects, buttons and textareas are never counted, and a nested inset that does not span the content box is not one either. Two legal 1px hairlines 12px apart pass every other rule here — each is on the 4px grid and inside its own container — so only this count can see the doubling.",
+		"`separator`: a settings section head draws the hairline that closes its band, and the first content row below it must not draw a second. The rule counts painted horizontal borders that a non-control container spans the section's own content box with, whose centre lies between the head's baseline and the first row's top; rules within 0.75px are one edge. More than one is a finding. A control's own box edge is not a separator, so inputs, selects, buttons and textareas are never counted, and a nested inset that does not span the content box is not one either. Two legal 1px hairlines 12px apart pass every other rule here — each is on the 4px grid and inside its own container — so only this count can see the doubling. The count is head bands out of every head found: a section may own a sub-heading (Model owns Enabled models), so that head is named as extra rather than folded into the section count.",
 		"`contrast`: hidden subtrees skipped; a gradient/backdrop-filter ancestor yields `unknown-background` (listed) instead of a pass or fail.",
 		"Prose is an element owning 40+ characters; contrast composites text colour over the nearest opaque ancestor. Counts are complete; tables show up to two examples per surface.",
 		"",
@@ -112,8 +116,12 @@ export function renderReport(
 				.join(" · ");
 			const skipped = run.separators.skipped ?? [];
 			const gap = skipped.length ? ` · no band ${skipped.join(", ")}` : "";
+			const sub = run.separators.subHeads ?? [];
+			const extra = sub.length ? ` · extra heads ${sub.join(", ")}` : "";
+			// Head bands out of every head found: a section may own a sub-heading, so
+			// section roots are printed as their own number rather than the denominator.
 			lines.push(
-				`Separators: ${run.separators.banded}/${run.separators.sections} section heads banded · ${list || "none countable"}${gap}.`,
+				`Separators: ${run.separators.banded}/${run.separators.heads} head bands counted · ${run.separators.sections} sections${extra} · ${list || "none countable"}${gap}.`,
 				"",
 			);
 		}

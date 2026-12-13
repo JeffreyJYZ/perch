@@ -20,7 +20,7 @@ test("an audit no-seam row is counted as harness, not as a passing surface", () 
 test("the audit prints its per-section separator counts in the published report", () => {
 	const report = readFileSync(new URL("./report.ts", import.meta.url), "utf8");
 	expect(report).toContain("Separators:");
-	expect(report).toContain("section heads banded");
+	expect(report).toContain("head bands counted");
 	// A section above one rule is marked in the same line, not only in the table.
 	expect(report).toContain('" **FAIL**"');
 });

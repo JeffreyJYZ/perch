@@ -112,8 +112,10 @@ export function assembleRun(facts: BootFacts): SurfaceRun {
 		separators: separators.sections
 			? {
 					sections: separators.sections,
+					heads: separators.heads,
 					banded: separators.banded,
 					perSection: separators.perSection,
+					subHeads: separators.subHeads,
 					skipped: separators.skipped,
 				}
 			: undefined,
