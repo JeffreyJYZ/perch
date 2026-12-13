@@ -56,7 +56,15 @@ test("a failed load shows the reason and Retry re-issues the same URL", async ()
 		await settle();
 		expect(textOf(find(h.host(), "browser-status"))).toBe("Could not load developer.mozilla.org");
 		expect(textOf(find(h.host(), "browser-error"))).toBe(REFUSAL);
+		// Rendered-element assertions: tag, accessible name (from contents; no
+		// aria-label), and the single click listener come from the harness DOM.
+		// text-decoration-line is asserted from the sheet rule in the css test.
 		const retry = find(h.host(), "browser-retry");
+		expect(retry.tagName).toBe("button");
+		expect(retry.type).toBe("button");
+		expect(retry.textContent).toBe("Retry");
+		expect(retry.getAttribute("aria-label")).toBeUndefined();
+		expect(retry.listeners.click).toHaveLength(1);
 		expect(retry.hidden).toBe(false);
 		retry.click();
 		await settle();

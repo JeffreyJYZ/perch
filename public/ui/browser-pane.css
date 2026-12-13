@@ -82,19 +82,27 @@ main:has(> .browser-pane) #banner { display: none; }
 
 .browser-error:empty { display: none; }
 
-/* Text button: re-issues the failed URL. Hidden until a load actually fails. */
+/* Bordered button: the error area's sole recovery action, and the only way back
+   after a failed open (Go no-ops while the pane is inactive), so it carries the
+   head actions' border instead of reading as a hyperlink. Hidden until a load fails. */
 .browser-retry {
 	align-self: flex-start;
-	padding: 0;
-	border: 0;
+	min-width: var(--p-row-sm);
+	min-height: var(--p-row-sm);
+	padding: var(--p-space-1) var(--p-space-2);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
 	background: var(--p-none);
 	color: var(--text-muted);
 	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
-	text-decoration: underline;
-	text-underline-offset: 2px;
+	text-decoration: none;
+	cursor: pointer;
 }
 
-.browser-retry:hover { color: var(--text-base); }
+.browser-retry:hover {
+	background: var(--bg-hover);
+	color: var(--text-base);
+}
 
 /* The surface sizes to its floor so the dock never reserves a void below the native view;
    the page scrolls inside the webview instead of being sliced by a black band. */
