@@ -36,6 +36,7 @@ export function mount(root, ctx) {
 	const selection = mountSelection(root, ctx);
 	globalThis.document?.addEventListener?.("selectionchange", () => selection.show(globalThis.document?.getSelection?.()));
 	let recs = []; // records parallel to the rendered items, keyed by identity
+	let placeToolbar = () => {};
 
 	// Review: one row per finished turn that wrote files. The row asks `diff`
 	// only when opened, once; a refusal becomes its own line and ends asking.
@@ -140,6 +141,7 @@ export function mount(root, ctx) {
 		}
 		syncActivity(root, anchor, state, items);
 		scroller.settleOpen();
+		placeToolbar();
 	}
 
 	render();
@@ -165,8 +167,27 @@ export function mount(root, ctx) {
 	next.setAttribute("aria-label", "Next message");
 	next.addEventListener("click", () => view.nextMessage());
 	toolbar.append(prev, next);
-	if (typeof root.insertBefore === "function" && root.children?.length) root.insertBefore(toolbar, root.children[0]);
-	else root.append(toolbar);
+	// The arrows belong in the tab-strip header row (session title left, overflow
+	// menu right), not on a row of their own above the first message. The strip
+	// re-renders its children on state changes, so placement runs on every
+	// transcript render and again when the strip replaces its children.
+	let toolbarHost = null;
+	try { toolbarHost = globalThis.document?.querySelector?.("#tab-strip") ?? null; } catch { toolbarHost = null; }
+	placeToolbar = () => {
+		if (toolbarHost) {
+			const held = toolbarHost.children ? [...toolbarHost.children].includes(toolbar) : toolbarHost.contains?.(toolbar);
+			if (!held) toolbarHost.append(toolbar);
+		} else if (!toolbar.parent && !toolbar.parentNode) {
+			if (typeof root.insertBefore === "function" && root.children?.length) root.insertBefore(toolbar, root.children[0]);
+			else root.append(toolbar);
+		}
+	};
+	placeToolbar();
+	try {
+		if (toolbarHost && typeof globalThis.MutationObserver === "function") {
+			new globalThis.MutationObserver(placeToolbar).observe(toolbarHost, { childList: true });
+		}
+	} catch { /* no observer in the small test DOM */ }
 
 	return view;
 }

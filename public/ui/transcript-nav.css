@@ -35,3 +35,42 @@
 }
 .tr-quote-selection:hover { background: var(--bg-hover); }
 .tr-quote-selection:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Message arrows live in the tab-strip header row, at its right end beside the
+   overflow menu, so the first message starts at the top of the scroll box. */
+.tab-strip .transcript-toolbar {
+	display: inline-flex;
+	align-items: center;
+	align-self: center;
+	flex: none;
+	gap: var(--p-space-1);
+	margin-inline-start: auto;
+}
+.tab-strip .transcript-nav {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-inline-size: var(--p-row-sm);
+	min-block-size: var(--p-row-sm);
+	padding: 0;
+}
+.tab-strip .transcript-nav:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The branch name in the session action row is data, not an action: it stays in
+   the row as a focusable button but carries no border, padding or hover fill. */
+.app .main-head .session-menu-row button.session-branch {
+	background: var(--p-none);
+	border: 0;
+	box-shadow: none;
+	cursor: default;
+	min-block-size: 0;
+	min-inline-size: 0;
+	padding: 0;
+}
+.app .main-head .session-menu-row button.session-branch:hover:not(:disabled),
+.app .main-head .session-menu-row button.session-branch:active:not(:disabled) {
+	background: var(--p-none);
+	color: var(--text-muted);
+}
+.app .main-head .session-menu-row button.session-branch:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
