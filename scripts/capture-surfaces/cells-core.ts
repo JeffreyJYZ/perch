@@ -1,4 +1,5 @@
 import { landFrame } from "./frame-copy.ts";
+import { writeFileSync, readFileSync } from "node:fs";
 import { themeSurface, themeSurfaceOk } from "./luminance.ts";
 import { NATIVE_PANEL, type Surface } from "./surfaces.ts";
 import type { Row } from "./util.ts";
@@ -64,4 +65,35 @@ export async function landRow(
 			luminance,
 		},
 	};
+}
+
+/** Wait for the app's probe seam to write a non-empty frame, or throw after the budget. */
+export async function waitForSeamFrame(
+	cachePath: string,
+	app: {
+		console: () => Promise<{ entries?: Array<{ args?: unknown[] }> }>;
+	},
+	timeoutMs: number,
+): Promise<number> {
+	const until = Date.now() + Math.max(1000, timeoutMs);
+	let bytes = 0;
+	let wrote = false;
+	while (Date.now() < until && !(bytes > 1024)) {
+		try {
+			bytes = readFileSync(cachePath).length;
+		} catch {
+			bytes = 0;
+		}
+		try {
+			const res = await app.console();
+			const entries = res.entries ?? [];
+			for (const entry of entries) {
+				const text = JSON.stringify(entry.args ?? []);
+				if (text.includes("capture wrote")) wrote = true;
+			}
+		} catch {}
+		await new Promise((r) => setTimeout(r, 250));
+	}
+	if (bytes <= 1024) throw new Error(`seam frame never landed (${bytes} bytes)`);
+	return bytes;
 }

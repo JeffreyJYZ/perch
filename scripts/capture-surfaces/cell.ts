@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { withHold } from "./cell-hold.ts";
 import { SURFACES } from "./surfaces.ts";
+import { waitForSeamFrame } from "./cells-core.ts";
 
 const raw = process.env.PERCH_CELL ?? process.env.PERCH_CAPTURE ?? "";
 const [surfaceName, theme] = raw.split(":");
@@ -60,16 +61,7 @@ try {
 	} else {
 		// The app's own probe seam arms at PERCH_CAPTURE_MS and calls window.capture with
 		// ignoreOcclusion and prime, the proven path for a view WebKit stopped compositing.
-		const until = Date.now() + Math.max(20000, surface.captureMs + 10000);
-		let bytes = 0;
-		while (Date.now() < until) {
-			try {
-				bytes = readFileSync(cachePath).length;
-				if (bytes > 1024) break;
-			} catch {}
-			await sleep(250);
-		}
-		if (bytes <= 1024) throw new Error(`seam frame never landed (${bytes} bytes)`);
+		const bytes = await waitForSeamFrame(cachePath, app, surface.captureMs + 15000);
 		console.log(`cell: seam ${cachePath} bytes=${bytes}`);
 	}
 } catch (err) {

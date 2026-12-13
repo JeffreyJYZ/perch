@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { withHold } from "./cell-hold.ts";
 import { auditLanded } from "./frame-copy.ts";
-import { landRow, nativeRow } from "./cells-core.ts";
+import { landRow, nativeRow, waitForSeamFrame } from "./cells-core.ts";
 import { SURFACES } from "./surfaces.ts";
 
 const surface = (name: string, theme = "dark") =>
@@ -54,6 +54,33 @@ test("a failing capture still releases the held window", async () => {
 		}),
 	).rejects.toThrow("boom");
 	expect(calls).toEqual(["testing.hold", "testing.release"]);
+});
+
+test("a late seam write lands once the file becomes non-empty", async () => {
+	const dir = mkdtempSync(join(tmpdir(), "perch-seam-"));
+	try {
+		const cache = join(dir, "cache.png");
+		const content = readFileSync("docs/design/preview/home-dark-real.png");
+		writeFileSync(cache, Buffer.alloc(0));
+		setTimeout(() => writeFileSync(cache, content), 300);
+		const app = { console: async () => ({ entries: [] }) };
+		const bytes = await waitForSeamFrame(cache, app, 5000);
+		expect(bytes).toBeGreaterThan(1024);
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
+
+test("a zero-byte seam file is never treated as a landed frame", async () => {
+	const dir = mkdtempSync(join(tmpdir(), "perch-seam-"));
+	try {
+		const cache = join(dir, "cache.png");
+		writeFileSync(cache, Buffer.alloc(0));
+		const app = { console: async () => ({ entries: [] }) };
+		await expect(waitForSeamFrame(cache, app, 1500)).rejects.toThrow("never landed");
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
 });
 
 test("--only naming no surface exits non-zero", () => {
