@@ -15,7 +15,7 @@
 - **A control's own box edge is not a separator** — inputs, selects, buttons and textareas are excluded, and so is any inset that does not span the content box.
 - **The per-section count is printed for every settings surface** (`Separators: B/H head bands counted · S sections · <section> <n> · no band <section> · extra heads <head> (in <section>)`), so a section that went unmeasured is named, not assumed clean.
 - **The fraction is head bands out of every head found, never section roots** — a section may own an h3 sub-heading (Model owns Enabled models), so section roots get their own number and each head that is not a section root is named as an extra head; the numerator therefore can never exceed the denominator.
-- **A head that wraps its own control (Language) and a card with no rows (Worktrees) have no band**; they are listed, not skipped silently.
+- **Every settings head draws one band, including Language (which wraps its own control) and Worktrees (a card with no rows)** — the audit reports `15/15 head bands counted · 14 sections`, so a head without a band is now a defect, not an accepted exception; the earlier line calling these two bandless is stale.
 - **A card's last row must not draw a rule, and its foot is the card inset alone** — the rhythm gap (`--sw103-field-gap`) sits between rows, so wave107 pays it out of the inset with `padding-bottom: calc(inset - gap)`; a `:last-child` reset cannot work because an `:empty` note is still the last child (Timeline).
 
 ## House rules here
