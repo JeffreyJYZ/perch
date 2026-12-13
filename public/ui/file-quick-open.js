@@ -2,7 +2,7 @@
 import { createPreview } from "./file-preview.js";
 import { dialogHead, ensureDialogChrome } from "./dialog-chrome.js";
 import { highlight } from "./palette-files.js";
-import { QUERY_HINT, reason } from "./file-quick-open-text.js";
+import { EMPTY_QUERY_HINT, NO_MATCHES_HINT, SELECTED_HINT, reason } from "./file-quick-open-text.js";
 
 const STYLE_ID = "file-quick-open-styles";
 export const QUERY_LIMIT = 20; // the backend SEARCH_CAP
@@ -108,7 +108,7 @@ export function mount(host, ctx) {
 		more.textContent = extra > 0 ? `${extra} more` : "";
 		more.hidden = extra <= 0;
 		input.setAttribute("aria-expanded", String(drawn.length > 0));
-		status.textContent = `${paths.length} file${paths.length === 1 ? "" : "s"} in this session.`;
+		status.textContent = SELECTED_HINT;
 	}
 
 	async function search() {
@@ -117,7 +117,7 @@ export function mount(host, ctx) {
 		const mine = generation;
 		if (timer !== null) clearTimeout(timer);
 		if (!activeId()) return void clear("Open a session first.");
-		if (!query) return void clear(QUERY_HINT);
+		if (!query) return void clear(EMPTY_QUERY_HINT);
 		clear("Searching…");
 		timer = setTimeout(async () => {
 			timer = null;
@@ -131,7 +131,7 @@ export function mount(host, ctx) {
 			if (mine !== generation) return;
 			paths = answer?.ok === true && Array.isArray(answer.paths) ? answer.paths : [];
 			if (paths.length) draw(query);
-			else clear(answer?.ok === true ? "No matches. Try a different file name." : reason(answer?.reason));
+			else clear(answer?.ok === true ? NO_MATCHES_HINT : reason(answer?.reason));
 		}, ctx.searchDelay ?? 120);
 	}
 
@@ -168,7 +168,7 @@ export function mount(host, ctx) {
 		returnTo = doc.activeElement ?? null;
 		input.value = "";
 		generation += 1;
-		clear(activeId() ? QUERY_HINT : "Open a session first.");
+		clear(activeId() ? EMPTY_QUERY_HINT : "Open a session first.");
 		if (typeof dialog.showModal === "function") dialog.showModal();
 		else dialog.open = true;
 		input.focus?.();
