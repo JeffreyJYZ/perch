@@ -8,6 +8,17 @@ const EMPTY_CONTEXT = /(empty|EMPTY_|NO_|ZERO_)/;
 const PROPER = /\b(Git|JSON|MCP|API|URL|IDs|PNG|JPEG|GIF|WebP|Enter|Shift|Tab|Esc)\b/;
 const INSTRUCTION = /\b(choose|open|add|try|press|send|start|run|paste|enter|pick|check|switch|select|create|browse|reveal|save|search|type|set|use|review|read|look)\b/i;
 
+/** The name a literal is bound to just before it: an object key (`hint:`), an
+ *  assignment target (`EMPTY_HINT =`), or `hint` for the second positional
+ *  argument of `emptyState(doc, copy, hint)`. Null when nothing names it. */
+function literalField(prefix) {
+	const keyed = /(?:^|[,{]\s*)([A-Za-z_$][\w$]*)\s*:\s*$/.exec(prefix);
+	if (keyed) return keyed[1];
+	if (/emptyState\([\s\S]*,\s*"[^"]*",\s*$/.test(prefix)) return "hint";
+	const assigned = /([A-Za-z_$][\w$]*)\s*=\s*$/.exec(prefix);
+	return assigned ? assigned[1] : null;
+}
+
 function literals(source) {
 	const out = [];
 	const lines = source.split("\n");
@@ -22,7 +33,8 @@ function literals(source) {
 			if (/[{}<>;=+?/]/.test(text)) continue;
 			if (/^[a-z0-9][a-z0-9-]*(?:\s+[a-z0-9][a-z0-9-]*)+$/.test(text) && /-/.test(text)) continue;
 			if (/^[a-z][A-Za-z]*\.[a-zA-Z.]+$/.test(text)) continue;
-			out.push({ text, line: i + 1, lineText: line, at: match.index, prefix: line.slice(0, match.index) });
+			const prefix = line.slice(0, match.index);
+			out.push({ text, line: i + 1, lineText: line, at: match.index, prefix, field: literalField(prefix) });
 		}
 	}
 	return out;
@@ -91,9 +103,13 @@ export function findCopyIssues(source, surface = "unknown") {
 		if (isAction(entry) && /(?:^|\s)[A-Z][a-z]+\s+[A-Z][a-z]+/.test(entry.text.replace(PROPER, "")))
 			report("action-title-case", entry, "action label is not sentence case");
 		if (isEmpty(entry) && !INSTRUCTION.test(entry.text)) {
-			// A paired copy+hint on one line carries its instruction in the sibling literal.
-			const paired = entries.some((other) => other !== entry && other.line === entry.line);
-			if (!paired) report("weak-empty", entry, "negating line needs an instruction");
+			// The sibling exemption is structural: only a literal bound as a hint
+			// (`hint:` key, hint assignment, emptyState's hint argument) counts.
+			// A title or any other field on the same line does not.
+			const hinted = entries.some(
+				(other) => other !== entry && other.line === entry.line && /hint/i.test(other.field ?? ""),
+			);
+			if (!hinted) report("weak-empty", entry, "negating line needs an instruction");
 		}
 	}
 	const all = entries.map((entry) => entry.text.toLowerCase()).join(" ");

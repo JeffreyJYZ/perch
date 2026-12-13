@@ -45,6 +45,16 @@ test("a negating empty state without an instruction fails", () => {
 	expect(rulesOf('const EMPTY_LINE = "No projects yet.";', "synthetic")).toContain("weak-empty");
 });
 
+test("a negating empty state paired with a hint passes weak-empty, even a descriptive hint", () => {
+	const source = 'const spec = { title: "Notes", empty: "No notes yet.", hint: "Details appear here." };';
+	expect(rulesOf(source, "synthetic")).not.toContain("weak-empty");
+});
+
+test("a negating empty state paired only with a title still reports weak-empty", () => {
+	const source = 'const spec = { title: "Notes", empty: "No notes yet." };';
+	expect(rulesOf(source, "synthetic")).toContain("weak-empty");
+});
+
 test("sibling labels on one row must share a case: Used / Limit / COST fails", () => {
 	const source = [
 		'const used = figure(doc, "Used");',
