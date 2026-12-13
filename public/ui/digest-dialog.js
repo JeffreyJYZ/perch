@@ -56,7 +56,9 @@ export function drawDays(doc, body, days) {
 	const quietDay = (day) => {
 		const { group, title } = titled(day);
 		const line = part(doc, "p", "digest-empty");
-		line.textContent = INACTIVE_LINE;
+		// A single quiet day's line stands alone as a complete statement. The run
+		// label below reuses INACTIVE_LINE as a prefix before its dates, no period.
+		line.textContent = INACTIVE_LINE + ".";
 		group.append(title, line);
 		body.appendChild(group);
 	};

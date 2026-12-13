@@ -103,7 +103,7 @@ test("a zero-only day renders one muted line instead of literal zero rows", () =
 	try {
 		const body = make("div");
 		drawDays(globalThis.document, body, [{ date: "2026-01-01", sessions: 0 }]);
-		expect(textOf(body)).toBe(`2026-01-01${INACTIVE_LINE}`);
+		expect(textOf(body)).toBe(`2026-01-01${INACTIVE_LINE}.`);
 	} finally { globalThis.document = previous; }
 });
 
@@ -114,7 +114,7 @@ test("a day with no stored field keeps its date and one inactive line", () => {
 		const body = make("div");
 		drawDays(globalThis.document, body, [{ date: "2026-01-01" }]);
 		expect(all(body, "digest-day")).toHaveLength(1);
-		expect(textOf(body)).toBe(`2026-01-01${INACTIVE_LINE}`);
+		expect(textOf(body)).toBe(`2026-01-01${INACTIVE_LINE}.`);
 	} finally { globalThis.document = previous; }
 });
 

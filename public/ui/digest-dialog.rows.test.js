@@ -37,8 +37,8 @@ test("an inactive day renders exactly one summary line and no zero rows", () => 
 	const days = all(body, "digest-day");
 	expect(days).toHaveLength(1);
 	expect(all(body, "digest-row")).toHaveLength(0);
-	expect(all(days[0], "digest-empty").map(textOf)).toEqual([INACTIVE_LINE]);
-	expect(textOf(days[0])).toBe(`2026-01-02${INACTIVE_LINE}`);
+	expect(all(days[0], "digest-empty").map(textOf)).toEqual([INACTIVE_LINE + "."]);
+	expect(textOf(days[0])).toBe(`2026-01-02${INACTIVE_LINE}.`);
 });
 
 test("three or more inactive days collapse into one range line", () => {
@@ -66,7 +66,7 @@ test("a day with activity keeps its breakdown beside a quiet day", () => {
 	const body = render([{ date: "2026-01-04", sessions: 0 }, busy]);
 	const days = all(body, "digest-day");
 	expect(days).toHaveLength(2);
-	expect(all(days[0], "digest-empty").map(textOf)).toEqual([INACTIVE_LINE]);
+	expect(all(days[0], "digest-empty").map(textOf)).toEqual([INACTIVE_LINE + "."]);
 	expect(all(days[0], "digest-row")).toHaveLength(0);
 	expect(all(days[1], "digest-row").map(textOf)).toEqual([
 		"sessions2", "user turns3", "assistant turns4",
