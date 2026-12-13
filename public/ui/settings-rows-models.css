@@ -19,3 +19,18 @@
 }
 
 .model-enabled-row input { accent-color: var(--accent); }
+
+/* The enable checkbox is the row's toggle: after the model name, at the row's
+   right edge, flush with the other toggle rows. The end padding goes so the
+   edge lands on the card's content edge, not inside it. */
+.model-enabled-row { padding-inline-end: var(--p-none); }
+
+.model-enabled-row input {
+	order: 2;
+	margin-inline-start: auto;
+}
+
+.model-enabled-row > span {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}

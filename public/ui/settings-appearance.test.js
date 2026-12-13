@@ -92,6 +92,10 @@ test("rail-tab rows: sentence case, one baseline, 28px icon pair, extremes disab
 		expect(rowBlock).toContain("min-height: var(--sw103-control-height)");
 		const dimmed = block("#settings .settings .appearance-rail-row[data-rail-tab] input:disabled");
 		expect(dimmed).toContain("accent-color: var(--p-fg-3)");
+		const toggles = readFileSync(new URL("./settings-appearance-toggles.css", import.meta.url), "utf8");
+		const checkAt = toggles.indexOf('#settings .settings .appearance-rail-row[data-rail-tab] input[type="checkbox"]');
+		expect(checkAt).toBeGreaterThanOrEqual(0);
+		expect(toggles.slice(checkAt, toggles.indexOf("}", checkAt))).toContain("order: 3;");
 		expect(moveBlock).toContain("width: var(--p-row-sm)");
 		expect(moveBlock).toContain("height: var(--p-row-sm)");
 

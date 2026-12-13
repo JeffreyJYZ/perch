@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { find, make, textOf } from "./test-dom.js";
 import { MODELS_EMPTY, mountModels } from "./settings-models.js";
 
@@ -34,6 +35,15 @@ function harness(settings = { model: "a/model" }, models = ALL) {
 		restore: () => { globalThis.document = savedDocument; },
 	};
 }
+
+test("the sheet puts the enable checkbox after the name, flush at the row's right edge", () => {
+	const css = readFileSync(new URL("./settings-rows-models.css", import.meta.url), "utf8");
+	expect(css).toContain(".model-enabled-row input {");
+	expect(css).toContain("\n\torder: 2;");
+	expect(css).toContain("margin-inline-start: auto;");
+	expect(css).toContain("padding-inline-end: var(--p-none);");
+	expect(css).toContain(".model-enabled-row > span {");
+});
 
 test("a legacy settings file without enabledModels shows every model", () => {
 	const h = harness({ model: "a/model" });

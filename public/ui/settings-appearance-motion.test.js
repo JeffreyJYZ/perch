@@ -1,6 +1,7 @@
 // The motion half of Appearance is a plain DOM section: labelled checkbox, immediate attribute
 // update, and a boolean that rides the settings.save patch.
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { make, textOf } from "./test-dom.js";
 
 function rig(settings = {}) {
@@ -53,6 +54,25 @@ test("a saved true renders checked, sets the attribute and persists as a boolean
 	} finally {
 		h.restore();
 	}
+});
+
+test("the sheet puts label and hint in the left column and the toggle at the right edge", () => {
+	const css = readFileSync(new URL("./settings-appearance-toggles.css", import.meta.url), "utf8");
+	const block = (selector) =>
+		css.slice(css.indexOf(selector), css.indexOf("}", css.indexOf(selector)));
+	const root = block("#settings .settings .settings-appearance-motion {");
+	const label = block(".settings-appearance-motion > .field-label");
+	const input = block('.settings-appearance-motion > input[type="checkbox"]');
+	const hint = block(".settings-appearance-motion > .field-hint");
+	expect(root).toContain("display: grid;");
+	expect(root).toContain("grid-template-columns: minmax(0, 1fr) auto;");
+	expect(label).toContain("grid-column: 1;");
+	expect(label).toContain("grid-row: 1;");
+	expect(hint).toContain("grid-column: 1;");
+	expect(hint).toContain("grid-row: 2;");
+	expect(input).toContain("grid-column: 2;");
+	expect(input).toContain("grid-row: 1 / span 2;");
+	expect(input).toContain("justify-self: end;");
 });
 
 test("toggling off removes the attribute and reads false", async () => {

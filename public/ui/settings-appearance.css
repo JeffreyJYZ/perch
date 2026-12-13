@@ -81,6 +81,7 @@
 	color: var(--p-fg-1);
 }
 
+
 #settings .settings .appearance-rail-moves {
 	display: inline-flex;
 	align-self: center;
@@ -167,10 +168,4 @@
 	cursor: pointer;
 }
 
-/* Reduce motion toggle matches the pane's label-left / control-right row. */
-#settings .settings .settings-appearance-motion {
-	display: flex;
-	align-items: center;
-	gap: var(--p-space-3);
-	min-height: var(--sw103-control-height);
-}
+/* Reduce motion toggle row lives in settings-appearance-toggles.css. */

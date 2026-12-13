@@ -1,0 +1,41 @@
+/* Appearance toggle rows: the standard settings row, label left and checkbox
+   at the row's right edge. Split out of settings-appearance.css, whose accent
+   and zoom rules keep their own sheet; loaded statically after the pane sheet
+   so the grid margins outrank the wave107 reset. */
+
+/* Rail-tab visibility: label, move pair, then the checkbox last at the edge. */
+#settings .settings .appearance-rail-row[data-rail-tab] input[type="checkbox"] {
+	order: 3;
+}
+
+/* Reduce motion: label and hint in a minmax(0, 1fr) left column, checkbox in
+   the right column spanning both lines, the notifications grid shape. */
+#settings .settings .settings-appearance-motion {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	column-gap: var(--p-space-3);
+	align-items: center;
+	min-height: var(--sw103-control-height);
+}
+
+#settings .settings .settings-appearance-motion > .field-label {
+	grid-column: 1;
+	grid-row: 1;
+	min-width: 0;
+	margin: 0 0 var(--sw103-label-gap) !important;
+}
+
+#settings .settings .settings-appearance-motion > input[type="checkbox"] {
+	grid-column: 2;
+	grid-row: 1 / span 2;
+	align-self: center;
+	justify-self: end;
+	margin: 0 !important;
+}
+
+#settings .settings .settings-appearance-motion > .field-hint {
+	grid-column: 1;
+	grid-row: 2;
+	min-width: 0;
+	margin: 0 !important;
+}
