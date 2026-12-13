@@ -36,13 +36,31 @@ function harness(settings = { model: "a/model" }, models = ALL) {
 	};
 }
 
-test("the sheet puts the enable checkbox after the name, flush at the row's right edge", () => {
-	const css = readFileSync(new URL("./settings-rows-models.css", import.meta.url), "utf8");
-	expect(css).toContain(".model-enabled-row input {");
-	expect(css).toContain("\n\torder: 2;");
-	expect(css).toContain("margin-inline-start: auto;");
-	expect(css).toContain("padding-inline-end: var(--p-none);");
-	expect(css).toContain(".model-enabled-row > span {");
+test("a rendered enabled-model row puts the name before its checkbox, pushed to the row end by the sheet", () => {
+	const h = harness({ model: "a/model" });
+	try {
+		h.render();
+		const [row] = h.rows();
+		expect(row.className).toBe("model-enabled-row");
+		const [name, box] = row.children;
+		expect(name.tagName).toBe("span");
+		expect(name.textContent).toBe("a/model");
+		expect(box.tagName).toBe("input");
+		expect(box.type).toBe("checkbox");
+		expect(box.getAttribute("aria-label")).toBe("Enable a/model");
+		expect(box.checked).toBe(true);
+		// Document order is asserted on the rendered row above. End placement is
+		// asserted on the sheet rule, not a measured rect: the fake DOM has no
+		// layout engine, so no rect exists to read here.
+		const css = readFileSync(new URL("./settings-rows-models.css", import.meta.url), "utf8");
+		expect(css).toContain(".model-enabled-row input {");
+		expect(css).toContain("\n\torder: 2;");
+		expect(css).toContain("margin-inline-start: auto;");
+		expect(css).toContain("padding-inline-end: var(--p-none);");
+		expect(css).toContain(".model-enabled-row > span {");
+	} finally {
+		h.restore();
+	}
 });
 
 test("a legacy settings file without enabledModels shows every model", () => {

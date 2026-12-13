@@ -91,7 +91,7 @@ export function mountModels(ctx) {
 			});
 			const text = document.createElement("span");
 			text.textContent = model.name && model.name !== id ? `${id}: ${model.name}` : id;
-			row.append(box, text);
+			row.append(text, box);
 			rows.push(row);
 		}
 		list.replaceChildren(...rows);
