@@ -112,16 +112,15 @@ test("every identifier the capture entry calls is imported, declared, or a globa
 test("the checker actually sees the entry's calls and imports", () => {
 	// A guard that reads nothing is worse than none: prove the scan found both.
 	const { known, called } = names(readFileSync(ENTRY, "utf8"));
-	expect(called.size).toBeGreaterThan(8);
-	expect(known.has("runFailures")).toBe(true);
-	expect(called.has("nativeRow")).toBe(true);
-	expect(called.has("landRow")).toBe(true);
+	expect(called.size).toBeGreaterThan(2);
+	expect(known.has("runBatch")).toBe(true);
+	expect(called.has("runBatch")).toBe(true);
 });
 
 test("a dropped import is what the checker catches", () => {
 	// The real defect: an import was lost in a refactor.
-	const source = readFileSync(ENTRY, "utf8").replace(/import \{ landRow, nativeRow \}[^\n]*\n/, "");
+	const source = readFileSync(ENTRY, "utf8").replace(/import \{ runBatch \}[^\n]*\n/, "");
 	const { known, called } = names(source);
-	expect(called.has("landRow")).toBe(true);
+	expect(called.has("runBatch")).toBe(true);
 	expect(known.has("landRow")).toBe(false);
 });

@@ -1,0 +1,79 @@
+/** Batch runner: one theme's surfaces, measured as a unit for the capture matrix. */
+import { SURFACES } from "./surfaces.ts";
+import { spawn } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { nativeRow, landRow } from "./cells-core.ts";
+import { printSummary } from "./report.ts";
+
+import type { Row } from "./util.ts";
+
+const REPO = resolve(import.meta.dir, "..", "..");
+const CACHE = join(process.env.TMPDIR ?? "/tmp", "perch-cell-frames");
+
+export type BatchResult = { theme: string; elapsedMs: number; surfaces: number; rows: Row[]; failures: string[] };
+
+export async function runBatch(theme: string, names: string[]): Promise<BatchResult> {
+	mkdirSync(CACHE, { recursive: true });
+	const targets = SURFACES.filter((s) => s.theme === theme && (names.length === 0 || names.includes(s.name)));
+	const rows: Row[] = [];
+	const failures: string[] = [];
+	const start = Date.now();
+	for (const s of targets) {
+		const label = `${s.name}:${s.theme}`;
+		const declared = nativeRow(s);
+		if (declared) {
+			rows.push(declared);
+			continue;
+		}
+		const home = mkdtempSync(join(CACHE, "home-"));
+		const frameDir = join(home, "Library", "Caches", "perch-capture");
+		mkdirSync(frameDir, { recursive: true });
+		const cachePath = join(frameDir, `${s.name.replace(/\s+/g, "-")}-${s.theme}.png`);
+		const env = {
+			...process.env,
+			HOME: home,
+			PERCH_CELL: label,
+			PERCH_FRAME_CACHE: cachePath,
+			PERCH_CAPTURE: cachePath,
+			PERCH_CAPTURE_MS: String(s.captureMs),
+			PERCH_SCREEN: s.screen ?? (s.name.startsWith("browser-dock") ? "browser" : ""),
+			PERCH_THEME: s.theme,
+			PERCH_ACCENT: s.accent ?? "green",
+			...(s.seed ? { PERCH_SEED_SESSION: s.seed } : {}),
+			...(s.pickDir ? { PERCH_PICK_DIR: REPO } : {}),
+		};
+		const spawnArgs = ["test", "scripts/capture-surfaces/cell.ts", "--seconds", "60", "--config", "crust.probe.config.ts"];
+		const code = await new Promise<number>((resolve) => {
+			const p = spawn("crust", spawnArgs, { env, stdio: "inherit" });
+			p.on("exit", (c) => resolve(c ?? 1));
+			p.on("error", () => resolve(1));
+		});
+		if (code !== 0) {
+			failures.push(`${label}: cell exited ${code}`);
+			rmSync(cachePath, { force: true });
+			rmSync(home, { recursive: true, force: true });
+			continue;
+		}
+		try {
+			if (readFileSync(cachePath).length < 1024) throw new Error("cache frame too small");
+		} catch (e) {
+			failures.push(`${label}: cache frame missing (${String(e)})`);
+			rmSync(cachePath, { force: true });
+			rmSync(home, { recursive: true, force: true });
+			continue;
+		}
+		const dest = join(REPO, "docs", "design", "preview", s.out);
+		const landed = await landRow(s, cachePath, dest);
+		if (landed.failure) {
+			failures.push(landed.failure);
+			rmSync(cachePath, { force: true });
+			rmSync(home, { recursive: true, force: true });
+			continue;
+		}
+		rows.push(landed.row!);
+		rmSync(cachePath, { force: true });
+		rmSync(home, { recursive: true, force: true });
+	}
+	return { theme, elapsedMs: Date.now() - start, surfaces: targets.length, rows, failures };
+}
