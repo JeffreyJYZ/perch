@@ -156,15 +156,17 @@
 
 .app .sidebar-foot::after {
 	content: "perch";
-	margin-right: auto;
+	margin-right: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 	font-family: var(--p-font-mono);
 	font-size: var(--p-type-micro-size);
 	letter-spacing: var(--p-tracking-label);
 	color: var(--p-fg-3);
 }
 
+.app .sidebar-head #palette-open { flex: 0 1 auto; min-width: 0; height: var(--p-row-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 .app .sidebar-foot button {
-	height: var(--p-row-sm);
+	height: var(--p-row-sm); flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 	border: var(--p-hairline) solid var(--p-line);
 	background: var(--p-none);
 	font-family: var(--p-font-mono);
