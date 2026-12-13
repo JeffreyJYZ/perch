@@ -29,14 +29,17 @@ test("about rows are a two-column grid with a shrinkable value track", () => {
 	expect(row).not.toContain("position: absolute");
 });
 
-test("paths stay on one line in the wide track and Copy shares the value's row", () => {
+test("path values wrap in the wide track and Copy shares the value's row", () => {
 	const text = css("./about-pane.css");
 	const path = rule(text, ".about-value");
 	expect(path).toContain("grid-column: 2");
 	expect(path).toContain("min-width: 0");
-	// Long paths clip with an ellipsis; the full string stays in title and Copy payload.
+	// Non-copy values keep the one-line clip; copy-row paths wrap so the tail stays readable.
 	expect(path).toContain("white-space: nowrap");
 	expect(path).toContain("text-overflow: ellipsis");
+	const copyPath = rule(text, ".about-copy .about-value");
+	expect(copyPath).toContain("white-space: normal");
+	expect(copyPath).toContain("overflow-wrap: anywhere");
 	// Copy gets its own narrow track so it cannot steal the path's width.
 	expect(rule(text, ".about-copy")).toContain("grid-template-columns: minmax(96px, auto) minmax(0, 1fr) auto");
 	const button = rule(text, ".about-copy-button");

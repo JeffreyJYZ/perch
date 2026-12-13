@@ -76,22 +76,24 @@ test("a missing crust version is dropped, never printed as undefined", async () 
 	}
 });
 
-test("a long path is one ellipsis line; title and Copy keep the full string", async () => {
+test("a long path wraps at segment breaks instead of eliding; title and Copy keep the full string", async () => {
 	const css = readFileSync(new URL("./about-pane.css", import.meta.url), "utf8");
-	const at = css.indexOf(".about-value {");
+	const at = css.indexOf(".about-copy .about-value {");
 	const rule = css.slice(at, css.indexOf("}", at) + 1);
-	expect(rule).toContain("white-space: nowrap");
-	expect(rule).toContain("overflow: hidden");
-	expect(rule).toContain("text-overflow: ellipsis");
+	expect(rule).toContain("white-space: normal");
+	expect(rule).toContain("overflow-wrap: anywhere");
+	expect(rule).not.toContain("ellipsis");
 	const h = harness();
 	try {
 		await flush();
 		const path = all(h.root, "about-value").find((node) => textOf(node).includes("/tmp/perch-data"));
 		expect(path).toBeTruthy();
 		expect(textOf(path)).toBe(INFO.dataDir);
+		expect(textOf(path)).not.toContain("…");
 		expect(path.getAttribute("title")).toBe(INFO.dataDir);
 		expect(path.getAttribute("data-copy")).toBe(INFO.dataDir);
-		expect(path.children.filter((kid) => kid.tagName === "wbr")).toEqual([]);
+		// One wbr after every segment but the last: breaks land on boundaries.
+		expect(path.children.filter((kid) => kid.tagName === "wbr").length).toBe(INFO.dataDir.split("/").length - 1);
 	} finally {
 		h.restore();
 	}

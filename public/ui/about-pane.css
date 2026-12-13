@@ -34,9 +34,19 @@
 	color: var(--text-base);
 }
 
-/* Copy rows add a narrow track for the action; the value stays on one line and
-   clipped with an ellipsis, with the full path in title and the Copy payload. */
+/* Copy rows add a narrow track for the action. A path value wraps inside its
+   track instead of eliding: the tail of a path is the informative part, and an
+   ellipsis at the Copy button hides exactly that. Breaks prefer the segment
+   boundaries the JS marks with wbr; anywhere is the guarantee that no single
+   segment can overflow the row or push Copy out of it. */
 .about-copy { grid-template-columns: minmax(96px, auto) minmax(0, 1fr) auto; }
+
+.about-copy .about-value {
+	white-space: normal;
+	overflow: visible;
+	text-overflow: clip;
+	overflow-wrap: anywhere;
+}
 
 .about-copy-button {
 	grid-column: 3;

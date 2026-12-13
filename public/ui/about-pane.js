@@ -112,12 +112,17 @@ export function mount(ctx) {
 	line.setAttribute("aria-live", "polite");
 	element.append(line);
 
-	/** One line with an ellipsis; the full path stays in the title and Copy payload. */
+	/** Wrapped at segment breaks (wbr after each `/`), never elided; the full path
+	    also stays in the title and the Copy payload. */
 	function drawPath(value, text) {
 		value.replaceChildren();
 		value.setAttribute?.("data-copy", text);
 		value.setAttribute?.("title", text);
-		value.textContent = text;
+		const parts = text.split("/");
+		parts.forEach((part, i) => {
+			value.append(document.createTextNode(i === 0 ? part : `/${part}`));
+			if (i < parts.length - 1) value.append(document.createElement("wbr"));
+		});
 	}
 
 	function draw(info) {
