@@ -17,7 +17,7 @@
 
 .home-empty-context {
 	margin: 4px 0 0;
-	font: calc(12px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-xs-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-faint);
 	overflow-wrap: anywhere;
 }
@@ -53,7 +53,7 @@
 }
 
 .home-empty-text {
-	font: calc(12px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-xs-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-muted);
 	overflow-wrap: anywhere;
 }
@@ -99,7 +99,7 @@
 	border: 0;
 	background: none;
 	color: var(--text-muted);
-	font-size: calc(13px * var(--scale));
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
 	line-height: 1.5;
 	cursor: pointer;
 }
@@ -111,7 +111,7 @@
 
 .home-empty-none {
 	margin: 0;
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 	line-height: 1.5;
 	color: var(--text-muted);
 }

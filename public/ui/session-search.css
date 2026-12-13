@@ -23,14 +23,14 @@ dialog.session-search-dialog::backdrop {
 	background: var(--canvas);
 	border: 1px solid var(--line-strong);
 	border-radius: 6px;
-	font: 13px var(--mono, ui-monospace, monospace);
+	font: var(--p-type-sm-size) var(--mono, ui-monospace, monospace);
 }
 
 .session-search-status,
 .session-search-more {
 	margin: 10px 0 4px;
 	color: var(--muted);
-	font: 11px var(--mono, ui-monospace, monospace);
+	font: var(--p-type-micro-size) var(--mono, ui-monospace, monospace);
 }
 
 .session-search-more {
@@ -47,7 +47,7 @@ dialog.session-search-dialog::backdrop {
 .session-search-group-title {
 	padding: 4px 0;
 	color: var(--muted);
-	font: 11px var(--mono, ui-monospace, monospace);
+	font: var(--p-type-micro-size) var(--mono, ui-monospace, monospace);
 	letter-spacing: 0.04em;
 }
 
@@ -61,7 +61,7 @@ dialog.session-search-dialog::backdrop {
 	background: var(--p-none);
 	border: 1px solid var(--p-none);
 	border-radius: 5px;
-	font: 12px var(--mono, ui-monospace, monospace);
+	font: var(--p-type-xs-size) var(--mono, ui-monospace, monospace);
 	cursor: pointer;
 }
 

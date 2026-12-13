@@ -9,6 +9,7 @@ const read = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
 const PANE = read("./settings-pane.css");
 const INDEX = read("./settings-index.css");
 const NEW = read("./settings-wave93.css");
+const TOKENS = read("./tokens.css");
 const TITLES = [
 	"Provider", "Model", "Enabled models", "Worktrees", "Language", "Tool shell",
 	"Notifications", "Timeline", "Appearance", "Font", "Web search",
@@ -66,7 +67,9 @@ test("nav fit: every label still fits the rail and the new sheet adds no truncat
 	const link = INDEX.slice(INDEX.indexOf(".settings-index-link {"), INDEX.indexOf("@media (max-width: 719px)"));
 	expect(link).not.toContain("text-overflow: ellipsis");
 	expect(link).not.toContain("white-space: nowrap");
-	const size = Number(INDEX.match(/\.settings-index-link\s*\{[^}]*font-size:\s*calc\((\d+)px/)?.[1]);
+	const token = INDEX.match(/\.settings-index-link\s*\{[^}]*font-size:\s*calc\(var\((--p-type-[a-z]+-size)\)/)?.[1];
+	expect(token).toBeDefined();
+	const size = Number(new RegExp(`${token}:\\s*([\\d.]+)px`).exec(TOKENS)?.[1]);
 	const tracking = Number(INDEX.match(/\.settings-index-link\s*\{[^}]*letter-spacing:\s*0\.(\d+)em/)?.[1]) / 100;
 	const needed = Math.ceil(Math.max(...TITLES.map((t) => t.length)) * (size * 0.7 + size * tracking) + 8 + 8 + 2);
 	expect(width, `rail ${width}px must fit the longest label (${needed}px)`).toBeGreaterThanOrEqual(needed);

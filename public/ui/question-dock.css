@@ -21,7 +21,7 @@
 
 .question-dock-text {
 	margin: 0;
-	font: calc(12px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-xs-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-base);
 	white-space: pre-wrap;
 }
@@ -33,7 +33,7 @@
 }
 
 .question-dock-option {
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	padding: calc(5px * var(--scale)) calc(10px * var(--scale));
 	border: 1px solid var(--line-strong, var(--line));
 	background: var(--bg-base);
@@ -56,7 +56,7 @@
 	padding: calc(5px * var(--scale)) calc(8px * var(--scale));
 	border: 1px solid var(--line);
 	background: var(--bg-base);
-	font: calc(12px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-xs-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-base);
 }
 

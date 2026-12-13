@@ -44,7 +44,7 @@
 }
 .digest-day-title {
 	margin: 0 0 var(--p-space-1);
-	font-size: 12px;
+	font-size: var(--p-type-xs-size);
 	font-family: ui-monospace, monospace;
 	color: var(--p-dialog-accent-text);
 }
@@ -54,7 +54,7 @@
 	justify-content: space-between;
 	gap: 16px;
 	padding: 2px 0;
-	font-size: 13px;
+	font-size: var(--p-type-sm-size);
 }
 .digest-label { color: var(--p-dialog-fg-2); }
 .digest-value {
@@ -64,10 +64,10 @@
 .digest-dialog-error {
 	margin: 8px 0 0;
 	color: var(--p-dialog-danger);
-	font-size: 12px;
+	font-size: var(--p-type-xs-size);
 }
 .digest-empty {
 	margin: 0;
 	color: var(--p-dialog-muted);
-	font-size: 13px;
+	font-size: var(--p-type-sm-size);
 }

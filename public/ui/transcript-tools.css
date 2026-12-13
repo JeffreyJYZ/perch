@@ -17,7 +17,7 @@
 	border: 0;
 	background: none;
 	padding: 2px 4px;
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 	line-height: 1.6;
 	color: var(--text-faint);
 	border-radius: 6px;
@@ -57,7 +57,7 @@
 	color: var(--danger);
 }
 .tr-tool-detail pre {
-	font: calc(12px * var(--scale))/1.6 var(--mono);
+	font: calc(var(--p-type-xs-size) * var(--scale))/1.6 var(--mono);
 	color: var(--text-muted);
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
@@ -68,7 +68,7 @@
 }
 .tr-command-path {
 	display: block;
-	font: calc(11px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-faint);
 	margin-top: 6px;
 }

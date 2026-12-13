@@ -18,7 +18,7 @@
 	flex: 1 1 100%;
 	min-width: 0;
 	overflow-wrap: anywhere;
-	font: calc(13px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-sm-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-base);
 }
 

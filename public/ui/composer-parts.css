@@ -1,7 +1,7 @@
 /* Command list, attachment chips and the live note. Split from composer.css for the line cap. */
 .control-note {
 	margin: 4px 0 0;
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	color: var(--text-muted);
 }
 /* `/` command list and image chips sit under the textarea, unboxed by default. */
@@ -12,7 +12,7 @@
 	padding: 6px 0 2px;
 }
 .cmd-row {
-	font: calc(12px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-xs-size) * var(--scale))/1.5 var(--mono);
 	background: var(--bg-layer);
 	color: var(--text-muted);
 	padding: 2px 8px;
@@ -43,7 +43,7 @@
 	gap: 6px;
 	border: 1px solid var(--line);
 	padding: 2px 4px;
-	font: calc(11px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-faint);
 	border-radius: 4px;
 }
@@ -57,6 +57,6 @@
 	background: none;
 	color: inherit;
 	cursor: pointer;
-	font-size: 14px;
+	font-size: var(--p-type-md-size);
 	line-height: 1;
 }

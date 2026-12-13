@@ -19,7 +19,7 @@
 
 .session-peek-title {
 	margin: 0 0 2px;
-	font-size: calc(13px * var(--scale));
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
 	line-height: 1.35;
 	color: var(--text-base);
 	overflow-wrap: anywhere;
@@ -27,14 +27,14 @@
 
 .session-peek-meta {
 	margin: 0 0 6px;
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	color: var(--text-faint);
 	overflow-wrap: anywhere;
 }
 
 .session-peek-last {
 	margin: 0;
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 	line-height: 1.4;
 	color: var(--text-muted);
 	display: -webkit-box;

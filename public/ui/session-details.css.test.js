@@ -32,11 +32,11 @@ test("rows use a 120px label column, 13px values and 30px actions", () => {
 	const row = rule(".session-details-row");
 	expect(row).toContain("grid-template-columns: 120px minmax(0, 1fr) auto");
 	const value = rule(".session-details-value");
-	expect(value).toContain("font: calc(13px * var(--scale, 1))/1.5 var(--mono)");
+	expect(value).toContain("font: calc(var(--p-type-sm-size) * var(--scale, 1))/1.5 var(--mono)");
 	const action = rule(".session-details-copy, .session-details-close");
 	expect(action).toContain("min-block-size: calc(30px * var(--scale, 1))");
 	expect(rule(".session-details-time .session-details-value"))
-		.toContain("font-size: calc(12px * var(--scale, 1))");
+		.toContain("font-size: calc(var(--p-type-xs-size) * var(--scale, 1))");
 });
 
 test("the metrics block is bordered with mono tabular values", () => {

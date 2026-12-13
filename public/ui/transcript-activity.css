@@ -9,7 +9,7 @@
 }
 .tr-activity-label {
 	color: var(--text-faint);
-	font: calc(11px * var(--scale)) / 1.5 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale)) / 1.5 var(--mono);
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 }
@@ -42,7 +42,7 @@
 .tr-activity-reasoning > summary {
 	cursor: pointer;
 	list-style: none;
-	font: calc(11px * var(--scale)) / 1.5 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale)) / 1.5 var(--mono);
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 }
@@ -50,7 +50,7 @@
 .tr-activity-reasoning[open] > summary::before { content: "▾ "; color: var(--text-faint); }
 .tr-activity-reasoning > .tr-body {
 	color: var(--text-muted);
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 	font-style: italic;
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;

@@ -12,7 +12,7 @@
 	overflow: hidden;
 	overflow-wrap: anywhere;
 	font-family: var(--mono);
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	color: var(--text-base);
 }
 .context-message {
@@ -20,7 +20,7 @@
 	align-items: baseline;
 	gap: 6px;
 	min-inline-size: 0;
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 }
 .context-role {
 	flex: none;
@@ -46,7 +46,7 @@
 	margin-top: 6px;
 	padding: 2px 6px;
 	font: inherit;
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	color: var(--text-muted);
 	background: var(--p-none);
 	border: 1px solid var(--line);
@@ -57,6 +57,6 @@
 .context-copy:focus-visible { color: var(--text-base); border-color: var(--text-faint); }
 .context-status {
 	margin-inline-start: 6px;
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	color: var(--text-faint);
 }

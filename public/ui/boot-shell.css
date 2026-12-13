@@ -7,6 +7,6 @@
 	margin: 0;
 	background: var(--bg-base);
 	color: var(--text-faint);
-	font: calc(12px * var(--scale))/1.5 var(--ui);
+	font: calc(var(--p-type-xs-size) * var(--scale))/1.5 var(--ui);
 	letter-spacing: 0.02em;
 }

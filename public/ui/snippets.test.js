@@ -174,7 +174,7 @@ test("the dialog is 480px with the shared inset, 34px rows and a 13px empty stat
 	expect(dialog).toContain("padding: var(--p-space-3) 0 0");
 	expect(rule(".snippets-row")).toContain("min-block-size: calc(34px * var(--scale))");
 	const empty = rule(".snippets-empty");
-	expect(empty).toContain("font-size: calc(13px * var(--scale))");
+	expect(empty).toContain("font-size: calc(var(--p-type-sm-size) * var(--scale))");
 	expect(empty).toContain("line-height: normal");
 });
 

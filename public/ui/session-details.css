@@ -51,10 +51,10 @@ dialog.session-details-dialog[open] {
 	min-width: 0;
 	overflow-wrap: normal;
 	word-break: normal;
-	font: calc(13px * var(--scale, 1))/1.5 var(--mono);
+	font: calc(var(--p-type-sm-size) * var(--scale, 1))/1.5 var(--mono);
 }
 .session-details-time .session-details-value {
-	font-size: calc(12px * var(--scale, 1));
+	font-size: calc(var(--p-type-xs-size) * var(--scale, 1));
 }
 .session-details-copy,
 .session-details-close {
@@ -66,7 +66,7 @@ dialog.session-details-dialog[open] {
 	background: var(--p-none);
 	color: var(--text-muted);
 	font: inherit;
-	font-size: calc(13px * var(--scale, 1));
+	font-size: calc(var(--p-type-sm-size) * var(--scale, 1));
 	cursor: pointer;
 }
 .session-details-copy:hover,
@@ -98,7 +98,7 @@ dialog.session-details-dialog[open] {
 }
 .session-details-metric-value {
 	min-width: 0;
-	font: calc(13px * var(--scale, 1))/1.4 var(--mono);
+	font: calc(var(--p-type-sm-size) * var(--scale, 1))/1.4 var(--mono);
 	font-variant-numeric: tabular-nums;
 	overflow-wrap: anywhere;
 }
@@ -106,6 +106,6 @@ dialog.session-details-dialog[open] {
 	margin: 0;
 	padding: 0;
 	color: var(--danger);
-	font-size: calc(12px * var(--scale, 1));
+	font-size: calc(var(--p-type-xs-size) * var(--scale, 1));
 }
 .session-details-error:empty { display: none; }

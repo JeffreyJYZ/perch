@@ -58,12 +58,12 @@ dialog.mcp-dialog[open] { display: grid; }
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-	font: calc(12px * var(--scale, 1))/1.5 var(--mono);
+	font: calc(var(--p-type-xs-size) * var(--scale, 1))/1.5 var(--mono);
 	color: var(--text-base);
 }
 
 .mcp-dialog-body .mcp-kind {
-	font-size: calc(11px * var(--scale, 1));
+	font-size: calc(var(--p-type-micro-size) * var(--scale, 1));
 	color: var(--text-faint);
 }
 
@@ -76,7 +76,7 @@ dialog.mcp-dialog[open] { display: grid; }
 	background: var(--p-none);
 	color: var(--text-muted);
 	font: inherit;
-	font-size: calc(12px * var(--scale, 1));
+	font-size: calc(var(--p-type-xs-size) * var(--scale, 1));
 	cursor: pointer;
 }
 
@@ -89,7 +89,7 @@ dialog.mcp-dialog[open] { display: grid; }
 	margin: 0;
 	padding: 0 calc(14px * var(--scale, 1));
 	color: var(--danger);
-	font-size: calc(12px * var(--scale, 1));
+	font-size: calc(var(--p-type-xs-size) * var(--scale, 1));
 }
 .mcp-dialog-error:empty { display: none; }
 
@@ -102,7 +102,7 @@ dialog.mcp-dialog[open] { display: grid; }
 	background: var(--p-none);
 	color: var(--text-muted);
 	font: inherit;
-	font-size: calc(12px * var(--scale, 1));
+	font-size: calc(var(--p-type-xs-size) * var(--scale, 1));
 	cursor: pointer;
 }
 .mcp-dialog-close:hover {

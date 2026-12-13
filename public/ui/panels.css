@@ -20,11 +20,11 @@
 
 .approval p {
 	margin: 3px 0;
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 }
 
 .approval pre {
-	font: calc(12px * var(--scale))/1.6 var(--mono);
+	font: calc(var(--p-type-xs-size) * var(--scale))/1.6 var(--mono);
 	color: var(--text-muted);
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
@@ -40,7 +40,7 @@
 }
 
 .approval-bar button {
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 }
 
 /* Dock order: the hosts sit above the composer in DOM order; flex moves them without
@@ -57,12 +57,12 @@
 .jobs-panel {
 	border-top: 1px solid var(--line);
 	padding: 4px 24px 5px;
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	color: var(--text-muted);
 }
 
 .jobs-head {
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	line-height: 1.5;
 	color: var(--text-faint);
 }
@@ -88,7 +88,7 @@
 .job-stop,
 .schedule-cancel {
 	padding: 1px 6px;
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	color: var(--text-faint);
 }
 
@@ -99,7 +99,7 @@
 	padding: 0 24px;
 	height: 16px;
 	flex: 0 0 16px;
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	line-height: 16px;
 	color: var(--danger);
 	background: none;
@@ -112,7 +112,7 @@
 /* One refusal line, shared by the jobs and schedule panels. */
 .jobs-error {
 	margin: 4px 0 0;
-	font: calc(11px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
 	color: var(--danger);
 	white-space: normal;
 	overflow-wrap: anywhere;

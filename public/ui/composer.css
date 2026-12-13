@@ -25,7 +25,7 @@
 	border: 1px solid var(--line);
 	border-radius: 4px;
 	padding: 8px 10px;
-	font: calc(13px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-sm-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-base);
 }
 .composer-input:focus { border-color: var(--line-strong); }
@@ -59,7 +59,7 @@
 	border: 1px solid var(--line);
 	background: none;
 	padding: 4px 10px;
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 	color: var(--text-muted);
 	border-radius: 4px;
 	cursor: pointer;
@@ -69,7 +69,7 @@
 .composer-hint {
 	flex: 1;
 	min-width: 0;
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	line-height: 1.5;
 	color: var(--text-faint);
 	white-space: nowrap;
@@ -84,7 +84,7 @@ button.composer-send {
 	border-radius: 4px;
 	background: var(--text-base);
 	color: var(--bg-base);
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 	font-weight: 400;
 	cursor: pointer;
 }

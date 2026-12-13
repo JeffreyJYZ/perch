@@ -66,14 +66,14 @@ test("sections are 28px apart under a hairline, with 10px uppercase heads", () =
 test("fields, hints and buttons carry unscaled control floors", () => {
 	expect(rule(pane, ".field-input")).toContain("min-height: 34px");
 	expect(rule(pane, ".field-input")).toContain("padding: 6px 8px");
-	expect(rule(pane, ".field-input")).toContain("font-size: calc(13px * var(--scale))");
+	expect(rule(pane, ".field-input")).toContain("font-size: calc(var(--p-type-sm-size) * var(--scale))");
 	expect(rule(pane, "select.field-input")).toContain("min-height: 34px");
 	// The shared select padding outranks .field-input; this exception restores it.
 	expect(rule(pane, ".settings select.field-input")).toContain("padding: 6px 8px");
 	const shared = rule(pane, ".settings button, .settings select");
 	expect(shared).toContain("min-height: 30px");
 	expect(shared).toContain("padding: 5px 12px");
-	expect(shared).toContain("font-size: calc(13px * var(--scale))");
+	expect(shared).toContain("font-size: calc(var(--p-type-sm-size) * var(--scale))");
 	for (const selector of [
 		".settings-head button",
 		".field-pick",
@@ -95,8 +95,8 @@ test("fields, hints and buttons carry unscaled control floors", () => {
 	]) {
 		expect(rule(rows, selector)).toContain(`min-height: ${height}`);
 	}
-	expect(rule(pane, ".field-hint")).toContain("font-size: calc(12px * var(--scale))");
-	expect(rule(rows, ".check-line")).toContain("font-size: calc(12px * var(--scale))");
+	expect(rule(pane, ".field-hint")).toContain("font-size: calc(var(--p-type-xs-size) * var(--scale))");
+	expect(rule(rows, ".check-line")).toContain("font-size: calc(var(--p-type-xs-size) * var(--scale))");
 });
 
 test("no control min-height or padding in the settings sheets scales with type", () => {
@@ -113,8 +113,8 @@ test("no control min-height or padding in the settings sheets scales with type",
 	}
 	expect(floors).toBeGreaterThan(10);
 	// Type is the one thing still scaled; the guard above must not cover it.
-	expect(pane).toContain("font-size: calc(13px * var(--scale))");
-	expect(rows).toContain("font: calc(13px * var(--scale))/1.5 var(--mono)");
+	expect(pane).toContain("font-size: calc(var(--p-type-sm-size) * var(--scale))");
+	expect(rows).toContain("font: calc(var(--p-type-sm-size) * var(--scale))/1.5 var(--mono)");
 });
 
 test("bordered rows keep their structure at 12px padding and 12px gaps", () => {

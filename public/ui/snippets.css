@@ -19,7 +19,7 @@ dialog.snippets-dialog::backdrop {
 }
 .snippets-empty {
 	padding: calc(12px * var(--scale)) 0;
-	font-size: calc(13px * var(--scale));
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
 	line-height: normal;
 }
 .snippets-save {

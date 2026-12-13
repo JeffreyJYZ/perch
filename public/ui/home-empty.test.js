@@ -159,8 +159,8 @@ test("the primary action outweighs the draft and no step is a boxed card", async
 	const css = await Bun.file(new URL("./home-empty.css", import.meta.url)).text();
 	expect(css).toContain("font-size: calc(15px * var(--scale))");
 	expect(css).toContain("font-weight: 600");
-	expect(css).toContain("font-size: calc(13px * var(--scale))");
-	expect(css).toContain("font: calc(12px * var(--scale))/1.5 var(--mono)");
+	expect(css).toContain("font-size: calc(var(--p-type-sm-size) * var(--scale))");
+	expect(css).toContain("font: calc(var(--p-type-xs-size) * var(--scale))/1.5 var(--mono)");
 	expect(css).toContain("text-transform: uppercase");
 	expect(css).not.toContain(".home-empty-step {\n\tpadding");
 });

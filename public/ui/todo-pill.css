@@ -13,7 +13,7 @@
 	border: 1px solid var(--line);
 	background: none;
 	padding: 2px 8px;
-	font: calc(11px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-muted);
 	border-radius: 4px;
 	cursor: pointer;
@@ -47,7 +47,7 @@
 	align-items: baseline;
 	gap: 8px;
 	padding: 3px 2px;
-	font: calc(11px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-muted);
 }
 .todo-row-active {

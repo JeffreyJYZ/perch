@@ -34,7 +34,7 @@ test("labels are 10px uppercase heads over 13px mono values", () => {
 	expect(label).toContain("font-size: calc(10px * var(--scale, 1))");
 	expect(label).toContain("text-transform: uppercase");
 	const value = rule(".usage-dialog-body .meter-value");
-	expect(value).toContain("font: calc(13px * var(--scale, 1))/1.5 var(--mono)");
+	expect(value).toContain("font: calc(var(--p-type-sm-size) * var(--scale, 1))/1.5 var(--mono)");
 	expect(value).toContain("font-variant-numeric: tabular-nums");
 	const group = rule(".usage-dialog-body .meter-group");
 	expect(group).toContain("font-size: calc(10px * var(--scale, 1))");

@@ -3,7 +3,7 @@
    persisted session view — pins are localStorage-only, one instance per worktree. */
 
 .session-pin-chip {
-	font-size: calc(11px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	line-height: 18px;
 	padding: 1px 7px;
 	color: var(--text-faint);
@@ -24,7 +24,7 @@
 
 .session-pin {
 	flex: 0 0 auto;
-	font-size: calc(13px * var(--scale));
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
 	line-height: 1;
 	padding: 1px 3px;
 	background: var(--p-none);

@@ -32,12 +32,12 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-	font: calc(13px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-sm-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-base);
 }
 
 .mcp-kind {
-	font-size: calc(12px * var(--scale));
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
 	color: var(--text-faint);
 }
 
@@ -58,7 +58,7 @@
 	border: 1px solid var(--line);
 	border-radius: var(--radius, 4px);
 	color: var(--text-muted);
-	font-size: calc(13px * var(--scale));
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
 }
 
 .mcp-row > button:hover,
