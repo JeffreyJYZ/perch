@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { expect, test } from "bun:test";
 
 const ROOT = join(import.meta.dir, "..");
-const TOKEN_LAYER = new Set(["tokens.css", "tokens-extra.css"]);
+const TOKEN_LAYER = new Set(["tokens.css", "tokens-extra.css", "tokens-offscale.css"]);
 const COLOUR =
 	/(#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)|(?<![\w-])(?:transparent|white|black|red|green|blue|yellow|orange|gray|grey|gold|silver|navy|teal|purple|pink|brown|cyan|magenta|lime|maroon|olive|aqua|fuchsia)\b)/g;
 

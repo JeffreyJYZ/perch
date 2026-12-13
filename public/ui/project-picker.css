@@ -61,7 +61,7 @@
 	grid-row: 1;
 	grid-column: 2;
 	color: var(--text-faint);
-	font-size: calc(10px * var(--scale));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
 	white-space: nowrap;
 }
 

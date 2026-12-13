@@ -19,11 +19,11 @@
 .worktree-summary {
 	display: flex;
 	align-items: center;
-	gap: 6px;
+	gap: var(--p-gap-6);
 	min-height: calc(34px * var(--scale));
 	padding: 0 8px;
 	list-style: none;
-	font-size: calc(10px * var(--scale));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	color: var(--text-faint);
@@ -35,7 +35,7 @@
 .worktree-summary::before {
 	content: "▸";
 	flex: 0 0 auto;
-	font-size: calc(9px * var(--scale));
+	font-size: calc(var(--p-type-xxxs-size) * var(--scale));
 	color: var(--text-muted);
 }
 
@@ -51,7 +51,7 @@
 
 .worktree-count {
 	flex: 0 0 auto;
-	font-size: calc(10px * var(--scale));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
 	font-variant-numeric: tabular-nums;
 	color: var(--text-muted);
 }

@@ -24,7 +24,7 @@
 	position: absolute;
 	right: 12px;
 	top: 3px;
-	font-size: calc(10px * var(--scale));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
 	padding: 1px 5px;
 	color: var(--text-faint);
 	opacity: 0;

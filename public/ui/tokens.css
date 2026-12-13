@@ -3,6 +3,7 @@
    Later sheets may consume these names; no existing name is redefined.
    Wave 95 imports the extra colour tokens that used to be literals in the sheets. */
 @import "./tokens-extra.css";
+@import "./tokens-offscale.css";
 :root {
 	/* raw colour ramp — exact values from the approved still */
 	--p-color-canvas: #0b0f16;

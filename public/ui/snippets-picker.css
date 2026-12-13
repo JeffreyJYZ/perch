@@ -66,7 +66,7 @@ dialog.snippets-dialog[open] { display: block; }
 .snippets-save:hover { border-color: var(--line-strong); }
 .snippets-save-row {
     display: flex;
-    gap: calc(6px * var(--scale));
+    gap: calc(var(--p-gap-6) * var(--scale));
     margin: 0 calc(14px * var(--scale)) calc(12px * var(--scale));
 }
 .snippets-save-row[hidden] { display: none; }

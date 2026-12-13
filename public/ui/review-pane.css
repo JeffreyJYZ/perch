@@ -39,7 +39,7 @@
 }
 
 .rp-title {
-	font-size: calc(10px * var(--scale));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	color: var(--text-faint);
@@ -65,7 +65,7 @@
 	display: flex;
 	align-items: baseline;
 	justify-content: space-between;
-	gap: 6px;
+	gap: var(--p-gap-6);
 	cursor: pointer;
 	list-style: none;
 }
@@ -82,7 +82,7 @@
 
 .rp-file-count {
 	flex: 0 0 auto;
-	font: calc(10px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-xxs-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-faint);
 	white-space: nowrap;
 }
@@ -113,7 +113,7 @@
 .rp-comment {
 	flex: 0 0 auto;
 	padding: 1px 5px;
-	font: calc(9px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-xxxs-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-faint);
 }
 .rp-comment:hover { background: var(--bg-hover); color: var(--text-base); }
@@ -140,7 +140,7 @@
 .rp-git-init {
 	inline-size: 100%;
 	padding: 5px 8px;
-	font: calc(10px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-xxs-size) * var(--scale))/1.5 var(--mono);
 	color: var(--text-muted);
 	border: 1px solid var(--line);
 }

@@ -12,7 +12,7 @@
 .project-row {
 	display: flex;
 	align-items: center;
-	gap: 6px;
+	gap: var(--p-gap-6);
 	min-height: calc(28px * var(--scale));
 	padding: 0 8px;
 	border-bottom: 1px solid var(--line);
@@ -21,7 +21,7 @@
 .project-select {
 	display: flex;
 	align-items: center;
-	gap: 6px;
+	gap: var(--p-gap-6);
 	flex: 1 1 auto;
 	min-width: 0;
 	padding: 0;
@@ -61,7 +61,7 @@
 
 .project-count {
 	flex: 0 0 auto;
-	font-size: calc(10px * var(--scale));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
 	font-variant-numeric: tabular-nums;
 	color: var(--text-muted);
 }

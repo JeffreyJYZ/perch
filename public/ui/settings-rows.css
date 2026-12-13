@@ -43,7 +43,7 @@
 
 .mcp-target-label {
 	align-self: center;
-	font-size: calc(10px * var(--scale));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	color: var(--text-faint);

@@ -4,7 +4,7 @@
 	margin: 0 0 calc(var(--density-gap, 8px) * 2);
 	display: flex;
 	align-items: center;
-	gap: 6px;
+	gap: var(--p-gap-6);
 	min-height: 1.5em;
 }
 .tr-activity-label {

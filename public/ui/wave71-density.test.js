@@ -21,7 +21,7 @@ function rule(text, selector) {
 }
 
 // Resolve the size a declaration sets, in px: a literal `Npx` or a
-// `var(--p-type-*-size)` token looked up in tokens.css.
+// `var(--p-type-*-size)` token looked up in tokens.css and its offscale import.
 const size = (body, prop) => {
 	const hit = body.match(new RegExp(`(?:^|;)\\s*${prop}:\\s*([^;]+)`));
 	expect(hit).not.toBeNull();
@@ -50,10 +50,10 @@ test("session titles are 12px mono on 34px rows, project rows 34px, counts 10px"
 	const row = rule(sidebar, ".session-list li.session-row");
 	expect(row).toContain("min-height: calc(34px * var(--scale))");
 	expect(row).toContain("height: calc(34px * var(--scale))");
-	expect(rule(sidebar, ".unread-count")).toContain("font-size: calc(10px * var(--scale))");
+	expect(rule(sidebar, ".unread-count")).toContain("font-size: calc(var(--p-type-xxs-size) * var(--scale))");
 	const groups = css("./sidebar-groups.css");
 	expect(rule(groups, ".worktree-summary")).toContain("min-height: calc(34px * var(--scale))");
-	expect(rule(groups, ".worktree-count")).toContain("font-size: calc(10px * var(--scale))");
+	expect(rule(groups, ".worktree-count")).toContain("font-size: calc(var(--p-type-xxs-size) * var(--scale))");
 	expect(rule(css("./sidebar-view.css"), ".session-view-segment")).toContain(
 		"font-size: calc(var(--p-type-micro-size) * var(--scale))",
 	);
@@ -63,7 +63,7 @@ test("session titles are 12px mono on 34px rows, project rows 34px, counts 10px"
 
 test("the session header is a 15px title, an 11px muted path and 28px actions", () => {
 	const layout = css("../style-layout.css");
-	expect(rule(layout, ".main-head h1")).toContain("font-size: calc(15px * var(--scale))");
+	expect(rule(layout, ".main-head h1")).toContain("font-size: calc(var(--p-type-ml-size) * var(--scale))");
 	const path = rule(layout, ".main-head p");
 	expect(path).toContain("font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono)");
 	expect(path).toContain("color: var(--text-muted)");
@@ -109,8 +109,12 @@ test("the four header rows stay under 120px including the SESSION label", () => 
 });
 
 // Live token values: the test names the token, never repeats its number.
-const tokenPx = (name) =>
-	Number(new RegExp(`--${name}:\\s*([\\d.]+)px`).exec(css("./tokens.css"))[1]);
+const tokenPx = (name) => {
+	const pattern = new RegExp(`--${name}:\\s*([\\d.]+)px`);
+	const hit = pattern.exec(css("./tokens.css")) ?? pattern.exec(css("./tokens-offscale.css"));
+	expect(hit, `${name} defined`).not.toBeNull();
+	return Number(hit[1]);
+};
 
 test("the transcript measure and gutter come from tokens", () => {
 	const tr = css("./transcript.css");

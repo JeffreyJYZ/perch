@@ -48,7 +48,7 @@
 .sidebar-tools {
 	display: flex;
 	flex-direction: column;
-	gap: 2px;
+	gap: var(--p-gap-2);
 	padding: 0 12px 8px;
 }
 
@@ -99,7 +99,7 @@
 	position: relative; display: flex;
 	flex-wrap: nowrap;
 	align-items: center;
-	gap: 6px;
+	gap: var(--p-gap-6);
 	min-height: calc(34px * var(--scale));
 	height: calc(34px * var(--scale));
 	margin: 1px 0;
@@ -145,7 +145,7 @@
 	display: inline-flex;
 	position: absolute; right: 6px; top: 50%;
 	transform: translateY(-50%);
-	gap: 2px;
+	gap: var(--p-gap-2);
 	opacity: 0;
 }
 
@@ -174,7 +174,7 @@
 
 .unread-count {
 	flex: 0 0 auto;
-	font-size: calc(10px * var(--scale));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
 	line-height: 16px;
 	color: var(--text-faint);
 	font-variant-numeric: tabular-nums;

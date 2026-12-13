@@ -16,7 +16,7 @@ const SIZE_PROPS = /^\s*(font-size|font)\s*:\s*(.+?)\s*$/s;
 export function shippedSheets(root: string): string[] {
 	const dir = join(root, "public/ui");
 	return readdirSync(dir)
-		.filter((name) => name.endsWith(".css") && !/^tokens(?:-extra)?\.css$/.test(name))
+		.filter((name) => name.endsWith(".css") && !/^tokens(?:-extra|-offscale)?\.css$/.test(name))
 		.sort();
 }
 
@@ -92,6 +92,36 @@ export function countSpacingHits(root: string): Map<string, number> {
 		/^\s*(padding|margin|gap|row-gap|column-gap|padding-(?:top|right|bottom|left)|margin-(?:top|right|bottom|left))\s*:\s*(.+?)\s*$/s;
 	for (const sheet of shippedSheets(root)) {
 		const text = readFileSync(join(root, "public/ui", sheet), "utf8");
+		for (const rule of rules(text)) {
+			for (const part of rule.body.split(";")) {
+				const match = part.match(props);
+				if (!match) continue;
+				for (const px of match[2]!.matchAll(/([0-9]+(?:\.[0-9]+)?)px/g)) {
+					const key = px[1]!;
+					counts.set(key, (counts.get(key) ?? 0) + 1);
+				}
+			}
+		}
+	}
+	return counts;
+}
+
+/** Count px value hits inside gap declarations only, across shipped and root sheets. */
+export function countGapHits(root: string): Map<string, number> {
+	const counts = new Map<string, number>();
+	const props = /^\s*(row-gap|column-gap|gap)\s*:\s*(.+?)\s*$/s;
+	const sheets = [
+		...shippedSheets(root).map((sheet) => join(root, "public/ui", sheet)),
+		join(root, "public/style.css"),
+		join(root, "public/style-layout.css"),
+	];
+	for (const path of sheets) {
+		let text: string;
+		try {
+			text = readFileSync(path, "utf8");
+		} catch {
+			continue;
+		}
 		for (const rule of rules(text)) {
 			for (const part of rule.body.split(";")) {
 				const match = part.match(props);

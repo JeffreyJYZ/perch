@@ -38,7 +38,7 @@ test("rail tabs are one content-width flex row with no wrap", () => {
 	expect(tab).toContain("overflow: hidden");
 	expect(tab).toContain("text-overflow: ellipsis");
 	expect(tab).toContain("white-space: nowrap");
-	expect(tab).toContain("font-size: calc(9px * var(--scale))");
+	expect(tab).toContain("font-size: calc(var(--p-type-xxxs-size) * var(--scale))");
 	expect(tab).toContain("letter-spacing: 0.04em");
 	expect(tab).toContain("text-transform: uppercase");
 	expect(active).toContain("border-bottom-color: var(--line-strong)");
@@ -55,7 +55,7 @@ test("rail tabs are one content-width flex row with no wrap", () => {
 test("rail labels plus two gaps fit the 176px content width", () => {
 	const text = css("./file-tree.css");
 	const tab = rule(text, ".rail-tabs .rail-tab");
-	expect(tab).toContain("font-size: calc(9px * var(--scale))");
+	expect(tab).toContain("font-size: calc(var(--p-type-xxxs-size) * var(--scale))");
 	expect(tab).toContain("letter-spacing: 0.04em");
 	const gap = Number(rule(text, ".rail-tabs").match(/gap:\s*(\d+)px/)[1]);
 	expect(gap).toBe(12);
@@ -96,7 +96,7 @@ test("settings labels are uppercase 10px at 0.1em in --text-faint", () => {
 	const text = css("./settings-pane.css");
 	const label = rule(text, ".settings .field-label, .settings .label");
 	expect(label).toContain("text-transform: uppercase");
-	expect(label).toContain("font-size: calc(10px * var(--scale))");
+	expect(label).toContain("font-size: calc(var(--p-type-xxs-size) * var(--scale))");
 	expect(label).toContain("letter-spacing: 0.1em");
 	expect(label).toContain("color: var(--text-faint)");
 	expect(text).not.toContain(".settings > .field > .field-label");

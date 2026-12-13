@@ -41,7 +41,7 @@ dialog.file-quick-open-dialog::backdrop {
 .file-quick-open-results {
 	display: flex;
 	flex-direction: column;
-	gap: 2px;
+	gap: var(--p-gap-2);
 	margin: 8px 0 14px;
 }
 

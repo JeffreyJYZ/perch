@@ -39,7 +39,7 @@
 
 .main-head h1 {
 	margin: 2px 0 1px;
-	font-size: calc(15px * var(--scale));
+	font-size: calc(var(--p-type-ml-size) * var(--scale));
 	font-weight: 500;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -56,7 +56,7 @@
 }
 
 .turn {
-	font: calc(10px * var(--scale)) var(--ui);
+	font: calc(var(--p-type-xxs-size) * var(--scale)) var(--ui);
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	color: var(--text-faint);

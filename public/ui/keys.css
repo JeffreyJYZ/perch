@@ -12,7 +12,7 @@
 	grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) auto auto;
 	grid-template-areas: "label input record unbind";
 	align-items: center;
-	gap: 6px 8px;
+	gap: var(--p-gap-6) 8px;
 	margin: 0;
 	padding: 10px 0;
 	background: var(--p-none);
@@ -29,7 +29,7 @@
 	display: grid;
 	grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) auto auto;
 	grid-template-areas: "label input record unbind";
-	gap: 6px 8px;
+	gap: var(--p-gap-6) 8px;
 }
 
 /* The card's own edge closes the list, so the last band draws no second rule. */

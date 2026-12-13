@@ -25,7 +25,7 @@ dialog.session-details-dialog[open] {
 	margin: 0;
 	padding-bottom: calc(10px * var(--scale, 1));
 	border-block-end: 1px solid var(--line);
-	font-size: calc(10px * var(--scale, 1));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale, 1));
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	color: var(--text-faint);
@@ -42,7 +42,7 @@ dialog.session-details-dialog[open] {
 	border-radius: var(--radius, 4px);
 }
 .session-details-label {
-	font-size: calc(10px * var(--scale, 1));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale, 1));
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	color: var(--text-faint);
@@ -91,7 +91,7 @@ dialog.session-details-dialog[open] {
 	min-width: 0;
 }
 .session-details-metric-label {
-	font-size: calc(10px * var(--scale, 1));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale, 1));
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	color: var(--text-faint);

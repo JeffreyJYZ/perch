@@ -24,7 +24,7 @@
 
 .session-archive {
 	flex: 0 0 auto;
-	font-size: calc(10px * var(--scale));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
 	line-height: 1;
 	padding: 1px 3px;
 	background: var(--p-none);

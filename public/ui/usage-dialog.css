@@ -32,7 +32,7 @@ dialog.usage-dialog[open] {
 }
 .usage-dialog-head .eyebrow {
 	margin: 0;
-	font-size: calc(10px * var(--scale, 1));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale, 1));
 	font-weight: inherit;
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
@@ -68,7 +68,7 @@ dialog.usage-dialog[open] {
 	margin: 0 0 calc(4px * var(--scale, 1));
 	padding-block-end: calc(4px * var(--scale, 1));
 	border-block-end: 1px solid var(--line);
-	font-size: calc(10px * var(--scale, 1));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale, 1));
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	color: var(--text-faint);
@@ -81,7 +81,7 @@ dialog.usage-dialog[open] {
 	padding-block: calc(2px * var(--scale, 1));
 }
 .usage-dialog-body .meter-label {
-	font-size: calc(10px * var(--scale, 1));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale, 1));
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	color: var(--text-faint);

@@ -31,13 +31,13 @@ test("the dialog is a 560px box with 24px padding and 12px gaps", () => {
 
 test("labels are 10px uppercase heads over 13px mono values", () => {
 	const label = rule(".usage-dialog-body .meter-label");
-	expect(label).toContain("font-size: calc(10px * var(--scale, 1))");
+	expect(label).toContain("font-size: calc(var(--p-type-xxs-size) * var(--scale, 1))");
 	expect(label).toContain("text-transform: uppercase");
 	const value = rule(".usage-dialog-body .meter-value");
 	expect(value).toContain("font: calc(var(--p-type-sm-size) * var(--scale, 1))/1.5 var(--mono)");
 	expect(value).toContain("font-variant-numeric: tabular-nums");
 	const group = rule(".usage-dialog-body .meter-group");
-	expect(group).toContain("font-size: calc(10px * var(--scale, 1))");
+	expect(group).toContain("font-size: calc(var(--p-type-xxs-size) * var(--scale, 1))");
 	expect(group).toContain("border-block-end: 1px solid var(--line)");
 });
 
@@ -46,7 +46,7 @@ test("the close action and the heading are the settings shell's", () => {
 	expect(close).toContain("min-block-size: calc(30px * var(--scale, 1))");
 	expect(close).toContain("border: 1px solid var(--line)");
 	const title = rule(".usage-dialog-head .eyebrow");
-	expect(title).toContain("font-size: calc(10px * var(--scale, 1))");
+	expect(title).toContain("font-size: calc(var(--p-type-xxs-size) * var(--scale, 1))");
 	expect(title).toContain("letter-spacing: 0.1em");
 });
 

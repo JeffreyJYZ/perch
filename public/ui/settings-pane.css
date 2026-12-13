@@ -61,7 +61,7 @@
 .settings .label {
 	display: block;
 	margin: 0 0 8px;
-	font-size: calc(10px * var(--scale));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
 	line-height: 1.4;
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
@@ -85,7 +85,7 @@
 .field-label {
 	display: block;
 	margin-bottom: 4px;
-	font-size: calc(10px * var(--scale));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
 	color: var(--text-muted);
 }
 

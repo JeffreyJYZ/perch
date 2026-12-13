@@ -35,12 +35,12 @@
 .attach-chips {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px;
+	gap: var(--p-gap-6);
 }
 .attach-chip {
 	display: inline-flex;
 	align-items: center;
-	gap: 6px;
+	gap: var(--p-gap-6);
 	border: 1px solid var(--line);
 	padding: 2px 4px;
 	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);

@@ -47,7 +47,7 @@
 
 .connect-controls {
 	display: flex;
-	gap: 6px;
+	gap: var(--p-gap-6);
 	margin: 8px 0 2px;
 }
 

@@ -5,7 +5,7 @@
 	padding: calc(10px * var(--scale)) calc(12px * var(--scale));
 	display: flex;
 	flex-direction: column;
-	gap: calc(6px * var(--scale));
+	gap: calc(var(--p-gap-6) * var(--scale));
 }
 
 .question-dock[hidden] {
@@ -14,7 +14,7 @@
 
 .question-dock-label {
 	margin: 0;
-	font-size: calc(10px * var(--scale));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
 	letter-spacing: 0.08em;
 	color: var(--text-faint);
 }
@@ -29,7 +29,7 @@
 .question-dock-options {
 	display: flex;
 	flex-wrap: wrap;
-	gap: calc(6px * var(--scale));
+	gap: calc(var(--p-gap-6) * var(--scale));
 }
 
 .question-dock-option {
@@ -47,7 +47,7 @@
 
 .question-dock-form {
 	display: flex;
-	gap: calc(6px * var(--scale));
+	gap: calc(var(--p-gap-6) * var(--scale));
 }
 
 .question-dock-input {

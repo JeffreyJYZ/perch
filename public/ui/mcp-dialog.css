@@ -20,7 +20,7 @@ dialog.mcp-dialog[open] { display: grid; }
 	margin: 0;
 	padding: calc(12px * var(--scale, 1)) calc(14px * var(--scale, 1));
 	border-block-end: 1px solid var(--line);
-	font-size: calc(10px * var(--scale, 1));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale, 1));
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	color: var(--text-faint);

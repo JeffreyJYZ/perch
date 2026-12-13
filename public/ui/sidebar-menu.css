@@ -5,7 +5,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 2px 4px;
+	gap: var(--p-gap-2) 4px;
 }
 
 /* Header actions: one 28px row of 11px mono words, the reference's bordered ghost buttons. */

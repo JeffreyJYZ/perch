@@ -57,7 +57,7 @@ test("sections are 28px apart under a hairline, with 10px uppercase heads", () =
 	expect(section).toContain("padding-top: 16px");
 	expect(section).toContain("border-top: 1px solid var(--line)");
 	const label = rule(pane, ".settings .field-label, .settings .label");
-	expect(label).toContain("font-size: calc(10px * var(--scale))");
+	expect(label).toContain("font-size: calc(var(--p-type-xxs-size) * var(--scale))");
 	expect(label).toContain("letter-spacing: 0.1em");
 	expect(label).toContain("text-transform: uppercase");
 	expect(label).toContain("color: var(--text-faint)");
@@ -132,11 +132,18 @@ test("bordered rows keep their structure at 12px padding and 12px gaps", () => {
 });
 
 test("no rule in either settings stylesheet sets type below 10px", () => {
+	const tokenValue = new Map(
+		[...css("./tokens.css").matchAll(/(--p-type-[a-z]+-size)\s*:\s*([\d.]+)px/g)].map((m) => [m[1], Number(m[2])]),
+	);
+	for (const m of css("./tokens-offscale.css").matchAll(/(--p-type-[a-z]+-size)\s*:\s*([\d.]+)px/g)) {
+		tokenValue.set(m[1], Number(m[2]));
+	}
 	let count = 0;
 	for (const text of [pane, rows]) {
-		for (const m of text.matchAll(/font(?:-size)?:\s*calc\((\d+(?:\.\d+)?)px \* var\(--scale\)\)/g)) {
+		for (const m of text.matchAll(/font(?:-size)?:\s*calc\((?:(\d+(?:\.\d+)?)px|var\((--p-type-[a-z]+-size)\)) \* var\(--scale\)\)/g)) {
 			count += 1;
-			expect(Number(m[1])).toBeGreaterThanOrEqual(10);
+			const size = m[1] ? Number(m[1]) : tokenValue.get(m[2]);
+			expect(size, m[0]).toBeGreaterThanOrEqual(10);
 		}
 		expect(text).not.toMatch(/font-size:\s*\d+px/);
 	}

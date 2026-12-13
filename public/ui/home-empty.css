@@ -9,7 +9,7 @@
 
 .onboarding-title {
 	margin: 0;
-	font-size: calc(20px * var(--scale));
+	font-size: calc(var(--p-type-xl-size) * var(--scale));
 	font-weight: 500;
 	line-height: 1.4;
 	color: var(--text-base);
@@ -33,12 +33,12 @@
 .home-empty-step {
 	display: grid;
 	grid-template-columns: 24px 1fr;
-	gap: 10px;
+	gap: var(--p-gap-10);
 	align-items: baseline;
 }
 
 .home-empty-index {
-	font: calc(10px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-xxs-size) * var(--scale))/1.5 var(--mono);
 	letter-spacing: 0.1em;
 	color: var(--text-faint);
 }
@@ -46,7 +46,7 @@
 .home-empty-body { display: grid; gap: 1px; }
 
 .home-empty-heading {
-	font: calc(10px * var(--scale))/1.5 var(--mono);
+	font: calc(var(--p-type-xxs-size) * var(--scale))/1.5 var(--mono);
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	color: var(--text-faint);
@@ -87,7 +87,7 @@
 	border-radius: var(--radius, 4px);
 	background: var(--text-base);
 	color: var(--bg-base);
-	font-size: calc(15px * var(--scale));
+	font-size: calc(var(--p-type-ml-size) * var(--scale));
 	font-weight: 600;
 	line-height: 1.4;
 	cursor: pointer;

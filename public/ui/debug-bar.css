@@ -32,13 +32,13 @@
 .debug-bar-head {
 	display: flex;
 	align-items: center;
-	gap: 10px;
+	gap: var(--p-gap-10);
 	flex: 0 0 auto;
 	padding: 4px 12px;
 	border-bottom: 1px solid var(--line);
 }
 .debug-bar-title {
-	font-size: calc(10px * var(--scale));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
 	line-height: 1.5;
 	letter-spacing: 0.1em;
 	text-transform: uppercase;

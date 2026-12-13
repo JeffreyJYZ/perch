@@ -45,7 +45,7 @@ test("the metrics block is bordered with mono tabular values", () => {
 	expect(stats).toContain("display: grid");
 	const label = rule(".session-details-metric-label");
 	expect(label).toContain("text-transform: uppercase");
-	expect(label).toContain("font-size: calc(10px * var(--scale, 1))");
+	expect(label).toContain("font-size: calc(var(--p-type-xxs-size) * var(--scale, 1))");
 	const value = rule(".session-details-metric-value");
 	expect(value).toContain("font-variant-numeric: tabular-nums");
 	expect(value).toContain("var(--mono)");

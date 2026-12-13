@@ -21,7 +21,7 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: calc(6px * var(--scale));
+  gap: calc(var(--p-gap-6) * var(--scale));
   flex: none;
   max-inline-size: calc(200px * var(--scale));
   padding-inline: calc(var(--p-optical-pad-10) * var(--scale));

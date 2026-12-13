@@ -111,7 +111,7 @@
 /* Time and project headers are labels over their rows, never buttons. */
 .home-time {
 	padding: 6px 0 2px;
-	font-size: calc(10px * var(--scale));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
 	font-weight: 500;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
@@ -120,7 +120,7 @@
 .home-project {
 	display: flex;
 	align-items: center;
-	gap: 6px;
+	gap: var(--p-gap-6);
 	padding: 4px 0;
 	font-size: calc(var(--p-type-micro-size) * var(--scale));
 	color: var(--text-muted);

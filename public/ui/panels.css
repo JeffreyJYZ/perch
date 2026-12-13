@@ -11,7 +11,7 @@
 
 .approval .label {
 	margin: 0 0 6px;
-	font-size: calc(10px * var(--scale));
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
 	line-height: 1.5;
 	letter-spacing: 0.1em;
 	text-transform: uppercase;

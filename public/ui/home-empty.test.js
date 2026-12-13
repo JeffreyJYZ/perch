@@ -157,7 +157,7 @@ test("emptyProjects builds the muted 12px line", () => {
 
 test("the primary action outweighs the draft and no step is a boxed card", async () => {
 	const css = await Bun.file(new URL("./home-empty.css", import.meta.url)).text();
-	expect(css).toContain("font-size: calc(15px * var(--scale))");
+	expect(css).toContain("font-size: calc(var(--p-type-ml-size) * var(--scale))");
 	expect(css).toContain("font-weight: 600");
 	expect(css).toContain("font-size: calc(var(--p-type-sm-size) * var(--scale))");
 	expect(css).toContain("font: calc(var(--p-type-xs-size) * var(--scale))/1.5 var(--mono)");
