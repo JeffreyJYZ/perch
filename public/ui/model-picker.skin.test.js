@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 
 const CSS = readFileSync(new URL("./model-picker.css", import.meta.url), "utf8");
 const SHELL = readFileSync(new URL("./overlay-palette.css", import.meta.url), "utf8");
+const TOKENS = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
 
 function block(css, selector) {
 	const at = css.indexOf(selector);
@@ -31,6 +32,20 @@ test("Retry is a text action, never the danger colour", () => {
 	const retry = block(CSS, ".pick-retry {");
 	expect(retry).toContain("color: var(--p-fg-2)");
 	expect(retry).not.toContain("--p-danger");
+});
+
+// Sheet-rule assertions only: the harness DOM has no computed style, so
+// text-decoration-line and the hit-box floor are read from this rule, not
+// from a rendered element. The rendered control is asserted in
+// model-picker.test.js.
+test("Retry carries no underline and a 28px floor in both axes, per the sheet rule", () => {
+	const retry = block(CSS, ".pick-retry {");
+	expect(retry).toContain("text-decoration: none");
+	expect(retry).not.toMatch(/text-decoration(?:-line)?:[^;]*underline/);
+	expect(retry).toContain("min-width: var(--p-row-sm)");
+	expect(retry).toContain("min-height: var(--p-row-sm)");
+	const floor = Number(/--p-row-sm:\s*(\d+)px/.exec(TOKENS)?.[1] ?? 0);
+	expect(floor).toBeGreaterThanOrEqual(28);
 });
 
 test("the notice keeps the same inset above and below its content", () => {

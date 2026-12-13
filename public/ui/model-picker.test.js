@@ -54,6 +54,32 @@ test("a refused call draws a designed notice, never the raw sentence", async () 
 	}
 });
 
+// Rendered-element assertions: the button element, its accessible name (from
+// its contents, there is no aria-label), and its click handler come from the
+// harness DOM. text-decoration-line has no computed-style source in this DOM;
+// that half is asserted from the sheet rule in model-picker.skin.test.js.
+test("Retry is a rendered button that keeps its name and re-runs model.list on click", async () => {
+	const h = await harness((call) =>
+		call === 0 ? new Error("provider key is not set") : [{ id: "acme/only", name: "Only" }],
+	);
+	try {
+		await h.open();
+		const retry = find(h.host, "pick-retry");
+		expect(retry).toBeTruthy();
+		expect(retry.tagName).toBe("button");
+		expect(retry.type).toBe("button");
+		expect(retry.textContent).toBe("Retry");
+		expect(retry.getAttribute("aria-label")).toBeUndefined();
+		expect(retry.listeners.click).toHaveLength(1);
+		retry.fire("click");
+		await Bun.sleep(0);
+		expect(h.wire.filter(([name]) => name === "model.list")).toHaveLength(2);
+		expect(h.picker.rows()).toHaveLength(1);
+	} finally {
+		h.restore();
+	}
+});
+
 test("a refusal is also handed to the settings pane line", async () => {
 	const h = await harness(new Error("provider key is not set"));
 	try {

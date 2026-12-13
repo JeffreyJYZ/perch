@@ -91,13 +91,14 @@
 .pick-status:hover { background: none; }
 
 .pick-retry {
+	min-width: var(--p-row-sm);
 	min-height: var(--p-row-sm);
 	padding: 0 var(--p-space-2);
 	border: 0;
 	background: none;
 	color: var(--p-fg-2);
 	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
-	text-decoration: underline;
+	text-decoration: none;
 	cursor: pointer;
 }
 
