@@ -140,6 +140,8 @@ export function buildMenu(
         pageRow("Previous Session", "session.previous"),
         pageRow("Next Unread", "session.nextUnread"),
         pageRow("Previous Unread", "session.previousUnread"),
+        pageRow("Next Project", "session.nextProject"),
+        pageRow("Previous Project", "session.previousProject"),
       ],
     },
     {

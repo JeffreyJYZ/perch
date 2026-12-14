@@ -1,6 +1,7 @@
 /** The native Go rows park actions; the page's nav handler must drive the one shared cycle. */
 import { expect, mock, test } from "bun:test";
 import { createMenuNav, cycle, cycleUnread } from "../public/ui/menu-nav.js";
+import { nextProject } from "../public/ui/cycle.js";
 import { DEFAULT_CHORDS } from "../public/ui/keymap-catalog.js";
 import { ACTION_NAMES, buildMenu, leaves, type MenuActions } from "./menu.ts";
 
@@ -54,6 +55,8 @@ test("every Go row parks one of the eight page actions the nav handler answers",
 		"session.previous",
 		"session.nextUnread",
 		"session.previousUnread",
+		"session.nextProject",
+		"session.previousProject",
 	]);
 });
 
@@ -70,6 +73,19 @@ test("each Go session row's parked action calls the shared cycle, not a copy", a
 		if (id === "session.nextUnread") await cycleUnread(direct.ctx, 1);
 		if (id === "session.previousUnread") await cycleUnread(direct.ctx, -1);
 		expect(h.commands, `${id} drives the same cycle as the chord`).toEqual(direct.commands);
+	}
+});
+
+test("the Go project rows call the shared nextProject action", async () => {
+	for (const [id, direction] of [["session.nextProject", 1], ["session.previousProject", -1]] as const) {
+		const row = goRows().find((item) => item.id === id);
+		expect(row, `row ${id} exists`).toBeDefined();
+		const h = nav();
+		expect(h.handler(row!.id), `${id} is answered by the nav handler`).toBe(true);
+		await Bun.sleep(0);
+		const direct = nav();
+		nextProject(direct.ctx, direction);
+		expect(h.commands, `${id} drives the same project cycle as the chord`).toEqual(direct.commands);
 	}
 });
 

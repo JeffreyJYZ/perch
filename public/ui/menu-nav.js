@@ -5,6 +5,7 @@ import { createBrowserPane } from "./browser-pane.js";
 import { createReviewPane } from "./review-pane.js";
 import { createEditActions } from "./edit-actions.js";
 import { dispatch } from "./keys-actions.js";
+import { nextProject } from "./cycle.js";
 import { runEffect } from "./palette-effect.js";
 
 function sessionsOf(ctx) {
@@ -108,6 +109,8 @@ export function createMenuNav({
 		"session.previous": () => cycle(ctx, -1),
 		"session.nextUnread": () => cycleUnread(ctx, 1),
 		"session.previousUnread": () => cycleUnread(ctx, -1),
+		"session.nextProject": () => nextProject(ctx, 1),
+		"session.previousProject": () => nextProject(ctx, -1),
 		"session.back": () => controls?.history?.back?.(),
 		"session.forward": () => controls?.history?.forward?.(),
 	};

@@ -61,6 +61,8 @@ test("menu tree has the eight top-level bars and the expected leaf labels", () =
     "Previous Session",
     "Next Unread",
     "Previous Unread",
+    "Next Project",
+    "Previous Project",
     "Compact Session",
     "Undo Turn",
     "Minimize",
@@ -90,7 +92,7 @@ test("the File bar holds its four rows in order, with the two accelerators", () 
   ]);
 });
 
-test("the Go bar holds six rows in order, none with an accelerator of its own", () => {
+test("the Go bar holds eight rows in order, none with an accelerator of its own", () => {
   const go = buildMenu(spies().table).find((item) => item.id === "go");
   expect(go?.submenu?.map((item) => [item.label, item.id, item.accelerator])).toEqual([
     ["Back", "session.back", undefined],
@@ -99,6 +101,8 @@ test("the Go bar holds six rows in order, none with an accelerator of its own", 
     ["Previous Session", "session.previous", undefined],
     ["Next Unread", "session.nextUnread", undefined],
     ["Previous Unread", "session.previousUnread", undefined],
+    ["Next Project", "session.nextProject", undefined],
+    ["Previous Project", "session.previousProject", undefined],
   ]);
 });
 

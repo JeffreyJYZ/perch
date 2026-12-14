@@ -32,6 +32,13 @@ test("cycle opens the newest session of the next worktree and wraps", () => {
   expect(nextProjectId(sessions, null)).toBe("a1"); // from home, enter the first worktree
 });
 
+test("previous walks backwards through the project order", () => {
+  expect(nextProjectId(sessions, "a1", -1)).toBe("g1");
+  expect(nextProjectId(sessions, "b1", -1)).toBe("a1");
+  expect(nextProjectId(sessions, "g1", -1)).toBe("b1");
+  expect(nextProjectId(sessions, null, -1)).toBe("g1"); // from home, enter the last worktree
+});
+
 test("one worktree answers nothing at all", () => {
   const one = [
     { id: "a", worktree: "/alpha" },
