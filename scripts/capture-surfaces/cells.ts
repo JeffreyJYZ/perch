@@ -2,7 +2,22 @@ import { SURFACES } from "./surfaces.ts";
 import { runBatch } from "./batch.ts";
 import { runFailures } from "./run-check.ts";
 import { printSummary } from "./report.ts";
+import { reapOrphanRuntimes, systemProcessTable } from "./reap-orphans.ts";
+import { resolve } from "node:path";
 import type { Row } from "./util.ts";
+
+const REPO = resolve(import.meta.dir, "..", "..");
+
+const reaped = await reapOrphanRuntimes({
+	lister: systemProcessTable,
+	killer: (pid, signal) => {
+		try {
+			process.kill(pid, signal);
+		} catch {}
+	},
+	repoRoot: REPO,
+});
+console.log(`reaped ${reaped} orphaned crust probe runtime(s)`);
 
 const args = process.argv.slice(2);
 const only: string[] = [];
@@ -27,7 +42,7 @@ for (const theme of themes) {
 	failures.push(...res.failures);
 }
 
-failures.push(...runFailures(rows));
+failures.push(...(await runFailures(rows)));
 const frames = rows.filter((row) => row.hash).length;
 const verified = rows.filter((row) => row.dest && row.hash).length;
 const code = failures.length ? 1 : 0;
