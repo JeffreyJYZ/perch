@@ -41,6 +41,7 @@ export async function runBatch(theme: string, names: string[]): Promise<BatchRes
 			PERCH_THEME: s.theme,
 			PERCH_ACCENT: s.accent ?? "green",
 			...(s.seed ? { PERCH_SEED_SESSION: s.seed } : {}),
+			...(s.seedModels ? { PERCH_SEED_MODELS: s.seedModels } : {}),
 			...(s.pickDir ? { PERCH_PICK_DIR: REPO } : {}),
 		};
 		const spawnArgs = ["test", "scripts/capture-surfaces/cell.ts", "--seconds", "60", "--config", "crust.probe.config.ts"];

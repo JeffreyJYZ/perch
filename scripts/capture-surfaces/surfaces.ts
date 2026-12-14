@@ -17,6 +17,7 @@ export type Surface = {
 	accent?: string;
 	screen?: string;
 	seed?: string;
+	seedModels?: string;
 	out: string;
 	captureMs: number;
 	/** A known reason from the source, used when the screen has no parked action. */
