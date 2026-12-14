@@ -7,11 +7,12 @@
  * A run that measures fewer rows than it selected is a failure, not a green
  * result: the report is still written, marked partial, and the exit code is 1.
  */
-import { mkdirSync } from "node:fs";
+import { mkdirSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { CaptureLock } from "./capture-surfaces/lock.ts";
+import { GEOMETRY_CACHE_ROOT, pruneCrustTest, pruneGeometryCache, removeRunDir } from "./capture-surfaces/home-cache.ts";
 import { RuntimeGuard } from "./capture-surfaces/processes.ts";
 import { assertOwnSpace } from "./capture-surfaces/space.ts";
 import { NATIVE_PANEL } from "./capture-surfaces/surfaces.ts";
@@ -53,6 +54,8 @@ const PREVIOUS = await committedCounts(REPO, COMMIT, "docs/design/geometry-repor
 
 async function runLocked(lock: CaptureLock): Promise<number> {
 	if (process.env.PERCH_AUDIT_DRY === "1") return dryReport(OPTIONS, COMMIT);
+	pruneGeometryCache(GEOMETRY_CACHE_ROOT);
+	pruneCrustTest(join(REPO, ".crust", "test"), { allowedRoot: join(REPO, ".crust") });
 	mkdirSync(CACHE, { recursive: true });
 	mkdirSync(join(CACHE, "logs"), { recursive: true });
 	const configUrl = pathToFileURL(join(REPO, "crust.probe.config.ts")).href;
@@ -72,6 +75,9 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 	const abort = (): void => {
 		if (published) return;
 		published = true;
+		try {
+			rmSync(CACHE, { recursive: true, force: true });
+		} catch {}
 		const report = writeReport({
 			runs,
 			gap: coverage(runs, OPTIONS.surfaces),
@@ -127,6 +133,9 @@ async function runLocked(lock: CaptureLock): Promise<number> {
 		}
 	} finally {
 		await guard.cleanup();
+		try {
+			rmSync(CACHE, { recursive: true, force: true });
+		} catch {}
 		try {
 			const chainAfter = await chainProcesses(markers);
 			console.log(`chain after ${chainAfter.length} ${JSON.stringify(chainCounts(chainAfter))}`);
