@@ -36,7 +36,8 @@ function harness() {
 	};
 	mount(root, ctx);
 	const walk = (node, label) => {
-		if (node.getAttribute?.("aria-label") === label) return node;
+		if (label !== undefined && node.getAttribute?.("aria-label") === label) return node;
+		if (label === undefined && node.tagName === "input" && node.type === "text" && node.placeholder === "provider/model") return node;
 		for (const kid of node.children ?? []) {
 			const hit = walk(kid, label);
 			if (hit) return hit;
@@ -46,6 +47,7 @@ function harness() {
 	return {
 		root, commands,
 		byAria: (label) => walk(root, label),
+		modelInput: () => walk(root),
 		form: () => root.children[0],
 		restore: () => { globalThis.document = savedDocument; },
 	};
@@ -54,7 +56,7 @@ function harness() {
 test("saving with an empty model stores the key and leaves model absent from the patch", () => {
 	const h = harness();
 	try {
-		const modelId = h.byAria("Model id");
+		const modelId = h.modelInput();
 		expect(modelId).not.toBeNull();
 		modelId.value = "";
 		const key = h.byAria("API key (write only)");
@@ -75,7 +77,7 @@ test("saving with an empty model stores the key and leaves model absent from the
 test("a typed model still rides the save unchanged", () => {
 	const h = harness();
 	try {
-		h.byAria("Model id").value = "acme/new";
+		h.modelInput().value = "acme/new";
 		h.form().fire("submit");
 		const save = h.commands.find(([name]) => name === "settings.save");
 		expect(save?.[1].model).toBe("acme/new");

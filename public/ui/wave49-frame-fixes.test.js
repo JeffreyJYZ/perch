@@ -101,8 +101,8 @@ test("settings labels are uppercase 10px at 0.1em in --text-faint", () => {
 	expect(label).toContain("color: var(--text-faint)");
 	expect(text).not.toContain(".settings > .field > .field-label");
 	const models = src("./settings-models.js");
-	expect(models).toContain('modelLabel.textContent = "Model"');
-	expect(models).toContain('setAttribute("aria-label", "Model")');
+	expect(models).toContain('modelIdLabel.textContent = "Model id"');
+	expect(models).not.toContain('aria-label", "Model"');
 });
 
 test("composer.css floors the empty field at 44px and caps growth at 160px", () => {

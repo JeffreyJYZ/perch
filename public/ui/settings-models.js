@@ -12,34 +12,33 @@ export function mountModels(ctx) {
 
 	// The existing model field: a dropdown when the provider lists models, a free-text
 	// id when it does not. Typing an id always remains a valid way to choose one.
+	// One visible label in both states ("Model id"), wrapping whichever control is
+	// live, so the accessible name resolves from the label element itself rather
+	// than a duplicate aria-label.
 	const modelWrap = document.createElement("div");
 	modelWrap.className = "field";
 	const modelLabel = document.createElement("label");
 	modelLabel.className = "field-label";
 	modelLabel.textContent = "Model";
-	const modelSelect = document.createElement("select");
-	modelSelect.className = "field-input";
-	modelSelect.setAttribute("aria-label", "Model");
-	const modelInput = document.createElement("input");
-	modelInput.type = "text";
-	modelInput.className = "field-input";
-	modelInput.setAttribute("aria-label", "Model id");
-	modelInput.placeholder = "provider/model";
-	// The free-text id is an editable field, so it carries a visible label. The label
-	// travels with it: the select is the same slot once the provider lists models.
 	const modelId = document.createElement("label");
 	modelId.className = "model-id";
 	const modelIdLabel = document.createElement("span");
 	modelIdLabel.className = "field-label";
 	modelIdLabel.textContent = "Model id";
-	modelId.append(modelIdLabel, modelInput);
+	const modelSelect = document.createElement("select");
+	modelSelect.className = "field-input";
+	const modelInput = document.createElement("input");
+	modelInput.type = "text";
+	modelInput.className = "field-input";
+	modelInput.placeholder = "provider/model";
+	modelId.append(modelIdLabel, modelSelect, modelInput);
 	const pick = document.createElement("button");
 	pick.type = "button";
 	pick.className = "field-pick";
 	pick.textContent = "Choose…";
 	pick.setAttribute("aria-label", "Choose a model");
 	pick.addEventListener("click", () => ctx.command("model.pick"));
-	modelWrap.append(modelLabel, pick, modelSelect, modelId);
+	modelWrap.append(modelLabel, pick, modelId);
 
 	const heading = document.createElement("h3");
 	heading.className = "field-label";
@@ -111,7 +110,8 @@ export function mountModels(ctx) {
 			modelSelect.value = shown[0]?.id ?? "";
 		}
 		modelSelect.hidden = shown.length === 0;
-		modelId.hidden = shown.length > 0;
+		modelInput.hidden = shown.length > 0;
+		modelId.hidden = false;
 	}
 
 	return {

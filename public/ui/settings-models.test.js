@@ -16,21 +16,14 @@ function harness(settings = { model: "a/model" }, models = ALL) {
 	const commands = [];
 	const ctx = { state, command: (...args) => commands.push(args) };
 	const m = mountModels(ctx);
-	const byAria = (label) => {
-		const walk = (node) => {
-			if (node.getAttribute?.("aria-label") === label) return node;
-			for (const kid of node.children ?? []) {
-				const hit = walk(kid);
-				if (hit) return hit;
-			}
-			return null;
-		};
-		return walk(m.element);
-	};
+	const walk = (node, pred) => pred(node) ? node : (node.children ?? []).reduce((a, k) => a || walk(k, pred), null);
+	const byAria = (label) => walk(m.element, (n) => n.getAttribute?.("aria-label") === label);
+	const selectEl = () => walk(m.element, (n) => n.tagName === "select");
+	const inputEl = () => walk(m.element, (n) => n.tagName === "input" && n.type === "text");
 	const rows = () =>
 		m.element.children.find((n) => n.className === "model-enabled-list").children;
 	return {
-		m, state, commands, byAria, rows,
+		m, state, commands, byAria, rows, select: selectEl, input: inputEl,
 		render: () => m.render(state.settings),
 		restore: () => { globalThis.document = savedDocument; },
 	};
@@ -49,9 +42,6 @@ test("a rendered enabled-model row puts the name before its checkbox, pushed to 
 		expect(box.type).toBe("checkbox");
 		expect(box.getAttribute("aria-label")).toBe("Enable a/model");
 		expect(box.checked).toBe(true);
-		// Document order is asserted on the rendered row above. End placement is
-		// asserted on the sheet rule, not a measured rect: the fake DOM has no
-		// layout engine, so no rect exists to read here.
 		const css = readFileSync(new URL("./settings-rows-models.css", import.meta.url), "utf8");
 		expect(css).toContain(".model-enabled-row input {");
 		expect(css).toContain("margin-inline-start: auto;");
@@ -79,7 +69,7 @@ test("a disabled model leaves the pickers but a typed id brings it back", () => 
 	const h = harness({ model: "a/model", enabledModels: ["a/model", "b/model"] });
 	try {
 		h.render();
-		const select = h.byAria("Model");
+		const select = h.select();
 		expect(select.children.map((option) => option.value)).toEqual(["a/model", "b/model"]);
 		expect(h.byAria("Enable c/model").checked).toBe(false);
 		const filter = h.byAria("Filter models");
@@ -100,7 +90,7 @@ test("the model dropdown lists only enabled ids and an empty filter shows all ro
 	const h = harness({ model: "a/model", enabledModels: ["a/model"] });
 	try {
 		h.render();
-		const select = h.byAria("Model");
+		const select = h.select();
 		expect(select.children.map((option) => option.value)).toEqual(["a/model"]);
 		expect(h.rows()).toHaveLength(3);
 		const filter = h.byAria("Filter models");
@@ -170,16 +160,35 @@ test("the free-text model id is an editable field with a visible label", () => {
 		expect(field.tagName).toBe("label");
 		expect(field.hidden).toBe(false);
 		expect(textOf(field)).toBe("Model id");
-		expect(find(field, "field-input")).toBe(h.byAria("Model id"));
+		expect(h.input().parent).toBe(field);
 	} finally {
 		h.restore();
 	}
 	const full = harness();
 	try {
 		full.render();
-		expect(find(full.m.element, "model-id").hidden).toBe(true); // the select owns the slot
+		expect(full.input().hidden).toBe(true); // the select owns the slot
 	} finally {
 		full.restore();
 	}
+});
+
+test("the model field keeps a visible label in both states", () => {
+	const seeded = harness({ model: "a/model" });
+	try {
+		seeded.render();
+		const select = seeded.select();
+		expect(select.parent.tagName).toBe("label");
+		expect(select.parent.children.find((n) => n.className === "field-label").textContent).toBe("Model id");
+		expect(select.getAttribute("aria-label")).toBeUndefined();
+	} finally { seeded.restore(); }
+	const empty = harness({ model: "" }, []);
+	try {
+		empty.render();
+		const input = empty.input();
+		expect(input.parent.tagName).toBe("label");
+		expect(input.parent.children.find((n) => n.className === "field-label").textContent).toBe("Model id");
+		expect(input.getAttribute("aria-label")).toBeUndefined();
+	} finally { empty.restore(); }
 });
 
