@@ -145,8 +145,7 @@ async function measureOnce(args: MeasureArgs): Promise<Measured> {
 		...process.env,
 		...env,
 		HOME: home,
-		PERCH_CAPTURE: `${surface.name}:${surface.theme}`,
-	};
+		PERCH_CAPTURE: frame,	};
 	const stdout = await new Promise<string>((resolve) => {
 		const p = spawn(
 			"crust",
