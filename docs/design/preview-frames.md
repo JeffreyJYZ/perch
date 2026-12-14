@@ -59,3 +59,7 @@ and flagged rather than deleted.
 | transcript-transcript-bottom-real.png | 405102 | deleted: old out name for a surface now called `transcript-transcript-bottom`, no writer, no reference |
 
 Deleted 7. Kept 29 referenced orphans. Nothing was deleted for age alone.
+
+## The dock chrome frame is captured mid-load, by design
+
+`browser-dock-chrome-*-real.png` always reads `Loading <host>…` over an empty panel, and that is the harness, not the pane: an offscreen, non-activating webview is throttled, so the page never finishes and the frame records the loading state honestly. The pane's other two states are covered elsewhere: `browser-dock-*-real.png` is the page itself captured through the browser, and `browser-dock-error-*-real.png` opens a refused local port so the failure path, with its `Retry`, is photographed rather than inferred.
