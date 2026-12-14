@@ -54,8 +54,8 @@ test("a rendered enabled-model row puts the name before its checkbox, pushed to 
 		// layout engine, so no rect exists to read here.
 		const css = readFileSync(new URL("./settings-rows-models.css", import.meta.url), "utf8");
 		expect(css).toContain(".model-enabled-row input {");
-		expect(css).toContain("\n\torder: 2;");
 		expect(css).toContain("margin-inline-start: auto;");
+		expect(css).toContain("flex: 1 1 auto;");
 		expect(css).toContain("padding-inline-end: var(--p-none);");
 		expect(css).toContain(".model-enabled-row > span {");
 	} finally {
