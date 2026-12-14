@@ -1,4 +1,4 @@
 [
-  { "name": "Fix", "text": "Fix the failing test and report the cause.", "at": 1795488000000 },
-  { "name": "Explain", "text": "Explain this code in two sentences.", "at": 1795488001000 }
+  { "name": "Fix", "text": "Fix the failing test and report the cause.", "atOffsetMs": 0 },
+  { "name": "Explain", "text": "Explain this code in two sentences.", "atOffsetMs": 1000 }
 ]

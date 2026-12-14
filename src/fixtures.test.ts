@@ -2,7 +2,7 @@
 // assertions: the inspector's own derivation and threshold classes are imported,
 // never redefined here, so a renderer change cannot drift the fixture silently.
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { DANGER_AT, meterClass, WARN_AT } from "../public/ui/panes.js";
 
@@ -17,7 +17,7 @@ type Usage = {
 	percent?: number;
 	cost?: number;
 };
-type Event = { type?: string; seq?: number; at?: number; usage?: Usage };
+type Event = { type?: string; seq?: number; atOffsetMs?: number; usage?: Usage };
 type Meta = {
 	id: string;
 	title: string;
@@ -96,4 +96,17 @@ test("variants keep every transcript row byte-identical; only the usage numbers 
 	expect(JSON.stringify(rows(WARN))).toBe(base);
 	expect(JSON.stringify(rows(DANGER))).toBe(base);
 	expect(new Set([BASE.meta.id, WARN.meta.id, DANGER.meta.id]).size).toBe(3);
+});
+
+test("fixtures carry relative clocks, never a fixed epoch", () => {
+	const names = readdirSync(DIR).filter((name) => /\.(json|jsonl)$/.test(name));
+	expect(names.length).toBeGreaterThan(0);
+	for (const name of names) {
+		const raw = readFileSync(join(DIR, name), "utf8");
+		expect(raw).not.toMatch(/\b\d{13}\b/);
+	}
+	for (const f of [BASE, WARN, DANGER]) {
+		expect(f.events.length).toBeGreaterThan(0);
+		for (const event of f.events) expect(typeof event.atOffsetMs).toBe("number");
+	}
 });
