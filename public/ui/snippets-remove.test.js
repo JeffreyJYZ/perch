@@ -66,6 +66,18 @@ afterEach(() => {
 	globalThis.document = undefined;
 });
 
+test("row keeps two lines, hairline separation and a boxless insert control", () => {
+	const row = rule(".snippets-row");
+	expect(row).toContain("display: grid");
+	expect(row).toContain("grid-template-columns: minmax(0, 1fr) auto");
+	expect(rule(".snippets-row:not(:last-child)")).toContain("border-bottom: var(--p-hairline) solid var(--p-line)");
+	const insert = rule(".snippets-insert");
+	expect(insert).toContain("display: grid");
+	expect(insert).toContain("grid-template-columns: minmax(0, 1fr)");
+	expect(insert).toContain("border: 0");
+	expect(insert).toContain("min-inline-size: 0");
+});
+
 test("remove calls snippets.remove by name, redraws, and keeps insertion at the caret", async () => {
 	globalThis.document = { createElement: make, head: make("head"), getElementById: () => null };
 	const snippets = [{ name: "Explain", text: "EXPLAIN" }, { name: "Fix", text: "FIX" }];

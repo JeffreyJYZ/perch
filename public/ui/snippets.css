@@ -13,10 +13,36 @@ dialog.snippets-dialog::backdrop {
 }
 .snippets-list { padding: 0; }
 .snippets-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0 calc(8px * var(--scale));
 	min-block-size: calc(34px * var(--scale));
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+}
+.snippets-row:not(:last-child) { border-bottom: var(--p-hairline) solid var(--p-line); }
+.snippets-insert {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0;
+	min-inline-size: 0;
 	align-items: center;
 	padding: var(--p-space-2);
+	border: 0;
+	border-radius: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
 }
+.snippets-insert:hover,
+.snippets-insert:focus-visible { background: var(--bg-hover); }
+.snippets-insert .snippets-row-name,
+.snippets-insert .snippets-row-text { min-inline-size: 0; }
 .snippets-empty {
 	padding: calc(12px * var(--scale)) 0;
 	font-size: calc(var(--p-type-sm-size) * var(--scale));
@@ -32,13 +58,17 @@ dialog.snippets-dialog::backdrop {
 }
 .snippets-save-row { margin: var(--p-space-2) 0 0; }
 .snippets-remove {
+	flex: none;
 	min-inline-size: calc(28px * var(--scale));
 	min-block-size: calc(28px * var(--scale));
+	margin: 0 calc(8px * var(--scale)) 0 0;
+	padding: 0;
 	border: 0;
-	border-radius: var(--radius, 4px);
+	border-radius: 0;
 	background: none;
 	color: var(--text-muted);
 	font: inherit;
 	cursor: pointer;
 }
-.snippets-remove:hover { color: var(--text-base); }
+.snippets-remove:hover,
+.snippets-remove:focus-visible { color: var(--text-base); }
