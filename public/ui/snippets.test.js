@@ -1,7 +1,7 @@
 // Composer snippets: pure caret maths plus the picker's round trip and keys.
 // Fake DOM with native-dialog methods; no app launch, no network, no bridge.
 import { readFileSync } from "node:fs";
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, test } from "bun:test";
 import { insertAtCaret, mount } from "./snippets.js";
 
 const CSS = readFileSync(new URL("./snippets.css", import.meta.url), "utf8");
@@ -88,8 +88,12 @@ function harness(snippets = [], activeId = "s1") {
 	return { root, ta, note, calls, picker: mount(root, ctx, ta) };
 }
 
+let previous;
+beforeEach(() => {
+	previous = globalThis.document;
+});
 afterEach(() => {
-	globalThis.document = undefined;
+	globalThis.document = previous;
 });
 
 test("insertAtCaret keeps the draft and splices only at the selection", () => {

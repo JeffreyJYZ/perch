@@ -1,9 +1,17 @@
 // The approval card writes its state as a 10px label, not a colour cue.
-import { expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, test } from "bun:test";
 import { find, make, textOf } from "./test-dom.js";
 
-globalThis.document = { createElement: make, addEventListener() {} };
 const { mount } = await import("./approval.js");
+
+let previous;
+beforeEach(() => {
+	previous = globalThis.document;
+	globalThis.document = { createElement: make, addEventListener() {} };
+});
+afterEach(() => {
+	globalThis.document = previous;
+});
 
 test("the approval card carries a written Needs you label", () => {
 	const root = make("div");

@@ -22,7 +22,7 @@ function harness(order) {
 		get: (k) => state[k],
 		command: (name, args) => { calls.push([name, args]); },
 	};
-	return { ctx, calls, previous };
+	return { ctx, calls, previous, restore() { globalThis.document = previous; } };
 }
 
 const byLabel = (node, label) => {
@@ -60,7 +60,7 @@ test("hiding Files persists without it and drops the row; Sessions stays checked
 		expect(sessions.checked).toBe(true);
 		expect(sessions.disabled).toBe(true);
 	} finally {
-		globalThis.document = h.previous;
+		h.restore();
 	}
 });
 
@@ -75,7 +75,7 @@ test("Up/Down reorder persists [sources, sessions, files] and the rows follow", 
 		expect(rowIds(view.element)).toEqual(["sources", "sessions", "files"]);
 		expect(view.read()).toEqual({ railTabs: ["sources", "sessions", "files"], accent: "system" });
 	} finally {
-		globalThis.document = h.previous;
+		h.restore();
 	}
 });
 
@@ -127,7 +127,7 @@ test("rail-tab rows: sentence case, one baseline, 28px icon pair, extremes disab
 		expect(byLabel(view.element, `Move ${LABELS_TEXT[lastId]} up`).disabled).toBe(false);
 		expect(byLabel(view.element, `Move ${LABELS_TEXT[lastId]} down`).disabled).toBe(true);
 	} finally {
-		globalThis.document = h.previous;
+		h.restore();
 	}
 });
 
@@ -143,6 +143,6 @@ test("Sessions cannot be hidden", () => {
 		expect(railPatch(h.calls)).toEqual(["sessions", "files"]);
 		expect(rowIds(view.element)).toEqual(["sessions", "files"]);
 	} finally {
-		globalThis.document = h.previous;
+		h.restore();
 	}
 });

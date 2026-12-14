@@ -22,7 +22,7 @@ const info = "10:00:00.000 · info · app · dispatch session.list ok · listed"
 const infoCells = info.replaceAll(" · ", "·");
 
 function rig(answer = { records: lines }, failure = null) {
-	const d0 = globalThis.document,
+	const previous = globalThis.document,
 		w0 = globalThis.window;
 	const n0 = Object.getOwnPropertyDescriptor(globalThis, "navigator");
 	const si0 = globalThis.setInterval,
@@ -70,7 +70,7 @@ function rig(answer = { records: lines }, failure = null) {
 			for (const { fn } of timers) fn();
 		},
 		restore() {
-			globalThis.document = d0;
+			globalThis.document = previous;
 			globalThis.window = w0;
 			globalThis.setInterval = si0;
 			globalThis.clearInterval = ci0;

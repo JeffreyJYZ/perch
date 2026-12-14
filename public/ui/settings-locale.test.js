@@ -1,17 +1,29 @@
-import { expect, test } from "bun:test";
+import { expect, test, afterEach, beforeEach } from "bun:test";
 import { make } from "./test-dom.js";
 
 const root = make("html");
 root.style.setProperty = () => {};
 root.lang = "";
 root.dir = "";
-globalThis.document = { documentElement: root, createElement: make, activeElement: null };
+const stub = { documentElement: root, createElement: make, activeElement: null };
+const previous = globalThis.document;
+globalThis.document = stub;
 globalThis.MutationObserver = class { observe() {} };
 Object.defineProperty(globalThis, "navigator", { value: { language: "en-US" }, configurable: true, writable: true });
 globalThis.window = {};
 
 const { setLocale } = await import("./theme.js");
 const { mountLocale } = await import("./settings-locale.js");
+globalThis.document = previous;
+
+let saved;
+beforeEach(() => {
+	saved = globalThis.document;
+	globalThis.document = stub;
+});
+afterEach(() => {
+	globalThis.document = saved;
+});
 
 function reset() {
 	root.lang = "";

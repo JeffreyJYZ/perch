@@ -1,19 +1,31 @@
 // theme.js now writes only data-theme and --scale; the palette lives in style.css.
 import { readFileSync } from "node:fs";
-import { expect, test } from "bun:test";
+import { expect, test, afterEach, beforeEach } from "bun:test";
 
 const props = new Map();
 const root = {
 	style: { setProperty: (name, value) => props.set(name, value) },
 	dataset: {},
 };
-globalThis.document = { documentElement: root };
+const stub = { documentElement: root };
+const previous = globalThis.document;
+globalThis.document = stub;
 globalThis.window = {};
 globalThis.MutationObserver = class {
 	observe() {}
 };
 
 const { DEFAULT_FONT, FONT_MIN, FONT_MAX, scaleOf, apply } = await import("./theme.js");
+globalThis.document = previous;
+
+let saved;
+beforeEach(() => {
+	saved = globalThis.document;
+	globalThis.document = stub;
+});
+afterEach(() => {
+	globalThis.document = saved;
+});
 
 function reset() {
 	props.clear();

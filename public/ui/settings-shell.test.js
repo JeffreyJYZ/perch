@@ -1,8 +1,16 @@
-import { expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, test } from "bun:test";
 import { make } from "./test-dom.js";
 
-globalThis.document = { createElement: make };
 const { mountShell, TOOL_SHELL_CHOICES } = await import("./settings-shell.js");
+
+let previous;
+beforeEach(() => {
+	previous = globalThis.document;
+	globalThis.document = { createElement: make };
+});
+afterEach(() => {
+	globalThis.document = previous;
+});
 
 function selectOf(field) {
 	return field.element.children[1];

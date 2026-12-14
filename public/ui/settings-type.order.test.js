@@ -1,10 +1,17 @@
 // The Font help sentence sits after the control it describes, the same DOM order
 // every other field in the pane uses. Sibling order, not CSS.
-import { expect, test } from "bun:test";
+import { expect, test, afterEach, beforeEach } from "bun:test";
 import { make } from "./test-dom.js";
 import { mountSettingsType } from "./settings-type.js";
 
-globalThis.document = { createElement: make };
+let previous;
+beforeEach(() => {
+	previous = globalThis.document;
+	globalThis.document = { createElement: make };
+});
+afterEach(() => {
+	globalThis.document = previous;
+});
 
 function fontSelect(section) {
 	return section.element.children.find(

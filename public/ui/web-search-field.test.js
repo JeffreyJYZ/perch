@@ -1,10 +1,18 @@
 // The Web search endpoint field: names what goes in it, stays editable, and
 // states the built-in default before the exception.
-import { expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, test } from "bun:test";
 import { find, make } from "./test-dom.js";
 
-globalThis.document = { createElement: make };
 const { mountWebSearch } = await import("./web-search-field.js");
+
+let previous;
+beforeEach(() => {
+	previous = globalThis.document;
+	globalThis.document = { createElement: make };
+});
+afterEach(() => {
+	globalThis.document = previous;
+});
 
 function field() {
 	const view = mountWebSearch();

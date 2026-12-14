@@ -117,11 +117,12 @@ test("handler writes one JSON line per element then the count, through logging.w
 		},
 		warn: () => {},
 	});
+	const previous = globalThis.document;
 	globalThis.document = root;
 	try {
 		await withStyles(styles, () => action());
 	} finally {
-		delete globalThis.document;
+		globalThis.document = previous;
 	}
 	const elements = lines.filter((line) => line.startsWith("geometry:element "));
 	expect(elements.length).toBe(2);

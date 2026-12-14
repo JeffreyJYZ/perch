@@ -1,7 +1,7 @@
 // Remove control: one call by name, redraw from the answer, insertion untouched.
 // Fake DOM with native-dialog methods; no app launch, no network, no bridge.
 import { readFileSync } from "node:fs";
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mount } from "./snippets.js";
 
 const CSS = readFileSync(new URL("./snippets.css", import.meta.url), "utf8");
@@ -62,8 +62,12 @@ function find(node, cls) {
 	return null;
 }
 
+let previous;
+beforeEach(() => {
+	previous = globalThis.document;
+});
 afterEach(() => {
-	globalThis.document = undefined;
+	globalThis.document = previous;
 });
 
 test("row keeps two lines, hairline separation and a boxless insert control", () => {

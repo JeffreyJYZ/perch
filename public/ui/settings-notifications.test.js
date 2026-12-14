@@ -1,10 +1,18 @@
 // The Notifications group is a plain DOM section, tested with the repo's tiny DOM.
-import { expect, test } from "bun:test";
+import { expect, test, afterEach, beforeEach } from "bun:test";
 import { readFileSync } from "node:fs";
 import { make, textOf } from "./test-dom.js";
 
-globalThis.document = { createElement: make };
 const { mountNotifications } = await import("./settings-notifications.js");
+
+let previous;
+beforeEach(() => {
+	previous = globalThis.document;
+	globalThis.document = { createElement: make };
+});
+afterEach(() => {
+	globalThis.document = previous;
+});
 
 function field() {
 	const section = mountNotifications();

@@ -14,7 +14,7 @@ const flush = async () => {
 };
 
 function rig({ panel = { paths: ["/Users/jyz/perch-log.txt"] }, writeError = null } = {}) {
-	const d0 = globalThis.document, w0 = globalThis.window;
+	const previous = globalThis.document, w0 = globalThis.window;
 	const si0 = globalThis.setInterval, ci0 = globalThis.clearInterval;
 	const calls = [];
 	const writes = [];
@@ -43,7 +43,7 @@ function rig({ panel = { paths: ["/Users/jyz/perch-log.txt"] }, writeError = nul
 		save: () => find(root, "debug-save").click(),
 		status: () => textOf(find(root, "debug-status")),
 		restore() {
-			globalThis.document = d0;
+			globalThis.document = previous;
 			globalThis.window = w0;
 			globalThis.setInterval = si0;
 			globalThis.clearInterval = ci0;

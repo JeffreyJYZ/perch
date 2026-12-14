@@ -5,6 +5,7 @@ const root = {
 	style: { setProperty() {} },
 	dataset: { theme: "light" },
 };
+const previous = globalThis.document;
 globalThis.document = { documentElement: root };
 globalThis.window = {};
 globalThis.MutationObserver = class {
@@ -12,6 +13,7 @@ globalThis.MutationObserver = class {
 };
 
 await import("./theme.js?mount-light");
+globalThis.document = previous;
 
 test("mount keeps a pre-paint light theme", () => {
 	expect(root.dataset.theme).toBe("light");
