@@ -18,19 +18,17 @@ const ev = (key, mods = {}) => ({
 	...mods,
 });
 
-test("the catalog binds the ? key to shortcuts, exactly as spelled", () => {
+test("the catalog binds shortcuts to mod+/", () => {
 	expect(BINDABLE).toContain("shortcuts");
-	// Catalog chord assertion: the ? key's chord is shift+?, written once in the catalog.
-	expect(DEFAULT_CHORDS.shortcuts).toBe("shift+?");
-	expect(format(parse(DEFAULT_CHORDS.shortcuts))).toBe("shift+?");
+	expect(DEFAULT_CHORDS.shortcuts).toBe("mod+/");
+	expect(format(parse(DEFAULT_CHORDS.shortcuts))).toBe("mod+/");
 });
 
-test("a real Shift+/ press resolves to shortcuts and records as shift+?", () => {
-	const press = ev("?", { shiftKey: true });
+test("a real mod+/ press resolves to shortcuts", () => {
+	const press = ev("/", { metaKey: true });
 	expect(resolve(press)).toBe("shortcuts");
-	expect(chordFromEvent(press)).toBe("shift+?");
-	expect(resolve(ev("?"))).toBe(null); // a plain ? without shift does not fire
-	expect(resolve(ev("?", { metaKey: true, shiftKey: true }))).toBe(null); // shift+? is taken
+	expect(chordFromEvent(press)).toBe("mod+/");
+	expect(resolve(ev("?"))).toBe(null); // a plain ? does not fire
 });
 
 test("the binding can be rebound and a taken chord is refused", () => {

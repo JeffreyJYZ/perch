@@ -62,3 +62,68 @@ test("detaching removes the listener", () => {
 	expect(h.calls.opened).toBe(0);
 	expect(h.listeners).toHaveLength(0);
 });
+
+test("a modifier-less chord does not fire while a textarea is focused", () => {
+	const listeners = [];
+	const textarea = { tagName: "TEXTAREA", isContentEditable: false, getAttribute: () => null };
+	const target = {
+		activeElement: textarea,
+		addEventListener(type, fn) {
+			listeners.push([type, fn]);
+		},
+		removeEventListener(type, fn) {
+			const at = listeners.findIndex((entry) => entry[0] === type && entry[1] === fn);
+			if (at >= 0) listeners.splice(at, 1);
+		},
+	};
+	let prevented = false;
+	const ctx = {
+		state: { get: (key) => (key === "settings" ? { keybinds: { chords: { shortcuts: "shift+?" } } } : undefined) },
+		command: () => {},
+	};
+	const detach = mount(target, ctx, { search: { open: () => {} } });
+	const event = {
+		key: "?",
+		shiftKey: true,
+		metaKey: false,
+		ctrlKey: false,
+		altKey: false,
+		preventDefault() {
+			prevented = true;
+		},
+	};
+	for (const [type, fn] of [...listeners]) if (type === "keydown") fn(event);
+	expect(prevented).toBe(false);
+	detach();
+});
+
+test("a modifier chord still fires while a textarea is focused", () => {
+	const listeners = [];
+	const textarea = { tagName: "TEXTAREA", isContentEditable: false, getAttribute: () => null };
+	const target = {
+		activeElement: textarea,
+		addEventListener(type, fn) {
+			listeners.push([type, fn]);
+		},
+		removeEventListener(type, fn) {
+			const at = listeners.findIndex((entry) => entry[0] === type && entry[1] === fn);
+			if (at >= 0) listeners.splice(at, 1);
+		},
+	};
+	const calls = { opened: 0 };
+	const ctx = {
+		state: { get: () => undefined },
+		command: () => {},
+	};
+	mount(target, ctx, { palette: { open: () => calls.opened++ }, search: { open: () => {} } });
+	const event = {
+		key: "k",
+		shiftKey: false,
+		metaKey: true,
+		ctrlKey: false,
+		altKey: false,
+		preventDefault() {},
+	};
+	for (const [type, fn] of [...listeners]) if (type === "keydown") fn(event);
+	expect(calls.opened).toBe(1);
+});

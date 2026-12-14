@@ -4,6 +4,7 @@
 
 import { resolve } from "./keymap.js";
 import { dispatch } from "./keys-actions.js";
+import { editableOf } from "./edit-actions.js";
 
 function savedOf(ctx) {
 	const saved = ctx?.state?.get?.("settings")?.keybinds?.chords;
@@ -14,6 +15,13 @@ function savedOf(ctx) {
 export function mount(target, ctx, controls) {
 	function keydown(event) {
 		const action = resolve(event, savedOf(ctx));
+		if (!action) return;
+		// A bare (modifier-less) chord must never steal a keystroke from a text
+		// field: typing ? in the composer is input, not a shortcut. Chords that
+		// carry mod/ctrl/alt keep working while a field is focused.
+		const hasModifier = Boolean(event?.metaKey || event?.ctrlKey || event?.altKey);
+		const active = target?.activeElement ?? (typeof document !== "undefined" ? document.activeElement : null);
+		if (!hasModifier && editableOf(active)) return;
 		// The one zoom action goes through the commander so the menu and the chord
 		// share the same reset; page-zoom also answers a raw Cmd+0.
 		if (action === "zoomReset") {

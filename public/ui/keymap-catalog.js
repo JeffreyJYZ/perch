@@ -4,7 +4,7 @@
 export const MODIFIERS = ["mod", "ctrl", "alt", "shift"];
 export const NAMED_KEYS = ["enter", "tab", "escape", "up", "down", "left", "right", "space"];
 /** Digits are tab-index chords (0 is reset); comma, brackets, backtick and ? carry the rest. */
-const PLAIN_KEYS = ",.[]`?0123456789";
+const PLAIN_KEYS = ",.[]`?/0123456789";
 
 export function plainKey(lower) {
   return lower.length === 1 && (/^[a-z]$/.test(lower) || PLAIN_KEYS.includes(lower));
@@ -145,8 +145,8 @@ const BASE_CHORDS = Object.freeze({
   nextMessage: "alt+down",
   home: "mod+shift+h",
   zoomReset: "mod+0",
-  // The ? key is Shift+/ on a US layout, so the catalog spells its chord with shift.
-  shortcuts: "shift+?",
+  // mod+/ carries a modifier, so it never steals a bare ? typed in a text field.
+  shortcuts: "mod+/",
 });
 
 // Next project wants mod+shift+], but nextUnread already owns that chord. A taken

@@ -7,10 +7,12 @@
 // A browser refusal is one console line, never a transcript note. No bridge call and no DOM at
 // import time, so page-unit tests supply their own.
 
-function editableOf(active) {
+export function editableOf(active) {
 	if (!active) return null;
 	const tag = String(active.tagName ?? "").toLowerCase();
-	if (tag === "input" || tag === "textarea") return active;
+	if (tag === "input" || tag === "textarea" || tag === "select") return active;
+	const role = active.getAttribute?.("role");
+	if (role != null && String(role).toLowerCase() === "textbox") return active;
 	const attr = active.getAttribute?.("contenteditable");
 	if (active.isContentEditable === true || (attr != null && String(attr).toLowerCase() !== "false")) {
 		return active;
