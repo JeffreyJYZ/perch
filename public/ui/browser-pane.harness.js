@@ -13,6 +13,7 @@ export function harness({
 	answers = {},
 	delay = 10,
 	pollMs = 2,
+	loadDeadlineMs = 30000,
 	url = DEFAULT_URL,
 	reduceMotion = false,
 	rects = null,
@@ -99,7 +100,7 @@ export function harness({
 	globalThis.ResizeObserver = FakeObserver;
 
 	const pane = createBrowserPane({
-		crust, doc, win, delay, pollMs, initialUrl: url, Observer: FakeObserver,
+		crust, doc, win, delay, pollMs, loadDeadlineMs, initialUrl: url, Observer: FakeObserver,
 	});
 	return {
 		calls,

@@ -1,26 +1,23 @@
-// Embedded browser pane. The surface is a native sibling view, never DOM: the page reserves a
-// solid rectangle, sends its getBoundingClientRect() as bounds, and re-sends it on every resize.
-// No index.html edit, the host and its stylesheet link mount on first open.
+// Embedded browser pane: native sibling view, bounds synced on resize.
 import { boundsOf, nextFrame, OPEN_FRAMES, usable } from "./browser-pane.frame.js";
 import { buildHost } from "./browser-pane.dom.js";
 import { hostOf, paint, reduced } from "./browser-pane.status.js";
 import { createCaller } from "./browser-pane.bridge.js";
 import { syncDockPad } from "./transcript-dock-pad.js";
-
 export const SURFACE_LABEL = "perch-browser";
 export const DEFAULT_URL = "https://github.com";
 export const ALLOWED_ORIGINS = ["https://github.com", "https://developer.mozilla.org"];
 const RESIZE_MS = 100;
 const POLL_MS = 250;
-
+const LOAD_DEADLINE_MS = 30000; // 30s: slow page safe, stuck load recoverable
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
 export function createBrowserPane({
 	crust = globalThis.window?.crust,
 	doc = globalThis.document,
 	win = globalThis.window,
 	delay = RESIZE_MS,
 	pollMs = POLL_MS,
+	loadDeadlineMs = LOAD_DEADLINE_MS,
 	initialUrl = DEFAULT_URL,
 	Observer = globalThis.ResizeObserver,
 } = {}) {
@@ -28,11 +25,11 @@ export function createBrowserPane({
 	let active = false;
 	let opening = false;
 	let generation = 0;
+	const expired = new Set();
 	let observer = null;
 	let timer = null;
 	let loadCommand = "open";
 	let loadUrl = "";
-
 	const call = createCaller(crust, SURFACE_LABEL);
 	const motionOff = () => reduced(win, doc);
 	const ensure = () =>
@@ -54,7 +51,6 @@ export function createBrowserPane({
 		paint(view, "loading", { host: hostOf(url), reduce: motionOff() });
 	}
 
-	/** ResizeObserver and window resize both land here; rapid events collapse to the last rect. */
 	function scheduleBounds() {
 		if (!active) return;
 		if (timer !== null) clearTimeout(timer);
@@ -84,22 +80,33 @@ export function createBrowserPane({
 		timer = null;
 	}
 
-	/** The native surface pushes no load event: poll state until it stops loading. */
 	async function pollState(ticket) {
-		while (ticket === generation && active) {
-			await wait(pollMs);
+		const deadline = setTimeout(() => {
 			if (ticket !== generation || !active) return;
-			const res = await call("state");
-			if (ticket !== generation || !active) return;
-			if (!res.ok) return fail(res.reason);
-			if (!res.value?.loading) {
-				paint(view, "ready", { attached: res.value?.attached === true });
-				return;
+			expired.add(ticket);
+			fail("Timed out waiting for the page to load");
+		}, loadDeadlineMs);
+		try {
+			while (ticket === generation && active && !expired.has(ticket)) {
+				await wait(pollMs);
+				if (ticket !== generation || !active || expired.has(ticket)) return;
+				const res = await call("state");
+				if (ticket !== generation || !active || expired.has(ticket)) return;
+				if (!res.ok) {
+					clearTimeout(deadline);
+					return fail(res.reason);
+				}
+				if (!res.value?.loading) {
+					clearTimeout(deadline);
+					paint(view, "ready", { attached: res.value?.attached === true });
+					return;
+				}
 			}
+		} finally {
+			clearTimeout(deadline);
 		}
 	}
 
-	/** One load: issue the command, read state once, then hand a still-loading page to the poller. */
 	async function load(command, url, bounds, ticket = ++generation) {
 		start(command, url);
 		const args = command === "open" ? { url, bounds } : { url };
@@ -168,7 +175,6 @@ export function createBrowserPane({
 		await load("navigate", url);
 	}
 
-	/** Retry re-issues the failed URL, not whatever the field says now. */
 	function retry() {
 		if (!view || !loadUrl) return;
 		view.input.value = loadUrl;
