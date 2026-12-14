@@ -17,7 +17,7 @@ function fitsViewport(rows: Row[]): boolean {
 	return Boolean(top?.metrics && top.metrics.scrollHeight <= top.metrics.clientHeight);
 }
 
-export function runFailures(rows: Row[]): string[] {
+export async function runFailures(rows: Row[]): Promise<string[]> {
 	const failures: string[] = [];
 	const fits = fitsViewport(rows);
 	const distinct = rows.filter(
@@ -42,7 +42,7 @@ export function runFailures(rows: Row[]): string[] {
 		}
 	}
 	failures.push(...undeclaredNoSeam(rows, DECLARED));
-	failures.push(...auditLanded(rows));
+	failures.push(...(await auditLanded(rows)));
 	return failures;
 }
 

@@ -1,4 +1,4 @@
-import { landFrame } from "./frame-copy.ts";
+import { landFrame, contentFailure } from "./frame-copy.ts";
 import { writeFileSync, readFileSync } from "node:fs";
 import { themeSurface, themeSurfaceOk } from "./luminance.ts";
 import { NATIVE_PANEL, type Surface } from "./surfaces.ts";
@@ -35,6 +35,10 @@ export async function landRow(
 		landed = landFrame(cachePath, dest);
 	} catch (e) {
 		return { failure: `${surface.name}:${surface.theme}: ${e instanceof Error ? e.message : String(e)}` };
+	}
+	const blank = await contentFailure(dest);
+	if (blank) {
+		return { failure: `${surface.name}:${surface.theme}: ${blank}` };
 	}
 	let luminance: number | undefined;
 	if (!surface.themeInvariant) {

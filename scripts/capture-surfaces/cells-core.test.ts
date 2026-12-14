@@ -32,7 +32,7 @@ test("a landed frame that is corrupted after the copy fails the audit", async ()
 		expect(landed.failure).toBeUndefined();
 		expect(readFileSync(dest).length).toBeGreaterThan(1024);
 		writeFileSync(dest, readFileSync(dest).subarray(0, 400));
-		const failures = auditLanded([landed.row as never]);
+		const failures = await auditLanded([landed.row as never]);
 		expect(failures.length).toBe(1);
 		expect(failures[0]).toContain("changed after landing");
 	} finally {
