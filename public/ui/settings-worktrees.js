@@ -135,6 +135,8 @@ export function mountWorktrees(ctx) {
 		for (const { path, count } of filterRows(descriptors, query)) {
 			const row = document.createElement("div");
 			row.className = "worktree-row";
+			const actions = document.createElement("div");
+			actions.className = "worktree-actions";
 			const isDefault = path === defaultPath;
 			const name = document.createElement("span");
 			name.className = "worktree-name";
@@ -170,7 +172,8 @@ export function mountWorktrees(ctx) {
 			removeBtn.addEventListener("click", () => {
 				if (!reason) void remove(path);
 			});
-			row.append(name, starBtn, switchBtn, revealBtn, removeBtn);
+			actions.append(starBtn, switchBtn, revealBtn, removeBtn);
+			row.append(name, actions);
 			rows.push(row);
 		}
 		list.replaceChildren(...rows);

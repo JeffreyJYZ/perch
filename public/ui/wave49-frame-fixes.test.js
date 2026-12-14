@@ -80,15 +80,19 @@ test("rail labels plus two gaps fit the 176px content width", () => {
 	expect(10 * (ADVANCE_EM + 0.04) * letters + 2 * gap).toBeGreaterThan(content);
 });
 
-test("worktree actions stay fully visible in the settings content column", () => {
-	const row = rule(css("./settings-rows-worktrees.css"), ".worktree-row");
-	const name = rule(css("./settings-rows-worktrees.css"), ".worktree-name");
-	const action = rule(css("./settings-rows-worktrees.css"), ".worktree-row > .field-pick");
-	const first = rule(css("./settings-rows-worktrees.css"), ".worktree-row > .field-pick:first-of-type");
+test("worktree name and one action cluster share the row until they cannot", () => {
+	const sheet = css("./settings-rows-worktrees.css");
+	const row = rule(sheet, ".worktree-row");
+	const name = rule(sheet, ".worktree-name");
+	const actions = rule(sheet, ".worktree-actions");
+	const buttons = rule(sheet, ".worktree-actions > .field-pick");
 	expect(row).toContain("flex-wrap: wrap");
-	expect(name).toContain("flex: 1 1 100%");
-	expect(action).toContain("flex-shrink: 0");
-	expect(first).toContain("margin-left: auto");
+	expect(name).toContain("flex: 1 1 auto");
+	expect(name).toContain("min-width: 0");
+	expect(actions).toContain("flex: 0 0 auto");
+	expect(actions).toContain("flex-wrap: nowrap");
+	expect(actions).toContain("margin-inline-start: auto");
+	expect(buttons).toContain("flex-shrink: 0");
 	expect(css("./settings-pane.css")).toContain("inset: 0");
 });
 
