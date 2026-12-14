@@ -78,7 +78,7 @@ test("fields, hints and buttons carry unscaled control floors", () => {
 		".settings-head button",
 		".field-pick",
 		".field-check, .field-clear-key",
-		".mcp-row > button, .mcp-add > button",
+		".mcp-actions > button, .mcp-add > button",
 	]) {
 		const text = pane.includes(selector) ? pane : rows;
 		expect(rule(text, selector)).toContain("min-height: 30px");
@@ -161,9 +161,13 @@ test("rows cannot outgrow the centre column at 900px or 560px", () => {
 	for (const selector of [".worktree-row", ".field-presets", ".appearance-rail-row"]) {
 		expect(rule(rows, selector)).toContain("flex-wrap: wrap");
 	}
-	for (const selector of [".mcp-row", ".mcp-add"]) {
-		expect(rule(rows, selector)).toContain("grid-template-columns: minmax(0, 1fr)");
-	}
+	expect(rule(rows, ".mcp-add")).toContain("grid-template-columns: minmax(0, 1fr)");
+	// The row wraps the whole action group; the group itself never splits into
+	// a lone button below the others, and the name shrinks rather than pushing
+	// the row past the 496px budget.
+	expect(rule(rows, ".mcp-row")).toContain("flex-wrap: wrap");
+	expect(rule(rows, ".mcp-actions")).toContain("flex-wrap: nowrap");
+	expect(rule(rows, ".mcp-actions")).toContain("margin-inline-start: auto");
 	for (const selector of [".worktree-name", ".mcp-name"]) {
 		expect(rule(rows, selector)).toContain("min-width: 0");
 	}

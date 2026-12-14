@@ -78,13 +78,9 @@ export function mount(root, ctx) {
 	const transport = document.createElement("select");
 	transport.className = "field-input";
 	transport.setAttribute("aria-label", "MCP transport");
-	for (const [value, label] of [
-		["stdio", "Local"],
-		["http", "Remote"],
-	]) {
+	for (const [value, label] of [["stdio", "Local"], ["http", "Remote"]]) {
 		const option = document.createElement("option");
-		option.value = value;
-		option.textContent = label;
+		Object.assign(option, { value, textContent: label });
 		transport.append(option);
 	}
 	transport.value = "stdio";
@@ -149,7 +145,10 @@ export function mount(root, ctx) {
 			}
 			commit(servers.filter((_, at) => at !== index));
 		});
-		line.append(label, kind, toggle, retry, remove);
+		const actions = document.createElement("div");
+		actions.className = "mcp-actions";
+		actions.append(toggle, retry, remove);
+		line.append(label, kind, actions);
 		return line;
 	}
 

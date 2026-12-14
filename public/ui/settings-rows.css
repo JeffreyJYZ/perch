@@ -17,8 +17,8 @@
 }
 
 .mcp-row {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto auto auto;
+	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 12px;
 	min-height: 36px;
@@ -28,6 +28,7 @@
 }
 
 .mcp-name {
+	flex: 1 1 8ch;
 	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -37,8 +38,22 @@
 }
 
 .mcp-kind {
+	flex: 0 0 auto;
 	font-size: calc(var(--p-type-xs-size) * var(--scale));
 	color: var(--text-faint);
+}
+
+/* The three actions are one item at the end of the row. The row may wrap the
+   whole group, but the group itself never splits: one action cannot sit alone. */
+.mcp-actions {
+	display: flex;
+	flex: 0 0 auto;
+	flex-wrap: nowrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-inline-start: auto;
+	min-width: 0;
 }
 
 .mcp-target-label {
@@ -49,7 +64,7 @@
 	color: var(--text-faint);
 }
 
-.mcp-row > button,
+.mcp-actions > button,
 .mcp-add > button {
 	justify-self: end;
 	min-height: 30px;
@@ -61,7 +76,7 @@
 	font-size: calc(var(--p-type-sm-size) * var(--scale));
 }
 
-.mcp-row > button:hover,
+.mcp-actions > button:hover,
 .mcp-add > button:hover {
 	border-color: var(--line-strong);
 	color: var(--text-base);
