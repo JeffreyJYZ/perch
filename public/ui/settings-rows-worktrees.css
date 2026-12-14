@@ -4,6 +4,14 @@
 	gap: 12px;
 }
 
+/* The head already closes its band. Worktrees puts the filter between the head and
+   the list, so the head-adjacency reset in the shared sheet never reaches this group
+   and its divider would paint a second rule 13px below the head's own. Cancel that
+   top edge here; the gap after the head still comes from the shared sheet. */
+#settings .settings #section-worktrees > .worktree-list {
+	border-top: 0;
+}
+
 .worktree-row {
 	display: flex;
 	flex-wrap: wrap;

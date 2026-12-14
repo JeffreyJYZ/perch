@@ -93,6 +93,10 @@ test("worktree name and one action cluster share the row until they cannot", () 
 	expect(actions).toContain("flex-wrap: nowrap");
 	expect(actions).toContain("margin-inline-start: auto");
 	expect(buttons).toContain("flex-shrink: 0");
+	// One band: the head draws it, so the group below it must not draw a second.
+	const group = rule(sheet, "#settings .settings #section-worktrees > .worktree-list");
+	expect(group).toContain("border-top: 0");
+	expect(rule(sheet, ".worktree-list")).toContain("gap: 12px");
 	expect(css("./settings-pane.css")).toContain("inset: 0");
 });
 
