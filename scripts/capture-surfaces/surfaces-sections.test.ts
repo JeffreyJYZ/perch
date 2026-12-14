@@ -1,4 +1,5 @@
 /** The settings surface rows are derived from the pane's own nav, never guessed. */
+import { readFileSync } from "node:fs";
 import { expect, test } from "bun:test";
 import { make } from "../../public/ui/test-dom.js";
 import { mount } from "../../public/ui/settings.js";
@@ -121,6 +122,16 @@ test("every settings surface names its frame <section>-<theme>-real.png", () => 
 		expect(row.captureMs).toBeGreaterThanOrEqual(2000);
 	}
 	expect([...new Set(names)].sort()).toEqual([...names].sort());
+});
+
+test("worktrees uses the same transcript seed field the app surfaces use", () => {
+	const rows = SETTINGS_SECTIONS.filter((row) => row.name === "worktrees");
+	expect(rows).toHaveLength(1);
+	expect(rows[0]!.seed).toBe("transcript");
+	expect(rows[0]!.screen).toBe("worktrees");
+	// No second seed key: batch.ts forwards `seed` as PERCH_SEED_SESSION for every row.
+	const batch = readFileSync(new URL("./batch.ts", import.meta.url), "utf8");
+	expect(batch).toContain("PERCH_SEED_SESSION: s.seed");
 });
 
 test("the audit's section-root predicate finds every section the nav lists", () => {

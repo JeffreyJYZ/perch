@@ -116,7 +116,7 @@ test("seeded rows keep the transcript fixture and only pick resolves a folder", 
 		(surface) => surface.name,
 	);
 	expect([...new Set(seeded)].sort()).toEqual(
-		["digest", "search-all", "transcript", "transcript-bottom"].sort(),
+		["digest", "search-all", "transcript", "transcript-bottom", "worktrees"].sort(),
 	);
 	for (const row of SURFACES) expect(Boolean(row.pickDir)).toBe(row.name === "pick");
 });

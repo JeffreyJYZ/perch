@@ -16,7 +16,7 @@ export const SETTINGS_SECTIONS: Base[] = [
 		seedSettings: "lists",
 	},
 	{ name: "model", screen: "models", out: "model", captureMs: 2500, seedModels: "catalogue" },
-	{ name: "worktrees", screen: "worktrees", out: "worktrees", captureMs: 2500 },
+	{ name: "worktrees", screen: "worktrees", out: "worktrees", captureMs: 2500, seed: "transcript" },
 	{ name: "language", screen: "language", out: "language", captureMs: 2500 },
 	{ name: "tool-shell", screen: "tool-shell", out: "tool-shell", captureMs: 2500 },
 	{ name: "notifications", screen: "notifications", out: "notifications", captureMs: 2500 },
