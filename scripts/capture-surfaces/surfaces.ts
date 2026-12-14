@@ -18,6 +18,7 @@ export type Surface = {
 	screen?: string;
 	seed?: string;
 	seedModels?: string;
+	seedSettings?: string;
 	seedSnippets?: string;
 	seedNotes?: string;
 	out: string;

@@ -8,7 +8,13 @@
 import type { Base } from "./surfaces.ts";
 
 export const SETTINGS_SECTIONS: Base[] = [
-	{ name: "provider", screen: "provider", out: "provider", captureMs: 2500 },
+	{
+		name: "provider",
+		screen: "provider",
+		out: "provider",
+		captureMs: 2500,
+		seedSettings: "lists",
+	},
 	{ name: "model", screen: "models", out: "model", captureMs: 2500, seedModels: "catalogue" },
 	{ name: "worktrees", screen: "worktrees", out: "worktrees", captureMs: 2500 },
 	{ name: "language", screen: "language", out: "language", captureMs: 2500 },
@@ -22,5 +28,11 @@ export const SETTINGS_SECTIONS: Base[] = [
 		out: "keyboard-shortcuts",
 		captureMs: 2500,
 	},
-	{ name: "mcp-servers", screen: "mcp-servers", out: "mcp-servers", captureMs: 2500 },
+	{
+		name: "mcp-servers",
+		screen: "mcp-servers",
+		out: "mcp-servers",
+		captureMs: 2500,
+		seedSettings: "lists",
+	},
 ];

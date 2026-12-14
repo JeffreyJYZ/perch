@@ -14,6 +14,7 @@ import { registerCommands } from "./src/rpc.ts";
 import { parkSeedSession, parkSeedModels } from "./src/seed.ts";
 import { parkSeedSnippets } from "./src/seed-snippets.ts";
 import { parkSeedNotes } from "./src/seed-notes.ts";
+import { parkSeedSettings } from "./src/seed-settings.ts";
 import { builtBundleMarker, parkDevSeams } from "./src/screens.ts";
 import { installAppThemeBoot } from "./src/theme-boot-install.ts";
 import { startServer, type ServerHandle } from "./src/server/api.ts";
@@ -145,6 +146,7 @@ try {
   parkSeedModels();
   parkSeedSnippets();
   parkSeedNotes();
+  parkSeedSettings();
   installAppThemeBoot();
   await installKeychain();
   if (process.platform === "darwin")

@@ -42,6 +42,7 @@ export async function runBatch(theme: string, names: string[]): Promise<BatchRes
 			PERCH_ACCENT: s.accent ?? "green",
 			...(s.seed ? { PERCH_SEED_SESSION: s.seed } : {}),
 			...(s.seedModels ? { PERCH_SEED_MODELS: s.seedModels } : {}),
+			...(s.seedSettings ? { PERCH_SEED_SETTINGS: s.seedSettings } : {}),
 			...(s.seedSnippets ? { PERCH_SEED_SNIPPETS: s.seedSnippets } : {}),
 			...(s.seedNotes ? { PERCH_SEED_NOTES: s.seedNotes } : {}),
 			...(s.pickDir ? { PERCH_PICK_DIR: REPO } : {}),

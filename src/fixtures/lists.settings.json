@@ -1,0 +1,21 @@
+{
+  "mcpServers": [
+    {
+      "name": "filesystem",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/tmp"]
+    },
+    {
+      "name": "fetch",
+      "transport": "http",
+      "url": "https://mcp.example.com/fetch",
+      "enabled": false
+    }
+  ],
+  "providers": [
+    { "name": "Default", "baseUrl": "https://openrouter.ai/api/v1" },
+    { "name": "Work", "baseUrl": "https://api.work.example/v1" }
+  ],
+  "activeProvider": "Default"
+}
