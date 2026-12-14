@@ -38,7 +38,7 @@ export function mount(host, ctx, { now = () => Date.now() } = {}) {
   empty.className = "p-empty project-empty";
   const emptyCopy = doc.createElement("span");
   emptyCopy.className = "p-empty-copy";
-  emptyCopy.textContent = "No projects yet. A project groups the sessions in one directory; open one to start.";
+  emptyCopy.textContent = "No projects yet. A project groups the sessions in one directory. Open one to start.";
   const emptyHint = doc.createElement("span");
   emptyHint.className = "p-empty-hint";
   emptyHint.textContent = "Recent projects appear here once one is open.";

@@ -4,7 +4,7 @@
 import { dialogHead, ensureDialogChrome } from "./dialog-chrome.js";
 import { build, doc, el } from "./snippets-dom.js";
 
-const EMPTY = "No snippets yet. Use Save draft as snippet… to save a draft.";
+const EMPTY = "No snippets yet. Saved snippets appear here.";
 
 const STYLE_ID = "snippets-styles";
 function ensureStyles(document) {
