@@ -35,7 +35,27 @@ try {
 	const waited = await app.waitFor("#app", { timeoutMs: 10000 });
 	if (!waited?.found) throw new Error(`waitFor #app failed (found=${waited?.found})`);
 
-	if (surface.name === "browser-dock") {
+	if (surface.name === "browser-dock-error") {
+		const until = Date.now() + 15000;
+		while (Date.now() < until) {
+			try {
+				const errQ = await app.invoke("testing", "query", { selector: ".browser-error" });
+				if (errQ?.ok === true && String(errQ?.value?.text ?? "").trim().length > 0) break;
+			} catch {}
+			await sleep(250);
+		}
+		await sleep(1000);
+		const shot = await app.invoke("window", "capture", {
+			label: "main",
+			ignoreOcclusion: true,
+			prime: true,
+		});
+		if (!shot?.png) throw new Error(`window.capture failed ${JSON.stringify(shot)}`);
+		if (!cachePath) throw new Error("PERCH_FRAME_CACHE is unset");
+		mkdirSync(dirname(cachePath), { recursive: true });
+		writeFileSync(cachePath, Buffer.from(shot.png, "base64"));
+		console.log(`cell: cache ${cachePath} ${shot.width}x${shot.height}`);
+	} else if (surface.name === "browser-dock") {
 		await withHold(app, "main", async () => {
 			const until = Date.now() + 15000;
 			let dockOk = false;

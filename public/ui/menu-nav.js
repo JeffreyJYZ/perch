@@ -77,7 +77,7 @@ export function createMenuNav({
 			crust,
 			doc: globalThis.document,
 			win: globalThis.window,
-			initialUrl: "http://127.0.0.1:1/",
+			initialUrl: "https://example.com",
 		}));
 	// The View → Review pane row and the palette row share this one pane. It self-mounts
 	// beside the transcript on first toggle, so no index.html or app.js edit is needed.
