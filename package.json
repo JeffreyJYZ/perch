@@ -5,7 +5,10 @@
 	"type": "module",
 	"scripts": {
 		"dev": "crust dev",
-		"build": "crust build"
+		"build": "crust build",
+		"gate": "bun scripts/gate.ts full",
+		"gate:fast": "bun scripts/gate.ts fast",
+		"gate:full": "bun scripts/gate.ts full"
 	},
 	"dependencies": {
 		"crust": "github:JeffreyJYZ/crust#v0.2.51"
