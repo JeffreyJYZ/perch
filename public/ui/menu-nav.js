@@ -71,14 +71,6 @@ export function createMenuNav({
 	let browserPane = null;
 	const browser = () =>
 		(browserPane ??= createBrowserPane({ crust, doc: globalThis.document, win: globalThis.window }));
-	let browserErrorPane = null;
-	const browserError = () =>
-		(browserErrorPane ??= createBrowserPane({
-			crust,
-			doc: globalThis.document,
-			win: globalThis.window,
-			initialUrl: "https://example.com",
-		}));
 	// The View → Review pane row and the palette row share this one pane. It self-mounts
 	// beside the transcript on first toggle, so no index.html or app.js edit is needed.
 	let reviewPane = null;
@@ -90,7 +82,6 @@ export function createMenuNav({
 	const editRun = (name) => (edit ??= createEditActions()).run(name);
 	const handlers = {
 		"browser.toggle": () => browser().toggle(),
-		"browser.error": () => browserError().toggle(),
 		"review.toggle": () => review().toggle(),
 		"edit.cut": () => editRun("cut"),
 		"edit.copy": () => editRun("copy"),

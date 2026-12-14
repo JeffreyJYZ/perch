@@ -1,11 +1,11 @@
 # Preview frames inventory
 
-Expected frame names (from `scripts/capture-surfaces/surfaces.ts`, `out` × dark/light): **70**.
-Frames the matrix actually writes: **66**. Four names are declared native and never captured:
+Expected frame names (from `scripts/capture-surfaces/surfaces.ts`, `out` × dark/light): **68**.
+Frames the matrix actually writes: **64**. Four names are declared native and never captured:
 `preview-dark-real.png`, `preview-light-real.png`, `preview-panel-dark-real.png`,
 `preview-panel-light-real.png` (`nativePanel: preview`, `nativeCapture: preview`; `nativeRow` skips them).
 
-PNGs in `docs/design/preview/` after cleanup: **96** = 67 expected-named + 29 referenced orphans.
+PNGs in `docs/design/preview/` after cleanup: **94** = 65 expected-named + 29 referenced orphans.
 Expected names absent from disk: **3** (`preview-dark-real.png`, `preview-light-real.png`,
 `preview-panel-dark-real.png`).
 Present but not written by the matrix: `preview-panel-light-real.png`, a whole-window frame from

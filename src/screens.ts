@@ -73,8 +73,6 @@ export function screenActions(name: string, worktree: string): ScreenAction[] {
 			return [{ action: "terminal.toggle" }];
 		case "browser":
 			return [{ action: "browser.toggle" }];
-		case "browser-error":
-			return [{ action: "browser.error" }];
 		// The View menu's pane, so a capture of `review` shows the opened pane.
 		case "review":
 			return [{ action: "review.toggle" }];

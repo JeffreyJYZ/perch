@@ -109,7 +109,6 @@ const BASE: Base[] = [
 			"the frame captures the native page only, no app chrome is in shot, and github.com does not follow the app theme",
 	},
 	{ name: "browser-dock-chrome", screen: "browser", out: "browser-dock-chrome", captureMs: 2500 },
-	{ name: "browser-dock-error", screen: "browser-error", out: "browser-dock-error", captureMs: 2500 },
 	{ name: "tabs", screen: "tabs", out: "tabs", captureMs: 3500 },
 ];
 
