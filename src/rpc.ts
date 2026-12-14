@@ -20,6 +20,7 @@ import { defaultWire } from "./rpc/wire.ts";
 import { settingsPatchOf } from "./rpc/settings-patch.ts";
 import { uiState } from "./ui-state.ts";
 import { diffCommand } from "./rpc/diff.ts";
+import { seededModelList } from "./seed.ts";
 import { extraCommands, type DelegatedCommands } from "./rpc/extra.ts";
 import { promptCommand, queueCommand } from "./rpc/prompt.ts";
 import { repairCommands } from "./rpc/repair-extra.ts";
@@ -151,7 +152,11 @@ export function registerCommands(deps: RpcDeps = {}): RpcHandle {
 			await mcp.reconcile(servers);
 			return { ok: true, servers: servers.length };
 		},
-		"model.list": async () => await listModels(wire()),
+		"model.list": async () => {
+	const seeded = seededModelList();
+	if (seeded) return seeded;
+	return await listModels(wire());
+},
 		"worktree.pick": async () =>
 			deps.pick ? await deps.pick() : { path: null },
 		schedule: (args) => scheduleCommand(args),
