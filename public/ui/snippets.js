@@ -77,20 +77,37 @@ export function mount(root, ctx, ta) {
 		close();
 	}
 
+	async function removeSnippet(name) {
+		try {
+			const answer = await call("snippets.remove", { name });
+			items = Array.isArray(answer?.snippets) ? answer.snippets : items;
+			draw();
+			setNote(`Snippet “${name}” removed.`);
+		} catch (e) { setNote("Snippets: " + (e?.message ?? String(e))); }
+	}
+
 	function draw() {
 		rows = items.map((entry, index) => {
-			const row = el(document, "button", `snippets-row${index === 0 ? " is-first" : ""}`);
-			row.type = "button";
+			const row = el(document, "div", `snippets-row${index === 0 ? " is-first" : ""}`);
 			row.setAttribute?.("role", "option");
 			row.setAttribute?.("aria-label", `${entry.name}: Shift+Enter replaces the draft`);
-			row.append(el(document, "span", "snippets-row-name", entry.name));
-			row.append(el(document, "span", "snippets-row-text", entry.text.slice(0, 60)));
-			row.addEventListener?.("click", (ev) => apply(entry, ev?.shiftKey === true));
-			row.addEventListener?.("keydown", (ev) => {
-				if (ev?.key !== "Enter") return;
-				ev.preventDefault?.();
-				apply(entry, ev.shiftKey === true);
-			});
+			const insert = el(document, "button", "snippets-insert");
+			insert.type = "button";
+			insert.setAttribute?.("aria-label", `${entry.name}: Shift+Enter replaces the draft`);
+			insert.append(el(document, "span", "snippets-row-name", entry.name));
+			insert.append(el(document, "span", "snippets-row-text", entry.text.slice(0, 60)));
+			insert.addEventListener?.("click", (ev) => { ev?.stopPropagation?.(); apply(entry, ev?.shiftKey === true); });
+			insert.addEventListener?.("keydown", (ev) => { if (ev?.key !== "Enter") return; ev.preventDefault?.(); apply(entry, ev.shiftKey === true); });
+
+			const remove = el(document, "button", "snippets-remove");
+			remove.type = "button";
+			remove.setAttribute?.("aria-label", `Remove snippet ${entry.name}`);
+			remove.textContent = "×";
+			remove.addEventListener?.("click", (ev) => { ev?.stopPropagation?.(); ev?.preventDefault?.(); void removeSnippet(entry.name); });
+
+			row.addEventListener?.("click", (ev) => { if (ev?.target === remove || remove.contains?.(ev?.target)) return; apply(entry, ev?.shiftKey === true); });
+			row.addEventListener?.("keydown", (ev) => { if (ev?.key !== "Enter") return; ev.preventDefault?.(); apply(entry, ev.shiftKey === true); });
+			row.append(insert, remove);
 			return row;
 		});
 		if (rows.length) list.replaceChildren(...rows);

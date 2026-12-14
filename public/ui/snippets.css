@@ -31,3 +31,14 @@ dialog.snippets-dialog::backdrop {
 	text-align: initial;
 }
 .snippets-save-row { margin: var(--p-space-2) 0 0; }
+.snippets-remove {
+	min-inline-size: calc(28px * var(--scale));
+	min-block-size: calc(28px * var(--scale));
+	border: 0;
+	border-radius: var(--radius, 4px);
+	background: none;
+	color: var(--text-muted);
+	font: inherit;
+	cursor: pointer;
+}
+.snippets-remove:hover { color: var(--text-base); }
