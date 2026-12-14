@@ -47,3 +47,10 @@ Ground truth: `~/.agents/skills/crust/SKILL.md` and live pages `https://crust.jy
 3. Remove the `testing.hold`/`testing.release` grants from `crust.probe.config.ts` — docs say own-Space views need no hold (SKILL.md:101, :502). Lane can do without product code.
 
 Deliverable: `docs/design/testing-audit.md`. No code changes, no capture runs.
+
+## Status after the `crust test` cutover (2026-12-14)
+
+- **Ranked change 1 landed**: `scripts/capture-surfaces/frame-copy.ts` fails a landed frame with fewer than 32 distinct colours and names the surface, so a blank answer can no longer pass as evidence. Committed as `c54fd8b`.
+- **Ranked changes 2 and 3 are void**: `capture-action.js` was deleted in the cutover, and `crust.probe.config.ts` carries no `hold`/`release` grants, so there is no `ignoreOcclusion` branch left to drop.
+- **The sections above are historical** and describe the pre-cutover harness; read them for the reasoning, not for a task list.
+- **Added since, in the same spirit as change 1**: the runner reaps orphaned probe runtimes whose parent is gone (`bde2111`), and bounds the fake HOMEs and `.crust/test` evidence directories it creates (`cf20745`).
