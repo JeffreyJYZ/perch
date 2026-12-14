@@ -165,8 +165,12 @@ export function mountNotes(row, ctx, keyOf) {
 		openKey = "";
 	});
 
+	function seed(text) {
+		const key = keyOf();
+		if (key) writeNote(key, text ?? "");
+	}
 	return {
-		button, dialog, textarea, count, done, footer, close, flush,
+		button, dialog, textarea, count, done, footer, close, flush, seed,
 		open: () => button.fire("click"),
 	};
 }

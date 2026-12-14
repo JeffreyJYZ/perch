@@ -6,7 +6,7 @@ import { createMenuNav } from "./menu-nav.js";
 import { mountShortcuts } from "./shortcuts-dialog.js";
 import { mountDigest } from "./digest-dialog.js";
 import { scrollTranscriptBottom } from "./transcript-bottom.js";
-
+import { writeNote } from "./notes.js";
 /** Mount an overlay on first use; no app.js change, no work until the command runs. */
 function overlay(ctx, key, mount) {
 	if (ctx[key]) return ctx[key];
@@ -17,7 +17,6 @@ function overlay(ctx, key, mount) {
 	ctx[key] = view;
 	return view;
 }
-
 export function createCommander({
 	ctx, invoke, note, controls, applyTheme, refreshSessions, openSession,
 	crust = globalThis.window?.crust, warn = (line) => console.warn(line),
@@ -151,10 +150,14 @@ export function createCommander({
 				overlay(ctx, "digestDialog", mountDigest)?.open();
 				return;
 			case "notes.open":
-				// Same native dialog the session menu's Notes button opens.
 				if (ctx.notes?.open) ctx.notes.open();
 				else globalThis.document?.querySelector?.(".session-notes")?.click?.();
 				return;
+			case "notes.seed": {
+				const key = (typeof payload.worktree === "string" && payload.worktree.trim()) || (ctx.state.get("activeId") ?? "");
+				if (key) writeNote(key, payload.text ?? "");
+				return;
+			}
 			case "quickOpen.open":
 				// The palette mounts this dialog and publishes it on ctx at boot.
 				ctx.fileQuickOpen?.open?.();

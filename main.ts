@@ -12,6 +12,8 @@ import { installDesktopMenu } from "./src/menu.ts";
 import { installNotifications } from "./src/notify.ts";
 import { registerCommands } from "./src/rpc.ts";
 import { parkSeedSession, parkSeedModels } from "./src/seed.ts";
+import { parkSeedSnippets } from "./src/seed-snippets.ts";
+import { parkSeedNotes } from "./src/seed-notes.ts";
 import { builtBundleMarker, parkDevSeams } from "./src/screens.ts";
 import { installAppThemeBoot } from "./src/theme-boot-install.ts";
 import { startServer, type ServerHandle } from "./src/server/api.ts";
@@ -141,6 +143,8 @@ log.info("window options", {
 try {
   parkSeedSession();
   parkSeedModels();
+  parkSeedSnippets();
+  parkSeedNotes();
   installAppThemeBoot();
   await installKeychain();
   if (process.platform === "darwin")

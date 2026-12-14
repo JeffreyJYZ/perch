@@ -5,7 +5,7 @@
  * `<id>.meta.json` + `<id>.jsonl` pair, the format the store already reads,
  * never a second, seed-only shape. A built bundle refuses before touching disk.
  */
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { log } from "./log.ts";
 import { builtBundleMarker } from "./screens.ts";
@@ -18,6 +18,7 @@ import {
 	writeJsonAtomic,
 } from "./store/paths.ts";
 import { push } from "./ui-state.ts";
+import { snippetsPath, type Snippet } from "./store/snippets.ts";
 import type { ModelInfo } from "./protocol.ts";
 
 export const SEED_ENV = "PERCH_SEED_SESSION";
@@ -26,6 +27,7 @@ export const SEED_ACTION = "session.select";
 
 export const SEED_MODELS_ENV = "PERCH_SEED_MODELS";
 export type ModelSeedResult = { models?: ModelInfo[]; reason?: string };
+
 
 const FIXTURE_NAME = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 const SESSION_ID = /^\d{8}-\d{6}-\d+$/;

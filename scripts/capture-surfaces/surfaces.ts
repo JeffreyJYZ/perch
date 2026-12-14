@@ -18,6 +18,8 @@ export type Surface = {
 	screen?: string;
 	seed?: string;
 	seedModels?: string;
+	seedSnippets?: string;
+	seedNotes?: string;
 	out: string;
 	captureMs: number;
 	/** A known reason from the source, used when the screen has no parked action. */
@@ -80,8 +82,8 @@ const BASE: Base[] = [
 		out: "digest",
 		captureMs: 3000,
 	},
-	{ name: "snippets", screen: "snippets", out: "snippets", captureMs: 3500 },
-	{ name: "notes", screen: "notes", out: "notes", captureMs: 3500 },
+	{ name: "snippets", screen: "snippets", out: "snippets", captureMs: 3500, seedSnippets: "saved" },
+	{ name: "notes", screen: "notes", out: "notes", captureMs: 3500, seedNotes: "capture" },
 	{ name: "quick-open", screen: "quick-open", out: "quick-open", captureMs: 3500 },
 	{
 		name: "pick",
