@@ -1,6 +1,8 @@
-// A docked panel sits above the composer. Reserve its exact height at the bottom
+// A docked panel sits above the composer. Reserve at least its height at the bottom
 // of whichever content box is showing, so the last line or the welcome action is
-// never cut where the dock begins. Both docks are in-flow strips; both count when open.
+// never cut where the dock begins. The reservation rounds up to the 4px grid:
+// padding is invisible space, so a taller, on-grid pad clears the dock and passes
+// the grid rule. Both docks are in-flow strips; both count when open.
 export const DOCK_SELECTORS = [".browser-pane", ".terminal-dock:not([hidden])"];
 // Three sibling scroll boxes share the main column: the transcript, the welcome
 // and the home landing. Only one paints at a time, but all three can mount, so
@@ -14,6 +16,16 @@ export const CONTENT_SELECTORS = [
 	".home-host",
 ];
 export const PAD_PROPERTY = "--dock-pad";
+export const GRID = 4;
+
+/**
+ * Ceiling a dock height to the grid. Zero stays zero, and a partial pixel never
+ * leaves the reservation short: the applied pad is always >= the measured height.
+ */
+export function gridPad(height) {
+	const value = Number.isFinite(height) ? Math.max(0, height) : 0;
+	return Math.ceil(value / GRID) * GRID;
+}
 
 /** Sum the heights of open docks. A hidden or zero-height dock reserves nothing. */
 export function measureDockPad(doc = globalThis.document) {
@@ -27,10 +39,13 @@ export function measureDockPad(doc = globalThis.document) {
 	return total;
 }
 
-/** Write the measured height to one scroll box; its CSS uses it as padding-bottom. */
+/**
+ * Write the grid-rounded reservation to one scroll box; its CSS uses it as
+ * padding-bottom. Returns the measured height, so callers keep the real dock size.
+ */
 export function applyDockPad(box, height) {
 	if (!box?.style) return 0;
-	const value = `${Math.max(0, Number.isFinite(height) ? height : 0)}px`;
+	const value = `${gridPad(height)}px`;
 	if (typeof box.style.setProperty === "function") box.style.setProperty(PAD_PROPERTY, value);
 	else box.style[PAD_PROPERTY] = value;
 	return height;

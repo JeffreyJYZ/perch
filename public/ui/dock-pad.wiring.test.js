@@ -23,7 +23,7 @@ test("the real terminal mount follows open, window resize, growth, fullscreen an
 
 		host.rect = { x: 0, y: 0, width: 600, height: 310 };
 		r.dockGrew();
-		expect(r.pad()).toBe("310px");
+		expect(r.pad()).toBe("312px"); // 310 rounds up to the 4px grid
 
 		host.rect = { x: 0, y: 0, width: 600, height: 420 };
 		r.fullscreen();
@@ -53,7 +53,7 @@ test("a lazily mounted browser dock is observed, re-measured, and detached on un
 
 		r.browserHeight(330);
 		r.resize();
-		expect(r.pad()).toBe("330px");
+		expect(r.pad()).toBe("332px"); // 330 rounds up to the 4px grid
 
 		r.browserHeight(360);
 		r.dockGrew();
@@ -68,7 +68,7 @@ test("a lazily mounted browser dock is observed, re-measured, and detached on un
 		const terminalHost = r.terminalHost();
 		terminalHost.rect = { x: 0, y: 0, width: 600, height: 150 };
 		await terminal.open();
-		expect(r.pad()).toBe("150px");
+		expect(r.pad()).toBe("152px"); // 150 rounds up to the 4px grid
 		terminalHost.remove(); // unmount without going through close()
 		r.dockChange();
 		expect(watcher.nodes.has(terminalHost)).toBe(false);
