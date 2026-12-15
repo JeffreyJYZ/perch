@@ -35,6 +35,7 @@ const STYLE = {
 	overflow: "visible",
 	overflowX: "visible",
 	overflowY: "visible",
+	whiteSpace: "normal",
 	textOverflow: "clip",
 	position: "static",
 	fontWeight: "400",

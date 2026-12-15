@@ -13,6 +13,7 @@ const STYLE_KEYS = [
 	"overflow",
 	"overflowX",
 	"overflowY",
+	"whiteSpace",
 	"textOverflow",
 	"textDecorationLine",
 	"clip",

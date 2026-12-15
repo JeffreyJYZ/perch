@@ -87,7 +87,26 @@
 	white-space: nowrap;
 }
 
-.rp-file-body .tr-diff { font-size: calc(var(--p-type-micro-size) * var(--scale)); }
+/* tint() emits .tr-diff-add / .tr-diff-del, but transcript-diff.css targets
+   .tr-diff-line--add / --del, so those token rules never reach a real row. Apply
+   the same two tokens to the classes the review rows actually carry. */
+.rp-file-body .tr-diff-add { background: var(--diff-add); }
+.rp-file-body .tr-diff-del { background: var(--diff-del); }
+
+/* A patch line is one row: wrapping `export function meter(total: number) {`
+   into two reads as two changes. The <pre> scrolls sideways instead, while the
+   pane's .rp-list keeps vertical scrolling through the files. */
+.rp-file-body .tr-diff {
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	white-space: pre;
+	overflow-wrap: normal;
+	overflow-x: auto;
+}
+
+@media (forced-colors: active) {
+	.rp-file-body .tr-diff-add { outline: 1px solid LinkText; }
+	.rp-file-body .tr-diff-del { outline: 1px solid Mark; }
+}
 
 .rp-loading,
 .rp-refusal {
