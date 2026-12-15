@@ -103,8 +103,17 @@ export function extremeIndex(entries, last) {
 	return index >= 0 && index < entries.length ? index : -1;
 }
 
-/** The list fades its bottom edge only while more content sits below the fold. */
-export function trackOverflow(list, cls = "pick-scrolls") {
-	const remaining = list.scrollHeight - (list.scrollTop ?? 0) - list.clientHeight;
+/**
+ * Mark a scroller only while more content sits past its far edge. "block"
+ * (the default) measures what is below; "inline" measures what is to the right
+ * of a sideways scroller. The mark is removed at the end of the run, so it
+ * never claims content already on screen.
+ */
+export function trackOverflow(list, cls = "pick-scrolls", axis = "block") {
+	const inline = axis === "inline";
+	const extent = inline ? "scrollWidth" : "scrollHeight";
+	const viewport = inline ? "clientWidth" : "clientHeight";
+	const offset = inline ? "scrollLeft" : "scrollTop";
+	const remaining = list[extent] - (list[offset] ?? 0) - list[viewport];
 	list.classList.toggle(cls, remaining > 1);
 }

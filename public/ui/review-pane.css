@@ -103,6 +103,18 @@
 	overflow-x: auto;
 }
 
+/* Same edge mark the palette uses, turned sideways: the right edge fades only
+   while characters remain past it. The class comes from trackOverflow(), so a
+   diff that fits, or one scrolled to its end, never claims hidden text. */
+.rp-file-body .tr-diff.rp-diff-scrolls {
+	mask-image: linear-gradient(
+		to right,
+		var(--p-fg-1) calc(100% - var(--p-space-6)),
+		color-mix(in srgb, var(--p-fg-1) 40%, var(--p-none)) calc(100% - var(--p-space-3)),
+		var(--p-none)
+	);
+}
+
 @media (forced-colors: active) {
 	.rp-file-body .tr-diff-add { outline: 1px solid LinkText; }
 	.rp-file-body .tr-diff-del { outline: 1px solid Mark; }

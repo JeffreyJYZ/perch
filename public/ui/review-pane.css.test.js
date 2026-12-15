@@ -58,3 +58,14 @@ test("a code line never wraps: the diff body scrolls sideways, the list keeps ve
 	// The dock owns vertical scroll; sideways scroll belongs to the <pre> alone.
 	expect(DOCK).toMatch(/\.rp-list\s*\{[^}]*overflow-y:\s*auto/s);
 });
+
+test("the diff fades only its right edge, and only while more characters remain", () => {
+	const fade = rule(".rp-file-body .tr-diff.rp-diff-scrolls");
+	expect(fade).toContain("mask-image: linear-gradient(");
+	expect(fade).toContain("to right");
+	expect(fade).toContain("var(--p-fg-1) calc(100% - var(--p-space-6))");
+	expect(fade).toContain("color-mix(in srgb, var(--p-fg-1) 40%, var(--p-none))");
+	expect(fade).toContain("var(--p-none)");
+	// A diff that fits has no signal at all: the mask lives on the toggled class.
+	expect(rule(".rp-file-body .tr-diff")).not.toContain("mask-image");
+});

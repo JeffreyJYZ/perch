@@ -3,6 +3,7 @@
 // One `diff {id}` ask per open and per session switch, plus the comments for those
 // files and one read-only repo check; a refusal is the backend's own sentence.
 import { keysInclude } from "./state-keys.js";
+import { trackOverflow } from "./palette-rows.js";
 import { drawEmpty } from "./review-empty.js";
 import { resetReviewScroll } from "./review-scroll.js";
 import { linkStyles, wrapTranscript } from "./review-pane-mount.js";
@@ -17,6 +18,36 @@ import {
 	NO_FILES_REASON,
 	NO_SESSION_LINE,
 } from "./review-pane-core.js";
+
+const DIFF_SCROLLS = "rp-diff-scrolls";
+
+/** Walk by class so the hook works in WebKit and the page-unit DOM stub alike. */
+function diffBlocks(node, out = []) {
+	for (const kid of [...(node?.children ?? [])]) {
+		if (kid.classList?.contains?.("tr-diff")) out.push(kid);
+		else diffBlocks(kid, out);
+	}
+	return out;
+}
+
+/**
+ * The palette's edge mark, applied to each sideways diff. The measurement stays
+ * in trackOverflow(), so one idea of "more content" covers both directions.
+ * A scroll or a file disclosure re-measures; a line that fits keeps the mark off.
+ */
+export function watchDiffOverflow(list) {
+	for (const block of diffBlocks(list)) {
+		const mark = () => trackOverflow(block, DIFF_SCROLLS, "inline");
+		block.addEventListener?.("scroll", mark);
+		mark();
+	}
+	for (const row of [...(list?.children ?? [])]) {
+		if (!row.classList?.contains?.("rp-file")) continue;
+		row.addEventListener?.("toggle", () => {
+			for (const block of diffBlocks(row)) trackOverflow(block, DIFF_SCROLLS, "inline");
+		});
+	}
+}
 
 export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 	let view = null;
@@ -125,6 +156,7 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 		else {
 			drawFiles(doc, pane.list, files, { comments, onAdd: (path, text) => addComment(id, path, text) });
 			applyHeldExpand(pane.list);
+			watchDiffOverflow(pane.list);
 		}
 	}
 
