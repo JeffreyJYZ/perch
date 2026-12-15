@@ -1,6 +1,6 @@
 # Geometry baseline
 
-Commit `6123eb1` · `PERCH_GEOMETRY=1` seam · `scripts/geometry-audit.ts` · 68 surfaces · **0 violations** · **0 unmeasured** · **0 warnings** · harness **0** · ignored:a11y-hidden **492** · unknown-background **0** · scroll-overflow **11354** · computed-offset **74** · spacing-mixed **4988** (none scored). Lower is better.
+Commit `47ef1cd` · `PERCH_GEOMETRY=1` seam · `scripts/geometry-audit.ts` · 68 surfaces · **0 violations** · **0 unmeasured** · **0 warnings** · harness **0** · ignored:a11y-hidden **492** · unknown-background **0** · scroll-overflow **11466** · computed-offset **76** · spacing-mixed **5034** (none scored). Lower is better.
 Verdicts: **violations** means the UI broke a rule; **unmeasured** means the harness could not see the UI (zero elements, named per row) and fails the run; **warnings** means a real measurement shrank under 10% of the previous committed count and is listed with both numbers, never failed; **harness** counts leftover processes, capture and dump mismatches.
 Flags: none (full baseline). A partial flag set is a scratch run, never the committed baseline.
 
@@ -119,7 +119,7 @@ No violations.
 
 ## digest (dark)
 
-Elements 239 / reported 246 · harness 0 · ignored:a11y-hidden 7 · grid-edge 194→0 · unknown-background 0 · scroll-overflow 56 · computed-offset 2 · spacing-mixed 50 · violations **0**. capture ok, parsed 246/246
+Elements 258 / reported 265 · harness 0 · ignored:a11y-hidden 7 · grid-edge 212→0 · unknown-background 0 · scroll-overflow 56 · computed-offset 2 · spacing-mixed 57 · violations **0**. capture ok, parsed 265/265
 
 No violations.
 
@@ -189,7 +189,7 @@ No violations.
 
 ## worktrees (dark)
 
-Elements 533 / reported 541 · harness 0 · ignored:a11y-hidden 8 · grid-edge 457→0 · unknown-background 0 · scroll-overflow 371 · computed-offset 1 · spacing-mixed 115 · violations **0**. capture ok, parsed 541/541
+Elements 663 / reported 671 · harness 0 · ignored:a11y-hidden 8 · grid-edge 596→0 · unknown-background 0 · scroll-overflow 427 · computed-offset 2 · spacing-mixed 131 · violations **0**. capture ok, parsed 671/671
 
 Separators: 15/15 head bands counted · 14 sections · extra heads Enabled models (in Model) · Provider 1 · Model 1 · Enabled models 0 · Worktrees 1 · Language 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1.
 
@@ -355,7 +355,7 @@ No violations.
 
 ## digest (light)
 
-Elements 239 / reported 246 · harness 0 · ignored:a11y-hidden 7 · grid-edge 194→0 · unknown-background 0 · scroll-overflow 56 · computed-offset 2 · spacing-mixed 50 · violations **0**. capture ok, parsed 246/246
+Elements 258 / reported 265 · harness 0 · ignored:a11y-hidden 7 · grid-edge 212→0 · unknown-background 0 · scroll-overflow 56 · computed-offset 2 · spacing-mixed 57 · violations **0**. capture ok, parsed 265/265
 
 No violations.
 
@@ -425,7 +425,7 @@ No violations.
 
 ## worktrees (light)
 
-Elements 533 / reported 541 · harness 0 · ignored:a11y-hidden 8 · grid-edge 457→0 · unknown-background 0 · scroll-overflow 371 · computed-offset 1 · spacing-mixed 115 · violations **0**. capture ok, parsed 541/541
+Elements 663 / reported 671 · harness 0 · ignored:a11y-hidden 8 · grid-edge 596→0 · unknown-background 0 · scroll-overflow 427 · computed-offset 2 · spacing-mixed 131 · violations **0**. capture ok, parsed 671/671
 
 Separators: 15/15 head bands counted · 14 sections · extra heads Enabled models (in Model) · Provider 1 · Model 1 · Enabled models 0 · Worktrees 1 · Language 1 · Tool shell 1 · Notifications 1 · Timeline 1 · Appearance 1 · Font 1 · Web search 1 · Keyboard shortcuts 1 · MCP servers 1 · Extensions 1 · About 1.
 
