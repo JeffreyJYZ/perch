@@ -7,9 +7,18 @@
  *   bun scripts/gate.ts full   -> the above plus the capture matrix and audit
  *
  * The matrix and the audit are never concurrent: they run one after the other.
+ * Every step's stdout and stderr are kept at .crust/gate/<step>.log; a failed
+ * step's summary line prints that path so the reason needs no second search.
  */
+import { mkdir } from "node:fs/promises";
+import { resolve } from "node:path";
+
 export type Step = { name: string; args: string[] };
-export type StepResult = { name: string; code: number; ms: number };
+export type StepResult = { name: string; code: number; ms: number; log: string };
+export type StepOutcome = { code: number; stdout?: string; stderr?: string };
+export type Runner = (step: Step) => Promise<StepOutcome | number>;
+
+export const GATE_LOG_DIR = resolve(import.meta.dir, "..", ".crust", "gate");
 
 export const FAST_STEPS: Step[] = [
 	{ name: "bun test", args: ["bun", "test"] },
@@ -27,46 +36,66 @@ export function stepsFor(mode: string): Step[] {
 	return mode === "fast" ? FAST_STEPS : FULL_STEPS;
 }
 
-export type Runner = (step: Step) => Promise<number>;
+export function logPathFor(step: Step, dir: string = GATE_LOG_DIR): string {
+	const slug = step.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "step";
+	return resolve(dir, `${slug}.log`);
+}
 
-async function defaultRunner(step: Step): Promise<number> {
+async function defaultRunner(step: Step): Promise<StepOutcome> {
 	const proc = Bun.spawn(step.args, { stdout: "pipe", stderr: "pipe" });
-	const [out, err] = await Promise.all([
+	const [stdout, stderr] = await Promise.all([
 		new Response(proc.stdout).text(),
 		new Response(proc.stderr).text(),
 	]);
 	const code = await proc.exited;
-	if (code !== 0) {
-		const tail = (out + "\n" + err).trim().split("\n").slice(-40).join("\n");
-		if (tail) console.error(tail);
-	}
-	return code;
+	return { code, stdout, stderr };
 }
 
-export async function runOne(step: Step, runner: Runner): Promise<StepResult> {
+function outcomeOf(value: StepOutcome | number): StepOutcome {
+	return typeof value === "number" ? { code: value } : value;
+}
+
+export async function runOne(
+	step: Step,
+	runner: Runner,
+	dir: string = GATE_LOG_DIR,
+): Promise<StepResult> {
 	const start = performance.now();
-	const code = await runner(step);
-	return { name: step.name, code, ms: Math.round(performance.now() - start) };
+	const { code, stdout = "", stderr = "" } = outcomeOf(await runner(step));
+	const log = logPathFor(step, dir);
+	await mkdir(dir, { recursive: true });
+	await Bun.write(log, [stdout, stderr].filter(Boolean).join("\n"));
+	return { name: step.name, code, ms: Math.round(performance.now() - start), log };
 }
 
-export async function runSteps(steps: Step[], runner: Runner = defaultRunner): Promise<StepResult[]> {
+export async function runSteps(
+	steps: Step[],
+	runner: Runner = defaultRunner,
+	dir: string = GATE_LOG_DIR,
+): Promise<StepResult[]> {
 	const results: StepResult[] = [];
 	for (const step of steps) {
-		const result = await runOne(step, runner);
+		const result = await runOne(step, runner, dir);
 		results.push(result);
 		if (result.code !== 0) break;
 	}
 	return results;
 }
 
-export async function runGate(mode: string, runner: Runner = defaultRunner): Promise<StepResult[]> {
-	const results = await runSteps(stepsFor(mode), runner);
+export async function runGate(
+	mode: string,
+	runner: Runner = defaultRunner,
+	dir: string = GATE_LOG_DIR,
+): Promise<StepResult[]> {
+	const steps = stepsFor(mode);
+	const results = await runSteps(steps, runner, dir);
 	console.log("\nGate summary:");
 	for (const r of results) {
-		console.log(`  ${r.name.padEnd(20)} exit=${r.code}  ${r.ms}ms  ${r.code === 0 ? "ok" : "FAIL"}`);
+		const verdict = r.code === 0 ? "ok" : `FAIL  log=${r.log}`;
+		console.log(`  ${r.name.padEnd(20)} exit=${r.code}  ${r.ms}ms  ${verdict}`);
 	}
-	if (results.length < stepsFor(mode).length) {
-		const skipped = stepsFor(mode).length - results.length;
+	if (results.length < steps.length) {
+		const skipped = steps.length - results.length;
 		console.log(`  (${skipped} step(s) skipped after failure)`);
 	}
 	const failed = results.find((r) => r.code !== 0);
