@@ -95,9 +95,10 @@ const BASE: Base[] = [
 		screen: "model",
 		out: "model-picker",
 		captureMs: 3500,
-		// `phase` paints `.pick-pending` while model.list is in flight, then either a
-		// `.pick-model` row or `.pick-empty`. The two marks below land with the answer.
-		ready: "#model-list .pick-model, #model-list .pick-empty",
+		// `.pick-pending` paints while model.list is in flight. The answer then paints a
+		// `.pick-model` row, `.pick-empty`, or `.pick-notice` when the provider key is
+		// absent (as it is in the probe). All three land with the answer, none before it.
+		ready: "#model-list .pick-model, #model-list .pick-empty, #model-list .pick-notice",
 	},
 	{
 		name: "review",

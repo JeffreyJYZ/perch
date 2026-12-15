@@ -140,9 +140,10 @@ test("a declared ready selector that never appears fails by name and writes no f
 		decode: async () => null,
 		doc: { querySelector: () => null },
 		sleep: async () => { polls += 1; },
+		now: () => polls * 100, // fake clock: throttled timers must not stretch the budget
 	});
 	await action({ path: PATH, probe: false, ready: "#never-painted .row" });
-	expect(polls).toBe(100); // the bounded poll budget, never an unbounded wait
+	expect(polls).toBe(80); // 8s wall-clock budget at 100ms polls, never an unbounded wait
 	expect(logged).toEqual([`${READY_MISSING} #never-painted .row`]);
 	expect(calls).toEqual([]); // no capture, no write, no empty frame
 });

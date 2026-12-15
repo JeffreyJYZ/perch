@@ -16,7 +16,8 @@ export const IGNORE_OCCLUSION_REASON = "capture ignoreOcclusion on (probe)";
 export const READY_MISSING = "capture failed: ready selector never appeared:";
 /** A surface whose content lands on an async answer must not be shot before that draw. */
 const READY_POLL_MS = 100;
-const READY_TRIES = 100;
+/** Wall clock, not a poll count: an offscreen WebView throttles timers to about a second. */
+const READY_BUDGET_MS = 8000;
 const NO_PNG = "capture failed: window.capture answered no png";
 const sentence = (error) => (error instanceof Error ? error.message : String(error));
 const hasPng = (shot) => typeof shot?.png === "string" && shot.png.length > 0;
@@ -70,6 +71,7 @@ export function createCaptureAction({
 	decode,
 	doc = globalThis.document,
 	sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
+	now = () => Date.now(),
 } = {}) {
 	const decodeFn = typeof decode === "function" ? decode : defaultDecode;
 	return async function captureAction(args) {
@@ -93,7 +95,8 @@ export function createCaptureAction({
 		const ready = typeof args?.ready === "string" ? args.ready : "";
 		if (ready) {
 			let found = doc?.querySelector?.(ready) ?? null;
-			for (let i = 0; !found && i < READY_TRIES; i += 1) {
+			const deadline = now() + READY_BUDGET_MS;
+			while (!found && now() < deadline) {
 				await sleep(READY_POLL_MS);
 				found = doc?.querySelector?.(ready) ?? null;
 			}
