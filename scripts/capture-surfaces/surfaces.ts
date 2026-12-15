@@ -17,6 +17,7 @@ export type Surface = {
 	accent?: string;
 	screen?: string;
 	seed?: string;
+	seedReview?: string;
 	seedModels?: string;
 	seedSettings?: string;
 	seedSnippets?: string;
@@ -65,7 +66,7 @@ const BASE: Base[] = [
 		captureMs: 3000,
 	},
 	{ name: "model picker", screen: "model", out: "model-picker", captureMs: 3500 },
-	{ name: "review", screen: "review", out: "review", captureMs: 2500 },
+	{ name: "review", screen: "review", out: "review", captureMs: 2500, seedReview: "diff" },
 	{ name: "terminal", screen: "terminal", out: "terminal", captureMs: 3000 },
 	{
 		name: "preview",

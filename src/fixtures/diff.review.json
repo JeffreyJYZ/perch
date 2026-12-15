@@ -1,0 +1,16 @@
+{
+  "id": "20261214-120000-1",
+  "title": "Review the meter fix",
+  "model": "seed/review",
+  "atOffsetMs": 0,
+  "branch": "main",
+  "file": "meter.ts",
+  "committed": "export function meter(total: number) {\n  return total + 1;\n}\n",
+  "modified": "export function meter(total: number) {\n  return total + 2;\n}\n",
+  "events": [
+    { "atOffsetMs": 0, "type": "item", "item": { "kind": "user", "text": "Fix the meter off-by-one." } },
+    { "atOffsetMs": 1, "type": "item", "item": { "kind": "assistant", "text": "The meter adds one too many. I will correct the return value." } },
+    { "atOffsetMs": 2, "type": "item", "item": { "kind": "tool", "id": "edit-1", "name": "edit", "status": "ok", "target": "meter.ts", "output": "edited meter.ts", "preview": "-  return total + 1;\n+  return total + 2;" } },
+    { "atOffsetMs": 3, "type": "item", "item": { "kind": "assistant", "text": "Updated the return value. The diff is ready to review." } }
+  ]
+}

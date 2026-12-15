@@ -111,6 +111,18 @@ test("the eleven new surfaces name their seam and carry a bounded capture delay"
 	}
 });
 
+test("review seeds a deterministic diff instead of borrowing the transcript fixture", () => {
+	const rows = SURFACES.filter((surface) => surface.name === "review");
+	expect(rows).toHaveLength(2);
+	for (const row of rows) {
+		expect(row.screen).toBe("review");
+		expect(row.seed).toBeUndefined();
+		expect(row.seedReview).toBe("diff");
+	}
+	const batch = readFileSync(new URL("./batch.ts", import.meta.url), "utf8");
+	expect(batch).toContain("PERCH_SEED_REVIEW: s.seedReview");
+});
+
 test("seeded rows keep the transcript fixture and only pick resolves a folder", () => {
 	const seeded = SURFACES.filter((surface) => surface.seed === "transcript").map(
 		(surface) => surface.name,

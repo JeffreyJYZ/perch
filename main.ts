@@ -12,6 +12,7 @@ import { installDesktopMenu } from "./src/menu.ts";
 import { installNotifications } from "./src/notify.ts";
 import { registerCommands } from "./src/rpc.ts";
 import { parkSeedSession, parkSeedModels } from "./src/seed.ts";
+import { parkSeedReview } from "./src/seed-review.ts";
 import { parkSeedSnippets } from "./src/seed-snippets.ts";
 import { parkSeedNotes } from "./src/seed-notes.ts";
 import { parkSeedSettings } from "./src/seed-settings.ts";
@@ -143,6 +144,7 @@ log.info("window options", {
 });
 try {
   parkSeedSession();
+  parkSeedReview();
   parkSeedModels();
   parkSeedSnippets();
   parkSeedNotes();
