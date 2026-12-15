@@ -1,6 +1,6 @@
 # Geometry baseline
 
-Commit `97ccc49` · `PERCH_GEOMETRY=1` seam · `scripts/geometry-audit.ts` · 68 surfaces · **0 violations** · **0 unmeasured** · **0 warnings** · harness **0** · ignored:a11y-hidden **492** · unknown-background **0** · scroll-overflow **11465** · computed-offset **76** · spacing-mixed **5034** (none scored). Lower is better.
+Commit `fd1377b` · `PERCH_GEOMETRY=1` seam · `scripts/geometry-audit.ts` · 68 surfaces · **0 violations** · **0 unmeasured** · **0 warnings** · harness **0** · ignored:a11y-hidden **492** · unknown-background **0** · scroll-overflow **11466** · computed-offset **76** · spacing-mixed **5034** (none scored). Lower is better.
 Verdicts: **violations** means the UI broke a rule; **unmeasured** means the harness could not see the UI (zero elements, named per row) and fails the run; **warnings** means a real measurement shrank under 10% of the previous committed count and is listed with both numbers, never failed; **harness** counts leftover processes, capture and dump mismatches.
 Flags: none (full baseline). A partial flag set is a scratch run, never the committed baseline.
 
@@ -81,7 +81,7 @@ No violations.
 
 ## search-all (dark)
 
-Elements 238 / reported 245 · harness 0 · ignored:a11y-hidden 7 · grid-edge 192→0 · unknown-background 0 · scroll-overflow 55 · computed-offset 2 · spacing-mixed 50 · violations **0**. capture ok, parsed 245/245
+Elements 239 / reported 246 · harness 0 · ignored:a11y-hidden 7 · grid-edge 192→0 · unknown-background 0 · scroll-overflow 56 · computed-offset 2 · spacing-mixed 50 · violations **0**. capture ok, parsed 246/246
 
 No violations.
 
