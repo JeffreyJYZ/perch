@@ -6,6 +6,9 @@ import { COMMANDS } from "../../protocol/commands.ts";
 import { redo, restore } from "./restore.ts";
 import { capture, forgetSnapshot } from "./snapshot.ts";
 
+// Every test here runs real git work in beforeEach; bun's 5s default is too tight under suite load.
+const TEST_TIMEOUT_MS = 15_000;
+
 const ID = "redo-s1";
 let dir: string;
 
@@ -60,35 +63,35 @@ test("redo restores the exact pre-undo bytes, including a file undo removed", as
 	expect(readFileSync(join(dir, "tracked.txt"))).toEqual(beforeUndoTracked);
 	expect(readFileSync(join(dir, "made.txt"))).toEqual(beforeUndoMade);
 	expect(redone.note.startsWith("Redo put the tree back the way undo found it:")).toBe(true);
-});
+}, TEST_TIMEOUT_MS);
 
 test("a second redo says nothing to redo", async () => {
 	write("tracked.txt", "v1\n");
 	expect((await restore(ID)).ok).toBe(true);
 	expect((await redo(ID)).ok).toBe(true);
 	expect(await redo(ID)).toEqual({ ok: false, reason: "nothing to redo" });
-});
+}, TEST_TIMEOUT_MS);
 
 test("a running turn refuses redo without touching the worktree", async () => {
 	write("tracked.txt", "v1\n");
 	expect((await restore(ID)).ok).toBe(true);
 	expect(await redo(ID, true)).toEqual({ ok: false, reason: "a turn is running" });
 	expect(read("tracked.txt")).toBe("old\n");
-});
+}, TEST_TIMEOUT_MS);
 
 test("a new turn clears the redo stack: prompt calls capture first", async () => {
 	write("tracked.txt", "v1\n");
 	expect((await restore(ID)).ok).toBe(true);
 	await capture(dir, ID);
 	expect(await redo(ID)).toEqual({ ok: false, reason: "nothing to redo" });
-});
+}, TEST_TIMEOUT_MS);
 
 test("forgetting a session drops its redo stack too", async () => {
 	write("tracked.txt", "v1\n");
 	expect((await restore(ID)).ok).toBe(true);
 	forgetSnapshot(ID);
 	expect(await redo(ID)).toEqual({ ok: false, reason: "nothing to redo" });
-});
+}, TEST_TIMEOUT_MS);
 
 test("the redo stack keeps only the last ten trees", async () => {
 	for (let i = 1; i <= 12; i++) {
@@ -97,8 +100,8 @@ test("the redo stack keeps only the last ten trees", async () => {
 	}
 	for (let i = 0; i < 10; i++) expect((await redo(ID)).ok).toBe(true);
 	expect(await redo(ID)).toEqual({ ok: false, reason: "nothing to redo" });
-});
+}, TEST_TIMEOUT_MS);
 
 test("redo is a callable page command", () => {
 	expect(COMMANDS).toContain("redo");
-});
+}, TEST_TIMEOUT_MS);

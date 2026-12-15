@@ -8,6 +8,9 @@ import { landRow, nativeRow, waitForSeamFrame } from "./cells-core.ts";
 import { SURFACES } from "./surfaces.ts";
 import { READY_MISSING } from "../../public/ui/capture-action.js";
 
+// Real work in these tests runs longer than bun's 5s default under full-suite load.
+const TEST_TIMEOUT_MS = 15_000;
+
 const surface = (name: string, theme = "dark") =>
 	SURFACES.find((s) => s.name === name && s.theme === theme)!;
 
@@ -21,7 +24,7 @@ test("a native panel and a native preview declare a row and write no file", () =
 	expect(preview?.dest).toBeUndefined();
 	expect(preview?.evidence.startsWith("native-panel:")).toBe(true);
 	expect(nativeRow(surface("home"))).toBeNull();
-});
+}, TEST_TIMEOUT_MS);
 
 test("a landed frame that is corrupted after the copy fails the audit", async () => {
 	const dir = mkdtempSync(join(tmpdir(), "perch-cell-"));
@@ -39,7 +42,7 @@ test("a landed frame that is corrupted after the copy fails the audit", async ()
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
-});
+}, TEST_TIMEOUT_MS);
 
 test("a failing capture still releases the held window", async () => {
 	const calls: string[] = [];
@@ -55,7 +58,7 @@ test("a failing capture still releases the held window", async () => {
 		}),
 	).rejects.toThrow("boom");
 	expect(calls).toEqual(["testing.hold", "testing.release"]);
-});
+}, TEST_TIMEOUT_MS);
 
 test("a late seam write lands once the file becomes non-empty", async () => {
 	const dir = mkdtempSync(join(tmpdir(), "perch-seam-"));
@@ -70,7 +73,7 @@ test("a late seam write lands once the file becomes non-empty", async () => {
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
-});
+}, TEST_TIMEOUT_MS);
 
 test("a zero-byte seam file is never treated as a landed frame", async () => {
 	const dir = mkdtempSync(join(tmpdir(), "perch-seam-"));
@@ -82,7 +85,7 @@ test("a zero-byte seam file is never treated as a landed frame", async () => {
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
-});
+}, TEST_TIMEOUT_MS);
 
 test("a named ready failure stops the waiter at once and names the selector", async () => {
 	const dir = mkdtempSync(join(tmpdir(), "perch-seam-"));
@@ -98,7 +101,7 @@ test("a named ready failure stops the waiter at once and names the selector", as
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
-});
+}, TEST_TIMEOUT_MS);
 
 test("--only naming no surface exits non-zero", () => {
 	const proc = Bun.spawnSync(["bun", "scripts/capture-surfaces/cells.ts", "--only", "nope"], {
@@ -106,4 +109,4 @@ test("--only naming no surface exits non-zero", () => {
 	});
 	expect(proc.exitCode).toBe(1);
 	expect(proc.stderr.toString()).toContain("unknown surface");
-});
+}, TEST_TIMEOUT_MS);

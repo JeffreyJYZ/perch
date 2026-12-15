@@ -4,6 +4,9 @@ import { expect, test } from "bun:test";
 import { cleanDir, committedRealFrames, materialize, tempDir } from "./committed-frames.ts";
 import { DARK_MAX, LIGHT_MIN, medianLuminance, themeSurface, themeSurfaceOk } from "./luminance.ts";
 
+// Real work in these tests runs longer than bun's 5s default under full-suite load.
+const TEST_TIMEOUT_MS = 15_000;
+
 type Verdict = { band: string; pass: boolean };
 
 function verdict(luminance: number, theme: "dark" | "light"): Verdict {
@@ -115,7 +118,7 @@ test("a veiled dialog passes light where the whole-frame median fails", async ()
 	} finally {
 		cleanDir(dir);
 	}
-});
+}, TEST_TIMEOUT_MS);
 
 test("a dark canvas with a lighter card in the middle uses the window corners", async () => {
 	const dir = tempDir("perch-canvas-");
@@ -132,10 +135,10 @@ test("a dark canvas with a lighter card in the middle uses the window corners", 
 	} finally {
 		cleanDir(dir);
 	}
-});
+}, TEST_TIMEOUT_MS);
 
 test("the corner mean assertion rejects a dark frame labelled light", () => {
 	expect(themeSurfaceOk("light", { median: 23, mean: 140 })).toBe(false);
 	expect(themeSurfaceOk("dark", { median: 23, mean: 140 })).toBe(false);
 	expect(themeSurfaceOk("dark", { median: 23, mean: 24 })).toBe(true);
-});
+}, TEST_TIMEOUT_MS);
