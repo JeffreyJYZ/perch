@@ -7,6 +7,23 @@ import { DEFAULT_URL } from "./browser-pane.js";
 import { buildHost } from "./browser-pane.dom.js";
 import { paint } from "./browser-pane.status.js";
 
+const LOADING_STATUS = "Loading github.com\u2026";
+
+/** Wait for the state under test, never a fixed number of event-loop turns. */
+async function waitForStatus(node, expected, timeoutMs = 1000) {
+	const deadline = Date.now() + timeoutMs;
+	for (;;) {
+		const seen = textOf(node);
+		if (seen === expected) return;
+		if (Date.now() >= deadline) {
+			throw new Error(
+				`status never became ${JSON.stringify(expected)} within ${timeoutMs}ms; saw ${JSON.stringify(seen)}`,
+			);
+		}
+		await Bun.sleep(1);
+	}
+}
+
 test("empty viewport shows copy and one action that loads the preview URL", () => {
 	const h = harness({ url: DEFAULT_URL });
 	try {
@@ -62,10 +79,10 @@ test("loading shows one muted status line without the placeholder block", async 
 	try {
 		const opening = h.pane.open();
 		all(h.doc.body, "browser-url")[0].value = DEFAULT_URL;
-		await Bun.sleep(0);
-		expect(find(h.doc.body, "browser-empty").hidden).toBe(true);
 		const status = find(h.doc.body, "browser-status");
-		expect(textOf(status)).toBe("Loading github.com\u2026");
+		await waitForStatus(status, LOADING_STATUS);
+		expect(find(h.doc.body, "browser-empty").hidden).toBe(true);
+		expect(textOf(status)).toBe(LOADING_STATUS);
 		const loading = textOf(find(h.doc.body, "browser-pane")).match(/Loading github\.com\u2026/g) ?? [];
 		expect(loading).toHaveLength(1);
 		expect(textOf(find(h.doc.body, "browser-placeholder"))).not.toContain("Loading");
