@@ -12,6 +12,9 @@
  * the probe path the PNG is decoded and its pixels are checked for content before it is written.
  */
 export const IGNORE_OCCLUSION_REASON = "capture ignoreOcclusion on (probe)";
+/** A surface whose content lands on an async answer must not be shot before that draw. */
+const READY_POLL_MS = 100;
+const READY_TRIES = 100;
 const NO_PNG = "capture failed: window.capture answered no png";
 const sentence = (error) => (error instanceof Error ? error.message : String(error));
 const hasPng = (shot) => typeof shot?.png === "string" && shot.png.length > 0;
@@ -57,7 +60,15 @@ async function defaultDecode(png) {
 	}
 }
 
-export function createCaptureAction({ crust, ownLabel, logLine, warn, decode } = {}) {
+export function createCaptureAction({
+	crust,
+	ownLabel,
+	logLine,
+	warn,
+	decode,
+	doc = globalThis.document,
+	sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
+} = {}) {
 	const decodeFn = typeof decode === "function" ? decode : defaultDecode;
 	return async function captureAction(args) {
 		if (typeof crust?.invoke !== "function") {
@@ -74,6 +85,18 @@ export function createCaptureAction({ crust, ownLabel, logLine, warn, decode } =
 		if (!label) {
 			await logLine("warn", "capture failed: no window label");
 			return;
+		}
+		// A declared selector gates the shot on the async content actually being in the page.
+		// Without it a review frame could omit the pane's last-painted close glyph.
+		const ready = typeof args?.ready === "string" ? args.ready : "";
+		if (ready) {
+			let found = doc?.querySelector?.(ready) ?? null;
+			for (let i = 0; !found && i < READY_TRIES; i += 1) {
+				await sleep(READY_POLL_MS);
+				found = doc?.querySelector?.(ready) ?? null;
+			}
+			if (!found) await logLine("warn", `capture ready never appeared: ${ready}`);
+			else await sleep(0); // one turn for the just-drawn content to paint
 		}
 		// The backend sets this only when a capture env is present and no bundle marker exists.
 		const probe = args?.probe === true;

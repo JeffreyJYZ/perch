@@ -111,6 +111,23 @@ test("a missing bridge, path or label warns without calling anything", async () 
 	expect(warns).toEqual(["capture failed: no crust bridge"]);
 });
 
+test("a declared ready selector waits for the async pane before capturing", async () => {
+	const calls = [];
+	let polls = 0;
+	const action = createCaptureAction({
+		crust: { invoke: async (ns, cmd) => { calls.push(`${ns}:${cmd}`); return { png: PNG }; } },
+		ownLabel: async () => "main",
+		logLine: async () => {},
+		warn: () => {},
+		decode: async () => null,
+		doc: { querySelector: () => polls >= 3 ? {} : null },
+		sleep: async () => { polls += 1; },
+	});
+	await action({ path: PATH, probe: false, ready: "#review-pane .rp-file" });
+	expect(polls).toBe(4); // three polls plus one paint turn
+	expect(calls).toEqual(["window:capture", "fs:writeBinary"]);
+});
+
 test("contentOf: one colour is flat", () => {
 	const pixels = new Uint8Array([10, 20, 30, 255, 10, 20, 30, 255]);
 	const r = contentOf(pixels, 2, 1);

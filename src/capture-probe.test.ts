@@ -9,6 +9,14 @@ test("a capture path in dev arms the probe flag", () => {
 	expect(captureProbe("/tmp/shot.png", DEV)).toEqual({ path: "/tmp/shot.png", probe: true });
 });
 
+test("a ready selector rides on the dev probe flag", () => {
+	expect(captureProbe("/tmp/shot.png", DEV, "#review-pane .rp-file")).toEqual({
+		path: "/tmp/shot.png",
+		probe: true,
+		ready: "#review-pane .rp-file",
+	});
+});
+
 test("no capture path arms nothing, even in dev", () => {
 	expect(captureProbe(undefined, DEV)).toBeUndefined();
 	expect(captureProbe("", DEV)).toBeUndefined();

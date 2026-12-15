@@ -35,6 +35,8 @@ export type Surface = {
 	themeInvariant?: string;
 	/** The pick seam resolves PERCH_PICK_DIR to the capture worktree, never a native panel. */
 	pickDir?: boolean;
+	/** Page selector that must exist before the probe captures, for async-painted content. */
+	ready?: string;
 };
 
 /** The matrix marker for a native surface no webview capture can see. */
@@ -73,7 +75,16 @@ const BASE: Base[] = [
 		captureMs: 3000,
 	},
 	{ name: "model picker", screen: "model", out: "model-picker", captureMs: 3500 },
-	{ name: "review", screen: "review", out: "review", captureMs: 2500, seedReview: "diff" },
+	{
+		name: "review",
+		screen: "review",
+		out: "review",
+		captureMs: 2500,
+		seedReview: "diff",
+		// The diff row arrives on an async answer. An earlier frame omitted the close
+		// button's 78-pixel `×` glyph because it was taken before the pane first drew.
+		ready: "#review-pane .rp-file",
+	},
 	{ name: "terminal", screen: "terminal", out: "terminal", captureMs: 3000 },
 	{
 		name: "preview",

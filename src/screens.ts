@@ -139,7 +139,7 @@ export function parkCapture(
 	timers: { setTimeout: typeof setTimeout } = globalThis,
 	execPath: string = process.execPath,
 ): void {
-	const probe = captureProbe(path, execPath);
+	const probe = captureProbe(path, execPath, process.env.PERCH_CAPTURE_READY);
 	if (!probe) return;
 	timers.setTimeout(() => enqueue("capture", probe), delay);
 }
@@ -154,7 +154,7 @@ export function parkCaptureOnIdle(
 	enqueue: (action: string, args?: Record<string, unknown>) => unknown = push,
 	execPath: string = process.execPath,
 ): void {
-	const probe = captureProbe(path, execPath);
+	const probe = captureProbe(path, execPath, process.env.PERCH_CAPTURE_READY);
 	if (!probe) return;
 	enqueue("capture.on.idle", probe);
 }
