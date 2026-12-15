@@ -12,6 +12,9 @@
 	max-width: calc(var(--tr-column, min(48rem, 760px)) + 2 * var(--tr-gutter, 24px));
 	margin: 0 auto;
 	padding: var(--tr-gutter, 24px);
+	/* The dock is a sibling above the composer. This host is the scroll box that
+	   replaces the transcript on first launch, so it needs the same reservation. */
+	padding-bottom: var(--dock-pad, var(--tr-gutter, 24px));
 }
 .onboarding-host:empty { display: none; }
 .app:has(.onboarding) > .main > #transcript { display: none; }

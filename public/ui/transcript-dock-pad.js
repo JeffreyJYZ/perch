@@ -1,7 +1,18 @@
-// A docked panel sits beside the transcript's tail. Reserve its exact height at
-// the bottom of the scroll box so the last line is never cut where the dock
-// begins. Both docks are in-flow strips; both count when open.
+// A docked panel sits above the composer. Reserve its exact height at the bottom
+// of whichever content box is showing, so the last line or the welcome action is
+// never cut where the dock begins. Both docks are in-flow strips; both count when open.
 export const DOCK_SELECTORS = [".browser-pane", ".terminal-dock:not([hidden])"];
+// Three sibling scroll boxes share the main column: the transcript, the welcome
+// and the home landing. Only one paints at a time, but all three can mount, so
+// every one carries the same reservation and the state never decides the pad.
+export const CONTENT_SELECTORS = [
+	"#transcript",
+	".transcript",
+	"#onboarding-host",
+	".onboarding-host",
+	"#home-host",
+	".home-host",
+];
 export const PAD_PROPERTY = "--dock-pad";
 
 /** Sum the heights of open docks. A hidden or zero-height dock reserves nothing. */
@@ -16,12 +27,12 @@ export function measureDockPad(doc = globalThis.document) {
 	return total;
 }
 
-/** Write the measured height to the transcript; CSS uses it as padding-bottom. */
-export function applyDockPad(transcript, height) {
-	if (!transcript?.style) return 0;
+/** Write the measured height to one scroll box; its CSS uses it as padding-bottom. */
+export function applyDockPad(box, height) {
+	if (!box?.style) return 0;
 	const value = `${Math.max(0, Number.isFinite(height) ? height : 0)}px`;
-	if (typeof transcript.style.setProperty === "function") transcript.style.setProperty(PAD_PROPERTY, value);
-	else transcript.style[PAD_PROPERTY] = value;
+	if (typeof box.style.setProperty === "function") box.style.setProperty(PAD_PROPERTY, value);
+	else box.style[PAD_PROPERTY] = value;
 	return height;
 }
 
@@ -29,24 +40,34 @@ export function transcriptOf(doc) {
 	return doc?.querySelector?.("#transcript") ?? doc?.querySelector?.(".transcript") ?? null;
 }
 
-/** One sync: measure every open dock, then pad the transcript scroll box. */
-export function syncDockPad(doc = globalThis.document, transcript = transcriptOf(doc)) {
+/** Every content box in this document, deduped: ids and classes name the same node. */
+export function contentBoxesOf(doc) {
+	const boxes = [];
+	for (const selector of CONTENT_SELECTORS) {
+		const box = doc?.querySelector?.(selector);
+		if (box && !boxes.includes(box)) boxes.push(box);
+	}
+	return boxes;
+}
+
+/** One sync: measure every open dock, then pad every content scroll box. */
+export function syncDockPad(doc = globalThis.document, boxes = contentBoxesOf(doc)) {
 	const height = measureDockPad(doc);
-	applyDockPad(transcript, height);
+	for (const box of boxes) applyDockPad(box, height);
 	return height;
 }
 
 /**
  * One watcher for both docks. A resize observer follows dock content, the window
  * listener follows layout, fullscreenchange follows the chrome transition, and a
- * mutation listener re-attaches when a dock mounts or is removed. Sync re-attaches
- * to the docks that exist now, so a removed dock is never left observed.
+ * mutation listener re-attaches when a dock or a content box mounts or is removed.
+ * Sync re-resolves the boxes too, so the welcome's scroll box is padded the moment
+ * it replaces a session's transcript, without a state change having to call in.
  */
 export function watchDockPad(
 	doc = globalThis.document,
 	{ Observer = globalThis.ResizeObserver, win = globalThis.window, Mutation = globalThis.MutationObserver } = {},
 ) {
-	const transcript = transcriptOf(doc);
 	const observed = new Set();
 	const observer = typeof Observer === "function" ? new Observer(() => sync()) : null;
 
@@ -71,10 +92,10 @@ export function watchDockPad(
 		}
 	}
 
-	/** Re-attach to current docks, then write the current height. */
+	/** Re-attach to current docks, then write the current height to every content box. */
 	function sync() {
 		attach();
-		return syncDockPad(doc, transcript);
+		return syncDockPad(doc);
 	}
 
 	win?.addEventListener?.("resize", sync);
@@ -94,7 +115,7 @@ export function watchDockPad(
 			win?.removeEventListener?.("fullscreenchange", sync);
 			doc?.removeEventListener?.("fullscreenchange", sync);
 			observed.clear();
-			applyDockPad(transcript, 0);
+			for (const box of contentBoxesOf(doc)) applyDockPad(box, 0);
 		},
 	};
 }

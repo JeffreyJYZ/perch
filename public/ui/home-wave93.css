@@ -3,7 +3,7 @@
    and snippet sheets. Tokens only: no literal colour, size or shadow. */
 
 /* Landing column. */
-.app .home-host { padding: var(--p-space-6); background: var(--p-bg-canvas); color: var(--p-fg-2); }
+.app .home-host { padding: var(--p-space-6); padding-bottom: var(--dock-pad, var(--p-space-6)); background: var(--p-bg-canvas); color: var(--p-fg-2); }
 .app .home { max-inline-size: var(--tr-column, 100%); color: var(--p-fg-2); }
 
 /* Welcome: one headline, one accented action, a mono context and steps. */
