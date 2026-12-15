@@ -11,7 +11,7 @@ test("the real terminal mount follows open, window resize, growth, fullscreen an
 	try {
 		const ctx = { crust: r.crust };
 		const terminal = mountTerminal(ctx, { resizeMs: 5 });
-		expect(r.pad()).toBe("0px");
+		expect(r.pad()).toBeUndefined(); // no dock: the variable is absent, CSS gutter applies
 		const host = r.terminalHost();
 		host.rect = { x: 0, y: 0, width: 600, height: 140 };
 		await terminal.open();
@@ -30,7 +30,7 @@ test("the real terminal mount follows open, window resize, growth, fullscreen an
 		expect(r.pad()).toBe("420px");
 
 		await terminal.close();
-		expect(r.pad()).toBe("0px");
+		expect(r.pad()).toBeUndefined(); // no dock: the variable is absent, CSS gutter applies
 	} finally {
 		r.restore();
 	}
@@ -41,7 +41,7 @@ test("a lazily mounted browser dock is observed, re-measured, and detached on un
 	try {
 		const ctx = { crust: r.crust };
 		const terminal = mountTerminal(ctx, { resizeMs: 5 });
-		expect(r.pad()).toBe("0px");
+		expect(r.pad()).toBeUndefined(); // no dock: the variable is absent, CSS gutter applies
 
 		const pane = createBrowserPane({ crust: r.crust, doc: r.doc, win: r.win, delay: 5, pollMs: 2 });
 		await pane.open();
@@ -60,7 +60,7 @@ test("a lazily mounted browser dock is observed, re-measured, and detached on un
 		expect(r.pad()).toBe("360px");
 
 		await pane.close();
-		expect(r.pad()).toBe("0px");
+		expect(r.pad()).toBeUndefined(); // no dock: the variable is absent, CSS gutter applies
 		r.dockChange();
 		expect(watcher.nodes.has(browser)).toBe(false);
 		expect(watcher.unobserved).toContain(browser);
@@ -77,7 +77,7 @@ test("a lazily mounted browser dock is observed, re-measured, and detached on un
 		ctx.dockPad.stop();
 		expect(watcher.disconnected).toBe(true);
 		expect(r.mutations.every((m) => m.disconnected === true)).toBe(true);
-		expect(r.pad()).toBe("0px");
+		expect(r.pad()).toBeUndefined(); // no dock: the variable is absent, CSS gutter applies
 		await terminal.close();
 	} finally {
 		r.restore();

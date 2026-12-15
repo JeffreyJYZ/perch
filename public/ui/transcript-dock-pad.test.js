@@ -17,6 +17,7 @@ const CSS = read("./transcript.css");
 const ONBOARDING_CSS = read("./onboarding.css");
 const HOME_CSS = read("./home.css");
 const HOME_SKIN_CSS = read("./home-wave93.css");
+const TOKENS_CSS = read("./tokens.css");
 
 function dock(cls, height, hidden = false) {
 	const node = make("div");
@@ -45,12 +46,14 @@ function docWith({ browser = null, terminal = null, transcript = null, welcome =
 }
 
 const padOf = (box) => Number.parseFloat(box?.style?.[PAD_PROPERTY] ?? "0px");
+const hasPad = (box) => PAD_PROPERTY in (box?.style ?? {});
 
-test("a closed dock reserves nothing", () => {
+test("a closed dock reserves nothing and leaves no variable to override the CSS gutter", () => {
 	const transcript = make("div");
 	const height = syncDockPad(docWith({ transcript }), [transcript]);
 	expect(height).toBe(0);
-	expect(transcript.style[PAD_PROPERTY]).toBe("0px");
+	expect(hasPad(transcript)).toBe(false);
+	expect(transcript.style[PAD_PROPERTY]).toBeUndefined();
 });
 
 test("the browser pane's height becomes the transcript's bottom padding", () => {
@@ -71,7 +74,7 @@ test("the terminal dock counts too, and a hidden one does not", () => {
 
 	terminal.hidden = true;
 	expect(syncDockPad(doc, [transcript])).toBe(0);
-	expect(transcript.style[PAD_PROPERTY]).toBe("0px");
+	expect(hasPad(transcript)).toBe(false);
 });
 
 test("both open docks sum, so neither can clip the last row", () => {
@@ -148,20 +151,41 @@ test("a resize watcher re-measures and stop clears the reservation", () => {
 	watch.stop();
 	expect(observed).toEqual([]);
 	expect(listeners.resize).toBeUndefined();
-	expect(transcript.style[PAD_PROPERTY]).toBe("0px");
-	expect(welcome.style[PAD_PROPERTY]).toBe("0px");
+	expect(hasPad(transcript)).toBe(false);
+	expect(hasPad(welcome)).toBe(false);
 });
 
+const block = (css, selector) => {
+	const at = css.indexOf(`${selector} {`);
+	expect(at).toBeGreaterThanOrEqual(0);
+	return css.slice(at, css.indexOf("}", at));
+};
+
 test("every scroll box derives padding-bottom from the dock height", () => {
-	const block = (css, selector) => {
-		const at = css.indexOf(`${selector} {`);
-		expect(at).toBeGreaterThanOrEqual(0);
-		return css.slice(at, css.indexOf("}", at));
-	};
 	const pad = "padding-bottom: var(--dock-pad,";
 	expect(block(CSS, ".transcript")).toContain(`${pad} var(--tr-gutter));`);
 	expect(block(CSS, ".transcript.transcript-panel")).toContain(`${pad} var(--tr-gutter));`);
 	expect(block(ONBOARDING_CSS, ".onboarding-host")).toContain(`${pad} var(--tr-gutter, 24px));`);
 	expect(block(HOME_CSS, ".home-host")).toContain(`${pad} 28px);`);
 	expect(block(HOME_SKIN_CSS, ".app .home-host")).toContain(`${pad} var(--p-space-6));`);
+});
+
+test("without a dock the CSS fallback supplies the old gutter, not a zero pad", () => {
+	const gutter = Number(/--p-space-6:\s*(\d+)px/.exec(TOKENS_CSS)?.[1]);
+	expect(gutter).toBe(24); // --tr-gutter resolves to --p-space-6
+	const boxes = { transcript: make("div"), welcome: make("div"), home: make("div") };
+	const browser = dock("browser-pane", 240);
+	const doc = docWith({ browser, ...boxes });
+	syncDockPad(doc);
+	for (const box of Object.values(boxes)) expect(hasPad(box)).toBe(true);
+	browser.hidden = true;
+	expect(syncDockPad(doc)).toBe(0);
+	for (const box of Object.values(boxes)) expect(hasPad(box)).toBe(false);
+	// Resolved computed padding-bottom with the variable absent: transcript and
+	// welcome take --tr-gutter (24px), the home host declares 28px directly.
+	const pad = "padding-bottom: var(--dock-pad,";
+	expect(block(CSS, ".transcript")).toContain(`${pad} var(--tr-gutter));`);
+	expect(CSS).toContain("--tr-gutter: var(--p-space-6);");
+	expect(block(HOME_CSS, ".home-host")).toContain(`${pad} 28px);`);
+	console.log(`no dock: transcript=${gutter}px welcome=${gutter}px home=28px, --dock-pad absent`);
 });

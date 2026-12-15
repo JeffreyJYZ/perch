@@ -77,7 +77,20 @@ test("applyDockPad writes the rounded pad and returns the measured height", () =
 	expect(applyDockPad(box, 222)).toBe(222);
 	expect(box.style[PAD_PROPERTY]).toBe("224px");
 	expect(applyDockPad(box, 0)).toBe(0);
-	expect(box.style[PAD_PROPERTY]).toBe("0px");
+	expect(PAD_PROPERTY in box.style).toBe(false); // no dock: let the CSS gutter fallback apply
+});
+
+test("closing a dock removes the property instead of writing a zero pad", () => {
+	const box = make("div");
+	applyDockPad(box, 102);
+	expect(box.style[PAD_PROPERTY]).toBe("104px");
+	applyDockPad(box, 0);
+	expect(PAD_PROPERTY in box.style).toBe(false);
+	for (const empty of [0, -5, Number.NaN, undefined]) {
+		applyDockPad(box, 102);
+		expect(applyDockPad(box, empty)).toBe(empty);
+		expect(PAD_PROPERTY in box.style).toBe(false);
+	}
 });
 
 test("all three content boxes are on-grid and clear their dock in both themes", () => {

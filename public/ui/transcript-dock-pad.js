@@ -41,10 +41,16 @@ export function measureDockPad(doc = globalThis.document) {
 
 /**
  * Write the grid-rounded reservation to one scroll box; its CSS uses it as
- * padding-bottom. Returns the measured height, so callers keep the real dock size.
+ * padding-bottom. With no open dock the property is removed, not zeroed, so the
+ * CSS fallback supplies the ordinary bottom gutter. Returns the measured height.
  */
 export function applyDockPad(box, height) {
 	if (!box?.style) return 0;
+	if (!Number.isFinite(height) || height <= 0) {
+		if (typeof box.style.removeProperty === "function") box.style.removeProperty(PAD_PROPERTY);
+		else delete box.style[PAD_PROPERTY];
+		return height;
+	}
 	const value = `${gridPad(height)}px`;
 	if (typeof box.style.setProperty === "function") box.style.setProperty(PAD_PROPERTY, value);
 	else box.style[PAD_PROPERTY] = value;
