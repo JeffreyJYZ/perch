@@ -4,6 +4,7 @@ import { expect, test } from "bun:test";
 import { SECTIONS } from "../../src/screen-sections.ts";
 import { screenActions } from "../../src/screens.ts";
 import { DISTINCT, NATIVE_PANEL, SURFACES } from "./surfaces.ts";
+import { READY_CAPTURE_MS } from "./capture-budget.ts";
 
 const WORKTREE = "/work/perch";
 
@@ -90,11 +91,11 @@ test("every real screen seam has one row per theme; light/dark/keyboard/queue st
 test("the eleven new surfaces name their seam and carry a bounded capture delay", () => {
 	const expected = [
 		["appearance", "appearance", 2500],
-		["extensions", "extensions", 2500],
+		["extensions", "extensions", READY_CAPTURE_MS],
 		["about", "about", 2500],
 		["search-all", "search-all", 3000],
-		["digest", "digest", 3000],
-		["snippets", "snippets", 3500],
+		["digest", "digest", READY_CAPTURE_MS],
+		["snippets", "snippets", READY_CAPTURE_MS],
 		["notes", "notes", 3500],
 		["quick-open", "quick-open", 3500],
 		["pick", "pick", 4000],

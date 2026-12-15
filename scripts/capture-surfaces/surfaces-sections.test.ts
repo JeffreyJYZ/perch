@@ -7,6 +7,7 @@ import { sectionsOf } from "../../public/ui/settings-index.js";
 import { screenActions } from "../../src/screens.ts";
 import { isSectionRoot } from "../geometry-audit/separators.ts";
 import { SETTINGS_SECTIONS } from "./surfaces-sections.ts";
+import { READY_CAPTURE_MS } from "./capture-budget.ts";
 
 const WORKTREE = "/work/perch";
 
@@ -119,7 +120,10 @@ test("every settings surface names its frame <section>-<theme>-real.png", () => 
 	const names = SETTINGS_SECTIONS.map((row) => row.name);
 	for (const row of SETTINGS_SECTIONS) {
 		expect(row.out).toBe(row.name);
-		expect(row.captureMs).toBeGreaterThanOrEqual(2000);
+		// A readiness selector gates the frame, so that row uses the short delay; a row
+		// without one keeps the time budget that is its only guarantee.
+		if (row.ready) expect(row.captureMs).toBe(READY_CAPTURE_MS);
+		else expect(row.captureMs).toBeGreaterThanOrEqual(2000);
 	}
 	expect([...new Set(names)].sort()).toEqual([...names].sort());
 });

@@ -1,10 +1,11 @@
 /**
  * The one surface list this command shoots. A stale `screen` is checked against `src/screens.ts`
  * at run time and reads as `no-seam`; a native panel is recorded as `native-panel`, never faked.
- * Every surface is shot in both themes; `captureMs` is PERCH_CAPTURE_MS (default 1500). Settings
- * sections use their own table, derived from the pane's nav.
+ * `captureMs` is PERCH_CAPTURE_MS, except `ready` rows use the short READY_CAPTURE_MS: the
+ * selector and a paint turn already gate the frame. Settings sections use their own table.
  */
 import { SETTINGS_SECTIONS } from "./surfaces-sections.ts";
+import { READY_CAPTURE_MS } from "./capture-budget.ts";
 
 export type Theme = "light" | "dark";
 
@@ -51,7 +52,7 @@ const BASE: Base[] = [
 		name: "transcript",
 		seed: "transcript",
 		out: "transcript",
-		captureMs: 3000,
+		captureMs: READY_CAPTURE_MS,
 		ready: ".tr-item",
 	},
 	{
@@ -59,7 +60,7 @@ const BASE: Base[] = [
 		screen: "transcript-bottom",
 		seed: "transcript",
 		out: "transcript-transcript-bottom",
-		captureMs: 3000,
+		captureMs: READY_CAPTURE_MS,
 		ready: ".tr-item",
 	},
 	{ name: "home", screen: "home", out: "home", captureMs: 4000 },
@@ -69,7 +70,7 @@ const BASE: Base[] = [
 		name: "extensions",
 		screen: "extensions",
 		out: "extensions",
-		captureMs: 2500,
+		captureMs: READY_CAPTURE_MS,
 		seedSkills: "capture",
 		ready: "#section-skills .skills-row",
 	},
@@ -79,7 +80,7 @@ const BASE: Base[] = [
 		name: "palette",
 		screen: "palette",
 		out: "palette",
-		captureMs: 2500,
+		captureMs: READY_CAPTURE_MS,
 		// drawRows paints rows or `.pick-none` for a no-match; neither exists before it draws.
 		ready: "#palette-list .pick-row, #palette-list .pick-none",
 	},
@@ -94,7 +95,7 @@ const BASE: Base[] = [
 		name: "model picker",
 		screen: "model",
 		out: "model-picker",
-		captureMs: 3500,
+		captureMs: READY_CAPTURE_MS,
 		// The answer paints `.pick-model`, `.pick-empty` or `.pick-notice` (no key in the probe).
 		ready: "#model-list .pick-model, #model-list .pick-empty, #model-list .pick-notice",
 	},
@@ -102,7 +103,7 @@ const BASE: Base[] = [
 		name: "review",
 		screen: "review",
 		out: "review",
-		captureMs: 2500,
+		captureMs: READY_CAPTURE_MS,
 		seedReview: "diff",
 		// An earlier frame omitted the close glyph when shot before the async diff drew.
 		ready: "#review-pane .rp-file",
@@ -122,7 +123,7 @@ const BASE: Base[] = [
 		screen: "digest",
 		seed: "transcript",
 		out: "digest",
-		captureMs: 3000,
+		captureMs: READY_CAPTURE_MS,
 		// drawDays paints a heading or `.digest-empty`, both only with the digest answer.
 		ready: "#digest-dialog .digest-day, #digest-dialog .digest-empty",
 	},
@@ -130,7 +131,7 @@ const BASE: Base[] = [
 		name: "snippets",
 		screen: "snippets",
 		out: "snippets",
-		captureMs: 3500,
+		captureMs: READY_CAPTURE_MS,
 		seedSnippets: "saved",
 		// `draw()` runs only after snippets.list answers; it paints rows or `.snippets-empty`.
 		ready: ".snippets-row, .snippets-empty",
@@ -146,8 +147,7 @@ const BASE: Base[] = [
 		captureMs: 4000,
 		pickDir: true,
 	},
-	// Two native views the webview snapshot cannot see. browser-dock uses browser.capture (page
-	// pixels); browser-dock-chrome uses window.capture (chrome around the dock).
+	// Two native views the webview cannot see: browser-dock uses browser.capture, its chrome companion window.capture.
 	{
 		name: "preview-panel",
 		nativeCapture: "preview",
@@ -169,7 +169,7 @@ const BASE: Base[] = [
 		name: "browser-dock-error",
 		screen: "browser",
 		out: "browser-dock-error",
-		captureMs: 32000, // after the pane's 30s give-up deadline
+		captureMs: 32000, // a timeout budget, not a paint wait: after the pane's 30s give-up deadline
 		browserUrl: "https://example.com/", // refused by the gateway, never painted by a seam
 		ready: ".browser-error:not(:empty) + .browser-retry:not([hidden])",
 		readyBudgetMs: 35000,

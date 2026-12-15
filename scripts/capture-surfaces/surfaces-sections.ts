@@ -6,6 +6,7 @@
  * `settings.open` with the section id the index resolves.
  */
 import type { Base } from "./surfaces.ts";
+import { READY_CAPTURE_MS } from "./capture-budget.ts";
 
 export const SETTINGS_SECTIONS: Base[] = [
 	{
@@ -19,7 +20,7 @@ export const SETTINGS_SECTIONS: Base[] = [
 		name: "model",
 		screen: "models",
 		out: "model",
-		captureMs: 2500,
+		captureMs: READY_CAPTURE_MS,
 		seedModels: "catalogue",
 		ready: "#section-models .model-enabled-row",
 	},
@@ -27,7 +28,7 @@ export const SETTINGS_SECTIONS: Base[] = [
 		name: "worktrees",
 		screen: "worktrees",
 		out: "worktrees",
-		captureMs: 2500,
+		captureMs: READY_CAPTURE_MS,
 		seed: "transcript",
 		ready: "#section-worktrees .worktree-row",
 	},
@@ -46,7 +47,7 @@ export const SETTINGS_SECTIONS: Base[] = [
 		name: "mcp-servers",
 		screen: "mcp-servers",
 		out: "mcp-servers",
-		captureMs: 2500,
+		captureMs: READY_CAPTURE_MS,
 		seedSettings: "lists",
 		// MCP servers has no `section-*` id (the index resolves its nav label), so the
 		// row is scoped to the pane's own class. `.mcp-empty` is mounted before the seed,

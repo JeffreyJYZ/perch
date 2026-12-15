@@ -15,6 +15,7 @@ test("matrix entry file stays under the line cap", () => {
 
 const modules = [
 	"batch",
+	"capture-budget",
 	"cell",
 	"cell-hold",
 	"cells-core",
