@@ -1,5 +1,6 @@
 // DOM construction for the embedded browser pane: one host, mounted on first open.
 // Kept out of browser-pane.js so the load state machine stays under the file cap.
+import { LOADED_COPY } from "./browser-pane.status.js";
 
 const linked = new WeakSet();
 
@@ -66,7 +67,7 @@ export function buildHost(doc, { initialUrl, origins: allowed, onGo, onClose, on
 	placeholderName.className = "browser-placeholder-name";
 	const placeholderCopy = doc.createElement("span");
 	placeholderCopy.className = "browser-placeholder-copy";
-	placeholderCopy.textContent = "Loaded in the native view";
+	placeholderCopy.textContent = LOADED_COPY;
 	const placeholderLoading = doc.createElement("span");
 	placeholderLoading.className = "browser-placeholder-loading";
 	placeholder.append(placeholderName, placeholderCopy, placeholderLoading);

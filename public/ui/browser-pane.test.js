@@ -4,6 +4,8 @@ import { ALLOWED_ORIGINS, DEFAULT_URL, SURFACE_LABEL } from "./browser-pane.js";
 import { harness, RECT_A, REFUSAL } from "./browser-pane.harness.js";
 
 const settle = () => Bun.sleep(20);
+const SENTENCE =
+	"example.com is not an allowed site. Allowed sites: https://github.com, https://developer.mozilla.org.";
 
 test("the host and its stylesheet link mount at runtime, above the composer", async () => {
 	const h = harness();
@@ -88,11 +90,12 @@ test("Close calls browser.close once, removes the host, and a second Close is a 
 	}
 });
 
-test("a refused origin draws crust's own sentence verbatim and opens no state read", async () => {
+test("a refused origin reads as a sentence naming the site and allowed set", async () => {
 	const h = harness({ refusal: { command: "open", message: REFUSAL } });
 	try {
 		await h.pane.open();
-		expect(textOf(find(h.host(), "browser-error"))).toBe(REFUSAL);
+		// .browser-error carries the human sentence, not crust's command and setting key.
+		expect(textOf(find(h.host(), "browser-error"))).toBe(SENTENCE);
 		expect(h.calls.map((call) => call.command)).toEqual(["open"]);
 		expect(h.pane.isOpen()).toBe(false);
 	} finally {

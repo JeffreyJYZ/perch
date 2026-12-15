@@ -4,6 +4,8 @@ import { DEFAULT_URL, SURFACE_LABEL } from "./browser-pane.js";
 import { harness, RECT_A, REFUSAL } from "./browser-pane.harness.js";
 
 const settle = () => Bun.sleep(25);
+const SENTENCE =
+	"example.com is not an allowed site. Allowed sites: https://github.com, https://developer.mozilla.org.";
 const loading = () => ({ ok: true, loading: true, title: "GitHub", url: DEFAULT_URL });
 const ready = () => ({ ok: true, loading: false, title: "GitHub", url: DEFAULT_URL });
 
@@ -55,7 +57,8 @@ test("a failed load shows the reason and Retry re-issues the same URL", async ()
 		find(h.host(), "browser-go").click();
 		await settle();
 		expect(textOf(find(h.host(), "browser-status"))).toBe("Could not load developer.mozilla.org");
-		expect(textOf(find(h.host(), "browser-error"))).toBe(REFUSAL);
+		// .browser-error carries the human sentence, not the raw refusal.
+		expect(textOf(find(h.host(), "browser-error"))).toBe(SENTENCE);
 		// Rendered-element assertions: tag, accessible name (from contents; no
 		// aria-label), and the single click listener come from the harness DOM.
 		// text-decoration-line is asserted from the sheet rule in the css test.
@@ -82,7 +85,8 @@ test("a refused prefilled open shows the reason and Retry re-opens the same URL"
 	try {
 		await h.pane.open();
 		expect(textOf(find(h.host(), "browser-status"))).toBe("Could not load github.com");
-		expect(textOf(find(h.host(), "browser-error"))).toBe(REFUSAL);
+		// .browser-error carries the human sentence, not the raw refusal.
+		expect(textOf(find(h.host(), "browser-error"))).toBe(SENTENCE);
 		expect(find(h.host(), "browser-retry").hidden).toBe(false);
 		find(h.host(), "browser-retry").click();
 		await settle();
@@ -130,6 +134,44 @@ test("Go stays usable during a load and navigates to the typed URL", async () =>
 		);
 	} finally {
 		await h.pane.close();
+		h.restore();
+	}
+});
+
+// The two states the frame contradicted. Carriers are named in each assertion.
+test("a failed load shows the error sentence and Retry, never Loaded", async () => {
+	const h = harness({ refusal: { command: "open", message: REFUSAL } });
+	try {
+		await h.pane.open();
+		// .browser-error carries "example.com is not an allowed site. Allowed sites: ...".
+		expect(textOf(find(h.host(), "browser-error"))).toBe(SENTENCE);
+		// .browser-retry carries "Retry", visible.
+		const retry = find(h.host(), "browser-retry");
+		expect(retry.textContent).toBe("Retry");
+		expect(retry.hidden).toBe(false);
+		// .browser-origins carries the Allowed origins line beneath.
+		expect(textOf(find(h.host(), "browser-origins"))).toBe(
+			"Allowed origins: https://github.com, https://developer.mozilla.org",
+		);
+		// .browser-status carries "Could not load github.com"; .browser-placeholder-copy
+		// carries "Page did not load" instead of the old loaded claim.
+		expect(textOf(find(h.host(), "browser-status"))).toBe("Could not load github.com");
+		expect(textOf(find(h.host(), "browser-placeholder-copy"))).toBe("Page did not load");
+		expect(textOf(find(h.host(), "browser-pane"))).not.toContain("Loaded");
+	} finally {
+		h.restore();
+	}
+});
+
+test("a ready load still shows its loaded placeholder", async () => {
+	const h = harness();
+	try {
+		await h.pane.open();
+		// .browser-status carries "Loaded in the native view" for an unattached page.
+		expect(textOf(find(h.host(), "browser-status"))).toBe("Loaded in the native view");
+		// .browser-placeholder-copy carries the same loaded placeholder copy.
+		expect(textOf(find(h.host(), "browser-placeholder-copy"))).toBe("Loaded in the native view");
+	} finally {
 		h.restore();
 	}
 });
