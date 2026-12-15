@@ -12,6 +12,8 @@
  * the probe path the PNG is decoded and its pixels are checked for content before it is written.
  */
 export const IGNORE_OCCLUSION_REASON = "capture ignoreOcclusion on (probe)";
+/** Shared with the cell waiter so a missing selector fails by this exact name, not a timeout. */
+export const READY_MISSING = "capture failed: ready selector never appeared:";
 /** A surface whose content lands on an async answer must not be shot before that draw. */
 const READY_POLL_MS = 100;
 const READY_TRIES = 100;
@@ -95,8 +97,14 @@ export function createCaptureAction({
 				await sleep(READY_POLL_MS);
 				found = doc?.querySelector?.(ready) ?? null;
 			}
-			if (!found) await logLine("warn", `capture ready never appeared: ${ready}`);
-			else await sleep(0); // one turn for the just-drawn content to paint
+			if (!found) {
+				// A declared selector that never lands is a failure, not a licence to shoot
+				// whatever the pane happens to hold. The cell waiter reads this same name and
+				// stops at once rather than waiting out its frame budget.
+				await logLine("warn", `${READY_MISSING} ${ready}`);
+				return;
+			}
+			await sleep(0); // one turn for the just-drawn content to paint
 		}
 		// The backend sets this only when a capture env is present and no bundle marker exists.
 		const probe = args?.probe === true;

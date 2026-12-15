@@ -46,13 +46,20 @@ export const NATIVE_PANEL = "native-panel:";
 export type Base = Omit<Surface, "theme" | "out"> & { out: string };
 
 const BASE: Base[] = [
-	{ name: "transcript", seed: "transcript", out: "transcript", captureMs: 3000 },
+	{
+		name: "transcript",
+		seed: "transcript",
+		out: "transcript",
+		captureMs: 3000,
+		ready: ".tr-item",
+	},
 	{
 		name: "transcript-bottom",
 		screen: "transcript-bottom",
 		seed: "transcript",
 		out: "transcript-transcript-bottom",
 		captureMs: 3000,
+		ready: ".tr-item",
 	},
 	{ name: "home", screen: "home", out: "home", captureMs: 4000 },
 	{ name: "settings", screen: "settings", out: "settings", captureMs: 2500 },
@@ -63,10 +70,19 @@ const BASE: Base[] = [
 		out: "extensions",
 		captureMs: 2500,
 		seedSkills: "capture",
+		ready: "#section-skills .skills-row",
 	},
 	{ name: "about", screen: "about", out: "about", captureMs: 2500 },
 	{ name: "timeline", screen: "timeline", out: "timeline", captureMs: 2500 },
-	{ name: "palette", screen: "palette", out: "palette", captureMs: 2500 },
+	{
+		name: "palette",
+		screen: "palette",
+		out: "palette",
+		captureMs: 2500,
+		// Both marks are painted by drawRows on open: rows when entries exist, `.pick-none`
+		// for a legitimate no-match state. Neither is present before the pane draws.
+		ready: "#palette-list .pick-row, #palette-list .pick-none",
+	},
 	{
 		name: "search-all",
 		screen: "search-all",
@@ -74,7 +90,15 @@ const BASE: Base[] = [
 		out: "search-all",
 		captureMs: 3000,
 	},
-	{ name: "model picker", screen: "model", out: "model-picker", captureMs: 3500 },
+	{
+		name: "model picker",
+		screen: "model",
+		out: "model-picker",
+		captureMs: 3500,
+		// `phase` paints `.pick-pending` while model.list is in flight, then either a
+		// `.pick-model` row or `.pick-empty`. The two marks below land with the answer.
+		ready: "#model-list .pick-model, #model-list .pick-empty",
+	},
 	{
 		name: "review",
 		screen: "review",
@@ -101,9 +125,23 @@ const BASE: Base[] = [
 		seed: "transcript",
 		out: "digest",
 		captureMs: 3000,
+		// drawDays paints a day heading for active days or `.digest-empty` for a quiet
+		// week. Both are created with the digest answer, so neither is a pre-paint mark.
+		ready: "#digest-dialog .digest-day, #digest-dialog .digest-empty",
 	},
-	{ name: "snippets", screen: "snippets", out: "snippets", captureMs: 3500, seedSnippets: "saved" },
-	{ name: "notes", screen: "notes", out: "notes", captureMs: 3500, seedNotes: "capture" },
+	{
+		name: "snippets",
+		screen: "snippets",
+		out: "snippets",
+		captureMs: 3500,
+		seedSnippets: "saved",
+		// `draw()` runs only after snippets.list answers; it paints rows or `.snippets-empty`.
+		ready: ".snippets-row, .snippets-empty",
+	},
+	{ name: "notes", screen: "notes", out: "notes", captureMs: 3500 },
+	// quick-open has no readiness selector: the seam opens the dialog with an empty query,
+	// so no file row is ever drawn, and the dialog is mounted before the open command runs.
+	// Its content is the pre-paint empty hint, not data, so a selector would be invented.
 	{ name: "quick-open", screen: "quick-open", out: "quick-open", captureMs: 3500 },
 	{
 		name: "pick",

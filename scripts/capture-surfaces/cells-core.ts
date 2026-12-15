@@ -2,6 +2,7 @@ import { landFrame, contentFailure } from "./frame-copy.ts";
 import { writeFileSync, readFileSync } from "node:fs";
 import { themeSurface, themeSurfaceOk } from "./luminance.ts";
 import { NATIVE_PANEL, type Surface } from "./surfaces.ts";
+import { READY_MISSING } from "../../public/ui/capture-action.js";
 import type { Row } from "./util.ts";
 
 /** A declared row for a native surface: it has no webview frame and writes no file. */
@@ -82,7 +83,8 @@ export async function waitForSeamFrame(
 	const until = Date.now() + Math.max(1000, timeoutMs);
 	let bytes = 0;
 	let wrote = false;
-	while (Date.now() < until && !(bytes > 1024)) {
+	let namedFailure = "";
+	while (Date.now() < until && !(bytes > 1024) && !namedFailure) {
 		try {
 			bytes = readFileSync(cachePath).length;
 		} catch {
@@ -94,10 +96,22 @@ export async function waitForSeamFrame(
 			for (const entry of entries) {
 				const text = JSON.stringify(entry.args ?? []);
 				if (text.includes("capture wrote")) wrote = true;
+				// The page logs this exact name when a declared selector never lands. Fail
+				// here and now, with the selector in the message, instead of waiting out the
+				// frame budget and reporting a generic timeout over a missing picture.
+				const at = text.indexOf(READY_MISSING);
+				if (at >= 0) {
+					const rest = text.slice(at);
+					const end = rest.indexOf('"', 1);
+					namedFailure = end < 0 ? rest : rest.slice(0, end);
+					break;
+				}
 			}
 		} catch {}
+		if (namedFailure) break;
 		await new Promise((r) => setTimeout(r, 250));
 	}
+	if (namedFailure) throw new Error(namedFailure);
 	if (bytes <= 1024) throw new Error(`seam frame never landed (${bytes} bytes)`);
 	return bytes;
 }

@@ -19,9 +19,12 @@ const AUDIT_ENTRIES = [
 	new URL("../geometry-audit/surface-run.ts", import.meta.url),
 ];
 
+/** Non-entry capture modules the entries call; a dropped import there also fails at run time. */
+const CAPTURE_MODULES = [new URL("./cells-core.ts", import.meta.url)];
+
 /** Globals the entry may call without importing them. */
 const GLOBALS = new Set([
-	"Bun", "Date", "Error", "JSON", "Map", "Math", "Number", "Object", "Promise", "Set",
+	"Bun", "Buffer", "Date", "Error", "JSON", "Map", "Math", "Number", "Object", "Promise", "Set",
 	"String", "Symbol", "URL", "console", "decodeURIComponent", "encodeURIComponent",
 	"parseFloat", "parseInt", "process", "setTimeout", "clearTimeout", "structuredClone",
 	"fetch", "TextDecoder", "TextEncoder", "Intl", "RegExp", "Boolean", "Array",
@@ -127,12 +130,27 @@ test("every identifier the capture entry calls is imported, declared, or a globa
 	expect(missing).toEqual([]);
 });
 
+test("every identifier the capture modules call is imported, declared, or a global", () => {
+	for (const module of CAPTURE_MODULES) {
+		const { known, called } = names(readFileSync(module, "utf8"));
+		const missing = [...called].filter((name) => !known.has(name) && !GLOBALS.has(name));
+		expect(missing).toEqual([]);
+	}
+});
+
 test("every identifier the geometry audit's entries call is imported, declared, or a global", () => {
 	for (const entry of AUDIT_ENTRIES) {
 		const { known, called } = names(readFileSync(entry, "utf8"));
 		const missing = [...called].filter((name) => !known.has(name) && !GLOBALS.has(name));
 		expect(missing).toEqual([]);
 	}
+});
+
+test("the named ready failure is shared by the page seam and the cell waiter", () => {
+	const seam = readFileSync(new URL("../../public/ui/capture-action.js", import.meta.url), "utf8");
+	const waiter = readFileSync(CAPTURE_MODULES[0]!, "utf8");
+	expect(seam).toContain("export const READY_MISSING");
+	expect(waiter).toContain("READY_MISSING");
 });
 
 test("the audit entry checker sees the new reap call and its import", () => {

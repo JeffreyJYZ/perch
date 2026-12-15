@@ -147,3 +147,21 @@ test("seeded rows keep the transcript fixture and only pick resolves a folder", 
 	);
 	for (const row of SURFACES) expect(Boolean(row.pickDir)).toBe(row.name === "pick");
 });
+
+test("async-painted surfaces declare a readiness selector, quick-open does not", () => {
+	const ready = new Map<string, string>();
+	for (const surface of SURFACES) if (surface.ready) ready.set(surface.name, surface.ready);
+	expect([...ready.keys()].sort()).toEqual(
+		[
+			"digest", "extensions", "model", "model picker", "mcp-servers", "palette",
+			"review", "snippets", "transcript", "transcript-bottom", "worktrees",
+		].sort(),
+	);
+	// quick-open is skipped: its seam types no query, so no file row is painted and the
+	// dialog exists before the open command runs. A selector there would be invented.
+	expect(ready.has("quick-open")).toBe(false);
+	expect(ready.get("review")).toBe("#review-pane .rp-file");
+	expect(ready.get("transcript")).toBe(".tr-item");
+	const batch = readFileSync(new URL("./batch.ts", import.meta.url), "utf8");
+	expect(batch).toContain("PERCH_CAPTURE_READY: s.ready");
+});

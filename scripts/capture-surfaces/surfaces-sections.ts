@@ -15,8 +15,22 @@ export const SETTINGS_SECTIONS: Base[] = [
 		captureMs: 2500,
 		seedSettings: "lists",
 	},
-	{ name: "model", screen: "models", out: "model", captureMs: 2500, seedModels: "catalogue" },
-	{ name: "worktrees", screen: "worktrees", out: "worktrees", captureMs: 2500, seed: "transcript" },
+	{
+		name: "model",
+		screen: "models",
+		out: "model",
+		captureMs: 2500,
+		seedModels: "catalogue",
+		ready: "#section-models .model-enabled-row",
+	},
+	{
+		name: "worktrees",
+		screen: "worktrees",
+		out: "worktrees",
+		captureMs: 2500,
+		seed: "transcript",
+		ready: "#section-worktrees .worktree-row",
+	},
 	{ name: "language", screen: "language", out: "language", captureMs: 2500 },
 	{ name: "tool-shell", screen: "tool-shell", out: "tool-shell", captureMs: 2500 },
 	{ name: "notifications", screen: "notifications", out: "notifications", captureMs: 2500 },
@@ -34,5 +48,9 @@ export const SETTINGS_SECTIONS: Base[] = [
 		out: "mcp-servers",
 		captureMs: 2500,
 		seedSettings: "lists",
+		// MCP servers has no `section-*` id (the index resolves its nav label), so the
+		// row is scoped to the pane's own class. `.mcp-empty` is mounted before the seed,
+		// so it cannot serve as a data-painted readiness mark.
+		ready: ".mcp-pane .mcp-row",
 	},
 ];

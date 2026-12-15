@@ -1,7 +1,7 @@
 // The dev capture branch in isolation. A recording bridge proves the capture/retry order without
 // a real window, and no test writes a file: `fs.writeBinary` is only recorded.
 import { expect, test } from "bun:test";
-import { createCaptureAction, IGNORE_OCCLUSION_REASON, contentOf } from "./capture-action.js";
+import { createCaptureAction, IGNORE_OCCLUSION_REASON, READY_MISSING, contentOf } from "./capture-action.js";
 
 const PATH = "/tmp/shot.png";
 const PNG = "iVBORw0KGgo=";
@@ -126,6 +126,25 @@ test("a declared ready selector waits for the async pane before capturing", asyn
 	await action({ path: PATH, probe: false, ready: "#review-pane .rp-file" });
 	expect(polls).toBe(4); // three polls plus one paint turn
 	expect(calls).toEqual(["window:capture", "fs:writeBinary"]);
+});
+
+test("a declared ready selector that never appears fails by name and writes no frame", async () => {
+	const calls = [];
+	const logged = [];
+	let polls = 0;
+	const action = createCaptureAction({
+		crust: { invoke: async () => ({ png: PNG }) },
+		ownLabel: async () => "main",
+		logLine: async (_level, message) => { logged.push(message); },
+		warn: () => {},
+		decode: async () => null,
+		doc: { querySelector: () => null },
+		sleep: async () => { polls += 1; },
+	});
+	await action({ path: PATH, probe: false, ready: "#never-painted .row" });
+	expect(polls).toBe(100); // the bounded poll budget, never an unbounded wait
+	expect(logged).toEqual([`${READY_MISSING} #never-painted .row`]);
+	expect(calls).toEqual([]); // no capture, no write, no empty frame
 });
 
 test("contentOf: one colour is flat", () => {

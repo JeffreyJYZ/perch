@@ -6,6 +6,7 @@ import { withHold } from "./cell-hold.ts";
 import { auditLanded } from "./frame-copy.ts";
 import { landRow, nativeRow, waitForSeamFrame } from "./cells-core.ts";
 import { SURFACES } from "./surfaces.ts";
+import { READY_MISSING } from "../../public/ui/capture-action.js";
 
 const surface = (name: string, theme = "dark") =>
 	SURFACES.find((s) => s.name === name && s.theme === theme)!;
@@ -78,6 +79,22 @@ test("a zero-byte seam file is never treated as a landed frame", async () => {
 		writeFileSync(cache, Buffer.alloc(0));
 		const app = { console: async () => ({ entries: [] }) };
 		await expect(waitForSeamFrame(cache, app, 1500)).rejects.toThrow("never landed");
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
+
+test("a named ready failure stops the waiter at once and names the selector", async () => {
+	const dir = mkdtempSync(join(tmpdir(), "perch-seam-"));
+	try {
+		const cache = join(dir, "cache.png");
+		writeFileSync(cache, Buffer.alloc(0));
+		const message = `${READY_MISSING} #model-list .pick-model`;
+		const app = { console: async () => ({ entries: [{ args: [message] }] }) };
+		const started = Date.now();
+		await expect(waitForSeamFrame(cache, app, 30000)).rejects.toThrow(message);
+		expect(Date.now() - started).toBeLessThan(2000); // fail now, never wait out 30s
+		expect(readFileSync(cache).length).toBe(0); // no frame was silently accepted
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
