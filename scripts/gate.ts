@@ -1,16 +1,11 @@
 /**
- * One entry point for the repo's gates. Runs them in order, stops at the first
- * failure, and prints a single summary (name, exit code, elapsed ms) so a reader
- * sees which step failed without scrolling.
- *
- *   bun scripts/gate.ts fast   -> test, check, doctor
- *   bun scripts/gate.ts full   -> the above plus the capture matrix and audit
- *
- * The matrix and the audit are never concurrent: they run one after the other.
- * After the matrix the gate waits for this repo's probe runtimes to exit, so the
- * audit boots on a quiet machine instead of inheriting the matrix's teardown.
- * Every step's stdout and stderr are kept at .crust/gate/<step>.log; a failed
- * step's summary line prints that path so the reason needs no second search.
+ * Gate entry. Steps run in order, stop at first failure, print one summary line
+ * per step (name, exit code, ms) with the log path on failure.
+ *   fast -> test, check, doctor
+ *   full -> fast + capture matrix + audit, only on a host within its load cap
+ *   --force -> run full even when host load is too high
+ * The matrix and audit never run at once; a quiescence wait sits between them.
+ * Step output lands at .crust/gate/<step>.log.
  */
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -19,6 +14,7 @@ import {
 	type ProcessLister,
 	type ProcInfo,
 } from "./capture-surfaces/reap-orphans.ts";
+import { hostIsBusy, systemLoad, type HostGuardOptions } from "./gate/host-load.ts";
 
 export type Step = { name: string; args: string[] };
 export type StepResult = { name: string; code: number; ms: number; log: string };
@@ -172,7 +168,9 @@ export async function runGate(
 	runner: Runner = defaultRunner,
 	dir: string = GATE_LOG_DIR,
 	quiescence: QuiescenceOptions = {},
+	host?: HostGuardOptions,
 ): Promise<StepResult[]> {
+	if (mode !== "fast" && host && (await hostIsBusy(host))) return [];
 	const steps = stepsFor(mode);
 	const results = await runSteps(steps, runner, dir, quiescence);
 	console.log("\nGate summary:");
@@ -191,8 +189,10 @@ export async function runGate(
 }
 
 if (import.meta.main) {
-	const mode = process.argv[2] === "fast" ? "fast" : "full";
-	const results = await runGate(mode);
+	const args = process.argv.slice(2);
+	const force = args.includes("--force");
+	const mode = args.includes("fast") ? "fast" : "full";
+	const results = await runGate(mode, defaultRunner, GATE_LOG_DIR, {}, { reader: systemLoad, force });
 	const failed = results.find((r) => r.code !== 0);
-	process.exit(failed ? 1 : 0);
+	process.exit(results.length === 0 || failed ? 1 : 0);
 }
