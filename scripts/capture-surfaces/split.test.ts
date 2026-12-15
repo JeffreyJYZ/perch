@@ -25,6 +25,7 @@ const modules = [
 	"metrics",
 	"processes",
 	"report",
+	"restore-boot",
 	"run-check",
 	"surfaces",
 	"surfaces-sections",

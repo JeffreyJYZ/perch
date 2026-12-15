@@ -20,7 +20,10 @@ const AUDIT_ENTRIES = [
 ];
 
 /** Non-entry capture modules the entries call; a dropped import there also fails at run time. */
-const CAPTURE_MODULES = [new URL("./cells-core.ts", import.meta.url)];
+const CAPTURE_MODULES = [
+	new URL("./cells-core.ts", import.meta.url),
+	new URL("./restore-boot.ts", import.meta.url),
+];
 
 /** Globals the entry may call without importing them. */
 const GLOBALS = new Set([
@@ -106,6 +109,13 @@ function names(source: string): { known: Set<string>; called: Set<string> } {
 		for (const item of String(list).split(",")) {
 			const name = item.trim().split(":").pop()?.trim();
 			if (name) known.add(name);
+		}
+	}
+	// Typed parameters of a function declaration, e.g. `function f(restore: () => void)`.
+	for (const [, list] of body.matchAll(/\bfunction\s+[A-Za-z_$][\w$]*\s*\(([^()]*)\)/g)) {
+		for (const item of String(list).split(",")) {
+			const name = item.trim().replace(/[:=].*$/, "").trim();
+			if (/^[A-Za-z_$][\w$]*$/.test(name)) known.add(name);
 		}
 	}
 	// Locals bound by a function or arrow parameter, e.g. `new Promise((resolve) => …)`.
