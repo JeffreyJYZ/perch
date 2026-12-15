@@ -13,6 +13,7 @@ import { scrollOverflowCount } from "./clipping.ts";
 import { dumpCount, parseDump, partitionRows, type Violation } from "./dump.ts";
 import { gridEdgeBefore, layoutRules, spacingMixedCount } from "./layout.ts";
 import { computedOffsetCount } from "./margins.ts";
+import { reapBeforeSurface } from "./reap.ts";
 import type { SurfaceRun } from "./report.ts";
 import { measureSeparators, dumpHasBorders } from "./separators.ts";
 import { typeContrastRules, unknownBackgrounds } from "./type-contrast.ts";
@@ -141,6 +142,10 @@ async function measureOnce(args: MeasureArgs): Promise<Measured> {
 	if (surface.screen) env.PERCH_SCREEN = surface.screen;
 	if (surface.seed) env.PERCH_SEED_SESSION = surface.seed;
 	if (surface.pickDir) env.PERCH_PICK_DIR = worktree;
+	// A killed run leaves a runtime for this config whose parent is gone. Without
+	// this the new boot connects to that stale app and the row is unmeasured.
+	const reaped = await reapBeforeSurface(worktree);
+	if (reaped) console.log(`geometry: reaped ${reaped} orphaned probe runtime(s) before ${name}`);
 	const spawnEnv = {
 		...process.env,
 		...env,

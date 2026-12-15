@@ -13,6 +13,12 @@ import { readFileSync } from "node:fs";
 
 const ENTRY = new URL("./cells.ts", import.meta.url);
 
+/** The geometry audit owns its own entry and one boot module; both must type-check at runtime. */
+const AUDIT_ENTRIES = [
+	new URL("../geometry-audit.ts", import.meta.url),
+	new URL("../geometry-audit/surface-run.ts", import.meta.url),
+];
+
 /** Globals the entry may call without importing them. */
 const GLOBALS = new Set([
 	"Bun", "Date", "Error", "JSON", "Map", "Math", "Number", "Object", "Promise", "Set",
@@ -60,7 +66,11 @@ function code(source: string): string {
 		out += char;
 		i += 1;
 	}
-	return out;
+	// Regex literals: a `(` inside one (e.g. /evidence dir (.+)/) is not a call.
+	return out.replace(
+		/(^|[=(,:[!&|?{;]|\breturn)\s*\/((?:\\.|\[(?:\\.|[^\]])*\]|[^\/\n\\])+)\/[dgimsuy]*/g,
+		(match, lead: string, body: string) => `${lead}/${blank(body)}/`,
+	);
 }
 
 function names(source: string): { known: Set<string>; called: Set<string> } {
@@ -95,6 +105,14 @@ function names(source: string): { known: Set<string>; called: Set<string> } {
 			if (name) known.add(name);
 		}
 	}
+	// Locals bound by a function or arrow parameter, e.g. `new Promise((resolve) => …)`.
+	for (const [, list] of body.matchAll(/\(([^()]*)\)\s*=>/g)) {
+		for (const item of String(list).split(",")) {
+			const name = item.trim().replace(/[?=:].*$/, "").trim();
+			if (/^[A-Za-z_$][\w$]*$/.test(name)) known.add(name);
+		}
+	}
+	for (const [, name] of body.matchAll(/\b([A-Za-z_$][\w$]*)\s*=>/g)) known.add(String(name));
 	const called = new Set<string>();
 	for (const [, name] of body.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)\s*\(/g)) {
 		const identifier = String(name);
@@ -107,6 +125,20 @@ test("every identifier the capture entry calls is imported, declared, or a globa
 	const { known, called } = names(readFileSync(ENTRY, "utf8"));
 	const missing = [...called].filter((name) => !known.has(name) && !GLOBALS.has(name));
 	expect(missing).toEqual([]);
+});
+
+test("every identifier the geometry audit's entries call is imported, declared, or a global", () => {
+	for (const entry of AUDIT_ENTRIES) {
+		const { known, called } = names(readFileSync(entry, "utf8"));
+		const missing = [...called].filter((name) => !known.has(name) && !GLOBALS.has(name));
+		expect(missing).toEqual([]);
+	}
+});
+
+test("the audit entry checker sees the new reap call and its import", () => {
+	const { known, called } = names(readFileSync(AUDIT_ENTRIES[1]!, "utf8"));
+	expect(known.has("reapBeforeSurface")).toBe(true);
+	expect(called.has("reapBeforeSurface")).toBe(true);
 });
 
 test("the checker actually sees the entry's calls and imports", () => {
