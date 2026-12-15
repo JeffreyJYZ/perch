@@ -74,7 +74,9 @@ const context = vm.createContext(sandbox, {
     const promise = script.runInContext(context, { timeout: timeoutMs });
     port.postMessage({ type: "done", serialised: serialise(await promise) });
   } catch (error) {
-    port.postMessage({ type: "error", reason: messageOf(error), line: lineOf(error) });
+    const reason = messageOf(error);
+    // A vm deadline is a timeout, same as the parent's wall-clock kill. Report it as one.
+    port.postMessage({ type: "error", reason, line: lineOf(error), timedOut: /timed out after \d+ms/.test(reason) });
   }
 })();
 `;

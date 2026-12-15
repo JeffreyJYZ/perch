@@ -82,11 +82,14 @@ export function runCode(options: RunnerOptions): Promise<RunResult> {
 		const onAbort = (): void => finish({ reason: "execute cancelled" });
 		options.ctx.signal.addEventListener("abort", onAbort, { once: true });
 
+		// One surface for both deadline paths: the vm's own limit and the parent's kill timer.
+		const timeoutResult = (): RunResult => ({
+			timedOut: true,
+			reason: `execute exceeded the ${options.timeoutMs}ms timeout; worker terminated`,
+		});
+
 		timer = setTimeout(() => {
-			finish({
-				timedOut: true,
-				reason: `execute exceeded the ${options.timeoutMs}ms timeout; worker terminated`,
-			});
+			finish(timeoutResult());
 		}, options.timeoutMs + KILL_GRACE_MS);
 
 		worker.on("message", (message: WorkerRequest) => {
@@ -96,7 +99,11 @@ export function runCode(options: RunnerOptions): Promise<RunResult> {
 			} else if (message?.type === "done") {
 				finish({ serialised: message.serialised });
 			} else if (message?.type === "error") {
-				finish({ reason: message.reason, line: message.line });
+				finish(
+					message.timedOut
+						? timeoutResult()
+						: { reason: message.reason, line: message.line },
+				);
 			}
 		});
 		worker.on("error", (error) => finish({ reason: `execute worker failed: ${messageOf(error)}` }));

@@ -13,7 +13,7 @@ export const BRIDGED_TOOLS = ["read", "glob", "grep"] as const;
 export type WorkerRequest =
 	| { type: "call"; id: number; name: string; args: unknown }
 	| { type: "done"; serialised: string }
-	| { type: "error"; reason: string; line?: number };
+	| { type: "error"; reason: string; line?: number; timedOut?: boolean };
 
 export type WorkerReply = { type: "result"; id: number; value?: unknown; error?: string };
 

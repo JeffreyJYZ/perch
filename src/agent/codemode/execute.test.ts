@@ -82,7 +82,8 @@ test("a synchronous infinite loop is stopped", async () => {
 	const answer = await run(`while (true) {}`, { timeout: 200 });
 	expect(answer.ok).toBe(false);
 	expect(Date.now() - t0).toBeLessThan(2000);
-	expect(answer.reason).toContain("timed out");
+	// Both deadline paths surface the same flag; the reason string varies with the winner.
+	expect(answer.timedOut).toBe(true);
 });
 
 test("an awaited infinite loop is killed by the worker timeout", async () => {

@@ -3,6 +3,12 @@ import { expect, test } from "bun:test";
 import { cleanDir, committedRealFrames, materialize, tempDir } from "./committed-frames.ts";
 import { DARK_MAX, LIGHT_MIN, medianLuminance, medianLuminanceFull, themeLuminanceOk } from "./luminance.ts";
 
+/** Budget scales with the committed set: a loaded host decodes ~1.2 s per frame. */
+const PER_FRAME_BUDGET_MS = 2_000;
+const SETUP_BUDGET_MS = 30_000;
+const frames = committedRealFrames();
+const budgetMs = frames.length * PER_FRAME_BUDGET_MS + SETUP_BUDGET_MS;
+
 type Verdict = { band: string; pass: boolean };
 
 function verdict(luminance: number, theme: "dark" | "light"): Verdict {
@@ -15,7 +21,6 @@ function verdict(luminance: number, theme: "dark" | "light"): Verdict {
 test("native resample matches full decode on every committed real frame", async () => {
 	const dir = tempDir("perch-equivalence-");
 	try {
-		const frames = committedRealFrames();
 		expect(frames.length).toBeGreaterThan(0);
 		const paths = materialize(frames, dir);
 		const diffs: string[] = [];
@@ -33,4 +38,4 @@ test("native resample matches full decode on every committed real frame", async 
 	} finally {
 		cleanDir(dir);
 	}
-}, 120000);
+}, budgetMs);
