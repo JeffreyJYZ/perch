@@ -1,10 +1,8 @@
 /**
- * The one surface list this command shoots. Every `screen` is checked against the
- * worktree's `src/screens.ts` at run time, so a stale name reads as `no-seam` instead
- * of producing a mislabelled frame. A native panel is recorded as `native-panel`:
- * no webview frame exists, so none is fabricated. Every base surface is shot in both
- * themes; `captureMs` is PERCH_CAPTURE_MS, the dev seam's delay override (default 1500).
- * Settings sections live in their own table, derived from the pane's nav.
+ * The one surface list this command shoots. A stale `screen` is checked against `src/screens.ts`
+ * at run time and reads as `no-seam`; a native panel is recorded as `native-panel`, never faked.
+ * Every surface is shot in both themes; `captureMs` is PERCH_CAPTURE_MS (default 1500). Settings
+ * sections use their own table, derived from the pane's nav.
  */
 import { SETTINGS_SECTIONS } from "./surfaces-sections.ts";
 
@@ -37,6 +35,9 @@ export type Surface = {
 	pickDir?: boolean;
 	/** Page selector that must exist before the probe captures, for async-painted content. */
 	ready?: string;
+	/** 8s readiness override for a late state; dev-only URL the harness drives the dock to. */
+	readyBudgetMs?: number;
+	browserUrl?: string;
 };
 
 /** The matrix marker for a native surface no webview capture can see. */
@@ -79,8 +80,7 @@ const BASE: Base[] = [
 		screen: "palette",
 		out: "palette",
 		captureMs: 2500,
-		// Both marks are painted by drawRows on open: rows when entries exist, `.pick-none`
-		// for a legitimate no-match state. Neither is present before the pane draws.
+		// drawRows paints rows or `.pick-none` for a no-match; neither exists before it draws.
 		ready: "#palette-list .pick-row, #palette-list .pick-none",
 	},
 	{
@@ -95,9 +95,7 @@ const BASE: Base[] = [
 		screen: "model",
 		out: "model-picker",
 		captureMs: 3500,
-		// `.pick-pending` paints while model.list is in flight. The answer then paints a
-		// `.pick-model` row, `.pick-empty`, or `.pick-notice` when the provider key is
-		// absent (as it is in the probe). All three land with the answer, none before it.
+		// The answer paints `.pick-model`, `.pick-empty` or `.pick-notice` (no key in the probe).
 		ready: "#model-list .pick-model, #model-list .pick-empty, #model-list .pick-notice",
 	},
 	{
@@ -106,8 +104,7 @@ const BASE: Base[] = [
 		out: "review",
 		captureMs: 2500,
 		seedReview: "diff",
-		// The diff row arrives on an async answer. An earlier frame omitted the close
-		// button's 78-pixel `×` glyph because it was taken before the pane first drew.
+		// An earlier frame omitted the close glyph when shot before the async diff drew.
 		ready: "#review-pane .rp-file",
 	},
 	{ name: "terminal", screen: "terminal", out: "terminal", captureMs: 3000 },
@@ -126,8 +123,7 @@ const BASE: Base[] = [
 		seed: "transcript",
 		out: "digest",
 		captureMs: 3000,
-		// drawDays paints a day heading for active days or `.digest-empty` for a quiet
-		// week. Both are created with the digest answer, so neither is a pre-paint mark.
+		// drawDays paints a heading or `.digest-empty`, both only with the digest answer.
 		ready: "#digest-dialog .digest-day, #digest-dialog .digest-empty",
 	},
 	{
@@ -140,9 +136,8 @@ const BASE: Base[] = [
 		ready: ".snippets-row, .snippets-empty",
 	},
 	{ name: "notes", screen: "notes", out: "notes", captureMs: 3500 },
-	// quick-open has no readiness selector: the seam opens the dialog with an empty query,
-	// so no file row is ever drawn, and the dialog is mounted before the open command runs.
-	// Its content is the pre-paint empty hint, not data, so a selector would be invented.
+	// quick-open opens with an empty query, so only its pre-paint hint exists; a selector
+	// here would be invented.
 	{ name: "quick-open", screen: "quick-open", out: "quick-open", captureMs: 3500 },
 	{
 		name: "pick",
@@ -151,9 +146,8 @@ const BASE: Base[] = [
 		captureMs: 4000,
 		pickDir: true,
 	},
-	// The two native views the webview snapshot cannot see. preview-panel is still a whole-window
-	// screencapture; browser-dock captures the embedded page via browser.capture (page pixels) and
-	// browser-dock-chrome captures the app's own webview via window.capture (chrome around the dock).
+	// Two native views the webview snapshot cannot see. browser-dock uses browser.capture (page
+	// pixels); browser-dock-chrome uses window.capture (chrome around the dock).
 	{
 		name: "preview-panel",
 		nativeCapture: "preview",
@@ -171,6 +165,15 @@ const BASE: Base[] = [
 			"the frame captures the native page only, no app chrome is in shot, and github.com does not follow the app theme",
 	},
 	{ name: "browser-dock-chrome", screen: "browser", out: "browser-dock-chrome", captureMs: 2500 },
+	{
+		name: "browser-dock-error",
+		screen: "browser",
+		out: "browser-dock-error",
+		captureMs: 32000, // after the pane's 30s give-up deadline
+		browserUrl: "https://example.com/", // refused by the gateway, never painted by a seam
+		ready: ".browser-error:not(:empty) + .browser-retry:not([hidden])",
+		readyBudgetMs: 35000,
+	},
 	{ name: "tabs", screen: "tabs", out: "tabs", captureMs: 3500 },
 ];
 

@@ -55,8 +55,15 @@ export async function runBatch(theme: string, names: string[]): Promise<BatchRes
 			...(s.seedSkills ? { PERCH_SEED_SKILLS: s.seedSkills } : {}),
 			...(s.pickDir ? { PERCH_PICK_DIR: REPO } : {}),
 			...(s.ready ? { PERCH_CAPTURE_READY: s.ready } : {}),
+			...(s.readyBudgetMs ? { PERCH_CAPTURE_READY_MS: String(s.readyBudgetMs) } : {}),
+			...(s.browserUrl ? { PERCH_BROWSER_URL: s.browserUrl } : {}),
 		};
-		const spawnArgs = ["test", "scripts/capture-surfaces/cell.ts", "--seconds", "60", "--config", "crust.probe.config.ts"];
+		// A long-readiness surface outlives the cell's usual minute, so size the run from
+		// its own delays; every other surface keeps the same 60s ceiling it always had.
+		const seconds = s.readyBudgetMs
+			? String(Math.ceil((s.captureMs + s.readyBudgetMs + 15000) / 1000) + 10)
+			: "60";
+		const spawnArgs = ["test", "scripts/capture-surfaces/cell.ts", "--seconds", seconds, "--config", "crust.probe.config.ts"];
 		const code = await new Promise<number>((resolve) => {
 			const p = spawn("crust", spawnArgs, { env, stdio: "inherit" });
 			p.on("exit", (c) => resolve(c ?? 1));

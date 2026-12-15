@@ -22,8 +22,8 @@ test("preview is a native panel in both themes, never a no-seam row or a fake fr
 });
 
 test("every frame carries the default green accent into the capture seam", () => {
-	// 24 app surfaces (two native rows + one chrome companion) + 10 settings sections, per theme.
-	expect(SURFACES).toHaveLength(68);
+	// 25 app surfaces (two native rows + one chrome companion + one failure row) + 10 settings, per theme.
+	expect(SURFACES).toHaveLength(70);
 	for (const surface of SURFACES) expect(surface.accent).toBe("green");
 });
 
@@ -153,8 +153,9 @@ test("async-painted surfaces declare a readiness selector, quick-open does not",
 	for (const surface of SURFACES) if (surface.ready) ready.set(surface.name, surface.ready);
 	expect([...ready.keys()].sort()).toEqual(
 		[
-			"digest", "extensions", "model", "model picker", "mcp-servers", "palette",
-			"review", "snippets", "transcript", "transcript-bottom", "worktrees",
+			"browser-dock-error", "digest", "extensions", "model", "model picker",
+			"mcp-servers", "palette", "review", "snippets", "transcript", "transcript-bottom",
+			"worktrees",
 		].sort(),
 	);
 	// quick-open is skipped: its seam types no query, so no file row is painted and the
@@ -164,4 +165,26 @@ test("async-painted surfaces declare a readiness selector, quick-open does not",
 	expect(ready.get("transcript")).toBe(".tr-item");
 	const batch = readFileSync(new URL("./batch.ts", import.meta.url), "utf8");
 	expect(batch).toContain("PERCH_CAPTURE_READY: s.ready");
+});
+
+test("the browser failure surface declares a real URL and a budget past the pane deadline", () => {
+	const rows = SURFACES.filter((surface) => surface.name === "browser-dock-error");
+	expect(rows).toHaveLength(2);
+	for (const row of rows) {
+		expect(row.screen).toBe("browser");
+		expect(row.out).toBe(`browser-dock-error-${row.theme}-real.png`);
+		expect(row.browserUrl).toBe("https://example.com/");
+		expect(row.ready).toBe(".browser-error:not(:empty) + .browser-retry:not([hidden])");
+		expect(row.captureMs).toBeGreaterThan(30000);
+		expect(row.readyBudgetMs).toBeGreaterThan(30000);
+	}
+	for (const row of SURFACES) {
+		if (row.name !== "browser-dock-error") {
+			expect(row.readyBudgetMs).toBeUndefined();
+			expect(row.browserUrl).toBeUndefined();
+		}
+	}
+	const batch = readFileSync(new URL("./batch.ts", import.meta.url), "utf8");
+	expect(batch).toContain("PERCH_CAPTURE_READY_MS: String(s.readyBudgetMs)");
+	expect(batch).toContain("PERCH_BROWSER_URL: s.browserUrl");
 });

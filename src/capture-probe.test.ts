@@ -17,6 +17,33 @@ test("a ready selector rides on the dev probe flag", () => {
 	});
 });
 
+test("a declared readiness budget rides on the dev probe flag", () => {
+	expect(captureProbe("/tmp/shot.png", DEV, ".browser-error", 35000)).toEqual({
+		path: "/tmp/shot.png",
+		probe: true,
+		ready: ".browser-error",
+		readyBudgetMs: 35000,
+	});
+});
+
+test("a missing or invalid budget leaves the page default in place", () => {
+	expect(captureProbe("/tmp/shot.png", DEV, ".browser-error")).toEqual({
+		path: "/tmp/shot.png",
+		probe: true,
+		ready: ".browser-error",
+	});
+	expect(captureProbe("/tmp/shot.png", DEV, ".browser-error", 0)).toEqual({
+		path: "/tmp/shot.png",
+		probe: true,
+		ready: ".browser-error",
+	});
+	expect(captureProbe("/tmp/shot.png", DEV, ".browser-error", Number.NaN)).toEqual({
+		path: "/tmp/shot.png",
+		probe: true,
+		ready: ".browser-error",
+	});
+});
+
 test("no capture path arms nothing, even in dev", () => {
 	expect(captureProbe(undefined, DEV)).toBeUndefined();
 	expect(captureProbe("", DEV)).toBeUndefined();

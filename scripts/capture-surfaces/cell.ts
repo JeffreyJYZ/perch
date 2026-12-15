@@ -35,7 +35,43 @@ try {
 	const waited = await app.waitFor("#app", { timeoutMs: 10000 });
 	if (!waited?.found) throw new Error(`waitFor #app failed (found=${waited?.found})`);
 
-	if (surface.name === "browser-dock") {
+	if (process.env.PERCH_BROWSER_URL) {
+		// Drive the dock's own pane to a URL the gateway refuses. No seam paints the error:
+		// the pane reaches that state itself, and the declared selector gates the capture.
+		const url = process.env.PERCH_BROWSER_URL;
+		const budget = Number(process.env.PERCH_CAPTURE_READY_MS ?? 8000);
+		await withHold(
+			app,
+			"main",
+			async () => {
+				const until = Date.now() + 15000;
+				let dockOk = false;
+				while (Date.now() < until) {
+					try {
+						const st = await app.invoke("browser", "state", { label: "perch-browser" });
+						if (st?.ok === true) {
+							dockOk = true;
+							break;
+						}
+					} catch {}
+					await sleep(250);
+				}
+				if (!dockOk) throw new Error("dock never opened");
+				const typed = await app.invoke("testing", "type", { selector: "#browser-url", text: url });
+				if (typed?.ok !== true) throw new Error(`browser URL not typed ${JSON.stringify(typed)}`);
+				const clicked = await app.invoke("testing", "click", { selector: ".browser-go" });
+				if (clicked?.ok !== true) throw new Error(`browser Go not clicked ${JSON.stringify(clicked)}`);
+				const bytes = await waitForSeamFrame(cachePath, app, surface.captureMs + budget + 15000);
+				const error = await app.invoke("testing", "query", { selector: ".browser-error" });
+				const retry = await app.invoke("testing", "query", { selector: ".browser-retry" });
+				console.log(
+					`cell: browser-error visible=${error?.visible} text=${JSON.stringify(error?.text)} retry visible=${retry?.visible}`,
+				);
+				console.log(`cell: seam ${cachePath} bytes=${bytes}`);
+			},
+			surface.captureMs + budget + 30000,
+		);
+	} else if (surface.name === "browser-dock") {
 		await withHold(app, "main", async () => {
 			const until = Date.now() + 15000;
 			let dockOk = false;

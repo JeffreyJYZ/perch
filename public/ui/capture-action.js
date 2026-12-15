@@ -17,7 +17,7 @@ export const READY_MISSING = "capture failed: ready selector never appeared:";
 /** A surface whose content lands on an async answer must not be shot before that draw. */
 const READY_POLL_MS = 100;
 /** Wall clock, not a poll count: an offscreen WebView throttles timers to about a second. */
-const READY_BUDGET_MS = 8000;
+const DEFAULT_READY_BUDGET_MS = 8000;
 const NO_PNG = "capture failed: window.capture answered no png";
 const sentence = (error) => (error instanceof Error ? error.message : String(error));
 const hasPng = (shot) => typeof shot?.png === "string" && shot.png.length > 0;
@@ -95,7 +95,14 @@ export function createCaptureAction({
 		const ready = typeof args?.ready === "string" ? args.ready : "";
 		if (ready) {
 			let found = doc?.querySelector?.(ready) ?? null;
-			const deadline = now() + READY_BUDGET_MS;
+			// Only a declared per-surface budget extends this wait; every other surface keeps 8s.
+			const budget =
+				typeof args?.readyBudgetMs === "number" &&
+				Number.isFinite(args.readyBudgetMs) &&
+				args.readyBudgetMs > 0
+					? args.readyBudgetMs
+					: DEFAULT_READY_BUDGET_MS;
+			const deadline = now() + budget;
 			while (!found && now() < deadline) {
 				await sleep(READY_POLL_MS);
 				found = doc?.querySelector?.(ready) ?? null;
