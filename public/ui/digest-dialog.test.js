@@ -103,18 +103,19 @@ test("a zero-only day renders one muted line instead of literal zero rows", () =
 	try {
 		const body = make("div");
 		drawDays(globalThis.document, body, [{ date: "2026-01-01", sessions: 0 }]);
-		expect(textOf(body)).toBe(`2026-01-01${INACTIVE_LINE}.`);
+		expect(textOf(body)).toBe(`${INACTIVE_LINE} · 1 Jan`);
+		expect(all(body, "digest-row")).toHaveLength(0);
 	} finally { globalThis.document = previous; }
 });
 
-test("a day with no stored field keeps its date and one inactive line", () => {
+test("a day with no stored field keeps its date in the quiet line and draws no rows", () => {
 	const previous = globalThis.document;
 	globalThis.document = { createElement: make };
 	try {
 		const body = make("div");
 		drawDays(globalThis.document, body, [{ date: "2026-01-01" }]);
-		expect(all(body, "digest-day")).toHaveLength(1);
-		expect(textOf(body)).toBe(`2026-01-01${INACTIVE_LINE}.`);
+		expect(all(body, "digest-day")).toHaveLength(0);
+		expect(textOf(body)).toBe(`${INACTIVE_LINE} · 1 Jan`);
 	} finally { globalThis.document = previous; }
 });
 
@@ -137,7 +138,7 @@ test("a week of zero days collapses into one range line", () => {
 	} finally { globalThis.document = previous; }
 });
 
-test("one real day keeps its rows between two quiet runs", () => {
+test("one real day keeps its rows and names no quiet window beside them", () => {
 	const previous = globalThis.document;
 	globalThis.document = { createElement: make };
 	try {
@@ -146,10 +147,7 @@ test("one real day keeps its rows between two quiet runs", () => {
 		days[3] = { ...days[3], sessions: 2, userTurns: 3, assistantTurns: 3 };
 		drawDays(globalThis.document, body, days);
 		expect(all(body, "digest-day")).toHaveLength(1);
-		expect(all(body, "digest-empty").map(textOf)).toEqual([
-			quietRunLabel(days.slice(0, 3).map((day) => day.date), INACTIVE_LINE),
-			quietRunLabel(days.slice(4).map((day) => day.date), INACTIVE_LINE),
-		]);
+		expect(all(body, "digest-empty")).toHaveLength(0);
 		expect(dayOf({ digest: { body } }, "2026-01-03")).toBeUndefined();
 		expect(labels(dayOf({ digest: { body } }, "2026-01-04"))).toEqual([
 			"sessions2", "user turns3", "assistant turns3",

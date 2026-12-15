@@ -9,7 +9,6 @@ const STYLE_ID = "digest-dialog-styles";
 export const DIALOG_ID = "digest-dialog";
 export const ZERO_WEEK_DAYS = 7;
 export const INACTIVE_LINE = "No activity";
-const QUIET_RUN_MIN = 3;
 
 const FIELDS = [
 	["sessions", "sessions"],
@@ -53,15 +52,6 @@ export function drawDays(doc, body, days) {
 		title.textContent = typeof day.date === "string" ? day.date : "";
 		return { group, title };
 	};
-	const quietDay = (day) => {
-		const { group, title } = titled(day);
-		const line = part(doc, "p", "digest-empty");
-		// A single quiet day's line stands alone as a complete statement. The run
-		// label below reuses INACTIVE_LINE as a prefix before its dates, no period.
-		line.textContent = INACTIVE_LINE + ".";
-		group.append(title, line);
-		body.appendChild(group);
-	};
 	const activeDay = (day) => {
 		const { group, title } = titled(day);
 		const rows = [];
@@ -79,26 +69,19 @@ export function drawDays(doc, body, days) {
 		group.append(title, ...rows);
 		body.appendChild(group);
 	};
-	let quiet = [];
-	const flush = () => {
-		if (quiet.length >= QUIET_RUN_MIN) {
-			const line = part(doc, "p", "digest-empty");
-			line.textContent = quietRunLabel(quiet.map((day) => day.date), INACTIVE_LINE);
-			body.appendChild(line);
-		} else {
-			for (const day of quiet) quietDay(day);
-		}
-		quiet = [];
-	};
-	for (const day of list) {
-		if (isZero(day)) {
-			quiet.push(day);
-			continue;
-		}
-		flush();
-		activeDay(day);
+	// A quiet line would claim the whole window had no activity, so it is only
+	// true when no day in this digest has activity. When it is shown it names
+	// every day the dialog describes, so the window contains the day on screen.
+	const active = list.filter((day) => !isZero(day));
+	if (active.length) {
+		for (const day of active) activeDay(day);
+		return;
 	}
-	flush();
+	if (list.length) {
+		const line = part(doc, "p", "digest-empty");
+		line.textContent = quietRunLabel(list.map((day) => day.date), INACTIVE_LINE);
+		body.appendChild(line);
+	}
 }
 
 export function mountDigest(ctx) {
