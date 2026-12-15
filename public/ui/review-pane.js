@@ -3,9 +3,10 @@
 // One `diff {id}` ask per open and per session switch, plus the comments for those
 // files and one read-only repo check; a refusal is the backend's own sentence.
 import { keysInclude } from "./state-keys.js";
-import { ensureReviewStyles } from "./review-skin.js";
 import { drawEmpty } from "./review-empty.js";
 import { resetReviewScroll } from "./review-scroll.js";
+import { linkStyles, wrapTranscript } from "./review-pane-mount.js";
+import { applyHeldExpand, clearHeldExpand, expandFirstFile } from "./review-pane-expand.js";
 import {
 	buildGitControl,
 	buildPane,
@@ -16,42 +17,6 @@ import {
 	NO_FILES_REASON,
 	NO_SESSION_LINE,
 } from "./review-pane-core.js";
-
-const linked = new WeakSet();
-
-function linkStyles(doc) {
-	if (!doc?.head || linked.has(doc)) return;
-	linked.add(doc);
-	const link = doc.createElement("link");
-	link.setAttribute("rel", "stylesheet");
-	link.setAttribute("href", "/ui/review-pane.css");
-	doc.head.appendChild(link);
-	// The wave 93i/109 sheet loads second, so its token values override the old
-	// review-pane.css rules without editing that tracked sheet.
-	ensureReviewStyles(doc);
-}
-
-/** Move the transcript into a new flex row and put the pane beside it. Reversible. */
-function wrapTranscript(doc, host) {
-	const transcript = doc.getElementById?.("transcript");
-	const parent = transcript?.parentNode ?? transcript?.parent;
-	if (!parent) {
-		if (typeof doc.body?.append === "function") doc.body.append(host);
-		else doc.body?.appendChild?.(host);
-		return { restore: () => host.remove?.() };
-	}
-	const row = doc.createElement("div");
-	row.className = "review-row";
-	parent.insertBefore(row, transcript);
-	row.appendChild(transcript);
-	row.appendChild(host);
-	return {
-		restore() {
-			parent.insertBefore(transcript, row);
-			row.remove?.();
-		},
-	};
-}
 
 export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 	let view = null;
@@ -157,7 +122,10 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 			comments[path] = Array.isArray(listed[index]?.comments) ? listed[index].comments : [];
 		});
 		if (!files.length) drawLine(doc, pane.list, "rp-empty", EMPTY_LINE);
-		else drawFiles(doc, pane.list, files, { comments, onAdd: (path, text) => addComment(id, path, text) });
+		else {
+			drawFiles(doc, pane.list, files, { comments, onAdd: (path, text) => addComment(id, path, text) });
+			applyHeldExpand(pane.list);
+		}
 	}
 
 	async function show() {
@@ -176,6 +144,7 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 		ticket += 1; // an in-flight answer from the old session is ignored
 		lastId = null;
 		repo = null;
+		clearHeldExpand();
 		gitControl = null;
 		if (!view) return;
 		mounting?.restore?.();
@@ -187,6 +156,7 @@ export function createReviewPane({ ctx, doc = globalThis.document } = {}) {
 	return {
 		open: show,
 		close,
+		expandFirst: () => expandFirstFile(view?.list),
 		toggle: () => {
 			if (visible) close();
 			else void show();

@@ -73,9 +73,11 @@ export function screenActions(name: string, worktree: string): ScreenAction[] {
 			return [{ action: "terminal.toggle" }];
 		case "browser":
 			return [{ action: "browser.toggle" }];
-		// The View menu's pane, so a capture of `review` shows the opened pane.
+		// The View menu's pane, so a capture of `review` shows the opened pane. The second
+		// action expands the first file row once the async diff has drawn it; a real user
+		// opening the pane from the menu still sees every row collapsed.
 		case "review":
-			return [{ action: "review.toggle" }];
+			return [{ action: "review.toggle" }, { action: "review.expand" }];
 		// Capture seam: pin the transcript to its last row before the frame is taken.
 		case "transcript-bottom":
 			return [{ action: "transcript.bottom" }];

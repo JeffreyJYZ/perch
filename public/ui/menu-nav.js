@@ -83,6 +83,9 @@ export function createMenuNav({
 	const handlers = {
 		"browser.toggle": () => browser().toggle(),
 		"review.toggle": () => review().toggle(),
+		// Capture seam: the review screen parks this just after review.toggle. The
+		// pane holds the request until the async diff has drawn the file rows.
+		"review.expand": () => review().expandFirst(),
 		"edit.cut": () => editRun("cut"),
 		"edit.copy": () => editRun("copy"),
 		"edit.delete": () => editRun("delete"),

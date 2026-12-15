@@ -50,8 +50,11 @@ test("notes and quick-open create a session, then open their dialog, refused in 
 	expect(seamActions("quick-open", WORKTREE, BUNDLE_PATH)).toEqual([]);
 });
 
-test("review stays refused in a built bundle and maps to the View menu's pane", () => {
-	expect(screenActions("review", WORKTREE)).toEqual([{ action: "review.toggle" }]);
+test("review stays refused in a built bundle and expands the first row in dev", () => {
+	expect(screenActions("review", WORKTREE)).toEqual([
+		{ action: "review.toggle" },
+		{ action: "review.expand" },
+	]);
 	expect(seamActions("review", WORKTREE, BUNDLE_PATH)).toEqual([]);
 });
 
