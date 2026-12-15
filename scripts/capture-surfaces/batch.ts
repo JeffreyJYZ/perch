@@ -26,7 +26,13 @@ export async function runBatch(theme: string, names: string[]): Promise<BatchRes
 			rows.push(declared);
 			continue;
 		}
-		const home = mkdtempSync(join(CACHE, "home-"));
+		// A seeded skill's row prints its discovery root, which contains HOME. A random
+		// temp HOME makes two captures of the same frame differ, so seeded rows get a
+		// stable path; every other surface keeps its own throwaway HOME.
+		const home = s.seedSkills
+			? join(CACHE, `home-${s.seedSkills}-${s.theme}`)
+			: mkdtempSync(join(CACHE, "home-"));
+		if (s.seedSkills) rmSync(home, { recursive: true, force: true });
 		const frameDir = join(home, "Library", "Caches", "perch-capture");
 		mkdirSync(frameDir, { recursive: true });
 		const cachePath = join(frameDir, `${s.name.replace(/\s+/g, "-")}-${s.theme}.png`);
@@ -46,6 +52,7 @@ export async function runBatch(theme: string, names: string[]): Promise<BatchRes
 			...(s.seedSettings ? { PERCH_SEED_SETTINGS: s.seedSettings } : {}),
 			...(s.seedSnippets ? { PERCH_SEED_SNIPPETS: s.seedSnippets } : {}),
 			...(s.seedNotes ? { PERCH_SEED_NOTES: s.seedNotes } : {}),
+			...(s.seedSkills ? { PERCH_SEED_SKILLS: s.seedSkills } : {}),
 			...(s.pickDir ? { PERCH_PICK_DIR: REPO } : {}),
 		};
 		const spawnArgs = ["test", "scripts/capture-surfaces/cell.ts", "--seconds", "60", "--config", "crust.probe.config.ts"];

@@ -22,6 +22,7 @@ export type Surface = {
 	seedSettings?: string;
 	seedSnippets?: string;
 	seedNotes?: string;
+	seedSkills?: string;
 	out: string;
 	captureMs: number;
 	/** A known reason from the source, used when the screen has no parked action. */
@@ -54,7 +55,13 @@ const BASE: Base[] = [
 	{ name: "home", screen: "home", out: "home", captureMs: 4000 },
 	{ name: "settings", screen: "settings", out: "settings", captureMs: 2500 },
 	{ name: "appearance", screen: "appearance", out: "appearance", captureMs: 2500 },
-	{ name: "extensions", screen: "extensions", out: "extensions", captureMs: 2500 },
+	{
+		name: "extensions",
+		screen: "extensions",
+		out: "extensions",
+		captureMs: 2500,
+		seedSkills: "capture",
+	},
 	{ name: "about", screen: "about", out: "about", captureMs: 2500 },
 	{ name: "timeline", screen: "timeline", out: "timeline", captureMs: 2500 },
 	{ name: "palette", screen: "palette", out: "palette", captureMs: 2500 },

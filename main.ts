@@ -16,6 +16,7 @@ import { parkSeedReview } from "./src/seed-review.ts";
 import { parkSeedSnippets } from "./src/seed-snippets.ts";
 import { parkSeedNotes } from "./src/seed-notes.ts";
 import { parkSeedSettings } from "./src/seed-settings.ts";
+import { parkSeedSkills } from "./src/seed-skills.ts";
 import { builtBundleMarker, parkDevSeams } from "./src/screens.ts";
 import { installAppThemeBoot } from "./src/theme-boot-install.ts";
 import { startServer, type ServerHandle } from "./src/server/api.ts";
@@ -149,6 +150,7 @@ try {
   parkSeedSnippets();
   parkSeedNotes();
   parkSeedSettings();
+  parkSeedSkills();
   installAppThemeBoot();
   await installKeychain();
   if (process.platform === "darwin")

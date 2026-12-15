@@ -123,6 +123,21 @@ test("review seeds a deterministic diff instead of borrowing the transcript fixt
 	expect(batch).toContain("PERCH_SEED_REVIEW: s.seedReview");
 });
 
+test("extensions seeds one skill and no other surface forwards that env", () => {
+	const rows = SURFACES.filter((surface) => surface.name === "extensions");
+	expect(rows).toHaveLength(2);
+	for (const row of rows) {
+		expect(row.seedSkills).toBe("capture");
+		expect(row.seedReview).toBeUndefined();
+	}
+	for (const row of SURFACES) {
+		if (row.name !== "extensions") expect(row.seedSkills).toBeUndefined();
+	}
+	const batch = readFileSync(new URL("./batch.ts", import.meta.url), "utf8");
+	expect(batch).toContain("PERCH_SEED_SKILLS: s.seedSkills");
+	expect(batch).toContain("s.seedSkills\n\t\t\t? join(CACHE");
+});
+
 test("seeded rows keep the transcript fixture and only pick resolves a folder", () => {
 	const seeded = SURFACES.filter((surface) => surface.seed === "transcript").map(
 		(surface) => surface.name,
