@@ -24,8 +24,10 @@ class Store {
 	}
 }
 
-async function waitFor(check: () => boolean): Promise<void> {
-	for (let i = 0; i < 50 && !check(); i++) await Bun.sleep(1);
+async function waitFor(check: () => boolean, ms = 5000): Promise<void> {
+	const deadline = Date.now() + ms;
+	while (!check() && Date.now() < deadline) await Bun.sleep(1);
+	if (!check()) throw new Error(`waitFor timed out after ${ms}ms`);
 }
 
 test("cancel ends a running turn once, emits idle plus a note, and rejects its approval", async () => {
