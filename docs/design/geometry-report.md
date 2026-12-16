@@ -1,6 +1,6 @@
 # Geometry baseline
 
-Commit `aaeef59` · `PERCH_GEOMETRY=1` seam · `scripts/geometry-audit.ts` · 70 surfaces · **0 violations** · **0 unmeasured** · **0 warnings** · harness **0** · ignored:a11y-hidden **506** · unknown-background **0** · scroll-overflow **11476** · computed-offset **78** · spacing-mixed **5102** (none scored). Lower is better.
+Commit `b428b22` · `PERCH_GEOMETRY=1` seam · `scripts/geometry-audit.ts` · 70 surfaces · **0 violations** · **0 unmeasured** · **0 warnings** · harness **0** · ignored:a11y-hidden **506** · unknown-background **0** · scroll-overflow **11542** · computed-offset **78** · spacing-mixed **5102** (none scored). Lower is better.
 Verdicts: **violations** means the UI broke a rule; **unmeasured** means the harness could not see the UI (zero elements, named per row) and fails the run; **warnings** means a real measurement shrank under 10% of the previous committed count and is listed with both numbers, never failed; **harness** counts leftover processes, capture and dump mismatches.
 Flags: none (full baseline). A partial flag set is a scratch run, never the committed baseline.
 
@@ -99,7 +99,7 @@ No violations.
 
 ## terminal (dark)
 
-Elements 120 / reported 127 · harness 0 · ignored:a11y-hidden 7 · grid-edge 63→0 · unknown-background 0 · scroll-overflow 0 · computed-offset 1 · spacing-mixed 36 · violations **0**. capture ok, parsed 127/127
+Elements 120 / reported 127 · harness 0 · ignored:a11y-hidden 7 · grid-edge 63→0 · unknown-background 0 · scroll-overflow 5 · computed-offset 1 · spacing-mixed 36 · violations **0**. capture ok, parsed 127/127
 
 No violations.
 
@@ -161,13 +161,13 @@ No violations.
 
 ## browser-dock-chrome (dark)
 
-Elements 118 / reported 125 · harness 0 · ignored:a11y-hidden 7 · grid-edge 60→0 · unknown-background 0 · scroll-overflow 5 · computed-offset 1 · spacing-mixed 34 · violations **0**. capture ok, parsed 125/125
+Elements 118 / reported 125 · harness 0 · ignored:a11y-hidden 7 · grid-edge 60→0 · unknown-background 0 · scroll-overflow 19 · computed-offset 1 · spacing-mixed 34 · violations **0**. capture ok, parsed 125/125
 
 No violations.
 
 ## browser-dock-error (dark)
 
-Elements 120 / reported 127 · harness 0 · ignored:a11y-hidden 7 · grid-edge 62→0 · unknown-background 0 · scroll-overflow 5 · computed-offset 1 · spacing-mixed 34 · violations **0**. capture ok, parsed 127/127
+Elements 118 / reported 125 · harness 0 · ignored:a11y-hidden 7 · grid-edge 60→0 · unknown-background 0 · scroll-overflow 19 · computed-offset 1 · spacing-mixed 34 · violations **0**. capture ok, parsed 125/125
 
 No violations.
 
@@ -265,7 +265,7 @@ No violations.
 
 ## transcript-bottom (light)
 
-Elements 233 / reported 240 · harness 0 · ignored:a11y-hidden 7 · grid-edge 188→0 · unknown-background 0 · scroll-overflow 23 · computed-offset 2 · spacing-mixed 47 · violations **0**. capture ok, parsed 240/240
+Elements 232 / reported 239 · harness 0 · ignored:a11y-hidden 7 · grid-edge 188→0 · unknown-background 0 · scroll-overflow 23 · computed-offset 2 · spacing-mixed 47 · violations **0**. capture ok, parsed 239/239
 
 No violations.
 
@@ -341,7 +341,7 @@ No violations.
 
 ## terminal (light)
 
-Elements 120 / reported 127 · harness 0 · ignored:a11y-hidden 7 · grid-edge 63→0 · unknown-background 0 · scroll-overflow 0 · computed-offset 1 · spacing-mixed 36 · violations **0**. capture ok, parsed 127/127
+Elements 120 / reported 127 · harness 0 · ignored:a11y-hidden 7 · grid-edge 63→0 · unknown-background 0 · scroll-overflow 5 · computed-offset 1 · spacing-mixed 36 · violations **0**. capture ok, parsed 127/127
 
 No violations.
 
@@ -403,13 +403,13 @@ No violations.
 
 ## browser-dock-chrome (light)
 
-Elements 120 / reported 127 · harness 0 · ignored:a11y-hidden 7 · grid-edge 62→0 · unknown-background 0 · scroll-overflow 5 · computed-offset 1 · spacing-mixed 34 · violations **0**. capture ok, parsed 127/127
+Elements 120 / reported 127 · harness 0 · ignored:a11y-hidden 7 · grid-edge 62→0 · unknown-background 0 · scroll-overflow 19 · computed-offset 1 · spacing-mixed 34 · violations **0**. capture ok, parsed 127/127
 
 No violations.
 
 ## browser-dock-error (light)
 
-Elements 118 / reported 125 · harness 0 · ignored:a11y-hidden 7 · grid-edge 60→0 · unknown-background 0 · scroll-overflow 5 · computed-offset 1 · spacing-mixed 34 · violations **0**. capture ok, parsed 125/125
+Elements 118 / reported 125 · harness 0 · ignored:a11y-hidden 7 · grid-edge 60→0 · unknown-background 0 · scroll-overflow 19 · computed-offset 1 · spacing-mixed 34 · violations **0**. capture ok, parsed 125/125
 
 No violations.
 
