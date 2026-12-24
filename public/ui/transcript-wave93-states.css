@@ -1,0 +1,66 @@
+/* Wave 93e — empty, loading and streaming states. Token-only companion. */
+.trs-empty {
+	box-sizing: border-box;
+	width: 100%;
+	padding: var(--p-space-8) var(--p-space-6);
+	border: var(--p-hairline) dashed var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-panel);
+	text-align: center;
+}
+.trs-empty-mark {
+	display: block;
+	margin-bottom: var(--p-space-3);
+	color: var(--p-fg-3);
+	font: var(--p-type-lg-size)/var(--p-type-lg-line) var(--p-font-mono);
+}
+.trs-empty-line {
+	margin: 0;
+	color: var(--p-fg-2);
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-sans);
+}
+.trs-empty-hint {
+	margin: var(--p-space-2) 0 0;
+	color: var(--p-fg-3);
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
+}
+.trs-loading {
+	display: flex;
+	align-items: center;
+	gap: var(--p-space-3);
+	min-height: var(--p-row-md);
+	padding: var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-panel);
+	color: var(--p-fg-3);
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
+}
+.trs-loading-pulse {
+	flex: 0 0 auto;
+	width: var(--p-space-2);
+	height: var(--p-space-2);
+	border-radius: var(--p-radius);
+	background: var(--p-accent);
+}
+.trs-caret {
+	display: inline-block;
+	box-sizing: border-box;
+	width: var(--p-space-1);
+	height: var(--p-type-prose-line);
+	margin-left: calc(var(--p-space-1) / 2);
+	vertical-align: text-bottom;
+	background: var(--p-accent);
+	opacity: 1;
+}
+/* Blink is a motion effect: reduced-motion readers keep a steady caret. */
+@media (prefers-reduced-motion: no-preference) {
+	.trs-caret { animation: trs-caret-blink 1s steps(1, end) infinite; }
+}
+@keyframes trs-caret-blink { 50% { opacity: 0; } }
+.trs-row.is-streaming {
+	border-color: var(--p-accent);
+}
+.trs-row.is-streaming .trs-label {
+	color: var(--p-accent);
+}

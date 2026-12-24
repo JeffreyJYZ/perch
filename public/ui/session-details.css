@@ -1,0 +1,111 @@
+/* Session details modal: dark-first native <dialog>. Top layer, Esc dismissal
+   and focus return to the Details button are the browser's, not a handler. */
+
+dialog.session-details-dialog {
+	width: min(640px, calc(100vw - 48px));
+	max-block-size: calc(80vh * var(--scale, 1));
+	overflow: auto;
+	padding: 0;
+	font: inherit;
+}
+
+dialog.session-details-dialog:modal { overscroll-behavior: contain; }
+dialog.session-details-dialog::backdrop {
+	overflow: hidden;
+	overscroll-behavior: contain;
+}
+dialog.session-details-dialog[open] {
+	display: grid;
+	align-content: start;
+	gap: calc(12px * var(--scale, 1));
+	padding: calc(24px * var(--scale, 1));
+}
+
+.session-details-dialog .eyebrow {
+	margin: 0;
+	padding-bottom: calc(10px * var(--scale, 1));
+	border-block-end: 1px solid var(--line);
+	font-size: calc(var(--p-type-xxs-size) * var(--scale, 1));
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+
+.session-details-row {
+	display: grid;
+	grid-template-columns: 120px minmax(0, 1fr) auto;
+	gap: 0 calc(12px * var(--scale, 1));
+	align-items: baseline;
+	padding: calc(8px * var(--scale, 1)) calc(12px * var(--scale, 1));
+	background: var(--bg-base);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+}
+.session-details-label {
+	font-size: calc(var(--p-type-xxs-size) * var(--scale, 1));
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+.session-details-value {
+	min-width: 0;
+	overflow-wrap: normal;
+	word-break: normal;
+	font: calc(var(--p-type-sm-size) * var(--scale, 1))/1.5 var(--mono);
+}
+.session-details-time .session-details-value {
+	font-size: calc(var(--p-type-xs-size) * var(--scale, 1));
+}
+.session-details-copy,
+.session-details-close {
+	justify-self: end;
+	min-block-size: calc(30px * var(--scale, 1));
+	padding: 0 calc(var(--p-optical-pad-10) * var(--scale, 1));
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: var(--p-none);
+	color: var(--text-muted);
+	font: inherit;
+	font-size: calc(var(--p-type-sm-size) * var(--scale, 1));
+	cursor: pointer;
+}
+.session-details-copy:hover,
+.session-details-close:hover {
+	border-color: var(--line-strong);
+	color: var(--text-base);
+}
+
+.session-details-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+	gap: calc(12px * var(--scale, 1));
+	padding: calc(12px * var(--scale, 1));
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: var(--bg-base);
+}
+.session-details-metric {
+	display: grid;
+	align-content: start;
+	gap: calc(4px * var(--scale, 1));
+	min-width: 0;
+}
+.session-details-metric-label {
+	font-size: calc(var(--p-type-xxs-size) * var(--scale, 1));
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+.session-details-metric-value {
+	min-width: 0;
+	font: calc(var(--p-type-sm-size) * var(--scale, 1))/1.4 var(--mono);
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+}
+.session-details-error {
+	margin: 0;
+	padding: 0;
+	color: var(--danger);
+	font-size: calc(var(--p-type-xs-size) * var(--scale, 1));
+}
+.session-details-error:empty { display: none; }

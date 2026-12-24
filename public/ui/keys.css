@@ -1,0 +1,80 @@
+/* mod+b: one-column grid with the rail gone. The main column is not remounted,
+   so the transcript keeps its scroll position; nothing here is persisted. */
+.app[data-sidebar="hidden"] { grid-template-columns: minmax(0, 1fr); }
+.app[data-sidebar="hidden"] > .sidebar { display: none; }
+
+/* One hairline card per shortcut list: the section's own `.field` draws the
+   border, so rows are transparent bands divided by a hairline, never filled
+   pills inside the card. The label sits above the chord field; the actions
+   ride the end of the row the way every other settings action does. */
+.keybinds .keybind-row {
+	display: grid;
+	grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) auto auto;
+	grid-template-areas: "label input record unbind";
+	align-items: center;
+	gap: var(--p-gap-6) 8px;
+	margin: 0;
+	padding: 10px 0;
+	background: var(--p-none);
+	border: 0;
+	border-bottom: var(--p-hairline) solid var(--p-line);
+	border-radius: 0;
+}
+
+/* The pane sheet lays this row out as a flex line, and a flex line lets the
+   100%-wide field squeeze the label until it wraps. This keeps the declared
+   grid, the same four items in the same order, so the label column is 12rem
+   and the field takes the rest; 12rem holds the longest label with room. */
+#settings .settings .keybinds .keybind-row {
+	display: grid;
+	grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) auto auto;
+	grid-template-areas: "label input record unbind";
+	gap: var(--p-gap-6) 8px;
+}
+
+/* The card's own edge closes the list, so the last band draws no second rule. */
+.keybind-row:last-of-type { border-bottom: 0; }
+
+.keybind-row > .field-label {
+	grid-area: label;
+	margin: 0;
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+	color: var(--text-muted);
+}
+
+.keybind-row > .field-input {
+	grid-area: input;
+	background: var(--bg-deep);
+	font-family: var(--mono);
+}
+
+.keybind-record { grid-area: record; }
+.keybind-unbind { grid-area: unbind; }
+
+.keybind-record,
+.keybind-unbind,
+.keybind-reset {
+	padding: 4px 10px;
+	background: var(--p-none);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	color: var(--text-muted);
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+}
+
+.keybind-record:hover,
+.keybind-unbind:hover,
+.keybind-reset:hover {
+	border-color: var(--line-strong);
+	color: var(--text-base);
+}
+
+.keybind-reset { margin-top: 10px; }
+
+.keybind-capture {
+	margin: 6px 0 0;
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-muted);
+}
+
+.keybind-capture:empty { display: none; }

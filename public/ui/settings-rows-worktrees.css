@@ -1,0 +1,49 @@
+/* Worktrees: name left, one action cluster right. */
+.worktree-list {
+	display: grid;
+	gap: 12px;
+}
+
+/* The head already closes its band. Worktrees puts the filter between the head and
+   the list, so the head-adjacency reset in the shared sheet never reaches this group
+   and its divider would paint a second rule 13px below the head's own. Cancel that
+   top edge here; the gap after the head still comes from the shared sheet. */
+#settings .settings #section-worktrees > .worktree-list {
+	border-top: 0;
+}
+
+.worktree-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	padding: 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+}
+
+.worktree-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	font: calc(var(--p-type-sm-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-base);
+}
+
+/* One flex item at the end of the row: the path and the whole cluster share a line
+   while they fit, and the row wraps the cluster as a unit when the path needs the
+   width. The cluster itself never splits, so no single action is orphaned. */
+.worktree-actions {
+	display: flex;
+	flex: 0 0 auto;
+	flex-wrap: nowrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	min-width: 0;
+	margin-inline-start: auto;
+}
+
+.worktree-actions > .field-pick {
+	flex-shrink: 0;
+}

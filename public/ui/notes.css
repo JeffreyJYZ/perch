@@ -1,0 +1,69 @@
+@import url("./notes-wave93.css");
+/* Notes scratchpad: the settings shell's rhythm on a native <dialog>.
+   Top layer, Esc dismissal and focus return belong to the dialog. */
+
+dialog.project-dialog.notes-dialog {
+	width: min(560px, calc(100vw - 48px));
+	max-inline-size: calc(560px * var(--scale));
+	padding: var(--p-space-3) 0 0;
+	font: inherit;
+}
+/* The dialog lives inside .session-menu-row, whose 11px descendant button rule
+   would otherwise win over the shared close; keep the shared glyph and its box. */
+.notes-dialog .p-dialog-close {
+	display: grid;
+	place-items: center;
+	padding: 0;
+	font-size: var(--p-type-lg-size);
+	line-height: var(--p-type-lg-line);
+	font-family: var(--p-font-mono);
+}
+dialog.notes-dialog:modal { overscroll-behavior: contain; }
+dialog.notes-dialog::backdrop {
+	overflow: hidden;
+	overscroll-behavior: contain;
+}
+
+.notes-input {
+	display: block;
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-height: calc(220px * var(--scale));
+	padding: calc(var(--p-optical-pad-10) * var(--scale));
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: var(--bg-deep);
+	color: var(--text-base);
+	font: inherit;
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
+	resize: vertical;
+}
+.notes-input:focus { border-color: var(--line-strong); }
+.notes-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: calc(12px * var(--scale));
+	margin-block-start: calc(10px * var(--scale));
+}
+.notes-count {
+	margin: 0;
+	color: var(--text-muted);
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
+}
+.notes-done {
+	min-block-size: calc(30px * var(--scale));
+	padding: 0 calc(var(--p-optical-pad-10) * var(--scale));
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: var(--p-none);
+	color: var(--text-base);
+	font: inherit;
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
+	cursor: pointer;
+}
+.notes-done:hover,
+.notes-done:focus-visible {
+	border-color: var(--line-strong);
+	color: var(--text-base);
+}

@@ -1,0 +1,54 @@
+/* Wave 104 — the composer overflow menu. Anchored to the composer, never a box
+   in the bar. Tokens only. */
+
+.app .composer-menu {
+	position: absolute;
+	inset-block-end: calc(var(--p-composer-meta-height) + var(--p-space-1));
+	inset-inline-end: var(--p-space-3);
+	z-index: var(--p-z-composer-menu);
+	min-inline-size: calc(24ch + var(--p-space-8));
+	max-height: none;
+	overflow: visible;
+	padding: var(--p-space-1);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-panel);
+	box-shadow: var(--p-shadow-soft);
+}
+
+.app .composer-menu[hidden] { display: none; }
+
+.app .composer-menu-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--p-space-4);
+	width: 100%;
+	padding: var(--p-space-2);
+	border: 0;
+	border-radius: var(--p-radius);
+	background: var(--p-none);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+	color: var(--p-fg-2);
+	cursor: pointer;
+}
+
+.app .composer-menu-row:hover,
+.app .composer-menu-row:focus-visible { background: var(--p-bg-raised); }
+
+.app .composer-menu-row[aria-pressed="true"] { color: var(--p-accent); }
+
+.app .composer-menu-label {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.app .composer-menu-chord {
+	flex-shrink: 0;
+	color: var(--p-fg-3);
+	font-variant-numeric: tabular-nums;
+}

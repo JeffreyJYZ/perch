@@ -1,0 +1,184 @@
+/* Right-hand review column. It wraps the transcript in one flex row, so the composer
+   stays full width beneath both. Only the pane's own surface is styled here; every
+   diff <pre> reuses transcript-diff.css through the shared tint() renderer. */
+.review-row {
+	display: flex;
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	min-block-size: 0;
+}
+
+.review-row > .transcript {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+}
+
+.review-pane {
+	/* Same two tints the transcript sets in transcript-diff.css. The pane is not a
+	   descendant of .transcript, so the variables must be declared here too. */
+	--diff-del: color-mix(in oklab, var(--danger) 12%, var(--p-none));
+	--diff-add: color-mix(in oklab, var(--p-diff-add) 12%, var(--p-none));
+	flex: 0 0 240px;
+	inline-size: 240px;
+	min-inline-size: 0;
+	overflow-y: auto;
+	border-inline-start: 1px solid var(--line);
+	padding: 12px 10px;
+	background: var(--bg-deep);
+	color: var(--text-base);
+	scrollbar-width: thin;
+	overscroll-behavior: contain;
+}
+
+.rp-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-block-end: 8px;
+}
+
+.rp-title {
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+
+.rp-close {
+	flex: 0 0 auto;
+	padding: 3px 8px;
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	color: var(--text-muted);
+}
+
+.rp-close:hover { background: var(--bg-hover); color: var(--text-base); }
+
+.rp-list { display: flex; flex-direction: column; }
+
+.rp-file {
+	border-block-start: 1px solid var(--line);
+	padding-block: 6px;
+}
+
+.rp-file-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--p-gap-6);
+	cursor: pointer;
+	list-style: none;
+}
+
+.rp-file-head::before { content: "▸ "; }
+.rp-file[open] > .rp-file-head::before { content: "▾ "; }
+.rp-file-head:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+
+.rp-file-path {
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-base);
+	overflow-wrap: anywhere;
+}
+
+.rp-file-count {
+	flex: 0 0 auto;
+	font: calc(var(--p-type-xxs-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-faint);
+	white-space: nowrap;
+}
+
+/* tint() emits .tr-diff-add / .tr-diff-del, but transcript-diff.css targets
+   .tr-diff-line--add / --del, so those token rules never reach a real row. Apply
+   the same two tokens to the classes the review rows actually carry. */
+.rp-file-body .tr-diff-add { background: var(--diff-add); }
+.rp-file-body .tr-diff-del { background: var(--diff-del); }
+
+/* A patch line is one row: wrapping `export function meter(total: number) {`
+   into two reads as two changes. The <pre> scrolls sideways instead, while the
+   pane's .rp-list keeps vertical scrolling through the files. */
+.rp-file-body .tr-diff {
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	white-space: pre;
+	overflow-wrap: normal;
+	overflow-x: auto;
+}
+
+/* Same edge mark the palette uses, turned sideways: the right edge fades only
+   while characters remain past it. The class comes from trackOverflow(), so a
+   diff that fits, or one scrolled to its end, never claims hidden text. */
+.rp-file-body .tr-diff.rp-diff-scrolls {
+	mask-image: linear-gradient(
+		to right,
+		var(--p-fg-1) calc(100% - var(--p-space-6)),
+		color-mix(in srgb, var(--p-fg-1) 40%, var(--p-none)) calc(100% - var(--p-space-3)),
+		var(--p-none)
+	);
+}
+
+@media (forced-colors: active) {
+	.rp-file-body .tr-diff-add { outline: 1px solid LinkText; }
+	.rp-file-body .tr-diff-del { outline: 1px solid Mark; }
+}
+
+.rp-loading,
+.rp-refusal {
+	margin: 2px 0;
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-muted);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.rp-refusal { color: var(--danger); }
+
+/* Both empty states are quiet hints, not errors: no session and no changed files
+   read at 13px muted, never red. Only a real refusal uses .rp-refusal. */
+.rp-nosession, .rp-empty {
+	margin: 2px 0;
+	font: calc(var(--p-type-sm-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-muted);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.rp-comment {
+	flex: 0 0 auto;
+	padding: 1px 5px;
+	font: calc(var(--p-type-xxxs-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-faint);
+}
+.rp-comment:hover { background: var(--bg-hover); color: var(--text-base); }
+.rp-comment[aria-expanded="true"] { color: var(--accent); }
+.rp-comment:focus-visible,
+.rp-git-init:focus-visible,
+.rp-comment-input:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+
+.rp-comment-pop { padding-block-start: 6px; }
+.rp-comment-pop[hidden] { display: none; }
+.rp-comment-input {
+	inline-size: 100%;
+	min-block-size: 58px;
+	resize: vertical;
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-base);
+	background: var(--bg-deep);
+	border: 1px solid var(--line);
+	padding: 5px;
+}
+
+.rp-git { border-block-start: 1px solid var(--line); padding-block-start: 8px; }
+.rp-git[hidden] { display: none; }
+.rp-git-init {
+	inline-size: 100%;
+	padding: 5px 8px;
+	font: calc(var(--p-type-xxs-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-muted);
+	border: 1px solid var(--line);
+}
+.rp-git-init:hover { background: var(--bg-hover); color: var(--text-base); }
+.rp-git-init[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+	.rp-close { transition: background-color var(--p-motion-fast), color var(--p-motion-fast); }
+}
+[data-motion="reduce"] .rp-close { transition: none; }

@@ -1,0 +1,181 @@
+/* Wave 93j — additive settings skin. Pulled in by one @import at the top of
+   settings-pane.css. Tokens only: no hex, no shadows, no radius beyond the
+   radius token. The sibling nav-width and focus/scrim fixes are untouched. */
+
+/* Section head: uppercase mono micro label, tracking, hairline below. */
+.settings-root .settings > section > .field-label,
+.settings-root .settings > .field > .field-label {
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-micro-size);
+	line-height: var(--p-type-micro-line);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--p-fg-3);
+}
+
+/* One row: row-md plus one space unit tall, label left, control right,
+   hairline between. */
+.sw93-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--p-space-3);
+	min-height: calc(var(--p-row-md) + var(--p-space-1));
+	padding: 0 var(--p-space-3);
+	border-bottom: var(--p-hairline) solid var(--p-line);
+	font-size: var(--p-type-sm-size);
+	line-height: var(--p-type-sm-line);
+	color: var(--p-fg-2);
+}
+
+.sw93-row > .sw93-label {
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-micro-size);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--p-fg-3);
+}
+
+.sw93-row > .sw93-control {
+	flex: 0 1 auto;
+	max-width: 60%;
+	color: var(--p-fg-1);
+}
+
+.sw93-row:focus-within {
+	border-bottom-color: var(--p-accent);
+}
+
+/* Empty states: each list section gets a quiet, visible floor instead of a
+   collapsed box. No copy is injected; the section still owns its own words. */
+.settings-root .model-enabled-list:empty,
+.settings-root .worktree-list:empty,
+.settings-root .mcp-list:empty,
+.sw93-empty {
+	display: flex;
+	align-items: center;
+	min-height: calc(var(--p-row-md) + var(--p-space-1));
+	padding: var(--p-space-2) var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-panel);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+	color: var(--p-fg-3);
+}
+
+/* Danger actions carry the danger colour on a soft tint, never a filled band. */
+.settings-root .field-clear-key,
+.sw93-danger {
+	padding: var(--p-space-2) var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-danger-soft);
+	color: var(--p-danger);
+	font-size: var(--p-type-xs-size);
+}
+
+.settings-root .field-clear-key:hover,
+.sw93-danger:hover {
+	border-color: var(--p-danger);
+}
+
+/* A destructive confirmation reads as destructive without shouting: hairline
+   marker plus one danger word inside a normal-coloured sentence. */
+.sw93-confirm {
+	padding: var(--p-space-2) var(--p-space-3);
+	border-inline-start: var(--p-space-1) solid var(--p-danger);
+	background: var(--p-none);
+	color: var(--p-fg-2);
+	font-size: var(--p-type-xs-size);
+}
+
+.sw93-confirm .sw93-danger-text {
+	color: var(--p-danger);
+}
+
+.sw93-confirm:focus-visible {
+	outline: var(--p-hairline) solid var(--p-accent);
+	outline-offset: var(--p-space-1);
+}
+
+/* Save stays the only filled primary in the pane. */
+.settings-root .settings button[type="submit"] {
+	border: var(--p-hairline) solid var(--p-accent);
+	border-radius: var(--p-radius);
+	background: var(--p-accent);
+	color: var(--p-on-accent);
+}
+
+/* The filled primary gets a border step, never a second fill. The id matches the
+   control-floor rule in settings-wave103.css, which would otherwise outrank it. */
+#settings .settings button[type="submit"]:hover:not(:disabled) {
+	border-color: var(--p-fg-1);
+}
+
+/* ── Wave 93t — additive corrections. No earlier declaration is rewritten. ── */
+
+/* One axis: a readable content measure centred in the area beside the rail. */
+.settings-root .settings.settings {
+	max-width: none;
+}
+
+.settings-root .settings > :not(.settings-index) {
+	width: 100%;
+	max-width: 46rem;
+	margin-inline: auto;
+}
+
+/* An empty list is not a field: no bordered box, no tinted outline. */
+.settings-root .model-enabled-list:empty {
+	display: none;
+}
+
+/* Save is the filled primary. Clear is a ghost: danger text, danger hairline
+   on hover only. The shared base class must not win on the save button. */
+.settings-root .field-clear-key {
+	background: var(--p-none);
+	border-color: var(--p-line);
+	color: var(--p-danger);
+}
+
+.settings-root .field-clear-key:hover {
+	border-color: var(--p-danger);
+	color: var(--p-danger);
+}
+
+.settings-root .field-save-key {
+	background: var(--p-accent);
+	border-color: var(--p-accent);
+	color: var(--p-on-accent);
+}
+
+/* Enabled models is a group label inside the MODEL card, not its own section:
+   it keeps the light unruled label form and draws no hairline of its own. */
+
+/* One control height and one field recipe: chips and rows share one floor. */
+.settings-root .settings > :not(.settings-index) button,
+.settings-root .settings > :not(.settings-index) select,
+.settings-root .settings > :not(.settings-index) .field-input {
+	min-height: calc(var(--p-row-md) + var(--p-space-1));
+	padding: var(--p-space-2) var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+}
+
+/* Header is one meta row tall, with the section name as a mono micro label. */
+.settings-root .settings-head {
+	height: var(--p-head-height);
+	min-height: var(--p-head-height);
+	padding: 0 var(--p-space-6);
+}
+
+.settings-root .settings-head .eyebrow {
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-micro-size);
+	line-height: var(--p-type-micro-line);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--p-fg-2);
+}

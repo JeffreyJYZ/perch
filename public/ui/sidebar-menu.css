@@ -1,0 +1,41 @@
+/* Session controls: small ghost text buttons under the title, never a boxed toolbar. */
+.session-menu { margin-top: 4px; padding-top: 4px; }
+
+.session-menu-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--p-gap-2) 4px;
+}
+
+/* Header actions: one 28px row of 11px mono words, the reference's bordered ghost buttons. */
+.session-menu-row button {
+	display: inline-flex;
+	align-items: center;
+	min-height: calc(28px * var(--scale));
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	padding: 0 8px;
+	color: var(--text-muted);
+}
+
+.session-menu-row button:hover:not(:disabled) {
+	background: var(--bg-hover);
+	color: var(--text-base);
+}
+
+.session-menu-row .session-move.is-armed {
+	background: var(--bg-hover);
+	color: var(--danger);
+}
+
+.session-move-path {
+	width: 190px;
+	max-width: 46vw;
+	background: var(--bg-hover);
+	border: 0;
+	border-radius: 6px;
+	padding: 2px 6px;
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.4 var(--mono);
+}
+
+.session-menu-note { margin-top: 4px; }

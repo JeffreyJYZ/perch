@@ -1,0 +1,150 @@
+/* Wave 111 — the details: one thin scrollbar, accent selection, one pressed state.
+   Every colour comes from the token layer; no transcript, composer or overlay structure
+   is changed. Loaded last so a late sheet cannot repaint these states. */
+
+/* ── Scroll containers ────────────────────────────────────────────────────── */
+#transcript, .pick-list, .shortcuts-dialog-body,
+.settings-root, .settings-index.is-overflowing,
+.session-list, .file-list, .source-list, .project-list,
+.home-host, .onboarding-host, .pane-right,
+.terminal-log, .tm-output, .approval pre,
+.panel-body, .p-panel-body, .debug-rows,
+.file-quick-open, .file-viewer-code, .review-row > .transcript,
+.rp-list, .digest-dialog-body, .snippets-list,
+.trs-root, .todo-popover, .session-search-dialog,
+.session-details-dialog, .mcp-dialog, .usage-dialog {
+	scrollbar-width: thin;
+	scrollbar-color: var(--p-scroll-track) var(--p-scroll-track);
+}
+
+#transcript::-webkit-scrollbar, .pick-list::-webkit-scrollbar,
+.shortcuts-dialog-body::-webkit-scrollbar, .settings-root::-webkit-scrollbar,
+.settings-index.is-overflowing::-webkit-scrollbar, .session-list::-webkit-scrollbar,
+.file-list::-webkit-scrollbar, .source-list::-webkit-scrollbar,
+.project-list::-webkit-scrollbar, .home-host::-webkit-scrollbar,
+.onboarding-host::-webkit-scrollbar, .pane-right::-webkit-scrollbar,
+.terminal-log::-webkit-scrollbar, .tm-output::-webkit-scrollbar,
+.approval pre::-webkit-scrollbar, .panel-body::-webkit-scrollbar,
+.p-panel-body::-webkit-scrollbar, .debug-rows::-webkit-scrollbar,
+.file-quick-open::-webkit-scrollbar, .file-viewer-code::-webkit-scrollbar,
+.review-row > .transcript::-webkit-scrollbar, .rp-list::-webkit-scrollbar,
+.digest-dialog-body::-webkit-scrollbar, .snippets-list::-webkit-scrollbar,
+.trs-root::-webkit-scrollbar, .todo-popover::-webkit-scrollbar,
+.session-search-dialog::-webkit-scrollbar, .session-details-dialog::-webkit-scrollbar,
+.mcp-dialog::-webkit-scrollbar, .usage-dialog::-webkit-scrollbar {
+	width: var(--p-scroll-size);
+	height: var(--p-scroll-size);
+}
+
+#transcript::-webkit-scrollbar-track, .pick-list::-webkit-scrollbar-track,
+.shortcuts-dialog-body::-webkit-scrollbar-track, .settings-root::-webkit-scrollbar-track,
+.settings-index.is-overflowing::-webkit-scrollbar-track, .session-list::-webkit-scrollbar-track,
+.file-list::-webkit-scrollbar-track, .source-list::-webkit-scrollbar-track,
+.project-list::-webkit-scrollbar-track, .home-host::-webkit-scrollbar-track,
+.onboarding-host::-webkit-scrollbar-track, .pane-right::-webkit-scrollbar-track,
+.terminal-log::-webkit-scrollbar-track, .tm-output::-webkit-scrollbar-track,
+.approval pre::-webkit-scrollbar-track, .panel-body::-webkit-scrollbar-track,
+.p-panel-body::-webkit-scrollbar-track, .debug-rows::-webkit-scrollbar-track,
+.file-quick-open::-webkit-scrollbar-track, .file-viewer-code::-webkit-scrollbar-track,
+.review-row > .transcript::-webkit-scrollbar-track, .rp-list::-webkit-scrollbar-track,
+.digest-dialog-body::-webkit-scrollbar-track, .snippets-list::-webkit-scrollbar-track,
+.trs-root::-webkit-scrollbar-track, .todo-popover::-webkit-scrollbar-track,
+.session-search-dialog::-webkit-scrollbar-track, .session-details-dialog::-webkit-scrollbar-track,
+.mcp-dialog::-webkit-scrollbar-track, .usage-dialog::-webkit-scrollbar-track {
+	background: var(--p-scroll-track);
+}
+
+#transcript::-webkit-scrollbar-thumb, .pick-list::-webkit-scrollbar-thumb,
+.shortcuts-dialog-body::-webkit-scrollbar-thumb, .settings-root::-webkit-scrollbar-thumb,
+.settings-index.is-overflowing::-webkit-scrollbar-thumb, .session-list::-webkit-scrollbar-thumb,
+.file-list::-webkit-scrollbar-thumb, .source-list::-webkit-scrollbar-thumb,
+.project-list::-webkit-scrollbar-thumb, .home-host::-webkit-scrollbar-thumb,
+.onboarding-host::-webkit-scrollbar-thumb, .pane-right::-webkit-scrollbar-thumb,
+.terminal-log::-webkit-scrollbar-thumb, .tm-output::-webkit-scrollbar-thumb,
+.approval pre::-webkit-scrollbar-thumb, .panel-body::-webkit-scrollbar-thumb,
+.p-panel-body::-webkit-scrollbar-thumb, .debug-rows::-webkit-scrollbar-thumb,
+.file-quick-open::-webkit-scrollbar-thumb, .file-viewer-code::-webkit-scrollbar-thumb,
+.review-row > .transcript::-webkit-scrollbar-thumb, .rp-list::-webkit-scrollbar-thumb,
+.digest-dialog-body::-webkit-scrollbar-thumb, .snippets-list::-webkit-scrollbar-thumb,
+.trs-root::-webkit-scrollbar-thumb, .todo-popover::-webkit-scrollbar-thumb,
+.session-search-dialog::-webkit-scrollbar-thumb, .session-details-dialog::-webkit-scrollbar-thumb,
+.mcp-dialog::-webkit-scrollbar-thumb, .usage-dialog::-webkit-scrollbar-thumb {
+	background: var(--p-scroll-track);
+	border-radius: var(--p-radius);
+}
+
+/* Pointer over the box or keyboard focus inside it reveals the thumb. Wheel and
+   touch scrolling both happen over the box, so scrolling reveals it too. */
+#transcript:hover::-webkit-scrollbar-thumb, .pick-list:hover::-webkit-scrollbar-thumb,
+.shortcuts-dialog-body:hover::-webkit-scrollbar-thumb, .settings-root:hover::-webkit-scrollbar-thumb,
+.settings-index.is-overflowing:hover::-webkit-scrollbar-thumb, .session-list:hover::-webkit-scrollbar-thumb,
+.file-list:hover::-webkit-scrollbar-thumb, .source-list:hover::-webkit-scrollbar-thumb,
+.project-list:hover::-webkit-scrollbar-thumb, .home-host:hover::-webkit-scrollbar-thumb,
+.onboarding-host:hover::-webkit-scrollbar-thumb, .pane-right:hover::-webkit-scrollbar-thumb,
+.terminal-log:hover::-webkit-scrollbar-thumb, .tm-output:hover::-webkit-scrollbar-thumb,
+.approval pre:hover::-webkit-scrollbar-thumb, .panel-body:hover::-webkit-scrollbar-thumb,
+.p-panel-body:hover::-webkit-scrollbar-thumb, .debug-rows:hover::-webkit-scrollbar-thumb,
+.file-quick-open:hover::-webkit-scrollbar-thumb, .file-viewer-code:hover::-webkit-scrollbar-thumb,
+.review-row > .transcript:hover::-webkit-scrollbar-thumb, .rp-list:hover::-webkit-scrollbar-thumb,
+.digest-dialog-body:hover::-webkit-scrollbar-thumb, .snippets-list:hover::-webkit-scrollbar-thumb,
+.trs-root:hover::-webkit-scrollbar-thumb, .todo-popover:hover::-webkit-scrollbar-thumb,
+.session-search-dialog:hover::-webkit-scrollbar-thumb, .session-details-dialog:hover::-webkit-scrollbar-thumb,
+.mcp-dialog:hover::-webkit-scrollbar-thumb, .usage-dialog:hover::-webkit-scrollbar-thumb,
+#transcript:focus-within::-webkit-scrollbar-thumb, .pick-list:focus-within::-webkit-scrollbar-thumb,
+.settings-root:focus-within::-webkit-scrollbar-thumb, .session-list:focus-within::-webkit-scrollbar-thumb,
+.file-list:focus-within::-webkit-scrollbar-thumb, .terminal-log:focus-within::-webkit-scrollbar-thumb,
+.shortcuts-dialog-body:focus-within::-webkit-scrollbar-thumb {
+	background: var(--p-scroll-thumb-hover);
+}
+#transcript:hover, .pick-list:hover, .settings-root:hover,
+.session-list:hover, .file-list:hover, .source-list:hover,
+.project-list:hover, .terminal-log:hover, .pane-right:hover,
+.shortcuts-dialog-body:hover, .p-panel-body:hover, .debug-rows:hover {
+	scrollbar-color: var(--p-scroll-thumb-hover) var(--p-scroll-track);
+}
+
+/* ── Selection: accent-derived in both themes ─────────────────────────────── */
+::selection,
+:root[data-theme="dark"] ::selection,
+:root[data-theme="light"] ::selection {
+	background: var(--p-accent-soft);
+	color: var(--p-fg-1);
+}
+/* Code keeps its syntax ramp: the soft accent tint must not flatten token colour. */
+pre::selection, code::selection, .tr-tool-output::selection,
+.trs-diff-body::selection, .file-viewer-code::selection {
+	background: var(--p-accent-soft);
+	color: inherit;
+}
+
+/* ── Disclosure hover: the reasoning row opens, it is not selected ──────────
+   No fill and no shadow. The summary label and its caret brighten, and the
+   outline firms: the affordance is "this opens", not "this is picked". */
+.tr-reasoning:hover > summary,
+.tr-reasoning:focus-within > summary {
+	color: var(--p-fg-1);
+}
+
+.tr-reasoning:hover {
+	border-color: var(--p-line-strong);
+}
+
+/* The active rail tab owns the accent underline; hover steps the text to the
+   same accent, never a background box. Press keeps the shared app treatment. */
+.app .rail-tab.is-active:hover { color: var(--p-accent); }
+
+/* ── Pressed state: one step down, distinct from hover ────────────────────── */
+.app button:active:not(:disabled), .app [role="button"]:active,
+.app .rail-tab:active, .app .tab:active, .app .tab-overflow:active,
+.app .session-row:active, .app .file-row:active, .app .source-row:active,
+.app .project-row:active, .app .pick-row:active, .app .p-row:active,
+.app .shortcuts-row:active, .app .settings-index-link:active,
+.app .session-view-segment:active, .app .session-archive-chip:active,
+.app .session-pin-chip:active, .app .activity-chip:active,
+.app .attach-chip:active, .app .composer-model:active,
+.app .composer-overflow:active, .app .composer-send:active:not(:disabled),
+.app .composer-attach:active:not(:disabled), .app .field-pick:active,
+.app .cost-meter:active, .app .meter-host button:active {
+	transform: translateY(var(--p-pressed-shift));
+	box-shadow: inset 0 var(--p-pressed-shift) var(--p-pressed-shift) var(--p-pressed-shade);
+}

@@ -1,0 +1,134 @@
+/* Wave 93c — additive token layer, one prefix and one shape: --p-<group>-<name>.
+   Custom properties only: no rendering declarations here, so this file changes zero pixels.
+   Later sheets may consume these names; no existing name is redefined.
+   Wave 95 imports the extra colour tokens that used to be literals in the sheets. */
+@import "./tokens-extra.css";
+@import "./tokens-offscale.css";
+:root {
+	/* raw colour ramp — exact values from the approved still */
+	--p-color-canvas: #0b0f16;
+	--p-color-panel: #121821;
+	--p-color-raised: #18212d;
+	--p-color-hairline: #26303d;
+	--p-color-hairline-strong: #3a4655;
+	--p-color-text: #e8edf5;
+	--p-color-text-2: #afbacb;
+	--p-color-text-3: #8592a3;
+	--p-color-accent: #2f8f6b;
+	--p-color-accent-soft: rgba(47,143,107,.13);
+	--p-color-on-accent: #04120c;
+	--p-color-success: #6fd39b;
+	--p-color-success-soft: rgba(111,211,155,.10);
+	--p-color-warning: #e6b45c;
+	--p-color-warning-soft: rgba(230,180,92,.10);
+	--p-color-danger: #f0736a;
+	--p-color-danger-soft: rgba(240,115,106,.10);
+	--p-color-syntax-keyword: #e5a96b;
+	--p-color-syntax-function: #79b8ff;
+	--p-color-syntax-type: #67c7c1;
+	--p-color-syntax-string: #9ece82;
+	--p-color-syntax-number: #e8c27a;
+	--p-color-syntax-comment: #6e7b8b;
+	--p-color-syntax-punctuation: #c2cad6;
+
+	/* semantic aliases — stable names for later sheets */
+	--p-bg-canvas: var(--p-color-canvas);
+	--p-bg-panel: var(--p-color-panel);
+	--p-bg-raised: var(--p-color-raised);
+	--p-fg-1: var(--p-color-text);
+	--p-fg-2: var(--p-color-text-2);
+	--p-fg-3: var(--p-color-text-3);
+	--p-line: var(--p-color-hairline);
+	--p-line-strong: var(--p-color-hairline-strong);
+	--p-accent: var(--p-color-accent);
+	--p-accent-soft: var(--p-color-accent-soft);
+	--p-on-accent: var(--p-color-on-accent);
+	--p-success: var(--p-color-success);
+	--p-success-soft: var(--p-color-success-soft);
+	--p-warning: var(--p-color-warning);
+	--p-warning-soft: var(--p-color-warning-soft);
+	--p-danger: var(--p-color-danger);
+	--p-danger-soft: var(--p-color-danger-soft);
+	--p-syntax-keyword: var(--p-color-syntax-keyword);
+	--p-syntax-function: var(--p-color-syntax-function);
+	--p-syntax-type: var(--p-color-syntax-type);
+	--p-syntax-string: var(--p-color-syntax-string);
+	--p-syntax-number: var(--p-color-syntax-number);
+	--p-syntax-comment: var(--p-color-syntax-comment);
+	--p-syntax-punctuation: var(--p-color-syntax-punctuation);
+
+	/* type stacks and steps — size / line-height pairs, plus prose and code families */
+	--p-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+	--p-font-sans: ui-sans-serif, -apple-system, system-ui, "Segoe UI", sans-serif;
+	--p-type-micro-size: 11px;
+	--p-type-micro-line: 16px;
+	--p-type-xs-size: 12px;
+	--p-type-xs-line: 16px;
+	--p-type-sm-size: 13px;
+	--p-type-sm-line: 20px;
+	--p-type-md-size: 14px;
+	--p-type-md-line: 20px;
+	--p-type-lg-size: 16px;
+	--p-type-lg-line: 24px;
+	--p-type-prose-size: 13px;
+	--p-type-prose-line: 20px;
+	--p-type-prose-family: var(--p-font-sans);
+	--p-type-code-size: 12px;
+	--p-type-code-line: 20px;
+	--p-type-code-family: var(--p-font-mono);
+
+	/* space on a 4px grid, rows, radius, hairline */
+	--p-space-1: 4px;
+	--p-space-2: 8px;
+	--p-space-3: 12px;
+	--p-space-4: 16px;
+	--p-space-5: 20px;
+	--p-space-6: 24px;
+	--p-space-8: 32px;
+	--p-row-sm: 28px;
+	--p-row-md: 32px;
+	--p-radius: 4px;
+	--p-transcript-column: 760px;
+	--p-hairline: 1px;
+	--p-optical-pad-3: 3px;
+	--p-optical-pad-5: 5px;
+	--p-optical-pad-6: 6px;
+	--p-optical-pad-10: 10px;
+	/* motion scale and the one modal veil */
+	--p-motion-fast: 120ms;
+	--p-motion-slow: 180ms;
+	/* Dark alpha 70%: over the near-black canvas a lighter veil barely separates (55% measured 0.45x on the panel). */
+	--p-scrim: rgb(0 0 0 / 70%);
+}
+
+/* Light theme: every raw colour is re-declared, so no dark ramp value leaks through
+   the semantic aliases below. Neutral canvas, tinted panel, visible hairlines, and
+   text/state/syntax colours at AA contrast against every surface they sit on. */
+[data-theme="light"] {
+	--p-color-canvas: #ffffff;
+	--p-color-panel: #f4f6f9;
+	--p-color-raised: #e9edf3;
+	--p-color-hairline: #c6cedb;
+	--p-color-hairline-strong: #9ba6b8;
+	--p-color-text: #101521;
+	--p-color-text-2: #2f3948;
+	--p-color-text-3: #495463;
+	--p-color-accent: #0f7a58;
+	--p-color-accent-soft: rgba(15, 122, 88, .10);
+	--p-color-on-accent: #ffffff;
+	--p-color-success: #0f7047;
+	--p-color-success-soft: rgba(15, 112, 71, .10);
+	--p-color-warning: #8a5600;
+	--p-color-warning-soft: rgba(138, 86, 0, .10);
+	--p-color-danger: #b3261e;
+	--p-color-danger-soft: rgba(179, 38, 30, .10);
+	--p-color-syntax-keyword: #9a4b00;
+	--p-color-syntax-function: #1357c5;
+	--p-color-syntax-type: #0a6d68;
+	--p-color-syntax-string: #2a6a33;
+	--p-color-syntax-number: #8a5600;
+	--p-color-syntax-comment: #495463;
+	--p-color-syntax-punctuation: #3d4757;
+	/* Light alpha 40%: 55% over white washed the transcript to mid-grey behind every dialog. */
+	--p-scrim: rgb(0 0 0 / 40%);
+}

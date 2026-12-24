@@ -1,0 +1,33 @@
+/* Notifications toggle rows: the standard settings row, label left and toggle
+   at the right edge, hint on its own line beneath the label. This grid replaces
+   the wave103 flex line, which put the checkbox between label and hint. The
+   left column is minmax(0, 1fr), so label and hint wrap inside it and can
+   never run under the toggle at the narrowest window width. Loaded after
+   settings-pane.css so these rules outrank the wave107 margin reset. */
+#settings .settings .settings-notifications > .field {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	column-gap: var(--p-space-3);
+}
+
+#settings .settings .settings-notifications > .field > .field-label {
+	grid-column: 1;
+	grid-row: 1;
+	min-width: 0;
+	margin: 0 0 var(--sw103-label-gap) !important;
+}
+
+#settings .settings .settings-notifications > .field > input[type="checkbox"] {
+	grid-column: 2;
+	grid-row: 1 / span 2;
+	align-self: center;
+	justify-self: end;
+	margin: 0 !important;
+}
+
+#settings .settings .settings-notifications > .field > .field-hint {
+	grid-column: 1;
+	grid-row: 2;
+	min-width: 0;
+	margin: 0 !important;
+}

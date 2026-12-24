@@ -1,3 +1,0 @@
-# Every Rust file over the 200-line budget, with its size when the budget changed.
-# This list may only shrink: a new offender fails the gate and a listed file that grows fails it.
-# It covers src, tests and examples: a 500-line test file is a 500-line file.

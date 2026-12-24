@@ -1,0 +1,74 @@
+/* Snippets picker polish: the same native dialog, wider, with a footer action.
+   Loaded after snippets-picker.css so these are the rules that win. */
+
+dialog.snippets-dialog {
+	width: min(480px, calc(100vw - 48px));
+	max-inline-size: calc(480px * var(--scale));
+	padding: var(--p-space-3) 0 0;
+}
+dialog.snippets-dialog:modal { overscroll-behavior: contain; }
+dialog.snippets-dialog::backdrop {
+	overflow: hidden;
+	overscroll-behavior: contain;
+}
+.snippets-list { padding: 0; }
+.snippets-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0 calc(8px * var(--scale));
+	min-block-size: calc(34px * var(--scale));
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+}
+.snippets-row:not(:last-child) { border-bottom: var(--p-hairline) solid var(--p-line); }
+.snippets-insert {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0;
+	min-inline-size: 0;
+	align-items: center;
+	padding: var(--p-space-2);
+	border: 0;
+	border-radius: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+.snippets-insert:hover,
+.snippets-insert:focus-visible { background: var(--bg-hover); }
+.snippets-insert .snippets-row-name,
+.snippets-insert .snippets-row-text { min-inline-size: 0; }
+.snippets-empty {
+	padding: calc(12px * var(--scale)) 0;
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
+	line-height: normal;
+}
+.snippets-save {
+	flex: none;
+	inline-size: auto;
+	min-block-size: var(--p-row-md);
+	margin: 0;
+	padding: 0 var(--p-space-3);
+	text-align: initial;
+}
+.snippets-save-row { margin: var(--p-space-2) 0 0; }
+.snippets-remove {
+	flex: none;
+	min-inline-size: calc(28px * var(--scale));
+	min-block-size: calc(28px * var(--scale));
+	margin: 0 calc(8px * var(--scale)) 0 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	color: var(--text-muted);
+	font: inherit;
+	cursor: pointer;
+}
+.snippets-remove:hover,
+.snippets-remove:focus-visible { color: var(--text-base); }

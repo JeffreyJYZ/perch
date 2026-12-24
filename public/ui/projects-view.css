@@ -1,0 +1,73 @@
+/* Projects chip rows in the Sessions pane. Pulled in by sidebar.css; index.html
+   still links only the rail's own stylesheet. No rail-tab sizing lives here. */
+.project-list {
+	list-style: none;
+	margin: 0;
+	padding: 0 6px;
+	overflow-y: auto;
+	min-height: 0;
+	flex: 1 1 auto;
+}
+
+.project-row {
+	display: flex;
+	align-items: center;
+	gap: var(--p-gap-6);
+	min-height: calc(28px * var(--scale));
+	padding: 0 8px;
+	border-bottom: 1px solid var(--line);
+}
+
+.project-select {
+	display: flex;
+	align-items: center;
+	gap: var(--p-gap-6);
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	text-align: left;
+	background: var(--p-none);
+}
+.project-select:hover { background: var(--p-none); }
+
+.project-name {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+	color: var(--text-base);
+}
+
+.project-select .project-dot {
+	flex: 0 0 auto;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+}
+
+.project-path {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-faint);
+}
+
+.project-count {
+	flex: 0 0 auto;
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
+	font-variant-numeric: tabular-nums;
+	color: var(--text-muted);
+}
+
+.project-empty {
+	padding: 6px 8px;
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	color: var(--text-faint);
+}

@@ -1,0 +1,32 @@
+/* Activity chips sit above the composer, left aligned with the hint. 11px bordered ghosts. */
+.activity-chips {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: calc(48rem + 32px);
+	margin: 0 auto;
+	padding: 0 16px 5px;
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--p-gap-6);
+}
+.activity-chip {
+	flex-shrink: 0;
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	padding: 2px 8px;
+	background: none;
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-faint);
+	cursor: pointer;
+}
+.activity-chip:hover { background: var(--bg-hover); color: var(--text-base); }
+.activity-chip:active { background: var(--bg-active); }
+/* Keyboard focus keeps a clear ring; mouse clicks do not draw it. */
+.activity-chip:focus-visible { outline: 2px solid var(--p-accent, var(--accent)); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+	.activity-chip {
+		transition: background-color var(--p-motion-fast) ease-out, color var(--p-motion-fast) ease-out;
+	}
+}
+[data-motion="reduce"] .activity-chip { transition: none; }

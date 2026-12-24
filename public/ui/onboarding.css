@@ -1,0 +1,58 @@
+@import url("./onboarding-wave93.css");
+@import url("./home-empty.css");
+/* First-launch panel: a short, non-modal block in the transcript area.
+   No overlay, no focus grab; content moves only when a session exists. The
+   welcome block itself is home-empty.css. */
+.onboarding-host {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: calc(var(--tr-column, min(48rem, 760px)) + 2 * var(--tr-gutter, 24px));
+	margin: 0 auto;
+	padding: var(--tr-gutter, 24px);
+	/* The dock is a sibling above the composer. This host is the scroll box that
+	   replaces the transcript on first launch, so it needs the same reservation. */
+	padding-bottom: var(--dock-pad, var(--tr-gutter, 24px));
+}
+.onboarding-host:empty { display: none; }
+.app:has(.onboarding) > .main > #transcript { display: none; }
+
+.onboarding-projects { margin-top: 22px; }
+.onboarding-projects-title {
+	margin: 0 0 6px;
+	font: calc(var(--p-type-xxs-size) * var(--scale))/1.5 var(--mono);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+.onboarding-project-rows { display: grid; gap: 4px; }
+.onboarding-project {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--p-gap-2);
+	width: 100%;
+	padding: 8px 12px;
+	text-align: left;
+	background: var(--p-none);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	color: var(--text-muted);
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+}
+.onboarding-project:hover { border-color: var(--line-strong); color: var(--text-base); }
+.onboarding-project-path {
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-faint);
+	word-break: break-all;
+}
+
+.onboarding-line {
+	margin: 10px 0 0;
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+	line-height: 1.5;
+	color: var(--p-danger-text);
+}
+.onboarding-line[hidden] { display: none; }

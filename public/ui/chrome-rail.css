@@ -1,0 +1,178 @@
+/* Wave 93d — rail chips, rows, footer identity and focus ring. Tokens only.
+   Chips keep a real gap and wrap: every label stays readable, none is clipped. */
+.app .session-view {
+	display: flex;
+	inline-size: 100%; max-inline-size: 100%; min-inline-size: 0;
+	flex-wrap: wrap;
+	gap: var(--p-space-1) var(--p-space-2);
+	margin: 0 0 var(--p-space-2);
+	padding: 0 var(--p-space-3);
+	border: 0;
+}
+.app .session-view-segment,
+.app .session-archive-chip,
+.app .session-pin-chip {
+	display: inline-flex;
+	align-items: center;
+	flex: 0 0 auto;
+	height: var(--p-chip-height);
+	min-height: var(--p-row-sm);
+	padding: 0 var(--p-space-2);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-none);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-micro-size);
+	line-height: var(--p-type-micro-line);
+	letter-spacing: var(--p-tracking-chip);
+	white-space: nowrap;
+	color: var(--p-fg-3);
+}
+.app .session-view-segment.is-selected,
+.app .session-archive-chip.is-selected,
+.app .session-pin-chip.is-selected {
+	border-color: var(--p-accent);
+	background: var(--p-accent-soft);
+	color: var(--p-accent-line);
+}
+.app .session-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--p-space-1);
+	padding: 0 var(--p-space-3);
+}
+.app .session-list li.session-row {
+	/* Two-line label stack (28px title + 16px sub) needs a full 48px row;
+	   a 32px row clipped the secondary line on every active session. */
+	height: calc(var(--p-row-md) + var(--p-space-4));
+	min-height: calc(var(--p-row-md) + var(--p-space-4));
+	gap: var(--p-space-2);
+	margin: 0;
+	padding: 0 var(--p-space-2);
+	background: var(--p-none);
+	border-color: var(--p-none);
+}
+
+.app .session-list li.session-row:hover { background: var(--p-bg-raised); }
+
+.app .session-list li.session-row.is-active {
+	background: var(--p-accent-soft);
+	color: var(--p-fg-1);
+}
+
+.app .session-list li.session-row.is-active::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: var(--p-space-1);
+	bottom: var(--p-space-1);
+	width: var(--p-marker-width);
+	background: var(--p-accent);
+	border-radius: var(--p-radius);
+}
+
+.app .session-title {
+	display: flex;
+	align-items: center;
+	min-height: var(--p-row-sm);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-sm-size);
+	line-height: var(--p-type-sm-line);
+	color: var(--p-fg-2);
+}
+
+.app .session-list li.session-row.is-active .session-title { color: var(--p-fg-1); }
+
+/* Archived view: the selected chip is the state hook, the row is struck through. */
+.app:has(.session-archive-chip.is-selected) .session-list .session-title {
+	color: var(--p-fg-3);
+	text-decoration: line-through;
+	text-decoration-color: var(--p-line-strong);
+}
+
+.app .session-empty {
+	padding: var(--p-space-2) var(--p-space-3);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-micro-size);
+	line-height: var(--p-type-micro-line);
+	color: var(--p-fg-3);
+}
+
+/* ── session and file rows: token-only geometry ─────────────────────────── */
+.app .session-action { min-height: var(--p-row-sm); padding: 0 var(--p-space-2); font-size: var(--p-type-xs-size); color: var(--p-fg-3); }
+.app .unread-count { font-size: var(--p-type-micro-size); }
+.app .session-move-path {
+	inline-size: calc(var(--p-space-8) * 6);
+	max-inline-size: 100%;
+	padding: var(--p-space-1) var(--p-space-2);
+	border-radius: var(--p-radius);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+}
+
+.app .file-list { padding: 0 var(--p-space-2); }
+.app .file-list .file-list { padding-left: var(--p-space-3); }
+
+.app .file-row {
+	gap: var(--p-space-2);
+	min-height: var(--p-row-sm);
+	padding: var(--p-space-1) var(--p-space-2);
+	font-size: var(--p-type-xs-size);
+}
+
+.app .file-caret {
+	flex-basis: var(--p-space-3);
+	width: var(--p-space-3);
+	font-size: var(--p-type-micro-size);
+}
+
+.app .file-empty,
+.app .file-note {
+	padding: var(--p-space-2);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+}
+
+/* ── rail footer actions: Home and Settings only, full width ───────────── */
+.app .sidebar-foot {
+	display: flex;
+	align-items: center;
+	gap: var(--p-space-2);
+	padding: var(--p-space-3);
+}
+
+.app .sidebar-head #palette-open { flex: 0 0 auto; margin-left: auto; min-width: 0; height: var(--p-row-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.app .sidebar-foot button {
+	height: var(--p-row-sm); flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+	border: var(--p-hairline) solid var(--p-line);
+	background: var(--p-none);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	color: var(--p-fg-2);
+}
+
+.app .sidebar-foot button:hover {
+	border-color: var(--p-accent);
+	color: var(--p-accent);
+}
+
+/* ── keyboard-only focus ring, strengthened while keys drive navigation ─── */
+.app .rail-tab:focus-visible,
+.app .session-filter:focus-visible,
+.app .session-view-segment:focus-visible,
+.app .session-archive-chip:focus-visible,
+.app .session-pin-chip:focus-visible,
+.app .session-title:focus-visible,
+.app .session-action:focus-visible,
+.app .sidebar-foot button:focus-visible,
+.app .sidebar-tools button:focus-visible {
+	outline: var(--p-hairline) solid var(--p-accent);
+	outline-offset: var(--p-space-1);
+}
+
+.app.is-focus-visible .rail-tab:focus-visible,
+.app.is-focus-visible .session-filter:focus-visible,
+.app.is-focus-visible .session-title:focus-visible {
+	outline-width: var(--p-marker-width);
+}

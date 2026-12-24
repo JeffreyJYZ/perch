@@ -1,0 +1,73 @@
+/* Seven-day digest: labelled totals per local day, only for fields that exist.
+   The head and body inset come from dialog-chrome.css. */
+.digest-dialog {
+	width: min(600px, calc(100vw - 48px));
+	max-height: 82vh;
+	padding: var(--p-space-3) 0 0;
+}
+.digest-dialog:modal { overscroll-behavior: contain; }
+.digest-dialog::backdrop {
+	overflow: hidden;
+	overscroll-behavior: contain;
+}
+.digest-dialog-body {
+	overflow-y: auto;
+	max-height: 60vh;
+	padding-block-end: var(--p-space-1);
+}
+/* A secondary action, not a caption: fg-2, hover underline, focus ring, 28px target. */
+.digest-more {
+	display: inline-block;
+	align-self: flex-start;
+	min-inline-size: var(--p-row-sm);
+	min-block-size: var(--p-row-sm);
+	margin-block: var(--p-space-1) var(--p-space-4);
+	border: 0;
+	background: none;
+	color: var(--p-fg-2);
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
+	text-align: start;
+	text-underline-offset: var(--p-space-1);
+	cursor: pointer;
+}
+.digest-more:hover {
+	color: var(--p-fg-1);
+	text-decoration: underline;
+}
+.digest-more:focus-visible {
+	outline: thick solid var(--p-accent);
+	outline-offset: var(--p-space-1);
+}
+.digest-day {
+	border-top: 1px solid var(--p-dialog-rule);
+	padding: var(--p-space-2) 0 var(--p-space-1);
+}
+.digest-day-title {
+	margin: 0 0 var(--p-space-1);
+	font-size: var(--p-type-xs-size);
+	font-family: ui-monospace, monospace;
+	color: var(--p-dialog-accent-text);
+}
+.digest-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 2px 0;
+	font-size: var(--p-type-sm-size);
+}
+.digest-label { color: var(--p-dialog-fg-2); }
+.digest-value {
+	font-family: ui-monospace, monospace;
+	color: var(--p-dialog-fg-strong);
+}
+.digest-dialog-error {
+	margin: 8px 0 0;
+	color: var(--p-dialog-danger);
+	font-size: var(--p-type-xs-size);
+}
+.digest-empty {
+	margin: 0;
+	color: var(--p-dialog-muted);
+	font-size: var(--p-type-sm-size);
+}

@@ -1,0 +1,19 @@
+{
+	"name": "perch-crust",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "crust dev",
+		"build": "crust build",
+		"gate": "bun scripts/gate.ts full",
+		"gate:fast": "bun scripts/gate.ts fast",
+		"gate:full": "bun scripts/gate.ts full"
+	},
+	"dependencies": {
+		"crust": "github:JeffreyJYZ/crust#v0.2.59"
+	},
+	"devDependencies": {
+		"@types/bun": "^1.4.5"
+	}
+}

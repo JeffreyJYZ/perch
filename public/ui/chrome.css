@@ -1,0 +1,200 @@
+/* Wave 93d — window chrome: header strip and left rail. Loads after every base sheet. */
+
+/* ── header strip ───────────────────────────────────────────────────────── */
+.app {
+	grid-template-columns: var(--p-rail-width) minmax(0, 1fr);
+}
+
+.app .main-head {
+	align-items: center;
+	gap: var(--p-space-3);
+	height: var(--p-head-height);
+	padding: 0 var(--p-space-6);
+	background: var(--p-bg-panel);
+	border-bottom: var(--p-hairline) solid var(--p-line);
+}
+
+.app .main-head .eyebrow {
+	margin: 0;
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-micro-size);
+	line-height: var(--p-type-micro-line);
+	letter-spacing: var(--p-tracking-label);
+	color: var(--p-fg-3);
+}
+
+.app .main-head h1 {
+	margin: 0;
+	padding-left: var(--p-space-3);
+	border-left: var(--p-hairline) solid var(--p-line);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-sm-size);
+	line-height: var(--p-type-sm-line);
+	font-weight: 500;
+	color: var(--p-fg-2);
+}
+
+.app .main-head p {
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+	color: var(--p-fg-3);
+}
+
+/* Status chip: one coloured dot, semantic state carried by a class. */
+.app .turn {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--p-space-2);
+	flex-shrink: 0;
+	height: var(--p-chip-height);
+	padding: 0 var(--p-space-2);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-raised);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-micro-size);
+	line-height: var(--p-type-micro-line);
+	font-weight: 500;
+	letter-spacing: var(--p-tracking-chip);
+	text-transform: uppercase;
+	color: var(--p-fg-2);
+}
+
+.app .turn::before {
+	content: "";
+	width: var(--p-dot-size);
+	height: var(--p-dot-size);
+	border-radius: var(--p-radius-round);
+	background: currentColor;
+}
+
+.app .turn.is-idle {
+	color: var(--p-success);
+	background: var(--p-success-soft);
+}
+
+.app .turn.is-running {
+	color: var(--p-warning);
+	background: var(--p-warning-soft);
+}
+
+/* ── rail frame ─────────────────────────────────────────────────────────── */
+/* Flat token surfaces, never gradients: the rail, its head, tabs and panes each
+   stop the backdrop walk at an opaque token colour so contrast stays measurable. */
+.app .sidebar,
+.app .sidebar-head,
+.app .rail-tabs,
+.app .rail-pane {
+	background-color: var(--p-bg-panel);
+	background-image: none;
+}
+
+.app .sidebar {
+	display: flex;
+	flex-direction: column;
+	gap: var(--p-space-2);
+	border-right: var(--p-hairline) solid var(--p-line);
+}
+
+/* One repeated gap belongs to the session pane, not to each child's margin. */
+.app #session-pane {
+	display: flex;
+	flex-direction: column;
+	gap: var(--p-space-2);
+}
+
+.app #session-pane > .sidebar-tools,
+.app #session-pane > .session-filter,
+.app #session-pane > .session-view,
+.app #session-pane > .session-list { margin: 0; }
+
+.app .sidebar-head {
+	align-items: center;
+	height: var(--p-head-height);
+	padding: 0 var(--p-space-3);
+	border-bottom: var(--p-hairline) solid var(--p-accent-line, var(--p-accent));
+}
+
+.app .rail-tabs {
+	display: flex;
+	align-items: center;
+	gap: var(--p-space-3);
+	height: var(--p-row-md);
+}
+
+.app .rail-tab {
+	display: inline-flex;
+	align-items: center;
+	height: var(--p-row-md);
+	padding: 0;
+	border: 0;
+	border-bottom: var(--p-marker-width) solid var(--p-none);
+	border-radius: 0;
+	background: var(--p-none);
+	box-shadow: none;
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-micro-size);
+	line-height: var(--p-type-micro-line);
+	font-weight: var(--p-weight-medium);
+	letter-spacing: var(--p-tracking-tab);
+	text-transform: none;
+	color: var(--p-fg-3);
+}
+
+/* A rail tab never takes the global button hover fill; hover is a colour step. */
+.app .rail-tab:hover, .app .rail-tab:active { background: var(--p-none); }
+.app .rail-tab:hover:not(.is-active) { color: var(--p-fg-2); }
+
+.app .rail-tab.is-active { color: var(--p-fg-1); }
+
+.app .rail-tab.is-underlined { border-bottom-color: var(--p-accent); }
+
+.app .sidebar-tools {
+	gap: var(--p-space-2);
+	padding: var(--p-space-3);
+}
+
+.app .sidebar-tools > * { margin: 0; }
+
+.app .sidebar-tools button {
+	height: var(--p-row-sm);
+	border: var(--p-hairline) solid var(--p-line-strong);
+	background: var(--p-bg-raised);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+	color: var(--p-fg-2);
+}
+
+.app .sidebar-tools button:hover {
+	border-color: var(--p-accent);
+	background: var(--p-accent-soft);
+	color: var(--p-accent);
+}
+
+/* Search: a focused or filled field is the one searching state. */
+.app .session-filter {
+	/* A block child of the pane: its box shares the pane edge, text stays inset. */
+	width: 100%;
+	height: var(--p-row-md);
+	margin: 0 0 var(--p-space-2);
+	padding: 0 var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-canvas);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+	color: var(--p-fg-1);
+}
+
+.app .session-filter::placeholder { color: var(--p-fg-3); }
+
+.app .session-filter:focus,
+.app .session-filter:not(:placeholder-shown) {
+	border-color: var(--p-accent);
+	outline: var(--p-hairline) solid var(--p-accent);
+	outline-offset: var(--p-space-1);
+}
+

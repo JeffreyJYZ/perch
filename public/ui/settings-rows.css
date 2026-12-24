@@ -1,0 +1,139 @@
+/* Grouped setting rows: bordered cards on --bg-layer, actions right-aligned and
+   bordered, never filled bands. Shared with the MCP dialog, which reuses .mcp-row.
+   Row rhythm follows the settings shell: 12px padding, 12px gaps, 13px text.
+   Control floors stay in plain pixels; only type scales with --scale.
+   Field, inset, model and worktree families live in their own sheets, imported
+   here in cascade order; this entry keeps the MCP rows and the appearance row. */
+@import url("./settings-rows-sections.css");
+@import url("./settings-rows-fields.css");
+@import url("./settings-rows-models.css");
+@import url("./settings-rows-worktrees.css");
+
+/* MCP servers: list rows are cards; the add row is a bordered field with its
+   action at the end. The dialog hides .mcp-add and reuses the same rows. */
+.mcp-list {
+	display: grid;
+	gap: 12px;
+}
+
+.mcp-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	min-height: 36px;
+	padding: 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+}
+
+.mcp-name {
+	flex: 1 1 8ch;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font: calc(var(--p-type-sm-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-base);
+}
+
+.mcp-kind {
+	flex: 0 0 auto;
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+	color: var(--text-faint);
+}
+
+/* The three actions are one item at the end of the row. The row may wrap the
+   whole group, but the group itself never splits: one action cannot sit alone. */
+.mcp-actions {
+	display: flex;
+	flex: 0 0 auto;
+	flex-wrap: nowrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-inline-start: auto;
+	min-width: 0;
+}
+
+.mcp-target-label {
+	align-self: center;
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+
+.mcp-actions > button,
+.mcp-add > button {
+	justify-self: end;
+	min-height: 30px;
+	padding: 5px 12px;
+	background: var(--p-none);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	color: var(--text-muted);
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
+}
+
+.mcp-actions > button:hover,
+.mcp-add > button:hover {
+	border-color: var(--line-strong);
+	color: var(--text-base);
+}
+
+/* The add form is one grid: every control is a stacked micro-mono label over
+   its field, two fields share the top row, the target spans the form and the
+   action closes it, right-aligned. */
+.mcp-add {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	align-items: end;
+	gap: 12px;
+	margin-top: 0;
+}
+
+.mcp-field {
+	display: grid;
+	gap: 4px;
+	min-width: 0;
+}
+
+.mcp-field > .mcp-field-label {
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-micro-size);
+	line-height: var(--p-type-micro-line);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--p-fg-3);
+}
+
+.mcp-field-target { grid-column: 1 / -1; }
+
+.mcp-add > button { grid-column: 1 / -1; justify-self: end; }
+
+/* The empty list carries real copy, not a hidden line inside a zero-height box. */
+.mcp-empty {
+	margin: 0;
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+	color: var(--p-fg-3);
+}
+
+/* The live note only takes a line when it has something to say. */
+.mcp-note:empty { display: none; }
+
+/* Appearance: label, zoom value and Reset share one wrapping flex line, so the
+   value can never run into the action. Up/Down keep the global button look. */
+.appearance-rail-row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.appearance-rail-row > .field-label {
+	flex: 1 1 auto;
+	margin: 0;
+}

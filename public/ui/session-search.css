@@ -1,0 +1,77 @@
+/* Global session search. Dark-first, matching the app's tokens; light follows the app theme. */
+dialog.session-search-dialog {
+	width: min(720px, 90vw);
+	max-height: min(70vh, 640px);
+	padding: var(--p-space-3) 0 0;
+	overflow: auto;
+}
+
+dialog.session-search-dialog:modal {
+	overscroll-behavior: contain;
+}
+
+dialog.session-search-dialog::backdrop {
+	overflow: hidden;
+	overscroll-behavior: contain;
+}
+
+.session-search-input {
+	width: 100%;
+	box-sizing: border-box;
+	padding: var(--p-space-2) var(--p-space-3);
+	color: inherit;
+	background: var(--canvas);
+	border: 1px solid var(--line-strong);
+	border-radius: 6px;
+	font: var(--p-type-sm-size) var(--mono, ui-monospace, monospace);
+}
+
+.session-search-status,
+.session-search-more {
+	margin: 10px 0 4px;
+	color: var(--muted);
+	font: var(--p-type-micro-size) var(--mono, ui-monospace, monospace);
+}
+
+.session-search-more {
+	color: var(--accent);
+}
+
+.session-search-results {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: 8px 0 14px;
+}
+
+.session-search-group-title {
+	padding: 4px 0;
+	color: var(--muted);
+	font: var(--p-type-micro-size) var(--mono, ui-monospace, monospace);
+	letter-spacing: 0.04em;
+}
+
+.session-search-row {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 7px 10px;
+	text-align: left;
+	color: inherit;
+	background: var(--p-none);
+	border: 1px solid var(--p-none);
+	border-radius: 5px;
+	font: var(--p-type-xs-size) var(--mono, ui-monospace, monospace);
+	cursor: pointer;
+}
+
+.session-search-row:hover,
+.session-search-row.session-search-active {
+	background: var(--p-surface-raised);
+	border-color: var(--line-strong);
+}
+
+.session-search-hit {
+	background: var(--p-accent-tint);
+	border-bottom: 1px solid var(--accent);
+}

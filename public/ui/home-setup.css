@@ -1,0 +1,88 @@
+/* Setup surface. Imported once at the top of home.css. The welcome becomes one
+   centred, self-contained column; the page-foot refusal is hidden on home and
+   reattached to the model step in the DOM. Tokens only, no shadows. */
+
+/* Wave 110: centring belongs to the welcome surface only. An empty host must
+   keep the `:empty { display: none }` from onboarding.css — a bare
+   `.app .onboarding-host` rule tied that specificity and won by load order,
+   giving every session a large void above its first row. */
+.app .onboarding-host:has(.onboarding.home-empty) {
+	display: grid;
+	align-content: center;
+	justify-items: center;
+	max-inline-size: 100%;
+}
+.app .onboarding.home-empty {
+	display: flex;
+	flex-direction: column;
+	gap: var(--p-space-5);
+	inline-size: 100%;
+	max-inline-size: var(--tr-column, 48rem);
+	padding-inline: var(--p-space-2);
+}
+/* One gap in the column: the welcome's old margins collapse into this rhythm. */
+.app .onboarding .home-empty-context,
+.app .onboarding .home-empty-steps,
+.app .onboarding .home-empty-actions,
+.app .onboarding .onboarding-projects {
+	margin-block: 0;
+}
+.app .onboarding .home-empty-actions { padding-block-start: 0; }
+.app .onboarding .home-empty-steps,
+.app .onboarding .home-empty-step {
+	inline-size: 100%;
+	max-inline-size: 100%;
+}
+/* Beat the page-foot banner's :not([hidden]) rule on the home view only. */
+.app:has(.onboarding) > .main > .refusal-host:not([hidden]) { display: none; }
+
+/* The quiet action is still a real target, not a short text run. */
+.app .onboarding .home-empty-draft {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--p-row-sm);
+}
+
+/* Step 02 owns the notice: it flows in the second column, under the instruction,
+   inside the same measure. It never becomes a flex sibling of the step number. */
+.app .onboarding .home-empty-step {
+	display: grid;
+	grid-template-columns: var(--p-space-5) minmax(0, 1fr);
+	align-items: baseline;
+	column-gap: var(--p-space-3);
+	row-gap: var(--p-space-2);
+}
+
+/* The welcome mounts the same setup callout as the dock. Step 02 already says
+   where to go and the welcome owns the one filled action, so this mount is
+   words only; the shared severity rule supplies the amber bar and surface. */
+.app .onboarding .home-step-notice {
+	grid-column: 2;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	row-gap: var(--p-space-1);
+	inline-size: 100%;
+	max-inline-size: 100%;
+	overflow-wrap: anywhere;
+	margin-block-start: 0;
+	padding: var(--p-space-2) var(--p-space-3);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+}
+.app .onboarding .home-step-notice-title { color: var(--p-fg-1); }
+.app .onboarding .home-step-notice-reason { color: var(--p-fg-3); }
+
+/* Step headings keep the numbering and micro size; words stay sentence case. */
+.app .onboarding.home-empty .home-empty-heading { text-transform: none; }
+
+/* Projects, when present, sit below the steps under their own head. */
+.app .onboarding .onboarding-projects {
+	inline-size: 100%;
+	max-inline-size: 100%;
+	margin-block-start: var(--p-space-5);
+}
+.app .onboarding .onboarding-projects-title {
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--p-fg-3);
+}

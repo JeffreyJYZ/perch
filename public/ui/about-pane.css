@@ -1,0 +1,81 @@
+/* About: label/value pairs as cards, with the path values copyable. Also styles
+   the label/value rows the connect pane reuses for its URL and token. */
+.about {
+	margin: 16px 0 4px;
+	padding-top: 0;
+	border-top: 0;
+}
+
+.about-row {
+	display: grid;
+	grid-template-columns: minmax(96px, auto) minmax(0, 1fr);
+	align-items: center;
+	gap: 12px;
+	margin: 6px 0;
+	padding: 8px 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+}
+
+.about-label {
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	color: var(--text-faint);
+}
+
+.about-value {
+	grid-column: 2;
+	grid-row: 1;
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-family: var(--mono);
+	color: var(--text-base);
+}
+
+/* Copy rows add a narrow track for the action. A path value wraps inside its
+   track instead of eliding: the tail of a path is the informative part, and an
+   ellipsis at the Copy button hides exactly that. Breaks prefer the segment
+   boundaries the JS marks with wbr; anywhere is the guarantee that no single
+   segment can overflow the row or push Copy out of it. */
+.about-copy { grid-template-columns: minmax(96px, auto) minmax(0, 1fr) auto; }
+
+.about-copy .about-value {
+	white-space: normal;
+	overflow: visible;
+	text-overflow: clip;
+	overflow-wrap: anywhere;
+}
+
+.about-copy-button {
+	grid-column: 3;
+	grid-row: 1;
+	justify-self: end;
+	min-inline-size: 24px;
+	min-block-size: 24px;
+	padding: 2px 6px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: var(--p-none);
+	color: var(--text-muted);
+}
+
+.copy-tip {
+	grid-column: 3;
+	grid-row: 2;
+	justify-self: end;
+	display: none;
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
+	color: var(--text-muted);
+	opacity: 0;
+}
+
+.about-copy-button[data-copied] + .copy-tip,
+.about-copy-button[data-failed] + .copy-tip { display: block; opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+	.copy-tip { transition: opacity var(--p-motion-slow); }
+}
+@media (prefers-reduced-motion: reduce) { .copy-tip { transition: none; } }
+[data-motion="reduce"] .copy-tip { transition: none; }

@@ -1,0 +1,25 @@
+/* Secondary line on rail session rows. Imported by sidebar.css; token-only.
+   The title button keeps its own text; the sub sits beside it in a label stack. */
+.session-label {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+	min-inline-size: 0;
+}
+
+/* The fixed 34px row has 30px of content: keep both lines inside it. */
+.session-list .session-label .session-title { line-height: 1.2; }
+.session-list .session-label > span:last-child { line-height: 1; }
+
+.session-sub {
+	max-inline-size: 100%;
+	overflow: hidden;
+	color: var(--p-fg-3);
+	font-size: var(--p-type-micro-size);
+	font-weight: 400;
+	line-height: var(--p-type-micro-line);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}

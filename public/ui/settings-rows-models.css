@@ -1,0 +1,37 @@
+/* Enabled models: one bordered card per id, mono like the id it shows. */
+.model-enabled-list {
+	display: grid;
+	gap: 12px;
+	margin-top: 12px;
+}
+
+.model-enabled-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 34px;
+	padding: 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	color: var(--text-base);
+	font: calc(var(--p-type-sm-size) * var(--scale))/1.5 var(--mono);
+	cursor: pointer;
+}
+
+.model-enabled-row input { accent-color: var(--accent); }
+
+/* The enable checkbox is the row's toggle: after the model name, at the row's
+   right edge, flush with the other toggle rows. The name takes the free space so
+   the checkbox rides the content edge; the end padding goes so the edge lands
+   on the card's content edge, not inside it. */
+.model-enabled-row { padding-inline-end: var(--p-none); }
+
+.model-enabled-row input {
+	margin-inline-start: auto;
+}
+
+.model-enabled-row > span {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}

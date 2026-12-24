@@ -1,0 +1,32 @@
+/* Structure shared by the palette and the model picker: a host that centres the panel
+   near the top, a panel column, the filter, and a scrolling list. The skin — surface,
+   rows, keybindings, group heads, empty copy — is overlay-palette.css, mounted by the
+   palette module. */
+
+.pick-host {
+	position: fixed;
+	inset: 0;
+	z-index: 60;
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	/* 12vh resolved to a fractional offset; three steps of 32 is the same place on grid. */
+	padding-top: calc(var(--p-space-8) * 3);
+}
+
+.pick-dialog {
+	width: min(560px, calc(100% - 32px));
+	overflow: hidden;
+	/* One body inset below the list: the bounded scroll area ends above the edge
+	   instead of letting the panel cut the last row in half. */
+	padding: var(--p-space-3) 0 var(--p-space-4);
+}
+
+.pick-input {
+	display: block;
+	width: 100%;
+	border: 0;
+	border-radius: 0;
+}
+
+.pick-list { overflow-y: auto; }

@@ -1,0 +1,109 @@
+/* View usage dialog: dark-first native <dialog>. Top layer, Esc dismissal and
+   focus return are the browser's. The rhythm is the settings shell's: a 10px
+   uppercase label, a 13px mono value, 24px padding and a 30px close action. */
+
+dialog.usage-dialog {
+	width: min(560px, calc(100vw - 48px));
+	max-block-size: calc(80vh * var(--scale, 1));
+	overflow: auto;
+	padding: 0;
+	font: inherit;
+}
+
+dialog.usage-dialog:modal { overscroll-behavior: contain; }
+dialog.usage-dialog::backdrop {
+	overflow: hidden;
+	overscroll-behavior: contain;
+}
+dialog.usage-dialog[open] {
+	display: grid;
+	align-content: start;
+	gap: calc(12px * var(--scale, 1));
+	padding: calc(24px * var(--scale, 1));
+}
+
+.usage-dialog-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: calc(12px * var(--scale, 1));
+	padding-block-end: calc(10px * var(--scale, 1));
+	border-block-end: 1px solid var(--line);
+}
+.usage-dialog-head .eyebrow {
+	margin: 0;
+	font-size: calc(var(--p-type-xxs-size) * var(--scale, 1));
+	font-weight: inherit;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+.usage-dialog-close {
+	min-block-size: calc(30px * var(--scale, 1));
+	padding: 0 calc(var(--p-optical-pad-10) * var(--scale, 1));
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: var(--p-none);
+	color: var(--text-muted);
+	font: inherit;
+	font-size: calc(var(--p-type-sm-size) * var(--scale, 1));
+	cursor: pointer;
+}
+.usage-dialog-close:hover,
+.usage-dialog-close:focus-visible {
+	border-color: var(--line-strong);
+	color: var(--text-base);
+}
+
+/* The meter's own row classes, reskinned for the dialog: the shared renderer
+   draws the nodes, the settings rhythm decides how they read here. */
+.usage-dialog-body {
+	display: grid;
+	align-content: start;
+	gap: calc(12px * var(--scale, 1));
+	min-width: 0;
+}
+.usage-dialog-body > div { min-width: 0; }
+.usage-dialog-body .meter-group {
+	margin: 0 0 calc(4px * var(--scale, 1));
+	padding-block-end: calc(4px * var(--scale, 1));
+	border-block-end: 1px solid var(--line);
+	font-size: calc(var(--p-type-xxs-size) * var(--scale, 1));
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+.usage-dialog-body .meter-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: calc(12px * var(--scale, 1));
+	padding-block: calc(2px * var(--scale, 1));
+}
+.usage-dialog-body .meter-label {
+	font-size: calc(var(--p-type-xxs-size) * var(--scale, 1));
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+.usage-dialog-body .meter-value {
+	font: calc(var(--p-type-sm-size) * var(--scale, 1))/1.5 var(--mono);
+	font-variant-numeric: tabular-nums;
+	color: var(--text-base);
+	text-align: right;
+	overflow-wrap: anywhere;
+}
+.usage-dialog-total {
+	margin-block-start: calc(4px * var(--scale, 1));
+	padding-block-start: calc(6px * var(--scale, 1));
+	border-block-start: 1px solid var(--line);
+}
+.usage-dialog-total .meter-label { color: var(--text-muted); }
+
+.usage-dialog-error {
+	margin: 0;
+	padding: 0;
+	color: var(--danger);
+	font: calc(var(--p-type-xs-size) * var(--scale, 1))/1.5 var(--mono);
+}
+.usage-dialog-error:empty { display: none; }

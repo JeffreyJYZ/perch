@@ -1,0 +1,200 @@
+@import url("./session-sub.css");
+/* Session rail: deep grey, one hairline edge, rows of words. Never boxes. */
+/* Split by responsibility; index.html links only this file, so the siblings
+   are pulled in here. Groups and session controls each keep their own file. */
+@import url("./sidebar-groups.css");
+@import url("./project-groups.css");
+@import url("./sidebar-menu.css");
+@import url("./sidebar-view.css");
+@import url("./sidebar-pins.css");
+@import url("./sidebar-archive.css");
+@import url("./session-peek.css");
+@import url("./projects-view.css");
+
+.sidebar {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	border-right: 1px solid var(--line);
+	background: var(--bg-deep);
+}
+
+.sidebar-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 12px;
+}
+
+/* Settings lives at the foot of the rail: three tabs plus a label do not fit one 220px row,
+   and a footer never competes with the session list for width. */
+.sidebar-foot {
+	margin-top: auto;
+	padding: 8px 12px;
+	border-top: 1px solid var(--line);
+}
+
+/* Rail actions are bordered words, the reference's `+ New` shape. */
+.sidebar-foot button,
+.sidebar-head button {
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	padding: 3px 8px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	color: var(--text-muted);
+}
+
+.sidebar-tools {
+	display: flex;
+	flex-direction: column;
+	gap: var(--p-gap-2);
+	padding: 0 12px 8px;
+}
+
+.sidebar-tools button {
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+	padding: 4px 10px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	align-self: flex-start;
+}
+
+.control-note {
+	margin: 0;
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	line-height: 1.5;
+	color: var(--danger);
+}
+
+.control-note:empty { display: none; }
+
+/* Filter: borderless, one hairline on focus, never a boxed toolbar. */
+.session-filter {
+	display: block;
+	width: calc(100% - 24px);
+	margin: 0 12px 8px;
+	padding: 4px 0;
+	border: 0;
+	border-bottom: 1px solid var(--p-none);
+	background: var(--p-none);
+	color: var(--text-base);
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+}
+.session-filter::placeholder { color: var(--text-faint); }
+.session-filter:focus { border-bottom-color: var(--line-strong); }
+.session-empty { padding: 6px 8px; font-size: calc(var(--p-type-micro-size) * var(--scale)); color: var(--text-faint); }
+
+.session-list {
+	list-style: none;
+	margin: 0;
+	padding: 0 6px;
+	overflow-y: auto;
+	min-height: 0;
+	flex: 1 1 auto;
+}
+
+/* 34px rows on a transparent hairline so selection never shifts layout. */
+.session-list li.session-row {
+	position: relative; display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: var(--p-gap-6);
+	min-height: calc(34px * var(--scale));
+	height: calc(34px * var(--scale));
+	margin: 1px 0;
+	padding: 0 8px;
+	border: 1px solid var(--p-none);
+	border-radius: var(--radius, 4px);
+}
+
+.session-list li.session-row:not(.is-active):hover {
+	background: var(--bg-hover);
+}
+
+/* Selected: lighter neutral on a strong hairline, never an accent bar. */
+.session-list li.session-row.is-active {
+	background: var(--bg-layer);
+	border-color: var(--line-strong);
+	color: var(--text-base);
+}
+
+.session-title {
+	flex: 1 1 auto;
+	min-width: 0;
+	text-align: left;
+	background: var(--p-none);
+	border: 0;
+	border-radius: 0;
+	padding: 0;
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+	font-weight: 500;
+	color: var(--text-muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.session-title:hover { background: var(--p-none); }
+
+.session-list li.session-row.is-active .session-title { color: var(--text-base); }
+
+/* Hover/focus-within reveal; opacity only, so buttons stay focusable and in the a11y tree.
+   Absolute: hidden actions must not steal width from the title. */
+.session-actions {
+	display: inline-flex;
+	position: absolute; right: 6px; top: 50%;
+	transform: translateY(-50%);
+	gap: var(--p-gap-2);
+	opacity: 0;
+}
+
+.session-list li.session-row:hover .session-actions,
+.session-list li.session-row:focus-within .session-actions { opacity: 1; }
+
+@media (hover: none) { .session-actions { opacity: 1; } }
+
+/* Row metadata — worktree, branch, actions — stays mono 11px faint. */
+.session-action {
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	padding: 1px 5px;
+	color: var(--text-faint);
+}
+
+.session-action:hover:not(:disabled),
+.session-action:focus-visible {
+	background: var(--bg-hover);
+	color: var(--text-base);
+}
+
+.session-action.is-armed {
+	background: var(--bg-hover);
+	color: var(--danger);
+}
+
+.unread-count {
+	flex: 0 0 auto;
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
+	line-height: 16px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.unread-dot { flex: 0 0 auto; width: 4px; height: 4px; border-radius: 50%; background: var(--text-faint); }
+
+.session-rename {
+	flex: 1 1 100%;
+	width: 100%;
+	background: var(--bg-deep);
+	border: 1px solid var(--line-strong);
+	border-radius: var(--radius, 4px);
+	padding: 3px 6px;
+}
+
+/* Four view chips wrap inside the 176px rail; wrapping costs height, not width,
+   so the row never overlaps the main column. Overrides sidebar-view.css. */
+.session-view { flex-wrap: wrap; row-gap: 4px; }
+
+/* A hidden rail tab leaves the tablist outright; keep it gone even if motion styles set display. */
+.rail-tabs .rail-tab[hidden] { display: none; }

@@ -1,0 +1,189 @@
+/* Embedded browser pane. It shrinks beside the transcript so the composer keeps its place.
+   The native surface is a sibling view, so no radius or overlay sits between page and surface. */
+.browser-pane {
+	display: flex;
+	flex-direction: column;
+	flex: 0 0 auto;
+	min-block-size: 0;
+	gap: var(--p-space-2);
+	margin: 0;
+	padding: var(--p-space-2) var(--p-space-3);
+	border-top: var(--p-hairline) solid var(--p-line);
+	background: var(--p-bg-panel);
+	color: var(--p-fg-1);
+}
+
+/* The banner is a separate 16px row; it is not a gap under an open dock. */
+main:has(> .browser-pane) #banner { display: none; }
+
+.browser-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.browser-label {
+	flex: 0 0 auto;
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	font-weight: 600;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+
+.browser-url {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	padding: var(--p-space-1) var(--p-space-2);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: var(--bg-layer);
+	color: var(--text-base);
+	font: inherit;
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+}
+
+.browser-url:focus-visible {
+	outline: 1px solid var(--text-muted);
+	outline-offset: 1px;
+}
+
+.browser-go,
+.browser-close {
+	flex: 0 0 auto;
+	padding: var(--p-space-1) var(--p-space-2);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: var(--p-none);
+	color: var(--text-muted);
+	font: inherit;
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+}
+
+.browser-go:hover,
+.browser-close:hover {
+	background: var(--bg-hover);
+	color: var(--text-base);
+}
+
+.browser-status {
+	min-block-size: 1em;
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-muted);
+}
+
+.browser-status:empty { display: none; }
+
+.browser-error {
+	margin: 0;
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-base);
+}
+
+.browser-error:empty { display: none; }
+
+/* Bordered button: the error area's sole recovery action, and the only way back
+   after a failed open (Go no-ops while the pane is inactive), so it carries the
+   head actions' border instead of reading as a hyperlink. Hidden until a load fails. */
+.browser-retry {
+	align-self: flex-start;
+	min-width: var(--p-row-sm);
+	min-height: var(--p-row-sm);
+	padding: var(--p-space-1) var(--p-space-2);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: var(--p-none);
+	color: var(--text-muted);
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.browser-retry:hover {
+	background: var(--bg-hover);
+	color: var(--text-base);
+}
+
+/* The surface sizes to its floor so the dock never reserves a void below the native view;
+   the page scrolls inside the webview instead of being sliced by a black band. */
+.browser-surface {
+	flex: 0 0 auto;
+	min-block-size: 120px;
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-canvas);
+}
+
+/* The webview layer behind the native view. It is deliberately designed: the
+   native surface covers it when attached; capture and failed attaches do not. */
+.browser-placeholder {
+	display: grid;
+	place-content: center;
+	gap: var(--p-space-2);
+	inline-size: 100%;
+	block-size: 100%;
+	text-align: center;
+}
+
+.browser-placeholder[hidden] { display: none; }
+.browser-placeholder-name {
+	color: var(--p-fg-2);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+}
+.browser-placeholder-copy,
+.browser-placeholder-loading {
+	color: var(--p-fg-3);
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-sans);
+}
+.browser-placeholder-loading { display: none; }
+.browser-surface.is-loading .browser-placeholder-copy { display: none; }
+
+/* Designed empty viewport: canvas surface, one line and its load action. */
+.browser-empty {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: var(--p-space-3);
+	min-block-size: 120px;
+	background: var(--p-bg-canvas);
+	color: var(--p-fg-2);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+}
+
+.browser-empty-action {
+	min-block-size: var(--p-row-sm);
+	padding: 0 var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-accent);
+	border-radius: var(--p-radius);
+	background: none;
+	color: var(--p-accent);
+	font: inherit;
+	cursor: pointer;
+}
+
+.browser-empty-action:hover { background: var(--p-accent-soft); }
+
+@keyframes browser-loading-pulse {
+	from { opacity: 1; }
+	to { opacity: .7; }
+}
+
+/* Motion is opt-in: reduced users keep a static placeholder, not a pulsing one. */
+@media (prefers-reduced-motion: no-preference) {
+	.browser-placeholder.browser-placeholder-anim {
+		animation: browser-loading-pulse 1.4s ease-in-out infinite alternate;
+	}
+	.browser-url,
+	.browser-go,
+	.browser-close { transition: background-color var(--p-motion-fast), color var(--p-motion-fast); }
+}
+[data-motion="reduce"] :is(.browser-url, .browser-go, .browser-close) { transition: none; }
+/* The placeholder's animation class is omitted in JS when the app setting opts out. */
+
+.browser-origins {
+	margin: 0;
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	color: var(--text-faint);
+}

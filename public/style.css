@@ -1,0 +1,178 @@
+/* The palette lives here, one table per theme. theme.js only sets data-theme and
+   --scale, so this cascade is ordinary: [data-theme="light"] overrides :root. */
+:root {
+	color-scheme: dark;
+	accent-color: var(--accent);
+
+	/* ai-client-oss neutral ramp — one family, one canvas, hairline borders */
+	--mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+	--ui: var(--mono);
+	--sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+	--bg-base: var(--p-base-canvas);
+	--bg-deep: var(--p-base-deep);
+	--bg-layer: var(--p-base-layer);
+	--bg-hover: var(--p-base-hover);
+	--bg-active: var(--p-base-active);
+	--text-base: var(--p-base-text);
+	--text-muted: var(--p-base-text-muted);
+	--text-faint: var(--p-base-text-faint);
+	--text-placeholder: var(--p-base-text-placeholder);
+	--line: var(--p-base-line);
+	--line-strong: var(--p-base-line-strong);
+	--accent: var(--p-base-accent);
+	--accent-text: var(--p-base-accent-text);
+	--danger: var(--p-base-danger);
+	--user-fill: var(--p-base-user-fill);
+	--code-fill: var(--p-base-code-fill);
+	--radius: 4px;
+
+	/* old names kept as aliases so every other stylesheet keeps working */
+	--canvas: var(--bg-base);
+	--surface: var(--bg-deep);
+	--text: var(--text-base);
+	--muted: var(--text-muted);
+	--faint: var(--text-faint);
+	--link: var(--accent-text);
+	--error: var(--danger);
+
+	--scale: 1;
+	zoom: 100%; /* real page zoom, written inline on the root by page-zoom.js; --scale stays font size */
+}
+
+/* One attribute on <html> swaps only --ui; Mono has no attribute and code keeps naming --mono. */
+[data-font="system"] { --ui: var(--sans); }
+
+[data-theme="light"] {
+	color-scheme: light;
+	--bg-base: var(--p-base-canvas);
+	--bg-deep: var(--p-base-deep);
+	--bg-layer: var(--p-base-layer);
+	--bg-hover: var(--p-base-hover);
+	--bg-active: var(--p-base-active);
+	--text-base: var(--p-base-text);
+	--text-muted: var(--p-base-text-muted);
+	--text-faint: var(--p-base-text-faint);
+	--text-placeholder: var(--p-base-text-placeholder);
+	--line: var(--p-base-line);
+	--line-strong: var(--p-base-line-strong);
+	--accent: var(--p-base-accent);
+	--accent-text: var(--p-base-accent-text);
+	--danger: var(--p-base-danger);
+	--user-fill: var(--p-base-user-fill);
+	--code-fill: var(--p-base-code-fill);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+
+body {
+	margin: 0;
+	background: var(--bg-base);
+	color: var(--text-base);
+	font: calc(var(--p-type-sm-size) * var(--scale))/1.5 var(--ui);
+	-webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+
+button {
+	background: var(--p-none);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	padding: 4px 10px;
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+button:hover:not(:disabled) { background: var(--bg-hover); }
+button:active:not(:disabled) { background: var(--bg-active); }
+button.primary { background: var(--text-base); color: var(--bg-base); }
+button.primary:hover:not(:disabled),
+button.primary:active:not(:disabled) { background: var(--text-base); }
+button:disabled { color: var(--text-faint); cursor: default; opacity: var(--p-disabled-opacity); }
+
+input,
+textarea {
+	background: var(--bg-deep);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	padding: 4px 6px;
+}
+
+input:focus,
+textarea:focus { border-color: var(--line-strong); }
+
+/* One ring for every focusable control. !important keeps it visible even when a
+   later sheet suppresses the outline on :focus; the shape follows each element's radius. */
+:focus-visible {
+	outline: 2px solid var(--p-accent, var(--accent)) !important;
+	outline-offset: 2px;
+}
+:focus:not(:focus-visible) { outline: none !important; }
+a { color: var(--accent-text); }
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.eyebrow {
+	display: block;
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
+	line-height: 1.4;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+
+/* OS reduced motion wins for every element, including sheets linked later. The attribute
+   stays as the independent in-app setting written by motion.js. */
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after {
+		transition-duration: 0.01ms !important;
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+[data-motion="reduce"] *, [data-motion="reduce"] *::before, [data-motion="reduce"] *::after {
+	transition-duration: 0.01ms !important;
+	animation-duration: 0.01ms !important;
+	animation-iteration-count: 1 !important;
+}
+
+/* One veil and one flat frame for every dialog; dialogs keep only their content styles. */
+dialog::backdrop,
+.pick-host,
+.p-backdrop {
+	background: var(--p-scrim) !important;
+	opacity: 1 !important;
+}
+
+/* A backdrop inside a pick host would veil twice: the host already paints the scrim. */
+.pick-host .p-backdrop { background: none !important; }
+
+dialog,
+.pick-dialog {
+	background: var(--bg-base);
+	color: var(--text-base);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	box-shadow: none;
+}

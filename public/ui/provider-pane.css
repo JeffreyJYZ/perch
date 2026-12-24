@@ -1,0 +1,56 @@
+/* The provider catalogue row: five shortcuts that write the Base URL field, never
+   a selection. The provider select above owns the choice, and a chip only fills a
+   field that Save settings persists afterwards. A dashed edge is the app's
+   placeholder language, and it is what keeps five equal boxes in a row from
+   reading as the active one of a segmented control. */
+/* The chip's whole recipe lives in this sheet, and only here: the bordered, muted
+   chip it shared with .field-check and .field-clear-key in settings-rows-fields.css
+   moved with it, so no fourth sheet can restyle the chip by accident. The bare
+   .preset-chip rule below is the fallback; the pane-scoped rules are what paint,
+   because settings-wave103.css owns the control floor at a higher specificity. */
+.preset-chip {
+	min-height: 30px;
+	padding: 5px 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: var(--p-none);
+	color: var(--text-muted);
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
+}
+
+.preset-chip:hover {
+	border-color: var(--line-strong);
+	color: var(--text-base);
+}
+
+/* The control floor lives in settings-wave103.css at (1,2,1):
+   `#settings .settings button:not(.settings-index-link)` sets the border shorthand,
+   so its `solid` beats a chip rule at (1,2,0) and the dashed edge never painted.
+   `.field-presets` is the row the pane already renders, so this selector reaches
+   (1,3,0) and wins on class count alone, leaving height, padding, radius and
+   background to the floor it was written for. Naming the row, never !important,
+   keeps the win local to the chip. */
+#settings .settings .field-presets > .preset-chip {
+	border-style: dashed;
+	background: var(--p-none);
+}
+
+/* Pressed is a step, not a highlight: the edge solidifies under the pointer and
+   the chip takes a 1px drop, so the click reads as an action that already ran.
+   At (1,4,0) this also carries the hover colour the bare `.preset-chip:hover`
+   loses to the floor above. */
+#settings .settings .field-presets > .preset-chip:hover,
+#settings .settings .field-presets > .preset-chip:active {
+	border-style: solid;
+	border-color: var(--line-strong);
+	color: var(--text-base);
+}
+
+#settings .settings .field-presets > .preset-chip:active {
+	transform: translateY(1px);
+}
+
+/* The fill notice only takes a line once a chip has run. */
+#settings .settings .preset-note:empty {
+	display: none;
+}

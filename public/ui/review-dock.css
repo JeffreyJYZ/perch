@@ -1,0 +1,108 @@
+/* Wave 111 — a real dock, not a floating card. The grid rail takes its own
+   column inside .main, so the transcript shrinks and keeps its own scroll.
+   Imported by review.css after the old review-pane.css rules. Token-only. */
+.review-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) calc(var(--p-space-8) * 8);
+	align-items: stretch;
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	min-block-size: 0;
+}
+
+.review-row > .transcript {
+	width: auto;
+	max-width: none;
+	margin-inline: 0;
+	min-inline-size: 0;
+	overflow-y: auto;
+}
+
+.review-pane {
+	position: static;
+	display: flex;
+	flex-direction: column;
+	align-self: stretch;
+	inline-size: auto;
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	border-block: 0;
+	border-inline-end: 0;
+	border-inline-start: var(--p-hairline) solid var(--p-line);
+	background: var(--p-bg-canvas);
+	color: var(--p-fg-1);
+}
+
+.rp-head {
+	flex: 0 0 auto;
+	min-height: var(--p-row-md);
+	margin: 0;
+	padding: 0 var(--p-space-3);
+	gap: var(--p-space-2);
+	border-bottom: var(--p-hairline) solid var(--p-line);
+}
+
+.rp-title { flex: 1 1 auto; }
+.rp-close {
+	flex: 0 0 auto;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--p-fg-3);
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-mono);
+	cursor: pointer;
+}
+.rp-close:hover { background: var(--p-bg-raised); color: var(--p-fg-1); }
+.rp-close:focus-visible {
+	outline: thick solid var(--p-accent);
+	outline-offset: var(--p-space-1);
+}
+
+.rp-list {
+	flex: 1 1 auto;
+	min-block-size: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+/* Empty copy sits under the head; the pane keeps its full-height frame. */
+.rp-list:has(.rp-nosession), .rp-list:has(.rp-empty) { justify-content: flex-start; padding-block-start: var(--p-space-2); }
+
+.rp-nosession,
+.rp-empty {
+	margin: 0;
+	padding: 0 var(--p-space-2);
+	text-align: center;
+	text-wrap: balance;
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-sans);
+}
+
+.rp-empty-action {
+	align-self: center;
+	min-height: var(--p-row-sm);
+	margin-block-start: var(--p-space-3);
+	padding: 0 var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-accent-line);
+	border-radius: var(--p-radius);
+	background: none;
+	color: var(--p-fg-1);
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
+	cursor: pointer;
+}
+
+.rp-empty-action:hover { background: var(--p-accent-soft); }
+
+/* Under the 1024px minimum the rail becomes a bottom sheet: still no overlap. */
+@media (max-width: 1023px) {
+	.review-row {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: minmax(0, 1fr) auto;
+	}
+	.review-pane {
+		border-inline-start: 0;
+		border-block-start: var(--p-hairline) solid var(--p-line);
+		max-block-size: 40vh;
+	}
+}

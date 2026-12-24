@@ -1,0 +1,159 @@
+/* Wave 93i real dock frame. Imported by terminal-wave93.css. One hairline
+   rectangle: head, scrolling output and pinned input share it. No nested boxes,
+   no box shadow, no literal colour or size; token aliases follow both themes. */
+#terminal-dock {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+	max-height: 38vh;
+	padding: 0;
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-canvas);
+	box-shadow: none;
+}
+
+#terminal-dock .terminal-bar {
+	flex: 0 0 auto;
+	min-height: var(--p-row-md);
+	padding: 0 var(--p-space-3);
+	background: none;
+	border-bottom: var(--p-hairline) solid var(--p-line);
+}
+
+#terminal-dock .terminal-title {
+	color: var(--p-fg-3);
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+#terminal-dock .terminal-close {
+	min-block-size: var(--p-row-sm);
+	min-inline-size: var(--p-row-md);
+	padding: 0 var(--p-space-2);
+	border: 0;
+	border-radius: var(--p-radius);
+	background: none;
+	color: var(--p-fg-3);
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-mono);
+	cursor: pointer;
+}
+
+/* 28x28 icon button, same treatment as the review dock's close. No visible
+   border: the only box the user sees is the hover fill or the focus ring. */
+#terminal-dock .terminal-close.icon-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--p-row-sm);
+	block-size: var(--p-row-sm);
+	min-inline-size: var(--p-row-sm);
+	min-block-size: var(--p-row-sm);
+	padding: 0;
+}
+
+#terminal-dock .terminal-close:hover { color: var(--p-fg-1); background: var(--p-bg-raised); }
+#terminal-dock .terminal-close:focus-visible {
+	outline: thick solid var(--p-accent);
+	outline-offset: var(--p-space-1);
+}
+
+#terminal-dock .terminal-frame {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-height: 0;
+	min-width: 0;
+}
+
+#terminal-dock .terminal-log {
+	flex: 1 1 auto;
+	min-height: var(--p-row-md);
+	min-inline-size: 0;
+	margin: 0;
+	padding: var(--p-space-2) var(--p-space-3);
+	overflow: auto;
+	overscroll-behavior: contain;
+	border: 0;
+	border-radius: 0;
+	background: var(--p-bg-canvas);
+	color: var(--p-fg-2);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+	font-variant-numeric: tabular-nums;
+	white-space: pre-wrap;
+	tab-size: 8;
+}
+
+/* Long pty lines wrap inside the log. The negative text-indent keeps the first
+   line flush with the gutter and the wrapped remainder in a hanging indent, so
+   a continuation never reads as a new output line. */
+#terminal-dock .terminal-line {
+	display: block;
+	min-height: var(--p-type-code-line);
+	padding-left: var(--p-space-4);
+	text-indent: calc(-1 * var(--p-space-4));
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+#terminal-dock .terminal-line--command { color: var(--p-fg-1); }
+#terminal-dock .terminal-line--stdout { color: var(--p-fg-2); }
+#terminal-dock .terminal-line--stderr {
+	color: var(--p-danger);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+}
+
+#terminal-dock .terminal-empty {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: var(--p-space-2);
+	padding: var(--p-space-2) var(--p-space-3);
+	color: var(--p-fg-3);
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
+}
+
+#terminal-dock .terminal-empty-chord { color: var(--p-accent); }
+
+#terminal-dock .terminal-input-line {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: var(--p-space-2);
+	min-height: var(--p-row-md);
+	padding: 0 var(--p-space-3);
+	background: none;
+	border-top: var(--p-hairline) solid var(--p-line);
+}
+
+#terminal-dock .terminal-prompt {
+	color: var(--p-fg-2);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+}
+
+#terminal-dock .terminal-input {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	min-block-size: var(--p-row-sm);
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--p-fg-2);
+	caret-color: var(--p-accent);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+}
+
+#terminal-dock .terminal-input::placeholder { color: var(--p-fg-3); }
+
+#terminal-dock .terminal-error {
+	flex: 0 0 auto;
+	min-height: 0;
+	margin: 0;
+	padding: 0 var(--p-space-3);
+	color: var(--p-danger);
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
+}
+
+/* No empty line reserving space below the input: the dock fits its three rows. */
+#terminal-dock .terminal-error:empty { display: none; }

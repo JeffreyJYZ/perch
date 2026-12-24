@@ -1,0 +1,71 @@
+/* Quick-open file dialog. Dark-first, matching the app tokens; light follows the app theme.
+   The head and body inset come from dialog-chrome.css. */
+dialog.file-quick-open-dialog {
+	width: min(620px, 90vw);
+	max-height: min(70vh, 560px);
+	padding: var(--p-space-3) 0 0;
+	overflow: auto;
+}
+
+dialog.file-quick-open-dialog:modal {
+	overscroll-behavior: contain;
+}
+
+dialog.file-quick-open-dialog::backdrop {
+	overflow: hidden;
+	overscroll-behavior: contain;
+}
+
+.file-quick-open-input {
+	width: 100%;
+	box-sizing: border-box;
+	padding: var(--p-space-2) var(--p-space-3);
+	color: inherit;
+	background: var(--canvas);
+	border: 1px solid var(--line-strong);
+	border-radius: 6px;
+	font: var(--p-type-sm-size) var(--mono, ui-monospace, monospace);
+}
+
+.file-quick-open-status,
+.file-quick-open-more {
+	margin: 10px 0 4px;
+	color: var(--muted);
+	font: var(--p-type-micro-size) var(--mono, ui-monospace, monospace);
+}
+
+.file-quick-open-more {
+	color: var(--accent);
+}
+
+.file-quick-open-results {
+	display: flex;
+	flex-direction: column;
+	gap: var(--p-gap-2);
+	margin: 8px 0 14px;
+}
+
+.file-quick-open-row {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	padding: 7px 10px;
+	text-align: left;
+	color: inherit;
+	background: var(--p-none);
+	border: 1px solid var(--p-none);
+	border-radius: 5px;
+	font: var(--p-type-xs-size) var(--mono, ui-monospace, monospace);
+	cursor: pointer;
+}
+
+.file-quick-open-row:hover,
+.file-quick-open-row.file-quick-open-active {
+	background: var(--p-surface-raised);
+	border-color: var(--line-strong);
+}
+
+.file-quick-open-hit {
+	background: var(--p-accent-tint);
+	border-bottom: 1px solid var(--accent);
+}

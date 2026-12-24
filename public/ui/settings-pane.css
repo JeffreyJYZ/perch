@@ -1,0 +1,142 @@
+@import url("./settings-wave93.css");
+@import url("./settings-wave103.css");
+@import url("./settings-wave107.css");
+/* Settings is a full-window overlay: a sticky head over a centred content column.
+   Grouped row surfaces live in settings-rows.css, imported from index.html beside
+   this file; connect-pane stays its own surface. */
+@import "./connect-pane.css";
+@import "./settings-index.css";
+
+.settings-root {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	/* The one reservation for the sticky head. A scroll target is aligned to this
+	   scrollport's padding edge, so its top border lands exactly on the band's
+	   bottom edge: no card tail can paint under the header. */
+	scroll-padding-top: var(--p-head-height);
+	background: var(--bg-base);
+}
+
+.settings-head {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 12px 32px;
+	background: var(--bg-base);
+	border-bottom: 1px solid var(--line);
+}
+
+.settings-head button {
+	min-height: 30px;
+	padding: 5px 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
+}
+
+.settings {
+	max-width: 720px;
+	margin: 0 auto;
+	padding: 24px 32px 64px;
+}
+
+/* A section head is an uppercase 10px label over a hairline. */
+.settings > .field,
+.settings > .provider-pane {
+	margin: 28px 0 0;
+	padding-top: 16px;
+	border-top: 1px solid var(--line);
+}
+
+/* Every label inside settings is an uppercase 10px head at 0.1em. Scoped to
+   .settings at any depth so a label added later cannot drift to sentence case. */
+.settings .field-label,
+.settings .label {
+	display: block;
+	margin: 0 0 8px;
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
+	line-height: 1.4;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+
+/* Control floors are plain pixels: a smaller font must not shrink a hit target.
+   Only type carries --scale. The padding here also replaces the page's 4px 10px
+   default for every button and select added to the panel later. */
+.settings button,
+.settings select {
+	min-height: 30px;
+	padding: 5px 12px;
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
+}
+
+.field {
+	margin: 10px 0;
+}
+
+.field-label {
+	display: block;
+	margin-bottom: 4px;
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
+	color: var(--text-muted);
+}
+
+.field-input {
+	width: 100%;
+	min-width: 0;
+	min-height: 34px;
+	padding: var(--p-optical-pad-6) 8px;
+	background: var(--bg-deep);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	color: var(--text-base);
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
+}
+
+.field-input:focus { border-color: var(--line-strong); }
+.field-input::placeholder { color: var(--text-placeholder); }
+
+select.field-input {
+	cursor: pointer;
+	min-height: 34px;
+}
+
+/* The shared select padding above outranks .field-input on a select, so restate
+   the field padding with the extra class: every field keeps 6px 8px. */
+.settings select.field-input {
+	padding: var(--p-optical-pad-6) 8px;
+}
+
+.field-pick {
+	min-height: 30px;
+	padding: 5px 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: var(--p-none);
+	color: var(--text-muted);
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
+}
+
+.field-pick:hover {
+	border-color: var(--line-strong);
+	color: var(--text-base);
+}
+
+.settings button[type="submit"] {
+	margin-top: 16px;
+}
+
+.field-hint {
+	margin: 6px 0 0;
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+	line-height: 1.5;
+	color: var(--text-faint);
+}

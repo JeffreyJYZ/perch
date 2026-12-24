@@ -1,0 +1,57 @@
+/* Live activity row for a running turn. Imported by transcript.css. The row sits at the tail,
+   so adding or removing it moves no settled item; follow-tail keeps the bottom pinned. */
+.tr-activity {
+	margin: 0 0 calc(var(--density-gap, 8px) * 2);
+	display: flex;
+	align-items: center;
+	gap: var(--p-gap-6);
+	min-height: 1.5em;
+}
+.tr-activity-label {
+	color: var(--text-faint);
+	font: calc(var(--p-type-micro-size) * var(--scale)) / 1.5 var(--mono);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+.tr-activity-dots { display: inline-flex; align-items: center; gap: 4px; }
+.tr-activity-dot {
+	width: 4px;
+	height: 4px;
+	border-radius: 50%;
+	background: var(--text-faint);
+	opacity: 0.3;
+}
+@keyframes tr-activity-pulse {
+	0%, 60%, 100% { opacity: 0.3; translate: 0 0; }
+	30% { opacity: 1; translate: 0 -2px; }
+}
+/* Opt in to motion; a reduced-motion reader gets the static label and dots, no animation. */
+@media (prefers-reduced-motion: no-preference) {
+	.tr-activity-dots.is-animated .tr-activity-dot {
+		animation: tr-activity-pulse 1.2s infinite ease-in-out;
+	}
+	.tr-activity-dots.is-animated .tr-activity-dot:nth-child(2) { animation-delay: 0.15s; }
+	.tr-activity-dots.is-animated .tr-activity-dot:nth-child(3) { animation-delay: 0.3s; }
+}
+[data-motion="reduce"] .tr-activity-dot { animation: none; }
+/* The REASONING phase is the settled disclosure, expanded while its deltas stream. */
+.tr-activity-reasoning {
+	border-left: 2px solid var(--line);
+	padding-left: 12px;
+}
+.tr-activity-reasoning > summary {
+	cursor: pointer;
+	list-style: none;
+	font: calc(var(--p-type-micro-size) * var(--scale)) / 1.5 var(--mono);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+.tr-activity-reasoning > summary::before { content: "▸ "; color: var(--text-faint); }
+.tr-activity-reasoning[open] > summary::before { content: "▾ "; color: var(--text-faint); }
+.tr-activity-reasoning > .tr-body {
+	color: var(--text-muted);
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+	font-style: italic;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}

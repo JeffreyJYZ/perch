@@ -1,0 +1,97 @@
+/* inspector */
+.meter {
+	height: 4px;
+	border-radius: 2px;
+	background: var(--raised);
+	overflow: hidden;
+	margin: 12px 0;
+}
+.meter i {
+	display: block;
+	width: 66%;
+	height: 100%;
+	background: var(--accent);
+}
+.figures {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.figure {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	height: 20px;
+}
+.figure span:first-child {
+	font: var(--xs);
+	color: var(--fg-3);
+}
+.branch-line {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 28px;
+	font: var(--md);
+	color: var(--accent);
+}
+.branch-meta {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 4px;
+}
+.branch-meta .mono-xs {
+	font: var(--xs);
+	color: var(--fg-3);
+}
+.empty {
+	border: 1px dashed var(--line-strong);
+	border-radius: 4px;
+	padding: 12px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font: var(--xs);
+	color: var(--fg-3);
+}
+.todos {
+	display: flex;
+	flex-direction: column;
+}
+.todo {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 32px;
+	font: var(--sm);
+	color: var(--fg-2);
+}
+.box {
+	width: 14px;
+	height: 14px;
+	flex: 0 0 14px;
+	border: 1px solid var(--line-strong);
+	border-radius: 4px;
+	display: grid;
+	place-items: center;
+	color: var(--on-accent);
+}
+.todo.done .box {
+	background: var(--success);
+	border-color: var(--success);
+}
+.todo.done .label {
+	color: var(--fg-3);
+	text-decoration: line-through;
+	text-decoration-color: var(--line-strong);
+}
+.inspector-footer {
+	margin-top: auto;
+	border-top: 1px solid var(--line);
+	padding-top: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}

@@ -1,0 +1,187 @@
+/* Wave 93l — one header owner, no paint-over, no viewport overflow. Loads last. */
+/* The header owns its own stack. The tab strip below it is static, never a second
+   sticky layer with the same top offset. Height grows with wrapped session actions. */
+.app .main-head,
+.app .tab-strip,
+.app .session-menu-row {
+	position: static;
+}
+.app .main-head {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	column-gap: var(--p-space-3);
+	row-gap: var(--p-space-2);
+	height: auto;
+	min-height: var(--p-head-height);
+	padding: var(--p-space-2) var(--p-space-6);
+	overflow: visible;
+}
+.app .head-text {
+	display: flex;
+	flex-direction: column;
+	gap: var(--p-space-1);
+	min-width: 0;
+}
+.app .head-text h1,
+.app .head-text p {
+	max-inline-size: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.app .main-head > .turn {
+	grid-column: 2;
+	grid-row: 1;
+}
+.app .main-head .session-menu {
+	min-width: 0;
+	margin-top: 0;
+	padding-top: 0;
+}
+.app .main-head .session-menu-row {
+	gap: var(--p-space-1);
+	min-width: 0;
+}
+.app .main-head .session-menu-row button {
+	flex: 0 1 auto;
+	min-inline-size: var(--p-row-sm);
+}
+/* The strip scrolls inside the main column; its overflow control never pushes
+   past the right edge or opens a second sticky header. */
+.app .tab-strip {
+	width: 100%;
+	max-inline-size: 100%;
+	flex: 0 0 auto;
+	overflow-x: auto;
+	overflow-y: hidden;
+	border-block-end: 0;
+	border-bottom: 0;
+}
+.app .tab-strip.has-menu {
+	overflow-x: auto;
+}
+.app .tab-overflow {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	min-width: var(--p-row-sm);
+	min-height: var(--p-row-sm);
+	margin: 0;
+	padding: 0 var(--p-space-2);
+	max-inline-size: 100%;
+}
+/* The inspector counter is a flow item: the pane gap owns its spacing. */
+.app .p-session-count {
+	margin-block-start: 0;
+}
+/* Meter control: token margin, button-sized target, label typography untouched. */
+.app .meter-host {
+	margin: 0 var(--p-space-2);
+}
+.app .cost-meter {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--p-row-sm);
+	padding: 0 var(--p-space-2);
+}
+/* Composer meta row: wrap first, truncate the model chip and hint second.
+   No child may fall off the viewport at the minimum window width. */
+.app .composer-root,
+.app .composer {
+	min-width: 0;
+}
+.app .composer-foot {
+	height: auto;
+	min-height: var(--p-composer-meta-height);
+	flex-wrap: wrap;
+	row-gap: var(--p-space-1);
+	padding-block: var(--p-space-1);
+	overflow: visible;
+}
+.app .composer-foot > * {
+	max-inline-size: 100%;
+	min-width: 0;
+}
+.app .composer-model {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	max-inline-size: var(--p-model-chip-max);
+}
+.app .composer-send {
+	margin-inline-start: auto;
+}
+/* ── 93v: header facts agree with one another ───────────────────────────── */
+.app #session-meta .meta-project {
+	color: var(--p-fg-2);
+}
+.app #session-meta .meta-path {
+	color: var(--p-fg-3);
+}
+/* The active tab uses the sidebar's own treatment: accent bar plus readable weight. */
+.app .main-head h1 {
+	display: none;
+	border-left: 0;
+}
+.app .tab-strip .tab[aria-selected="true"] {
+	color: var(--p-fg-1);
+	font-weight: var(--p-weight-medium);
+}
+.app .tab-strip .tab[aria-selected="true"]::after {
+	content: "";
+	position: absolute;
+	inset: var(--p-space-1) auto var(--p-space-1) 0;
+	inline-size: var(--p-marker-width);
+	border-block-end: 0;
+	border-radius: var(--p-radius);
+	background: var(--p-accent);
+}
+/* ── 93n: one title, no stray divider, one radius ────────────────────────── */
+/* The tab strip owns the session title. The meta h1 repeated it and was the
+   only thing truncating at 1440, so it is hidden in favour of the full tab. */
+.app .main-head h1 {
+	display: none;
+}
+.app .tab-strip .tab {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--p-row-sm);
+	max-inline-size: none;
+}
+.app .tab-strip .tab-label {
+	max-inline-size: none;
+	overflow: visible;
+	text-overflow: clip;
+	white-space: nowrap;
+}
+/* The strip's bottom border was a full-width rule with no owning block; it is
+   cleared in the strip rule above. The selected tab keeps its own marker. */
+/* Legacy message-card radii still win over the token skin. Override them here
+   so every block uses the one radius token. */
+.app .tr-user,
+.app .tr-assistant,
+.app .tr-reasoning,
+.app .tr-note,
+.app .tr-tool-head {
+	border-radius: var(--p-radius);
+}
+/* ── 93n: right inspector at the default width ───────────────────────────── */
+.app {
+	grid-template-columns: var(--p-rail-width) minmax(0, 1fr) var(--p-pane-width);
+}
+.app .pane-host {
+	display: block;
+	min-width: 0;
+	min-height: 0;
+}
+/* 1024 is WINDOW_MIN.width; below it the pane is optional, never at 1440. */
+@media (max-width: 1023px) {
+	.app {
+		grid-template-columns: var(--p-rail-width) minmax(0, 1fr);
+	}
+	.app .pane-host {
+		display: none;
+	}
+}

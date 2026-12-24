@@ -1,0 +1,122 @@
+@import url("./composer-parts.css");
+@import url("./composer-send-fit.css");
+/* Composer: a bar with a top hairline and a centred 48rem column, not a floating card. */
+.composer-root {
+	border-top: 1px solid var(--line);
+	background: var(--bg-deep);
+	padding: 10px 0 12px;
+}
+.composer {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: calc(48rem + 32px);
+	margin: 0 auto;
+	padding: 0 16px;
+}
+/* The field is the only sunken surface; focus tightens the border, no glow. */
+.composer-input {
+	display: block;
+	width: 100%;
+	height: calc(44px * var(--scale));
+	min-height: calc(44px * var(--scale));
+	max-height: calc(160px * var(--scale));
+	resize: none;
+	background: var(--bg-base);
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	padding: 8px var(--p-optical-pad-10);
+	font: calc(var(--p-type-sm-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-base);
+}
+.composer-input:focus { border-color: var(--line-strong); }
+.composer-input::placeholder {
+	color: var(--text-faint);
+	opacity: 1;
+}
+/* No session: the field keeps its shape but refuses, and the hint is the reason. */
+.composer.composer-off .composer-input {
+	background: var(--bg-deep);
+	border-style: dashed;
+	color: var(--text-faint);
+	cursor: not-allowed;
+}
+.composer.composer-off .composer-input::placeholder { color: var(--text-muted); }
+.composer-off .composer-attach { opacity: 0.5; }
+.composer-hint[tabindex]:focus-visible {
+	outline: 1px solid var(--line-strong);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+/* One row: ghost Attach, the hint, the filled Send, ghost Stop. */
+.composer-foot {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 0 0;
+}
+.composer-attach {
+	flex-shrink: 0;
+	border: 1px solid var(--line);
+	background: none;
+	padding: 4px 10px;
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+	color: var(--text-muted);
+	border-radius: 4px;
+	cursor: pointer;
+}
+.composer-attach:hover { background: var(--bg-hover); color: var(--text-base); }
+.composer-attach:active { background: var(--bg-active); }
+.composer-hint {
+	flex: 1;
+	min-width: 0;
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	line-height: 1.5;
+	color: var(--text-faint);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+button.composer-send {
+	flex-shrink: 0;
+	height: 28px;
+	padding: 4px 12px;
+	border: 0;
+	border-radius: 4px;
+	background: var(--text-base);
+	color: var(--bg-base);
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+	font-weight: 400;
+	cursor: pointer;
+}
+.composer-send:disabled { opacity: 0.5; cursor: default; }
+/* No session: Send takes the same muted tone as Attach, never a lit button. */
+.composer-send.is-disabled {
+	background: var(--bg-layer);
+	box-shadow: inset 0 0 0 1px var(--line);
+	color: var(--text-faint);
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+.composer.dragging {
+	outline: 1px dashed var(--accent);
+	outline-offset: 0;
+}
+
+/* The input line owns a prefix slot for a non-default mode; no chip in the bar. */
+.composer-input-wrap {
+	display: flex;
+	position: relative;
+	min-width: 0;
+	flex: 1 1 auto;
+}
+.composer-mode-prefix {
+	position: absolute;
+	inset-block-start: var(--p-space-3);
+	inset-inline-start: var(--p-space-3);
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
+	color: var(--p-fg-3);
+	pointer-events: none;
+}
+.composer-input-wrap.has-prefix .composer-input {
+	padding-inline-start: calc(var(--p-space-3) + var(--p-mode-prefix-width));
+}

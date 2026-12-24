@@ -1,0 +1,186 @@
+/* One 30px row of session tabs above the transcript. Dark-first through the shared palette;
+   light is the same cascade with [data-theme="light"] tokens. Single row, scrolls on overflow. */
+
+.tab-strip {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  block-size: calc(30px * var(--scale));
+  min-block-size: calc(30px * var(--scale));
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-block-end: 1px solid var(--line);
+  scrollbar-width: none;
+}
+.tab-strip.has-menu { overflow: visible; }
+.tab-strip::-webkit-scrollbar { display: none; }
+
+/* Tabs are words, not pills: transparent throughout, selected by a 2px underline. */
+.tab-strip .tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--p-gap-6) * var(--scale));
+  flex: none;
+  max-inline-size: calc(200px * var(--scale));
+  padding-inline: calc(var(--p-optical-pad-10) * var(--scale));
+  border: 0;
+  background: var(--p-none);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: calc(var(--p-type-sm-size) * var(--scale));
+  line-height: 1;
+  cursor: pointer;
+}
+.tab-strip .tab:hover { color: var(--text-base); }
+.tab-strip .tab[aria-selected="true"] {
+  background: var(--p-none);
+  color: var(--text-base);
+}
+/* Shape, not colour alone: a pseudo-element border survives forced-colours mode. */
+.tab-strip .tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2px solid var(--text-base);
+}
+
+.tab-label {
+  display: block;
+  max-inline-size: calc(160px * var(--scale));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-running {
+  flex: none;
+  inline-size: calc(6px * var(--scale));
+  block-size: calc(6px * var(--scale));
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.tab-close {
+  visibility: hidden;
+  flex: none;
+  color: var(--text-muted);
+  font-size: calc(var(--p-type-sm-size) * var(--scale));
+  line-height: 1;
+}
+.tab:hover .tab-close,
+.tab:focus-within .tab-close {
+  visibility: visible;
+}
+.tab-close:hover { color: var(--text-base); }
+
+/* The tab's context action. Visible on hover/focus like close, so the strip stays quiet. */
+.tab-more {
+  visibility: hidden;
+  flex: none;
+  color: var(--text-muted);
+  font-size: calc(var(--p-type-sm-size) * var(--scale));
+  line-height: 1;
+}
+.tab:hover .tab-more,
+.tab:focus-within .tab-more {
+  visibility: visible;
+}
+.tab-more:hover { color: var(--text-base); }
+
+/* Reorder: the dragged tab dims; a solid 2px rule marks the drop slot (no shadow). */
+.tab-strip .tab[draggable="true"] {
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.tab-strip .tab.dragging { cursor: grabbing; opacity: 0.45; }
+.tab-strip .tab.drop-before::before,
+.tab-strip .tab.drop-after::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inline-size: 2px;
+  background: var(--line-strong);
+}
+.tab-strip .tab.drop-before::before { inset-inline-start: 0; }
+.tab-strip .tab.drop-after::before { inset-inline-end: 0; }
+
+/* Strip overflow opens the close-group menu. Fixed so the strip's scroll box cannot clip it. */
+.tab-overflow {
+  flex: none;
+  align-self: center;
+  box-sizing: border-box;
+  min-width: var(--p-row-sm);
+  min-height: var(--p-row-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--p-radius);
+  background: var(--p-none);
+  color: var(--p-fg-3);
+  cursor: pointer;
+}
+.tab-overflow:hover,
+.tab-overflow[aria-expanded="true"] { color: var(--p-fg-1); }
+.tab-overflow:focus-visible {
+  outline: var(--p-hairline) solid var(--p-accent);
+  outline-offset: var(--p-space-1);
+}
+/* Three filled circles in one SVG: an icon, never a body-font ellipsis. */
+.tab-overflow-icon { display: inline-flex; }
+.tab-overflow-icon svg { display: block; fill: currentColor; }
+
+/* Overflow menu: a bordered panel on the raised neutral, shadowless. */
+.tab-menu {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  z-index: 20;
+  min-inline-size: calc(180px * var(--scale));
+  padding: calc(4px * var(--scale));
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 4px);
+  background: var(--bg-layer);
+}
+.tab-menu-item {
+  display: block;
+  inline-size: 100%;
+  padding: calc(5px * var(--scale)) calc(8px * var(--scale));
+  border: 0;
+  background: var(--p-none);
+  color: var(--text-base);
+  font: inherit;
+  font-size: calc(var(--p-type-xs-size) * var(--scale));
+  text-align: start;
+  cursor: pointer;
+}
+.tab-menu-item:hover,
+.tab-menu-item:focus-visible { background: var(--bg-hover); }
+/* No motion to degrade: the drop marker and menu appear instantly, reduced motion needs no override. */
+
+/* Compact keeps one 30px row: active title, open count, then an icon-only menu of the rest.
+   The title stays a span, never a tab, and the menu trigger sits outside any tablist. */
+.tab-strip--compact { align-items: center; gap: calc(8px * var(--scale)); }
+.tab-compact-title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--text-base);
+  font-size: calc(var(--p-type-sm-size) * var(--scale));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tab-compact-count {
+  flex: none;
+  color: var(--text-muted);
+  font-size: calc(var(--p-type-micro-size) * var(--scale));
+  font-variant-numeric: tabular-nums;
+}
+.tab-compact-more { margin-inline-start: 0; }
+/* Hidden removes the strip from layout. Keyboard routes live on the store, not this row. */
+.tab-strip[hidden], .tab-strip--hidden { display: none; }

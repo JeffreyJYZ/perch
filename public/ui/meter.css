@@ -1,0 +1,26 @@
+/* Meter control and the row vocabulary the usage dialog reuses. JS builds and
+   appends the nodes; this file only skins them. */
+.meter-host { position: relative; display: inline-flex; margin-left: 0.6em; }
+.cost-meter { padding: 0; font: inherit; color: var(--text-muted); white-space: nowrap; }
+.meter-group {
+	margin-bottom: 4px;
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+.meter-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+}
+.meter-label { font-size: calc(var(--p-type-micro-size) * var(--scale)); color: var(--text-faint); }
+.meter-value {
+	font-family: var(--mono);
+	font-variant-numeric: tabular-nums;
+	color: var(--text-base);
+	text-align: right;
+	overflow-wrap: anywhere;
+}

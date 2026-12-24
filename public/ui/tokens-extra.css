@@ -1,0 +1,200 @@
+/* Wave 95 — the rest of the palette, promoted out of the sheets that painted it.
+   Custom properties only. Every name is --p-<group>-<name>, dark values are the exact
+   literals they replace, and every raw colour gains a light value. */
+:root {
+	/* One primary per promoted role, then the legacy names delegate to the design
+	   primaries; every value is exactly what ships, so naming is the only change. */
+	--p-bg-hover: #303030;
+	--p-bg-active: #3a3a3a;
+	--p-fg-placeholder: #a9a9a9;
+	--p-danger-soft-text: #fca5a5;
+	--p-code-fill: rgba(255, 255, 255, 0.08);
+	--p-base-canvas: var(--p-bg-canvas);
+	--p-base-deep: var(--p-bg-panel);
+	--p-base-layer: var(--p-bg-raised);
+	--p-base-hover: var(--p-bg-hover);
+	--p-base-active: var(--p-bg-active);
+	--p-base-text: var(--p-fg-1);
+	--p-base-text-muted: var(--p-fg-2);
+	--p-base-text-faint: var(--p-fg-3);
+	--p-base-text-placeholder: var(--p-fg-placeholder);
+	--p-base-line: var(--p-line);
+	--p-base-line-strong: var(--p-line-strong);
+	/* Wave 101: legacy accent aliases follow the chosen hue; decoration does not. */
+	--p-base-accent: var(--p-color-accent);
+	--p-base-accent-text: var(--p-accent-line);
+	--p-base-danger: var(--p-danger-soft-text);
+	--p-base-user-fill: var(--p-accent-soft);
+	--p-base-code-fill: var(--p-code-fill);
+
+	/* surfaces and tints that had local fallbacks in quick-open and search */
+	--p-surface-raised: #262629;
+	/* Selection keeps the accent; hover borders and project dots use neutral ink. */
+	--p-accent-tint: rgba(47, 143, 107, .22);
+	--p-accent-line: #54b58d;
+	--p-accent-alt: var(--p-line-strong);
+	/* Swatches show each preset in this theme; the picker paints no literal. */
+	--p-swatch-indigo: #8595ff;
+	--p-swatch-teal: #3fb5a8;
+	--p-swatch-amber: #d2a04a;
+	--p-swatch-green: #2f8f6b;
+	--p-swatch-violet: #ac82ee;
+	--p-project-green: #3fb88a;
+	--p-project-amber: #e0a63c;
+
+	/* dialog ink — shortcuts and digest used these literals unconditionally */
+	--p-dialog-muted: #8b95a5;
+	--p-dialog-line: #2c313a;
+	--p-dialog-fg: #b8c0cc;
+	--p-dialog-sheet: #0e1115;
+	--p-dialog-fg-strong: #e4e9f0;
+	--p-dialog-faint: #6f7d92;
+	--p-dialog-line-strong: #c6ced9;
+	/* Close-button hover and shortcut chords are decoration: neutral, never a hue. */
+	--p-dialog-on-accent: var(--p-dialog-fg-strong);
+	--p-dialog-accent-text: var(--p-dialog-fg);
+	--p-dialog-rule: #242a33;
+	--p-dialog-fg-2: #aab4c2;
+	--p-dialog-danger: #ff8f8f;
+
+	/* states, tints and shadows owned by no earlier token */
+	--p-debug-amber: #d9b45b;
+	--p-diff-add: #46c07a;
+	--p-danger-text: #d14343;
+	--p-shadow-strong: rgba(0, 0, 0, 0.35);
+	--p-shadow-soft: rgba(0, 0, 0, 0.25);
+	--p-none: transparent; /* no paint, theme-independent by definition */
+}
+
+/* Light values: no dark slab survives a native dialog, raised surface or dot. */
+[data-theme="light"] {
+	--p-bg-hover: #e1e6ef;
+	--p-bg-active: #d5dce8;
+	--p-fg-placeholder: #495463;
+	--p-danger-soft-text: #b3261e;
+	--p-code-fill: rgba(16, 21, 33, .06);
+	--p-base-canvas: var(--p-bg-canvas);
+	--p-base-deep: var(--p-bg-panel);
+	--p-base-layer: var(--p-bg-raised);
+	--p-base-hover: var(--p-bg-hover);
+	--p-base-active: var(--p-bg-active);
+	--p-base-text: var(--p-fg-1);
+	--p-base-text-muted: var(--p-fg-2);
+	--p-base-text-faint: var(--p-fg-3);
+	--p-base-text-placeholder: var(--p-fg-placeholder);
+	--p-base-line: var(--p-line);
+	--p-base-line-strong: var(--p-line-strong);
+	--p-base-accent: var(--p-color-accent);
+	--p-base-accent-text: var(--p-accent-line);
+	--p-base-danger: var(--p-danger-soft-text);
+	--p-base-user-fill: var(--p-accent-soft);
+	--p-base-code-fill: var(--p-code-fill);
+	--p-surface-raised: #e9edf3;
+	--p-accent-tint: rgba(15, 122, 88, .18);
+	--p-accent-line: #0b6a4b;
+	--p-accent-alt: var(--p-line-strong);
+	--p-swatch-indigo: #3d4fc2;
+	--p-swatch-teal: #0a736c;
+	--p-swatch-amber: #835500;
+	--p-swatch-green: #0f7a58;
+	--p-swatch-violet: #6b3fb5;
+	--p-project-green: #0f7047;
+	--p-project-amber: #8a5600;
+	--p-dialog-muted: #515c6e;
+	--p-dialog-line: #c6cedb;
+	--p-dialog-fg: #3d4757;
+	--p-dialog-sheet: #ffffff;
+	--p-dialog-fg-strong: #101521;
+	--p-dialog-faint: #515c6e;
+	--p-dialog-line-strong: #9ba6b8;
+	--p-dialog-on-accent: var(--p-dialog-fg-strong);
+	--p-dialog-accent-text: var(--p-dialog-fg);
+	--p-dialog-rule: #e1e6ef;
+	--p-dialog-fg-2: #3d4757;
+	--p-dialog-danger: #b3261e;
+	--p-debug-amber: #8a6100;
+	--p-diff-add: #0f7047;
+	--p-danger-text: #b3261e;
+	--p-shadow-strong: rgba(16, 21, 33, .12);
+	--p-shadow-soft: rgba(16, 21, 33, .08);
+	--p-none: transparent;
+}
+
+/* Wave 101 — five accent presets, one hue at a time. Each block is a raw token table;
+   no sheet paints a colour of its own. Ratios are WCAG contrast, measured against
+   the theme canvas (#0b0f16 dark, #ffffff light) and recorded here for the test.
+   Indigo: dark 7.07 accent/canvas, 7.04 on-accent/accent; light 6.78, 6.78. */
+html[data-accent="indigo"] {
+	--p-color-accent: #8595ff;
+	--p-color-accent-soft: rgba(133, 149, 255, .13);
+	--p-color-on-accent: #07101c;
+	--p-accent-line: #a8b2ff;
+	--p-accent-tint: rgba(133, 149, 255, .22);
+}
+html[data-theme="light"][data-accent="indigo"] {
+	--p-color-accent: #3d4fc2;
+	--p-color-accent-soft: rgba(61, 79, 194, .10);
+	--p-color-on-accent: #ffffff;
+	--p-accent-line: #2f3fa8;
+	--p-accent-tint: rgba(61, 79, 194, .18);
+}
+/* Teal: dark 7.66 accent/canvas, 7.63 on-accent/accent; light 5.70, 5.70. */
+html[data-accent="teal"] {
+	--p-color-accent: #3fb5a8;
+	--p-color-accent-soft: rgba(63, 181, 168, .13);
+	--p-color-on-accent: #04120f;
+	--p-accent-line: #6fd5c8;
+	--p-accent-tint: rgba(63, 181, 168, .22);
+}
+html[data-theme="light"][data-accent="teal"] {
+	--p-color-accent: #0a736c;
+	--p-color-accent-soft: rgba(10, 115, 108, .10);
+	--p-color-on-accent: #ffffff;
+	--p-accent-line: #075e58;
+	--p-accent-tint: rgba(10, 115, 108, .18);
+}
+/* Amber: dark 8.10 accent/canvas, 8.15 on-accent/accent; light 6.43, 6.43. */
+html[data-accent="amber"] {
+	--p-color-accent: #d2a04a;
+	--p-color-accent-soft: rgba(210, 160, 74, .13);
+	--p-color-on-accent: #140d02;
+	--p-accent-line: #e6bd72;
+	--p-accent-tint: rgba(210, 160, 74, .22);
+}
+html[data-theme="light"][data-accent="amber"] {
+	--p-color-accent: #835500;
+	--p-color-accent-soft: rgba(131, 85, 0, .10);
+	--p-color-on-accent: #ffffff;
+	--p-accent-line: #6d4700;
+	--p-accent-tint: rgba(131, 85, 0, .18);
+}
+/* Green (default): dark 4.81 accent/canvas, 4.80 on-accent/accent; light 5.32, 5.32. */
+html[data-accent="green"] {
+	--p-color-accent: #2f8f6b;
+	--p-color-accent-soft: rgba(47, 143, 107, .13);
+	--p-color-on-accent: #04120c;
+	--p-accent-line: #54b58d;
+	--p-accent-tint: rgba(47, 143, 107, .22);
+}
+html[data-theme="light"][data-accent="green"] {
+	--p-color-accent: #0f7a58;
+	--p-color-accent-soft: rgba(15, 122, 88, .10);
+	--p-color-on-accent: #ffffff;
+	--p-accent-line: #0b6a4b;
+	--p-accent-tint: rgba(15, 122, 88, .18);
+}
+/* Violet: dark 6.56 accent/canvas, 6.78 on-accent/accent; light 6.99, 6.99. */
+html[data-accent="violet"] {
+	--p-color-accent: #ac82ee;
+	--p-color-accent-soft: rgba(172, 130, 238, .13);
+	--p-color-on-accent: #0d0717;
+	--p-accent-line: #c6a3ff;
+	--p-accent-tint: rgba(172, 130, 238, .22);
+}
+html[data-theme="light"][data-accent="violet"] {
+	--p-color-accent: #6b3fb5;
+	--p-color-accent-soft: rgba(107, 63, 181, .10);
+	--p-color-on-accent: #ffffff;
+	--p-accent-line: #5a318f;
+	--p-accent-tint: rgba(107, 63, 181, .18);
+}

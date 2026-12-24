@@ -1,0 +1,31 @@
+/* Wave 93d — chrome-only additions to the token layer. tokens.css stays untouched;
+   every new value stays in the --p- namespace and is consumed by chrome*.css only. */
+:root {
+	--p-head-height: 40px;
+	--p-rail-width: 264px;
+	--p-chip-height: 24px;
+	--p-dot-size: 6px;
+	--p-marker-width: 2px;
+	--p-avatar-size: 20px;
+	--p-composer-height: 112px;
+	--p-composer-box-height: 80px;
+	--p-composer-meta-height: 36px;
+	--p-tracking-label: 0.1em;
+	--p-tracking-chip: 0.06em;
+	--p-tracking-tab: 0.02em;
+	--p-weight-medium: 500;
+	--p-disabled-opacity: 0.4;
+	--p-radius-round: 50%;
+	--p-model-chip-max: 24ch;
+	--p-mode-prefix-width: 5ch;
+	--p-z-composer-menu: 30;
+	--p-pane-width: 288px;
+
+	/* Wave 111 — one scrollbar, selection and pressed-state scale for both themes. */
+	--p-scroll-size: 8px;
+	--p-scroll-thumb: var(--p-line);
+	--p-scroll-thumb-hover: var(--p-line-strong);
+	--p-scroll-track: var(--p-none);
+	--p-pressed-shift: 1px;
+	--p-pressed-shade: var(--p-shadow-soft);
+}

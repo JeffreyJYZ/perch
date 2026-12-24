@@ -1,0 +1,113 @@
+/* The empty-home welcome: a context line from real settings, a compact
+   three-step block and one primary action. No boxes. The heading starts on the
+   transcript's own 760px column and 24px gutter. */
+.onboarding.home-empty {
+	max-width: var(--tr-column, min(48rem, 760px));
+	margin: 0 auto;
+	color: var(--text-muted);
+}
+
+.onboarding-title {
+	margin: 0;
+	font-size: calc(var(--p-type-xl-size) * var(--scale));
+	font-weight: 500;
+	line-height: 1.4;
+	color: var(--text-base);
+}
+
+.home-empty-context {
+	margin: 4px 0 0;
+	font: calc(var(--p-type-xs-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-faint);
+	overflow-wrap: anywhere;
+}
+
+.home-empty-steps {
+	list-style: none;
+	margin: 20px 0 18px;
+	padding: 0;
+	display: grid;
+	gap: 8px;
+}
+
+.home-empty-step {
+	display: grid;
+	grid-template-columns: 24px 1fr;
+	gap: var(--p-gap-10);
+	align-items: baseline;
+}
+
+.home-empty-index {
+	font: calc(var(--p-type-xxs-size) * var(--scale))/1.5 var(--mono);
+	letter-spacing: 0.1em;
+	color: var(--text-faint);
+}
+
+.home-empty-body { display: grid; gap: 1px; }
+
+.home-empty-heading {
+	font: calc(var(--p-type-xxs-size) * var(--scale))/1.5 var(--mono);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+
+.home-empty-text {
+	font: calc(var(--p-type-xs-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-muted);
+	overflow-wrap: anywhere;
+}
+
+/* The wrapper fills its grid column; the inline child is shrink-to-fit, so one
+   decoration per wrapped line stops with the words instead of the panel edge. */
+.home-empty-line { display: inline; line-height: inherit; }
+
+/* A satisfied step reuses the app's one done treatment (the todo row's in
+   panes.css): the value drops to the faintest tier, while the number and
+   heading stay as they are. No strike through the words, no new colour, no
+   new box; the row still states "done" as words for assistive readers. */
+.onboarding.home-empty .home-empty-step.is-done .home-empty-text {
+	color: var(--text-faint);
+}
+
+.home-empty-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 18px;
+}
+
+.home-empty-primary {
+	padding: 5px 12px;
+	border: 0;
+	border-radius: var(--radius, 4px);
+	background: var(--text-base);
+	color: var(--bg-base);
+	font-size: calc(var(--p-type-ml-size) * var(--scale));
+	font-weight: 600;
+	line-height: 1.4;
+	cursor: pointer;
+}
+.home-empty-primary:hover { background: var(--text-muted); }
+
+.home-empty-draft {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--text-muted);
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
+	line-height: 1.5;
+	cursor: pointer;
+}
+.home-empty-draft:hover {
+	color: var(--text-base);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.home-empty-none {
+	margin: 0;
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+	line-height: 1.5;
+	color: var(--text-muted);
+}

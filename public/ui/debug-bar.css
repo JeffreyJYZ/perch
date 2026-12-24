@@ -1,0 +1,151 @@
+/* Debug bar. JS builds the nodes; this file only skins them.
+   The host sits before #banner in the DOM; flex order puts the bar just above the composer
+   so the composer keeps its place at the bottom and stays usable while the transcript shrinks. */
+
+#debug-host {
+	order: 5;
+	flex: 0 0 auto;
+}
+#composer {
+	order: 6;
+}
+.jobs-host,
+.schedule-host,
+.file-viewer-host,
+.banner {
+	order: 7;
+}
+
+/* The wrap is hidden until the log first opens, then owns the strip: the
+   head stays mounted, and its chevron stays clickable, while the rows
+   region below is hidden, so collapsing never hides the reopen control. */
+.debug-bar-wrap {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	background: var(--bg-deep);
+	border-top: 1px solid var(--line);
+	font: var(--p-type-micro-size) / 1.5 var(--mono);
+}
+.debug-bar-wrap[hidden] {
+	display: none;
+}
+.debug-bar-wrap:not(.is-collapsed) {
+	height: 200px;
+}
+.debug-bar {
+	flex: 1 1 auto;
+	min-height: 0;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+}
+.debug-bar[hidden] {
+	display: none;
+}
+.debug-bar-wrap.is-collapsed .debug-bar-head select,
+.debug-bar-wrap.is-collapsed .debug-bar-head button:not(.debug-chevron),
+.debug-bar-wrap.is-collapsed .debug-status {
+	display: none;
+}
+
+.debug-bar-head {
+	display: flex;
+	align-items: center;
+	gap: var(--p-gap-10);
+	flex: 0 0 auto;
+	padding: 4px 12px;
+	border-bottom: 1px solid var(--line);
+}
+.debug-bar-title {
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
+	line-height: 1.5;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+.debug-bar-head select {
+	font: inherit;
+	color: var(--text-muted);
+	background: var(--bg-deep);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	padding: 1px 4px;
+}
+.debug-bar-head button {
+	font: inherit;
+	color: var(--text-muted);
+	background: var(--p-none);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	min-width: 24px;
+	min-height: 24px;
+	padding: 2px 8px;
+	cursor: pointer;
+}
+.debug-bar-head .debug-chevron {
+	min-width: 28px;
+	min-height: 28px;
+	padding: 0;
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	line-height: 1;
+}
+.debug-status {
+	color: var(--text-faint);
+	/* A refused write is a whole sentence here; wrap it instead of pushing the controls out. */
+	overflow-wrap: anywhere;
+}
+
+.debug-rows {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: auto;
+	padding: 4px 12px;
+}
+.debug-row {
+	display: grid;
+	grid-template-columns: 92px 8px 52px 8px 68px 8px minmax(110px, 170px) 8px minmax(0, 1fr);
+	align-items: baseline;
+	white-space: nowrap;
+	color: var(--text-muted);
+}
+.debug-time,
+.debug-level,
+.debug-source,
+.debug-event {
+	color: var(--text-faint);
+}
+.debug-msg {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.debug-sep {
+	color: var(--line-strong);
+	text-align: center;
+}
+.debug-warn .debug-level {
+	color: var(--p-debug-amber);
+}
+.debug-error .debug-level {
+	color: var(--danger);
+}
+.debug-other .debug-level {
+	color: var(--text-muted);
+}
+[data-theme="light"] .debug-warn .debug-level {
+	color: var(--p-debug-amber);
+}
+.debug-raw {
+	color: var(--text-muted);
+}
+.debug-empty {
+	color: var(--text-faint);
+}
+.debug-refusal {
+	color: var(--danger);
+	white-space: normal;
+	overflow-wrap: anywhere;
+}

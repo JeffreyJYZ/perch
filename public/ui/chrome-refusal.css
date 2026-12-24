@@ -1,0 +1,84 @@
+/* Refusals are a docked state, not a second error: neutral surface, warning bar,
+   accent action. It takes its own place above the composer, never absolute. Tokens only. */
+.app .refusal-host:not([hidden]) {
+	display: flex;
+	flex: 0 0 auto;
+	min-height: 0;
+	padding: var(--p-space-2) var(--tr-gutter, var(--p-space-6));
+}
+
+.app .notice-refusal {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	column-gap: var(--p-space-4);
+	row-gap: var(--p-space-2);
+	height: auto;
+	min-height: 0;
+	margin: 0 auto;
+	padding: var(--p-space-2) var(--p-space-3);
+	max-inline-size: calc(var(--tr-column, 48rem) + 2 * var(--tr-gutter, var(--p-space-6)));
+	border: var(--p-hairline) solid var(--p-line);
+	/* The bar carries the state; the surface stays neutral so the accent action
+	   is the only semantic colour inside the band. */
+	border-left: var(--p-marker-width) solid var(--p-warning);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-raised);
+}
+
+/* One severity for every mount of the shared setup callout: a missing key is
+   fixable, so the bar is warning amber and the words stay neutral. */
+.app .setup-notice[data-severity="warning"] {
+	border-left: var(--p-marker-width) solid var(--p-warning);
+	background: var(--p-bg-raised);
+}
+
+.app .notice-title {
+	margin: 0;
+	white-space: nowrap;
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+	font-weight: var(--p-weight-medium);
+	color: var(--p-fg-1);
+}
+
+.app .notice-reason {
+	margin: 0;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-micro-size);
+	line-height: var(--p-type-micro-line);
+	color: var(--p-fg-3);
+}
+
+.app .notice-action {
+	grid-column: 3;
+	grid-row: 1;
+	height: var(--p-row-sm);
+	padding: 0 var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-accent);
+	border-radius: var(--p-radius);
+	background: var(--p-none);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	/* The accent fill reads 4.07:1 on the raised notice; fg-1 keeps the action
+	   legible on both themes while the hairline still carries the accent. */
+	color: var(--p-fg-1);
+	cursor: pointer;
+}
+.app .notice-action:hover { background: var(--p-accent-soft); }
+
+/* Below the window minimum the banner stacks; still in flow, still auto height. */
+@media (max-width: 1023px) {
+	.app .notice-refusal {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: var(--p-space-1);
+	}
+
+	.app .notice-reason { white-space: normal; }
+	.app .notice-action { grid-column: 1; grid-row: auto; justify-self: start; }
+}

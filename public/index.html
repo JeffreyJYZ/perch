@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="dark light" />
+		<title>perch-crust</title>
+		<!-- Dev's PERCH_THEME seam writes this blocking script before the window loads; a bundle keeps the inert stub. -->
+		<script src="/theme-boot.js"></script>
+		<link rel="stylesheet" href="/ui/tokens.css" />
+		<link rel="stylesheet" href="/style.css" />
+		<link rel="stylesheet" href="/style-layout.css" />
+		<link rel="stylesheet" href="/ui/sidebar.css" />
+		<link rel="stylesheet" href="/ui/file-tree.css" />
+		<link rel="stylesheet" href="/ui/transcript.css" />
+		<link rel="stylesheet" href="/ui/boot-shell.css" />
+		<link rel="stylesheet" href="/ui/onboarding.css" />
+		<link rel="stylesheet" href="/ui/home.css" />
+		<link rel="stylesheet" href="/ui/keys.css" />
+		<link rel="stylesheet" href="/ui/panels.css" />
+		<link rel="stylesheet" href="/ui/composer.css" />
+		<link rel="stylesheet" href="/ui/composer-mode.css" />
+		<link rel="stylesheet" href="/ui/composer-menu.css" />
+		<link rel="stylesheet" href="/ui/composer-bar.css" />
+		<link rel="stylesheet" href="/ui/queue-strip.css" />
+		<link rel="stylesheet" href="/ui/settings-pane.css" />
+		<link rel="stylesheet" href="/ui/settings-notifications.css" />
+		<link rel="stylesheet" href="/ui/settings-appearance-toggles.css" />
+		<link rel="stylesheet" href="/ui/settings-rows.css" />
+		<link rel="stylesheet" href="/ui/provider-pane.css" />
+		<link rel="stylesheet" href="/ui/settings-empty.css" />
+		<link rel="stylesheet" href="/ui/settings-type.css" />
+		<link rel="stylesheet" href="/ui/about-pane.css" />
+		<link rel="stylesheet" href="/ui/palette.css" />
+		<link rel="stylesheet" href="/ui/model-picker.css" />
+		<link rel="stylesheet" href="/ui/project-picker.css" />
+		<link rel="stylesheet" href="/ui/debug-bar.css" />
+		<link rel="stylesheet" href="/ui/tabs.css" />
+		<link rel="stylesheet" href="/ui/sources.css" />
+		<link rel="stylesheet" href="/ui/chrome-tokens.css" />
+		<link rel="stylesheet" href="/ui/chrome.css" />
+		<link rel="stylesheet" href="/ui/chrome-rail.css" />
+		<link rel="stylesheet" href="/ui/chrome-composer.css" />
+		<link rel="stylesheet" href="/ui/chrome-layout.css" />
+		<link rel="stylesheet" href="/ui/chrome-refusal.css" />
+		<link rel="stylesheet" href="/ui/chrome-empty.css" />
+		<link rel="stylesheet" href="/ui/wave111-skin.css" />
+	</head>
+	<body>
+		<div id="app" class="app" data-poll="idle">
+			<aside id="sidebar" class="sidebar" aria-label="Sessions" data-rail="sessions">
+				<div class="sidebar-head">
+					<div id="rail-tabs" class="rail-tabs" role="tablist" aria-label="Rail">
+						<button id="rail-sessions" class="rail-tab is-active is-underlined" type="button" role="tab" aria-selected="true" aria-controls="session-pane">Sessions</button>
+						<button id="rail-files" class="rail-tab" type="button" role="tab" aria-selected="false" aria-controls="file-pane">Files</button>
+						<button id="rail-sources" class="rail-tab" type="button" role="tab" aria-selected="false" aria-controls="sources-pane">Sources</button>
+					</div>
+					<button id="palette-open" type="button" aria-label="Palette">Palette</button>
+				</div>
+				<div id="session-pane" class="rail-pane" role="tabpanel" aria-labelledby="rail-sessions"></div>
+				<div id="file-pane" class="rail-pane file-tree" role="tabpanel" aria-labelledby="rail-files" hidden></div>
+				<div id="sources-pane" class="rail-pane sources-pane" role="tabpanel" aria-labelledby="rail-sources" hidden></div>
+				<div class="sidebar-foot">
+					<button id="home-open" type="button" aria-label="Home">Home</button>
+					<button id="settings-open" type="button">Settings</button>
+				</div>
+			</aside>
+
+			<main class="main">
+				<header class="main-head">
+					<div class="head-text">
+						<span class="eyebrow">Session</span>
+						<h1 id="session-title">No session</h1>
+						<p id="session-meta"></p>
+					</div>
+					<span id="turn-state" class="turn" data-running="false">Idle</span>
+				</header>
+
+				<div id="onboarding-host" class="onboarding-host"></div>
+				<div id="tab-strip" class="tab-strip" role="tablist" aria-label="Open sessions"></div>
+				<div id="home-host" class="home-host" hidden></div>
+				<div id="transcript" class="transcript" tabindex="0" role="tabpanel" aria-label="Session transcript"><p id="boot-shell" class="boot-shell" aria-hidden="true">Waiting for session…</p></div>
+				<p id="stream-line" class="sr-only" aria-live="polite"></p>
+				<div id="approval-host" class="approval-host"></div>
+				<div id="refusal-host" class="refusal-host" hidden></div>
+				<div id="queue-strip" class="queue-strip" aria-label="Queued prompts" hidden></div>
+				<div id="composer" class="composer-root">
+					<div id="composer-form" class="composer">
+						<div class="composer-input-wrap">
+							<span id="composer-mode-prefix" class="composer-mode-prefix" aria-hidden="true" hidden></span>
+							<textarea id="prompt" class="composer-input" rows="2" aria-label="Prompt" placeholder="Send a message…"></textarea>
+						</div>
+						<div id="chips" class="attach-chips"></div>
+						<input id="attach-file" class="attach-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden />
+						<button id="attach" class="composer-attach" type="button" title="Attach image" tabindex="-1" hidden>Attach</button>
+						<div class="composer-foot">
+							<button id="composer-model" class="composer-model is-empty" type="button" aria-label="Current model" aria-haspopup="dialog">
+								<span id="composer-model-label" class="composer-model-label">No model selected</span>
+								<span class="composer-caret" aria-hidden="true">▾</span>
+							</button>
+							<div id="composer-actions" class="composer-actions">
+								<button id="dock-toggle" class="composer-dock-toggle" type="button" aria-label="Toggle bottom panel">Dock</button>
+								<button id="composer-menu-open" class="composer-overflow" type="button" aria-label="More composer actions" aria-haspopup="menu" aria-expanded="false"></button>
+								<button id="send" class="composer-send primary" type="button">Send</button>
+								<button id="stop" class="composer-attach composer-stop" type="button" hidden>Stop</button>
+							</div>
+						</div>
+						<div id="composer-menu" class="composer-menu" role="menu" aria-label="Composer actions" hidden></div>
+						<span id="composer-reason" class="sr-only composer-reason" aria-live="polite"></span>
+						<p id="composer-tip" class="composer-tip" hidden></p>
+						<p id="composer-note" class="sr-only control-note" aria-live="polite"></p>
+					</div>
+				</div>
+				<div id="jobs-host" class="jobs-host"></div>
+				<div id="schedule-host" class="schedule-host"></div>
+				<div id="file-viewer-host" class="file-viewer-host"></div>
+				<div id="debug-host" class="debug-host"></div>
+				<p id="banner" class="banner" role="status" aria-live="polite"></p>
+			</main>
+
+			<div id="pane-host" class="pane-host" aria-label="Session context"></div>
+
+			<section id="settings" class="settings-root" aria-label="Settings" hidden>
+				<div class="settings-head">
+					<span class="eyebrow">Settings</span>
+					<button id="settings-close" type="button">Close</button>
+				</div>
+			</section>
+
+			<div id="palette-host" class="pick-host" hidden></div>
+			<div id="model-host" class="pick-host" hidden></div>
+			<div id="project-picker-host" class="pick-host" hidden></div>
+		</div>
+		<script type="module" src="/ui/boot-frame-probe.js"></script>
+		<script type="module" src="/ui/theme.js"></script>
+		<script type="module" src="/ui/app.js"></script>
+		<script type="module" src="/ui/keyboard.driver.js"></script>
+	</body>
+</html>

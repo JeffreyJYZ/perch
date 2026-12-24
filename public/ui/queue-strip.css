@@ -1,0 +1,54 @@
+/* Queued prompts sit above the composer in their own flow; the composer's height never moves. */
+.queue-strip {
+	padding: 0 16px;
+}
+.queue-list {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: calc(48rem + 32px);
+	margin: 0 auto;
+	padding: 0 0 6px;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: var(--p-gap-2);
+}
+.queue-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	line-height: 1.5;
+	color: var(--text-muted);
+}
+.queue-text {
+	flex: 1;
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+/* Ghost × until hover/focus; a native button keeps Enter and Space working for free. */
+.queue-remove {
+	flex-shrink: 0;
+	min-width: 20px;
+	min-height: 20px;
+	border: 1px solid var(--line);
+	padding: 0 4px;
+	background: none;
+	color: var(--text-faint);
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	line-height: 1;
+	border-radius: 4px;
+	cursor: pointer;
+}
+.queue-remove:hover,
+.queue-remove:focus-visible {
+	background: var(--bg-hover);
+	color: var(--text-base);
+}
+.queue-remove:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}

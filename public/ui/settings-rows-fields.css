@@ -1,0 +1,47 @@
+/* Field controls: check toggles and the clear-key action share one bordered, muted
+   chip recipe; the permission field stacks its select and input. The preset chips
+   carry the same recipe in provider-pane.css, their single owner. */
+.field-presets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 8px 0;
+}
+
+.field-check,
+.field-clear-key {
+	min-height: 30px;
+	padding: 5px 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: var(--p-none);
+	color: var(--text-muted);
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
+}
+
+.field-check:hover,
+.field-clear-key:hover {
+	border-color: var(--line-strong);
+	color: var(--text-base);
+}
+
+.field-check-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 8px 0;
+}
+
+.field-check:disabled { opacity: 0.6; }
+
+.check-line {
+	margin: 0;
+	min-height: 16px;
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+	line-height: 1.5;
+	color: var(--text-muted);
+}
+
+.perm-field select.field-input { cursor: pointer; }
+.perm-field input.field-input { margin-top: 8px; }
+.perm-help { color: var(--text-muted); }

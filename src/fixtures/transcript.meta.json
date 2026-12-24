@@ -1,0 +1,19 @@
+{
+  "id": "20261124-024000-1",
+  "title": "Transcript row tour",
+  "worktree": "/Users/jyz/dev/apps/perch-crust",
+  "model": "seed/transcript",
+  "atOffsetMs": 0,
+  "branch": "feat/crust-rewrite",
+  "sha": "a0bb2da",
+  "ahead": 2,
+  "behind": 1,
+  "pinned": [
+    { "path": "src/ui/ContextMeter.tsx", "lines": 42 }
+  ],
+  "todos": [
+    { "text": "Fold cache reads into the prompt total", "done": true },
+    { "text": "Add warning and danger meter states", "done": false },
+    { "text": "Capture the inspector past the limit", "done": false }
+  ]
+}

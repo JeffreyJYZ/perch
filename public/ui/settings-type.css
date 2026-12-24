@@ -1,0 +1,13 @@
+/* Font section rows. A label pairs with its control on one line, the way every
+   settings row does; the label keeps the pane's micro-mono head style. */
+#settings .settings .settings-type-row {
+	display: flex;
+	align-items: center;
+	gap: var(--p-space-3);
+	min-height: var(--sw103-control-height);
+}
+
+#settings .settings .settings-type-row > .field-label {
+	flex: 1 1 auto;
+	margin: 0;
+}

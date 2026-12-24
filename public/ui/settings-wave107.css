@@ -1,0 +1,190 @@
+/* Wave 107 — composition. One container per section, one label pattern and
+   hairlines between groups. Every value is a token or token arithmetic. */
+
+/* Nested cards are not this language: the section keeps its one inset box and
+   every inner group becomes a hairline-separated run with its own space. */
+#settings .settings .field,
+#settings .settings .field-presets,
+#settings .settings .field-check-row,
+#settings .settings .model-enabled-list:not(:empty),
+#settings .settings .worktree-list:not(:empty),
+#settings .settings .mcp-list:not(:empty),
+#settings .settings .skills-rows,
+#settings .settings .appearance-rail-rows,
+#settings .settings .provider-accounts {
+	border: 0;
+	padding: 0;
+}
+
+/* A group is a hairline plus the rhythm gap, never a second bordered card.
+   An empty card's copy is that card's own text, not a group after the head, so
+   it is excluded here rather than cancelling the divider from its own sheet. */
+#settings .settings > :not(.settings-index) > :not(.settings-empty, :first-child) {
+	border-top: var(--p-hairline) solid var(--p-line);
+	padding-top: var(--sw103-field-gap);
+}
+
+/* One hairline per section head: the head already drew it, so the first group
+   below it must not repeat that edge. A control's own box is not a separator,
+   so a control keeps its border and only a group loses its top edge. */
+#settings .settings > :not(.settings-index) > .field-label + :not(input):not(select):not(button):not(textarea),
+#settings .settings > :not(.settings-index) > .label + :not(input):not(select):not(button):not(textarea),
+#settings .settings > :not(.settings-index) > h3.field-label + :not(input):not(select):not(button):not(textarea) {
+	border-top: 0;
+}
+
+/* Enabled models is a group label inside the MODEL card, never a card head: it
+   keeps the light unruled label form, so the band rules above and below it are
+   both cancelled and the UA heading weight gives way to the label's own. */
+#settings .settings > .settings-models > h3.field-label {
+	border-top: 0;
+	border-bottom: 0;
+	font-weight: normal;
+}
+
+/* Rows carry their own bottom hairline, so the group divider must not add a
+   top edge to a row, or each boundary would paint two rules 13 CSS pixels apart. */
+#settings .settings .about-row,
+#settings .settings .skills-row,
+#settings .settings .model-enabled-row,
+#settings .settings .worktree-row,
+#settings .settings .mcp-row {
+	border-top: 0 !important;
+}
+
+/* Single-control rows: label in a fixed column of three space-8 units,
+   control after it. Taller fields keep their stacked label above the control. */
+#settings .settings .provider-accounts {
+	display: grid;
+	grid-template-columns: calc(var(--p-space-8) * 3) minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: var(--sw103-field-gap);
+}
+
+/* One repeated gap under a section head, not a head gap plus a field gap. */
+#settings .settings > :not(.settings-index) > .field-label,
+#settings .settings > :not(.settings-index) > .label,
+#settings .settings > :not(.settings-index) > h3.field-label {
+	margin: 0 0 var(--sw103-field-gap);
+}
+
+/* One group gap, owned by the sheet. Per-module margins (hints, perm fields,
+   skills, connect rows, accent labels) used to make each group's gaps unequal;
+   every child now leaves the same field gap and starts flush. The empty card's
+   copy and the free-text model id own their top margin, so the sheet leaves
+   them out instead of forcing a zero the other sheet would have to outgun. */
+#settings .settings section > :where(:not(.settings-empty)),
+#settings .settings .field > :where(:not(.settings-empty, .model-id)),
+#settings .settings .provider-pane > *,
+#settings .settings .settings-appearance-accent > *,
+#settings .settings .connect-pane > * {
+	margin: 0 0 var(--sw103-field-gap) !important;
+}
+
+/* Inline controls and labels add a baseline gap after their box even with zero
+   margin. Block them so the measured gap is the same field gap everywhere. */
+#settings .settings input[type="checkbox"],
+#settings .settings .appearance-accent-label {
+	display: block;
+}
+
+/* Navigation is navigation: match the tab strip's sentence case. The accent
+   bar and the row height stay; field micro-labels keep their uppercase token
+   in the pane sheet. */
+#settings .settings .settings-index-link {
+	text-transform: none;
+}
+
+/* One container per card: rows are transparent and divided by a hairline,
+   never filled pills inside the card's own surface. */
+#settings .settings .about-row,
+#settings .settings .skills-row,
+#settings .settings .model-enabled-row,
+#settings .settings .worktree-row,
+#settings .settings .mcp-row {
+	background: var(--p-none);
+	border: 0;
+	border-bottom: var(--p-hairline) solid var(--p-line);
+	border-radius: 0;
+}
+
+#settings .settings .about-row:last-of-type,
+#settings .settings .skills-row:last-child,
+#settings .settings .model-enabled-row:last-child,
+#settings .settings .worktree-row:last-child,
+#settings .settings .mcp-row:last-child {
+	border-bottom: 0;
+}
+
+/* The Extensions card sizes to its copy: no empty list box and no extra
+   list padding. The section's own inset supplies the one body inset. */
+#settings .settings .skills-list {
+	display: block;
+	padding: var(--p-none) !important;
+	margin: var(--p-none) !important;
+}
+
+#settings .settings .skills-rows:empty {
+	display: none;
+}
+
+/* A label that wraps its own control is one row, not a section head. The head
+   band would land under the control it wraps, dividing it from nothing, so the
+   row keeps the field-label rhythm and draws no edge. */
+#settings .settings > :not(.settings-index) > .field-label:has(input, select, textarea),
+#settings .settings > :not(.settings-index) > .label:has(input, select, textarea) {
+	margin: 0 0 var(--sw103-label-gap);
+	padding: 0;
+	border-bottom: 0;
+}
+
+/* The rhythm gap belongs between rows, never after the last one, so the foot of
+   a card *is* its inset and never the inset plus a stray gap. The gap is paid
+   out of the inset, not deleted: a hidden trailing note (`:empty` rows) is still
+   the last child, so no `:last-child` reset can find the last painted row. */
+#settings .settings > :not(.settings-index):not(.control-note):not(button):not(:has(> .skills-list)) {
+	padding-bottom: calc(var(--sw103-inset) - var(--sw103-field-gap));
+}
+
+/* One gap between cards, owned by the grid: cards leave their per-card top
+   margin and the form's row gap is the one section gap, so no card type can
+   separate itself by a different value. The first card keeps its old offset
+   from the form top, paid out of the form's top padding instead. Centring is
+   restated here at the same weight as the wave103 margin shorthand that
+   defeated the wave93 `margin-inline: auto`: the width and measure stay
+   wave93's, the auto inline margins now actually apply, so the column sits
+   centred in the space beside the nav with equal gutters. Under the index
+   breakpoint the form is a block, where row-gap does nothing, so the gap
+   returns to the card margin and the top padding to the plain inset. */
+#settings .settings {
+	row-gap: var(--sw103-section-gap);
+	padding-top: calc(var(--sw103-inset) + var(--sw103-section-gap));
+}
+
+#settings .settings > :not(.settings-index):not(.control-note):not(button) {
+	margin-top: 0;
+	margin-inline: auto;
+}
+
+@media (max-width: 719px) {
+	#settings .settings {
+		padding-top: var(--sw103-inset);
+	}
+
+	#settings .settings > :not(.settings-index):not(.control-note):not(button) {
+		margin-top: var(--sw103-section-gap);
+	}
+}
+
+/* A card whose head is nested in its first field wrapper draws the same
+   hairline the direct heads draw: the wave103 head rule only reaches a
+   `.field-label` that is a direct child of the card, and this card's head
+   ("Model") sits in the wrapper that is the card's first child, so its band
+   never closed. Requiring the wrapper to be that first child keeps every
+   card with a direct head (and the accounts row, whose wrapper is not a
+   `.field`) out, so no band gains a second rule: the direct heads keep
+   theirs and the accounts head keeps counting its divider. */
+#settings .settings > :not(.settings-index) > .field:first-child > .field-label:first-child {
+	padding-bottom: var(--p-space-3);
+	border-bottom: var(--p-hairline) solid var(--p-line);
+}

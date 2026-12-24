@@ -1,0 +1,108 @@
+/* Wave 93f — overlay shell and dialog frames. Hairline panel, radius 4, flat. */
+
+.p-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	display: grid;
+	place-items: center;
+}
+.p-overlay[hidden] { display: none; }
+
+.p-backdrop {
+	position: absolute;
+	inset: 0;
+	background: var(--p-bg-canvas);
+	opacity: 0.72;
+}
+
+.p-panel {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	inline-size: min(640px, calc(100% - var(--p-space-8)));
+	max-block-size: min(80vh, 640px);
+	background: var(--p-bg-panel);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	color: var(--p-fg-1);
+}
+
+.p-panel-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--p-space-3);
+	padding: var(--p-space-3) var(--p-space-4);
+	border-bottom: var(--p-hairline) solid var(--p-line);
+}
+.p-panel-title {
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-mono);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--p-fg-1);
+}
+.p-close {
+	flex: none;
+	min-inline-size: var(--p-row-md);
+	min-block-size: var(--p-row-md);
+	background: var(--p-none);
+	border: var(--p-hairline) solid var(--p-none);
+	border-radius: var(--p-radius);
+	font: var(--p-type-lg-size)/var(--p-type-lg-line) var(--p-font-mono);
+	color: var(--p-fg-2);
+	cursor: pointer;
+}
+.p-close:hover,
+.p-close:focus-visible { color: var(--p-fg-1); border-color: var(--p-line); }
+
+.p-panel-body {
+	flex: 1 1 auto;
+	min-block-size: 0;
+	overflow-y: auto;
+	padding: var(--p-space-3) var(--p-space-4);
+}
+.p-panel-foot {
+	display: flex;
+	justify-content: flex-end;
+	gap: var(--p-space-2);
+	padding: var(--p-space-3) var(--p-space-4);
+	border-top: var(--p-hairline) solid var(--p-line);
+}
+
+.p-list { display: grid; gap: var(--p-space-1); }
+.p-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--p-space-3);
+	min-block-size: var(--p-row-md);
+	padding: var(--p-space-1) var(--p-space-2);
+	border: var(--p-hairline) solid var(--p-none);
+	border-radius: var(--p-radius);
+}
+.p-row:hover,
+.p-row:focus-visible { background: var(--p-bg-raised); border-color: var(--p-line); }
+.p-row-main {
+	min-inline-size: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-mono);
+	color: var(--p-fg-1);
+}
+.p-row-meta {
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
+	font-variant-numeric: tabular-nums;
+	color: var(--p-fg-3);
+}
+
+.p-overlay .p-empty { display: grid; gap: var(--p-space-1); padding-block: var(--p-space-4); }
+.p-overlay .p-empty-copy {
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
+	color: var(--p-fg-2);
+}
+.p-overlay .p-empty-hint {
+	font: var(--p-type-prose-size)/var(--p-type-prose-line) var(--p-font-sans);
+	color: var(--p-fg-3);
+}

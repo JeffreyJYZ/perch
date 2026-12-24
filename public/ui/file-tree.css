@@ -1,0 +1,146 @@
+/* Files rail: the same hairline rows as the session list, 12px words and 11px paths. */
+/* One row of content-width tabs; the 12px gap keeps neighbours apart at 176px. */
+.rail-tabs {
+	display: flex;
+	align-items: baseline;
+	gap: 12px;
+}
+
+/* Scoped to the tablist so it outranks .sidebar-head button (0,1,1): without this,
+   that rule forces 11px text, 8px side padding and a full border on every tab. */
+.rail-tabs .rail-tab {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	text-align: left;
+	padding: 0 0 3px;
+	border: 0;
+	border-bottom: 1px solid var(--p-none);
+	border-radius: 0;
+	font-size: calc(var(--p-type-xxxs-size) * var(--scale));
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+
+.rail-tab.is-active { color: var(--text-base); border-bottom-color: var(--line-strong); }
+.rail-tab:hover:not(.is-active) { background: var(--p-none); color: var(--text-muted); }
+
+.rail-pane { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+
+.file-list {
+	list-style: none;
+	margin: 0;
+	padding: 0 6px;
+	overflow-y: auto;
+	min-height: 0;
+	flex: 1 1 auto;
+}
+
+.file-list .file-list { padding-left: 12px; }
+
+.file-row {
+	display: flex;
+	align-items: center;
+	gap: var(--p-gap-6);
+	min-height: calc(28px * var(--scale));
+	padding: 3px 6px;
+	border-bottom: 1px solid var(--line);
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+	color: var(--text-muted);
+}
+
+.file-row:hover { background: var(--bg-hover); color: var(--text-base); }
+
+.file-caret {
+	flex: 0 0 10px;
+	width: 10px;
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
+	color: var(--text-faint);
+}
+
+.file-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	text-align: left;
+	font: inherit;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.file-name:hover { background: var(--p-none); }
+
+.file-dir > summary { list-style: none; }
+.file-dir > summary::-webkit-details-marker { display: none; }
+.file-dir[open] > summary .file-caret { transform: rotate(90deg); }
+
+.file-empty,
+.file-note {
+	margin: 0;
+	padding: 6px 8px;
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	line-height: 1.5;
+	color: var(--text-faint);
+}
+
+.file-note { color: var(--danger); }
+.file-note:empty { display: none; }
+
+/* Viewer: a right-hand panel over the main column, never a modal. */
+.file-viewer-host { position: absolute; inset: 0; pointer-events: none; }
+
+.file-viewer {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	width: min(560px, 70%);
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	background: var(--bg-deep);
+	border-left: 1px solid var(--line);
+	pointer-events: auto;
+}
+
+.file-viewer-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 10px 12px;
+	border-bottom: 1px solid var(--line);
+}
+
+.file-viewer-path {
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ghost { font-size: calc(var(--p-type-micro-size) * var(--scale)); padding: 2px 6px; color: var(--text-muted); }
+
+.file-viewer-note {
+	margin: 0;
+	padding: 6px 12px;
+	border-bottom: 1px solid var(--line);
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-faint);
+}
+
+.file-viewer-code {
+	flex: 1 1 auto;
+	margin: 0;
+	padding: 10px 12px;
+	overflow: auto;
+	font: calc(var(--p-type-xs-size) * var(--scale))/1.55 var(--mono);
+	white-space: pre;
+	color: var(--text-base);
+}

@@ -1,0 +1,14 @@
+/* Off-scale type sizes and off-grid spacing literals, named at their current values.
+   Custom properties only: no rendering declarations here, so naming is the only change. */
+:root {
+	/* type sizes outside the --p-type-* scale */
+	--p-type-xxxs-size: 9px;
+	--p-type-xxs-size: 10px;
+	--p-type-fine-size: 12.5px;
+	--p-type-ml-size: 15px;
+	--p-type-xl-size: 20px;
+	/* spacing literals outside the 4px grid and outside the optical pads */
+	--p-gap-2: 2px;
+	--p-gap-6: 6px;
+	--p-gap-10: 10px;
+}

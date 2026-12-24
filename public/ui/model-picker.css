@@ -1,0 +1,137 @@
+/* Model rows are provider/model ids in the mono ramp; the row box, the group heads
+   and the empty copy come from overlay-palette.css. Every size and colour is a token. */
+
+/* A status word, not a filled badge. */
+.pick-current-label {
+	flex: none;
+	color: var(--p-fg-3);
+	font: var(--p-type-micro-size)/var(--p-type-sm-line) var(--p-font-mono);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+/* The chosen effort sits beside the model id; the three-state row states it above the list. */
+.pick-variant-label {
+	flex: none;
+	color: var(--p-accent);
+	font: var(--p-type-micro-size)/var(--p-type-sm-line) var(--p-font-mono);
+	letter-spacing: 0.1em;
+}
+
+.pick-variant {
+	display: flex;
+	align-items: baseline;
+	gap: var(--p-space-1);
+	min-height: var(--p-row-md);
+	padding: var(--p-space-1) var(--p-space-3);
+	border-top: var(--p-hairline) solid var(--p-line);
+	background: none;
+}
+
+.pick-variant-caption {
+	flex: none;
+	margin-inline-end: var(--p-space-2);
+	color: var(--p-fg-3);
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+}
+
+/* A segmented control, not a row of bordered chips: one height token, sentence case,
+   and the selected segment carries an accent ring, never a fill. */
+.pick-variant-btn {
+	min-height: var(--p-row-sm);
+	padding: 0 var(--p-space-2);
+	border: 0;
+	border-radius: var(--p-radius);
+	background: none;
+	color: var(--p-fg-3);
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-mono);
+	cursor: pointer;
+}
+
+.pick-variant-btn[aria-pressed="true"] {
+	border: var(--p-hairline) solid var(--p-accent);
+	background: none;
+	color: var(--p-fg-1);
+}
+
+.pick-star {
+	display: grid;
+	place-items: center;
+	flex: none;
+	min-width: var(--p-row-sm);
+	min-height: var(--p-row-sm);
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--p-fg-2);
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-mono);
+	cursor: pointer;
+}
+
+.pick-star[aria-pressed="true"] { color: var(--p-accent); }
+
+/* One status row while model.list is unresolved, empty, or refused. It sits inside
+   the list, so it uses the row's box but none of the selectable row behaviour. */
+.pick-status {
+	display: flex;
+	align-items: center;
+	gap: var(--p-space-2);
+	min-height: var(--p-row-sm);
+	padding: var(--p-space-1) var(--p-space-3);
+	font-family: var(--p-font-mono);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+	color: var(--p-fg-2);
+	cursor: default;
+}
+
+.pick-status-text { flex: 1 1 auto; }
+
+.pick-status.pick-error { color: var(--p-danger); }
+.pick-status:hover { background: none; }
+
+.pick-retry {
+	min-width: var(--p-row-sm);
+	min-height: var(--p-row-sm);
+	padding: 0 var(--p-space-2);
+	border: 0;
+	background: none;
+	color: var(--p-fg-2);
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+/* The designed refusal: one notice block, never the backend's "refused:" sentence. */
+.pick-notice {
+	display: grid;
+	gap: var(--p-space-2);
+	padding: var(--p-space-3) var(--p-space-3) var(--p-space-2);
+}
+.pick-notice-copy {
+	display: grid;
+	gap: var(--p-space-1);
+}
+.pick-notice-title {
+	color: var(--p-fg-1);
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-mono);
+}
+.pick-notice-reason {
+	color: var(--p-fg-3);
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
+}
+.pick-notice-actions {
+	display: flex;
+	align-items: center;
+	gap: var(--p-space-3);
+}
+.pick-notice-action {
+	min-height: var(--p-row-sm);
+	padding: 0 var(--p-space-3);
+	border: 0;
+	border-radius: var(--p-radius);
+	background: var(--p-bg-raised);
+	color: var(--p-fg-1);
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-mono);
+	cursor: pointer;
+}

@@ -1,0 +1,99 @@
+/* New session picker: the shared div-based overlay panel. No native top layer,
+   so window.capture sees the same frame as every other dialog in the app. */
+.p-overlay .p-panel.project-panel {
+	inline-size: min(320px, calc(100vw - 32px));
+	max-inline-size: calc(320px * var(--scale));
+	padding-top: var(--p-space-3);
+}
+
+/* Head and close come from dialogHead; no shouty title or bespoke close here. */
+.p-panel.project-panel .p-panel-body {
+	padding: var(--p-space-4);
+}
+
+.p-panel.project-panel .p-panel-foot { display: none; }
+
+.p-panel.project-panel .project-empty {
+	padding-block: 0;
+}
+
+.project-list {
+	max-block-size: calc(280px * var(--scale));
+	overflow-y: auto;
+	padding: calc(6px * var(--scale));
+}
+
+.project-list:empty { display: none; }
+
+.project-row {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 0 calc(8px * var(--scale));
+	inline-size: 100%;
+	padding: calc(7px * var(--scale)) calc(8px * var(--scale));
+	border: 0;
+	border-radius: var(--radius, 4px);
+	background: var(--p-none);
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+.project-row:hover,
+.project-row:focus-visible {
+	background: var(--bg-hover);
+}
+.project-name {
+	overflow: hidden;
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.project-path {
+	grid-column: 1 / -1;
+	overflow: hidden;
+	color: var(--text-muted);
+	font: calc(var(--p-type-micro-size) * var(--scale)) var(--mono);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.project-time {
+	grid-row: 1;
+	grid-column: 2;
+	color: var(--text-faint);
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
+	white-space: nowrap;
+}
+
+.project-folder {
+	align-self: flex-start;
+	inline-size: auto;
+	margin: var(--p-space-3) 0 0;
+	padding: var(--p-space-2) var(--p-space-3);
+	border: 1px solid var(--line);
+	border-radius: var(--radius, 4px);
+	background: var(--bg-deep);
+	color: var(--text-base);
+	font: inherit;
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+	cursor: pointer;
+}
+/* Hover strengthens the hairline; the accent is reserved for links and focus. */
+.project-folder:hover:not(:disabled) {
+	border-color: var(--line-strong);
+}
+.project-folder:disabled {
+	cursor: default;
+	opacity: 0.65;
+}
+/* Empty until a refusal: :empty collapses it without hiding the live region,
+   so the text change is announced instead of a region that merely appears. */
+.project-picker-note {
+	margin: 0 calc(14px * var(--scale)) calc(12px * var(--scale));
+	color: var(--text-muted);
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
+	line-height: 1.4;
+}
+.project-picker-note:empty {
+	display: none;
+}

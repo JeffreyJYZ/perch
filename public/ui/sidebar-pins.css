@@ -1,0 +1,39 @@
+/* Session pins. The star hides until hover/focus, but a pinned star stays lit.
+   The Pinned chip sits beside the view segments as a plain toggle, never a
+   persisted session view — pins are localStorage-only, one instance per worktree. */
+
+.session-pin-chip {
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	line-height: 18px;
+	padding: 1px 7px;
+	color: var(--text-faint);
+	background: var(--p-none);
+	border: 0;
+	border-bottom: 2px solid var(--p-none); /* shape, not colour alone */
+	cursor: pointer;
+}
+.session-pin-chip:hover { color: var(--text-muted); }
+.session-pin-chip[aria-pressed="true"] {
+	color: var(--text-base);
+	border-bottom-color: var(--line-strong);
+}
+.session-pin-chip:focus-visible {
+	outline: 2px solid var(--line-strong);
+	outline-offset: -2px;
+}
+
+.session-pin {
+	flex: 0 0 auto;
+	font-size: calc(var(--p-type-sm-size) * var(--scale));
+	line-height: 1;
+	padding: 1px 3px;
+	background: var(--p-none);
+	border: 0;
+	color: var(--text-faint);
+	opacity: 0;
+}
+.session-list li.session-row:hover .session-pin,
+.session-list li.session-row:focus-within .session-pin,
+.session-pin[aria-pressed="true"] { opacity: 1; }
+.session-pin[aria-pressed="true"] { color: var(--text-base); }
+@media (hover: none) { .session-pin { opacity: 1; } }

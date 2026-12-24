@@ -1,0 +1,149 @@
+/* Wave 93f — right-pane skin. Tokens only, no literal colour, flat surfaces. */
+
+.pane-right {
+	display: flex;
+	flex-direction: column;
+	gap: var(--p-space-5);
+	min-inline-size: 0;
+	block-size: 100%;
+	overflow-y: auto;
+	padding: var(--p-space-4);
+	background: var(--p-bg-panel);
+	border-inline-start: var(--p-hairline) solid var(--p-line);
+	color: var(--p-fg-1);
+}
+
+.p-label {
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+	letter-spacing: 0.08em;
+	color: var(--p-fg-3);
+}
+
+.p-fig-label,
+.p-file-meta,
+.p-list-count,
+.p-branch-status {
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+	font-variant-numeric: tabular-nums;
+	color: var(--p-fg-3);
+}
+
+.p-fig-value, .p-meter-pct, .p-branch-name, .p-session-count {
+	font-family: var(--p-font-mono);
+	font-variant-numeric: tabular-nums;
+	color: var(--p-fg-1);
+}
+
+.p-meter { display: grid; gap: var(--p-space-2); }
+.p-meter-head { display: flex; align-items: baseline; justify-content: space-between; }
+.p-meter-pct { font-size: var(--p-type-xs-size); line-height: var(--p-type-xs-line); }
+
+.p-meter-track {
+	block-size: var(--p-space-2);
+	border-radius: var(--p-radius);
+	background: var(--p-accent-soft);
+	overflow: hidden;
+}
+.p-meter-fill {
+	inline-size: 0;
+	block-size: 100%;
+	border-radius: var(--p-radius);
+	background: var(--p-accent);
+}
+.p-meter-fill.is-warning { background: var(--p-warning); }
+.p-meter-fill.is-danger { background: var(--p-danger); }
+
+.p-meter-figures {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--p-space-2);
+}
+.p-fig { display: grid; gap: var(--p-space-1); min-inline-size: 0; }
+.p-fig-value { font-size: var(--p-type-xs-size); line-height: var(--p-type-xs-line); }
+
+.p-branch { display: grid; gap: var(--p-space-1); min-inline-size: 0; }
+.p-branch-name {
+	font-size: var(--p-type-sm-size);
+	line-height: var(--p-type-sm-line);
+	overflow-wrap: anywhere;
+	color: var(--p-accent);
+}
+
+.p-files,
+.p-todo { display: grid; gap: var(--p-space-2); min-inline-size: 0; }
+.p-list-head { display: flex; align-items: baseline; justify-content: space-between; }
+.p-files-list,
+.p-todo-list { display: grid; gap: var(--p-space-1); }
+
+.p-file-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--p-space-2);
+	min-inline-size: 0;
+	padding-block: var(--p-space-1);
+	border-bottom: var(--p-hairline) solid var(--p-line);
+}
+.p-file-name {
+	min-inline-size: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
+	color: var(--p-fg-2);
+}
+
+.p-empty { display: grid; gap: var(--p-space-1); padding-block: var(--p-space-4); }
+.p-empty-copy {
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
+	color: var(--p-fg-2);
+}
+.p-empty-hint {
+	font: var(--p-type-prose-size)/var(--p-type-prose-line) var(--p-font-sans);
+	color: var(--p-fg-3);
+}
+
+.p-todo-row {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--p-space-2);
+	min-block-size: var(--p-row-sm);
+	padding-block: var(--p-space-1);
+	border-bottom: var(--p-hairline) solid var(--p-line);
+}
+.p-todo-check {
+	flex: none;
+	align-self: flex-start;
+	margin-block-start: var(--p-space-1);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--p-row-sm);
+	block-size: var(--p-row-sm);
+	border: var(--p-hairline) solid var(--p-line-strong);
+	border-radius: var(--p-radius);
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
+	color: var(--p-on-accent);
+}
+.p-todo-check.is-checked { background: var(--p-accent); border-color: var(--p-accent); }
+.p-todo-label {
+	min-inline-size: 0;
+	padding-block: var(--p-space-1);
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-mono);
+	line-height: var(--p-type-sm-line);
+	color: var(--p-fg-2);
+	overflow-wrap: anywhere;
+}
+.p-todo-line { display: inline; line-height: inherit; }
+/* Done reads through the checked box plus this dimmer tier. No strike: a line
+   through the words reads as a rendering fault, not as completion. */
+.p-todo-row.is-done .p-todo-label { color: var(--p-fg-3); }
+
+.p-session-count {
+	margin-block-start: auto;
+	padding-block-start: var(--p-space-3);
+	border-top: var(--p-hairline) solid var(--p-line);
+	font-size: var(--p-type-xs-size);
+	line-height: var(--p-type-xs-line);
+	color: var(--p-fg-3);
+}

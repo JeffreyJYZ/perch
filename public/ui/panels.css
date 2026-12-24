@@ -1,0 +1,126 @@
+/* Panels: the approval card, one-line status, and shared refusal line. */
+.approval-host:has(.approval:not([hidden])) {
+	border-top: 1px solid var(--line);
+	padding: 12px 24px 0;
+}
+
+.approval:focus-visible {
+	outline: 2px solid var(--p-accent, var(--accent));
+	outline-offset: 2px;
+}
+
+.approval .label {
+	margin: 0 0 6px;
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
+	line-height: 1.5;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+
+.approval p {
+	margin: 3px 0;
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+}
+
+.approval pre {
+	font: calc(var(--p-type-xs-size) * var(--scale))/1.6 var(--mono);
+	color: var(--text-muted);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	max-height: 110px;
+	overflow-y: auto;
+	margin: 8px 0;
+}
+
+.approval-bar {
+	display: flex;
+	gap: 8px;
+	margin: 8px 0 10px;
+}
+
+.approval-bar button {
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+}
+
+/* Dock order: the hosts sit above the composer in DOM order; flex moves them without
+   touching index.html. The banner keeps the last slot, below the composer. */
+#jobs-host { order: 1; flex: 0 0 auto; }
+#schedule-host { order: 2; flex: 0 0 auto; }
+#composer { order: 3; }
+#banner { order: 4; }
+
+/* The dock is a compact hairline strip, not a panel: 11px words and ghost actions. */
+.jobs-host:has(.jobs-panel[hidden]),
+.schedule-host:has(.jobs-panel[hidden]) { display: none; }
+
+.jobs-panel {
+	border-top: 1px solid var(--line);
+	padding: 4px 24px 5px;
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	color: var(--text-muted);
+}
+
+.jobs-head {
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	line-height: 1.5;
+	color: var(--text-faint);
+}
+
+.jobs-list { display: flex; flex-direction: column; }
+
+.job-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 16px;
+	line-height: 1.5;
+}
+
+.job-label {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.job-stop,
+.schedule-cancel {
+	padding: 1px 6px;
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	color: var(--text-faint);
+}
+
+/* One failure line, no fill. One 16px line is always reserved, so speaking never
+   reflows the composer; long failures truncate instead of wrapping. */
+#banner {
+	margin: 0;
+	padding: 0 24px;
+	height: 16px;
+	flex: 0 0 16px;
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	line-height: 16px;
+	color: var(--danger);
+	background: none;
+	border: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* One refusal line, shared by the jobs and schedule panels. */
+.jobs-error {
+	margin: 4px 0 0;
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
+	color: var(--danger);
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+@media (max-width: 680px) {
+	.approval-host:has(.approval:not([hidden])) {
+		padding-left: 14px;
+		padding-right: 14px;
+	}
+}

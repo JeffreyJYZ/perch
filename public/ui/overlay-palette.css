@@ -1,0 +1,141 @@
+/* Wave 93u — the palette and the model picker read as a surface above the app: one
+   step up from the canvas, one hairline, rows that say what they do and how to reach
+   them, and an empty state instead of a blank panel. Tokens only, no shadow, no blur. */
+
+.pick-dialog {
+	background: var(--p-bg-panel);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+}
+
+.pick-input {
+	padding: var(--p-space-2) var(--p-space-3);
+	background: var(--p-bg-panel);
+	border-bottom: var(--p-hairline) solid color-mix(in srgb, var(--p-accent) 45%, var(--p-none));
+	color: var(--p-fg-1);
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-mono);
+}
+/* The model picker and the palette put the full-width filter one body inset under
+   the shared head, so the first content starts at the same place in every dialog. */
+.pick-dialog .pick-input { margin-top: var(--p-space-4); }
+.pick-input::placeholder { color: var(--p-fg-3); }
+.pick-input:focus,
+.pick-input:focus-visible { border-bottom-color: var(--p-accent); outline: none; }
+
+.pick-list {
+	max-height: min(560px, 64vh);
+	padding-block: 0 var(--p-space-1);
+	background: var(--p-none);
+	/* One row of scroll padding at each end, so a row never stops against the edge. */
+	scroll-padding-block: calc(var(--p-space-6) * 2);
+}
+.pick-list.pick-scrolls {
+	/* While more rows sit below, the bottom edge fades out instead of erasing a row:
+	   solid until one row of scroll padding, 40% halfway through the fade, clear at
+	   the edge. The class is removed at the end of the list, so the fade never
+	   claims rows that are already on screen. */
+	mask-image: linear-gradient(to bottom, var(--p-fg-1) calc(100% - var(--p-space-6)), color-mix(in srgb, var(--p-fg-1) 40%, var(--p-none)) calc(100% - var(--p-space-3)), var(--p-none));
+}
+.pick-list:focus-visible {
+	outline: var(--p-hairline) solid var(--p-accent);
+	outline-offset: calc(var(--p-hairline) * -1);
+}
+
+/* A group head is a plain micro label over the panel surface: no fill, no rule. */
+.pick-section,
+.pick-section-label {
+	margin: var(--p-space-3) 0 0;
+	padding: 0 var(--p-space-3) var(--p-space-1);
+	background: var(--p-none);
+	color: var(--p-fg-3);
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+/* The first head keeps the same group gap as every other head: the underline is the
+   field's edge, never a strike through the label. */
+
+.pick-row {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	row-gap: calc(var(--p-space-1) / 2);
+	min-height: var(--p-row-sm);
+	padding: var(--p-space-1) var(--p-space-3);
+	border-radius: var(--p-radius);
+	color: var(--p-fg-1);
+	cursor: pointer;
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-mono);
+}
+.pick-row-line {
+	display: flex;
+	align-items: baseline;
+	gap: var(--p-space-2);
+	min-width: 0;
+}
+.pick-label {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.pick-key {
+	color: var(--p-fg-3);
+	font: var(--p-type-micro-size)/var(--p-type-sm-line) var(--p-font-mono);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.pick-desc {
+	color: var(--p-fg-3);
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.pick-running {
+	color: var(--p-fg-3);
+	font: var(--p-type-micro-size)/var(--p-type-sm-line) var(--p-font-mono);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+/* Hover is one surface step. The selected row is the same step plus the accent bar,
+   never a tinted box or an outline. */
+.pick-row:hover { background: var(--p-bg-raised); }
+.pick-row[aria-selected="true"] { background: var(--p-bg-raised); }
+.pick-row[aria-selected="true"] .pick-key,
+.pick-row[aria-selected="true"] .pick-desc { color: var(--p-fg-2); }
+.pick-accent-bar::before {
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	inline-size: calc(var(--p-hairline) * 2);
+	background: var(--p-accent);
+}
+
+/* Model rows stay one line: star, id, then the current and effort labels. */
+.pick-model {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: var(--p-space-2);
+	font-size: var(--p-type-xs-size);
+}
+.pick-model .pick-label { flex: 1 1 auto; }
+
+/* The filter's own empty state, one sentence and one hint. */
+.pick-none {
+	display: grid;
+	gap: var(--p-space-1);
+	padding: var(--p-space-4) var(--p-space-3);
+}
+.pick-none-copy {
+	color: var(--p-fg-2);
+	font: var(--p-type-sm-size)/var(--p-type-sm-line) var(--p-font-mono);
+}
+.pick-none-hint {
+	color: var(--p-fg-3);
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+}

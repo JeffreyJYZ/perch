@@ -1,0 +1,142 @@
+@import url("./review-dock.css");
+/* Wave 93i review skin. Loaded by review-skin.js under id perch-review-css.
+   Token-only: no literal colour or size, no shadows. The per-line add/delete,
+   gutter glyph and hunk tints come from the transcript's .trs-diff-* rules;
+   this sheet adds only the review pane's frame, rows and controls. */
+.rv-root {
+	display: flex;
+	flex-direction: column;
+	gap: var(--p-space-3);
+	min-width: 0;
+	padding: var(--p-space-3);
+	color: var(--p-fg-2);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+}
+
+.rv-empty,
+.rv-refusal,
+.rv-loading {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--p-space-2);
+	padding: var(--p-space-4) var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-panel);
+}
+
+.rv-refusal {
+	border-color: var(--p-danger);
+	background: var(--p-danger-soft);
+}
+
+.rv-line {
+	margin: 0;
+	color: var(--p-fg-1);
+	overflow-wrap: anywhere;
+}
+
+.rv-refusal .rv-line { color: var(--p-danger); }
+
+.rv-hint {
+	margin: 0;
+	color: var(--p-fg-3);
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-sans);
+}
+
+/* Accent outline, never a filled primary: the composer owns that weight. */
+.rv-action {
+	min-height: var(--p-row-sm);
+	padding: 0 var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-accent);
+	border-radius: var(--p-radius);
+	background: none;
+	color: var(--p-accent);
+	font: inherit;
+	cursor: pointer;
+}
+
+.rv-action:hover { background: var(--p-accent-soft); }
+
+.rv-file {
+	border-bottom: var(--p-hairline) solid var(--p-line);
+}
+
+.rv-file:last-child { border-bottom: 0; }
+
+.rv-file-head {
+	display: flex;
+	align-items: center;
+	gap: var(--p-space-2);
+	min-height: var(--p-row-md);
+	cursor: pointer;
+	list-style: none;
+}
+
+.rv-file-head-text {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	gap: var(--p-space-2);
+	min-width: 0;
+}
+
+.rv-file-path {
+	min-width: 0;
+	overflow: hidden;
+	color: var(--p-fg-1);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.rv-tally {
+	flex: 0 0 auto;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.rv-file-actions {
+	display: flex;
+	flex: 0 0 auto;
+	gap: var(--p-space-1);
+}
+
+.rv-accept,
+.rv-reject {
+	min-height: var(--p-row-sm);
+	padding: 0 var(--p-space-2);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-bg-raised);
+	font: inherit;
+	cursor: pointer;
+}
+
+.rv-accept { color: var(--p-success); }
+.rv-reject { color: var(--p-danger); }
+.rv-accept:hover { background: var(--p-success-soft); }
+.rv-reject:hover { background: var(--p-danger-soft); }
+
+.rv-diff {
+	min-width: 0;
+	padding-bottom: var(--p-space-2);
+}
+
+.rv-diff .trs-diff-body {
+	margin: 0;
+	border-block: var(--p-hairline) solid var(--p-line);
+}
+
+/* Wave 109 geometry: the real review pane's label and close control. Loaded
+   after review-pane.css by review-pane.js, so these token values win by order. */
+.rp-title {
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+	color: var(--p-fg-3);
+}
+
+.rp-close {
+	min-width: var(--p-row-sm);
+	min-height: var(--p-row-sm);
+}
+

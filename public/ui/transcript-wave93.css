@@ -1,0 +1,143 @@
+/* Wave 93e — transcript column. Only --p-* tokens: no literal colour, no shadow.
+   Imported by public/ui/transcript.css, and injected before first render by the
+   skin module when a bare test DOM has no stylesheet links. */
+@import url("./transcript-wave93-blocks.css");
+@import url("./transcript-wave93-states.css");
+
+.trs-root {
+	--trs-gap: var(--p-space-6);
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+	padding: var(--p-space-6);
+	overflow-y: auto;
+	background: var(--p-bg-canvas);
+	color: var(--p-fg-1);
+	font: var(--p-type-prose-size)/var(--p-type-prose-line) var(--p-font-sans);
+}
+.trs-row {
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0 0 var(--trs-gap);
+	background: var(--p-bg-panel);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+}
+.trs-row-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: var(--p-row-sm);
+	padding: 0 var(--p-space-3);
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+}
+.trs-label {
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	color: var(--p-fg-3);
+}
+.trs-time {
+	color: var(--p-fg-3);
+	font-variant-numeric: tabular-nums;
+}
+.trs-prose {
+	max-width: 68ch;
+	padding: 0 var(--p-space-3) var(--p-space-3);
+	color: var(--p-fg-1);
+	font: var(--p-type-prose-size)/var(--p-type-prose-line) var(--p-font-sans);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.trs-turn-assistant .trs-row-head {
+	border-bottom: var(--p-hairline) solid var(--p-line);
+}
+.trs-turn-user .trs-prose {
+	color: var(--p-fg-1);
+}
+.trs-tool-head {
+	display: flex;
+	align-items: center;
+	gap: var(--p-space-2);
+	box-sizing: border-box;
+	width: 100%;
+	min-height: var(--p-row-md);
+	padding: 0 var(--p-space-3);
+	background: var(--p-bg-panel);
+	border: 0;
+	border-radius: var(--p-radius);
+	color: var(--p-fg-2);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+	text-align: left;
+	cursor: pointer;
+}
+.trs-tool-head[aria-expanded="true"] {
+	background: var(--p-bg-raised);
+	color: var(--p-fg-1);
+}
+.trs-tool-icon {
+	color: var(--p-fg-3);
+}
+.trs-tool-cmd {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	color: var(--p-fg-1);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.trs-tool-status {
+	color: var(--p-success);
+	font-size: var(--p-type-xs-size);
+}
+.trs-tool-metric {
+	color: var(--p-fg-3);
+	font-variant-numeric: tabular-nums;
+}
+.trs-tool[data-status="failed"] .trs-tool-status,
+.trs-tool[data-status="error"] .trs-tool-status {
+	color: var(--p-danger);
+}
+.trs-tool-body {
+	padding: var(--p-space-3);
+	border-top: var(--p-hairline) solid var(--p-line);
+	background: var(--p-bg-canvas);
+	color: var(--p-fg-2);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+	white-space: pre-wrap;
+}
+.trs-block-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--p-space-3);
+	min-height: var(--p-row-sm);
+	padding: 0 var(--p-space-3);
+	border-bottom: var(--p-hairline) solid var(--p-line);
+	font: var(--p-type-xs-size)/var(--p-type-xs-line) var(--p-font-mono);
+}
+.trs-code-path {
+	min-width: 0;
+	overflow: hidden;
+	color: var(--p-fg-2);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.trs-block-kind {
+	color: var(--p-fg-3);
+	letter-spacing: 0.08em;
+}
+.trs-code-body {
+	margin: 0;
+	padding: var(--p-space-3);
+	overflow-x: auto;
+	background: var(--p-bg-canvas);
+	color: var(--p-syntax-punctuation);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+}
+.trs-syn-keyword { color: var(--p-syntax-keyword); }
+.trs-syn-function { color: var(--p-syntax-function); }
+.trs-syn-type { color: var(--p-syntax-type); }
+.trs-syn-string { color: var(--p-syntax-string); }
+.trs-syn-number { color: var(--p-syntax-number); }
+.trs-syn-comment { color: var(--p-syntax-comment); }
+.trs-syn-punctuation { color: var(--p-syntax-punctuation); }

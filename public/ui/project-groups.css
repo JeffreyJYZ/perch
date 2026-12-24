@@ -1,0 +1,54 @@
+/* Project headers: saved name, one accent dot, and a hover/focus context action.
+   Pulled in by sidebar.css; index.html links only the rail's own stylesheet. */
+
+:root {
+	--project-blue: var(--p-accent-alt);
+	--project-green: var(--p-project-green);
+	--project-amber: var(--p-project-amber);
+}
+
+.worktree-summary { position: relative; }
+
+.worktree-summary .project-dot {
+	flex: 0 0 auto;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+}
+
+.project-dot[data-color="blue"] { background: var(--project-blue); }
+.project-dot[data-color="green"] { background: var(--project-green); }
+.project-dot[data-color="amber"] { background: var(--project-amber); }
+
+.worktree-summary button.project-rename {
+	position: absolute;
+	right: 12px;
+	top: 3px;
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
+	padding: 1px 5px;
+	color: var(--text-faint);
+	opacity: 0;
+}
+
+.worktree-summary:hover button.project-rename,
+.worktree-summary:focus-within button.project-rename { opacity: 1; }
+
+@media (hover: none) { .worktree-summary button.project-rename { opacity: 1; } }
+
+.worktree-summary button.project-rename:hover,
+.worktree-summary button.project-rename:focus-visible {
+	background: var(--bg-hover);
+	color: var(--text-base);
+}
+
+.project-rename-input {
+	flex: 1 1 auto;
+	min-width: 0;
+	background: var(--bg-deep);
+	border: 1px solid var(--line-strong);
+	border-radius: var(--radius, 4px);
+	padding: 2px 4px;
+	font: inherit;
+	text-transform: none;
+	color: var(--text-base);
+}

@@ -1,0 +1,38 @@
+/* Empty states for the Enabled models and Worktrees cards, and the free-text
+   model id field that shares the Model card. Linked from index.html beside
+   settings-rows.css, after it, so these rules own the last word on the cards'
+   inner spacing. Token-only: no literal colour or pixel measure. */
+
+/* An empty list states its case inside the card. The list itself is display:none
+   while empty (settings-wave103.css), so the card's height is its head plus this
+   copy and the section's own inset supplies the one body inset: no reserved box.
+   Copy is not a group, so wave107 excludes it from the group divider and from
+   the sheet's margin reset; this sheet owns the one gap under the head and the
+   bottom gap wave107 pays out of the card inset. No forced override: the
+   exclusion lives in the sheet, not in a higher-specificity fight here. */
+#settings .settings .settings-models > .settings-empty,
+#settings .settings .settings-worktrees > .settings-empty {
+	margin: var(--p-space-3) 0 var(--sw103-field-gap);
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+	line-height: 1.5;
+	color: var(--text-muted);
+}
+
+/* Nothing to filter yet: the field stays visible for the moment a model exists,
+   but it does not look live over an empty list. */
+#settings .settings .settings-models > .field-input:disabled {
+	opacity: 0.6;
+}
+
+/* The free-text model id is a field, not a stray box: one visible label above it,
+   hidden with the field once the provider lists models. wave107 leaves it out of
+   the field's margin reset, so this rule keeps its gap by precedence, not by force. */
+#settings .settings .settings-models .model-id {
+	display: grid;
+	gap: var(--p-space-1);
+	margin: var(--p-space-3) 0 0;
+}
+
+#settings .settings .settings-models .model-id > .field-label {
+	margin: 0;
+}

@@ -1,0 +1,81 @@
+/* Tool rows and command notes. Imported by transcript.css; split for the line cap. */
+/* Tool rows read as faint 12px lines with a mono tool name. */
+.tr-tool {
+	border-left: 2px solid var(--line);
+	padding-left: 12px;
+	margin-bottom: 10px;
+}
+.tr-tool-head {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 8px;
+	/* Wave 110: a tool head is a real target, never a 23px text run. */
+	min-height: var(--p-row-sm);
+	width: 100%;
+	text-align: left;
+	border: 0;
+	background: none;
+	padding: 2px 4px;
+	font-size: calc(var(--p-type-xs-size) * var(--scale));
+	line-height: 1.6;
+	color: var(--text-faint);
+	border-radius: 6px;
+	cursor: pointer;
+}
+.tr-tool-head:hover {
+	background: var(--bg-hover);
+}
+.tr-tool-head::before {
+	content: "▸ ";
+	color: var(--text-faint);
+}
+.tr-tool-head[aria-expanded="true"]::before {
+	content: "▾ ";
+}
+.tr-tool-meta {
+	display: inline-flex;
+	gap: var(--p-space-1);
+	flex-shrink: 0;
+}
+.tr-tool-name {
+	flex: 1;
+	font-family: var(--mono);
+	color: var(--text-muted);
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.tr-tool-status,
+.tr-tool-target {
+	color: var(--p-fg-3);
+	text-transform: lowercase;
+}
+.tr-tool[data-status="failed"] .tr-tool-status,
+.tr-tool[data-status="refused"] .tr-tool-status {
+	color: var(--danger);
+}
+.tr-tool-detail pre {
+	font: calc(var(--p-type-xs-size) * var(--scale))/1.6 var(--mono);
+	color: var(--text-muted);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	margin: 4px 0;
+}
+.tr-command-body {
+	font-size: calc(var(--p-type-fine-size) * var(--scale));
+}
+.tr-command-path {
+	display: block;
+	font: calc(var(--p-type-micro-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-faint);
+	margin-top: 6px;
+}
+.tr-command-diff {
+	font: calc(var(--p-type-fine-size) * var(--scale))/1.6 var(--mono);
+	color: var(--text-muted);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	margin: 2px 0;
+}

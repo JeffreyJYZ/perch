@@ -1,0 +1,94 @@
+/* Snippets picker: a bordered panel on the canvas. Native <dialog> owns the top
+   layer, focus containment and Esc dismissal; these rules only give it the shape. */
+dialog.snippets-dialog {
+    width: min(360px, calc(100vw - 32px));
+    max-inline-size: calc(360px * var(--scale));
+    padding: 0;
+    font: inherit;
+}
+dialog.snippets-dialog:modal { overscroll-behavior: contain; }
+dialog.snippets-dialog[open] { display: block; }
+
+.snippets-dialog .snippets-list {
+    max-block-size: calc(260px * var(--scale));
+    overflow-y: auto;
+    padding: calc(6px * var(--scale));
+}
+.snippets-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 calc(8px * var(--scale));
+    inline-size: 100%;
+    padding: calc(7px * var(--scale)) calc(8px * var(--scale));
+    border: 0;
+    border-radius: var(--radius, 4px);
+    background: var(--p-none);
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+.snippets-row:hover,
+.snippets-row:focus-visible { background: var(--bg-hover); }
+.snippets-row.is-first { margin-block-start: 0; }
+.snippets-row-name {
+    overflow: hidden;
+    font-size: calc(var(--p-type-xs-size) * var(--scale));
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.snippets-row-text {
+    grid-column: 1 / -1;
+    overflow: hidden;
+    color: var(--text-muted);
+    font: calc(var(--p-type-micro-size) * var(--scale)) var(--mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.snippets-empty {
+    margin: 0;
+    padding: calc(12px * var(--scale)) calc(14px * var(--scale));
+    color: var(--text-muted);
+    font-size: calc(var(--p-type-xs-size) * var(--scale));
+}
+.snippets-save {
+    inline-size: calc(100% - 28px * var(--scale));
+    margin: calc(4px * var(--scale)) calc(14px * var(--scale)) calc(6px * var(--scale));
+    padding: calc(7px * var(--scale));
+    border: 1px solid var(--line);
+    border-radius: var(--radius, 4px);
+    background: var(--bg-deep);
+    color: var(--text-base);
+    font: inherit;
+    font-size: calc(var(--p-type-xs-size) * var(--scale));
+    cursor: pointer;
+}
+.snippets-save:hover { border-color: var(--line-strong); }
+.snippets-save-row {
+    display: flex;
+    gap: calc(var(--p-gap-6) * var(--scale));
+    margin: 0 calc(14px * var(--scale)) calc(12px * var(--scale));
+}
+.snippets-save-row[hidden] { display: none; }
+.snippets-name {
+    flex: 1;
+    min-inline-size: 0;
+    padding: calc(6px * var(--scale)) calc(8px * var(--scale));
+    border: 1px solid var(--line);
+    border-radius: var(--radius, 4px);
+    background: var(--bg-deep);
+    color: var(--text-base);
+    font: inherit;
+    font-size: calc(var(--p-type-xs-size) * var(--scale));
+}
+.snippets-confirm {
+    padding: calc(6px * var(--scale)) calc(10px * var(--scale));
+    border: 1px solid var(--line);
+    border-radius: var(--radius, 4px);
+    background: var(--bg-hover);
+    color: var(--text-base);
+    font: inherit;
+    font-size: calc(var(--p-type-xs-size) * var(--scale));
+    cursor: pointer;
+}
+.composer-snippets { white-space: nowrap; }

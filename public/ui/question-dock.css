@@ -1,0 +1,75 @@
+/* Question dock: one inline region above the composer, sized to the app scale. */
+.question-dock {
+	border-top: 1px solid var(--line);
+	background: var(--bg-deep);
+	padding: calc(10px * var(--scale)) calc(12px * var(--scale));
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--p-gap-6) * var(--scale));
+}
+
+.question-dock[hidden] {
+	display: none;
+}
+
+.question-dock-label {
+	margin: 0;
+	font-size: calc(var(--p-type-xxs-size) * var(--scale));
+	letter-spacing: 0.08em;
+	color: var(--text-faint);
+}
+
+.question-dock-text {
+	margin: 0;
+	font: calc(var(--p-type-xs-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-base);
+	white-space: pre-wrap;
+}
+
+.question-dock-options {
+	display: flex;
+	flex-wrap: wrap;
+	gap: calc(var(--p-gap-6) * var(--scale));
+}
+
+.question-dock-option {
+	font-size: calc(var(--p-type-micro-size) * var(--scale));
+	padding: calc(5px * var(--scale)) calc(10px * var(--scale));
+	border: 1px solid var(--line-strong, var(--line));
+	background: var(--bg-base);
+	color: var(--text-base);
+	cursor: pointer;
+}
+
+.question-dock-option:hover {
+	background: var(--bg-hover);
+}
+
+.question-dock-form {
+	display: flex;
+	gap: calc(var(--p-gap-6) * var(--scale));
+}
+
+.question-dock-input {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	padding: calc(5px * var(--scale)) calc(8px * var(--scale));
+	border: 1px solid var(--line);
+	background: var(--bg-base);
+	font: calc(var(--p-type-xs-size) * var(--scale))/1.5 var(--mono);
+	color: var(--text-base);
+}
+
+.question-dock-input:focus-visible,
+.question-dock-option:focus-visible,
+.question-dock-send:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+}
+
+.question-dock-option:disabled,
+.question-dock-input:disabled,
+.question-dock-send:disabled {
+	opacity: 0.5;
+	cursor: default;
+}

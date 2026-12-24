@@ -1,0 +1,102 @@
+/* Wave 93e — diff, thinking and error rows. Token-only; soft semantic tints,
+   gutter glyphs, function-blue hunk. Companion of transcript-wave93.css. */
+.trs-diff-body {
+	margin: 0;
+	padding: var(--p-space-2) 0;
+	background: var(--p-bg-canvas);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+}
+.trs-diff-line {
+	display: block;
+	box-sizing: border-box;
+	min-height: var(--p-row-sm);
+	padding: 0 var(--p-space-3);
+	color: var(--p-fg-2);
+}
+.trs-diff-hunk {
+	background: var(--p-accent-soft);
+	color: var(--p-syntax-function);
+}
+.trs-diff-add {
+	background: var(--p-success-soft);
+	color: var(--p-success);
+}
+.trs-diff-del {
+	background: var(--p-danger-soft);
+	color: var(--p-danger);
+}
+.trs-diff-ctx {
+	color: var(--p-fg-2);
+}
+.trs-diff-glyph {
+	display: inline-block;
+	width: var(--p-space-4);
+	color: inherit;
+	opacity: 0.8;
+}
+.trs-add-count { color: var(--p-success); }
+.trs-del-count { color: var(--p-danger); }
+.trs-thinking {
+	display: flex;
+	align-items: center;
+	gap: var(--p-space-2);
+	min-height: var(--p-row-md);
+	padding: 0 var(--p-space-3);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+}
+.trs-thinking-bar {
+	flex: 0 0 auto;
+	width: var(--p-space-1);
+	height: var(--p-space-4);
+	border-radius: var(--p-radius);
+	background: var(--p-accent);
+}
+.trs-thinking-dots {
+	color: var(--p-accent);
+	letter-spacing: 0.1em;
+}
+.trs-thinking-text {
+	min-width: 0;
+	overflow: hidden;
+	color: var(--p-fg-2);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.trs-thinking[data-state="done"] .trs-thinking-bar {
+	background: var(--p-success);
+}
+.trs-error {
+	border-color: var(--p-danger);
+	background: var(--p-danger-soft);
+}
+.trs-error-head {
+	display: flex;
+	align-items: center;
+	gap: var(--p-space-2);
+	min-height: var(--p-row-md);
+	padding: 0 var(--p-space-3);
+	color: var(--p-danger);
+	font: var(--p-type-micro-size)/var(--p-type-micro-line) var(--p-font-mono);
+}
+.trs-error-icon {
+	color: var(--p-danger);
+}
+.trs-error .trs-label,
+.trs-error .trs-sep {
+	color: var(--p-danger);
+}
+.trs-error-body {
+	margin: 0;
+	padding: 0 var(--p-space-3) var(--p-space-3);
+	color: var(--p-fg-1);
+	font: var(--p-type-code-size)/var(--p-type-code-line) var(--p-font-mono);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.trs-code-inline {
+	color: var(--p-syntax-function);
+}
+.trs-exit {
+	color: var(--p-danger);
+	font-variant-numeric: tabular-nums;
+}

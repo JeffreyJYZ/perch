@@ -1,0 +1,193 @@
+/* Wave 101 — the accent picker. Every paint comes from a token; the swatches show
+   a preset's hue without writing a colour of their own. */
+.settings-appearance-accent {
+	margin-top: var(--p-space-3);
+}
+
+.appearance-accent-swatches {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--p-space-2);
+}
+
+.appearance-accent-swatch {
+	width: var(--p-space-5);
+	height: var(--p-space-5);
+	padding: var(--p-none);
+	border: var(--p-hairline) solid var(--p-line-strong);
+	border-radius: var(--p-radius-round);
+	background: var(--p-none);
+	cursor: pointer;
+}
+
+#settings .settings .appearance-accent-swatch[data-accent="system"] {
+	background: var(--p-line);
+	/* A ring one step lighter than the fill, so the near-black swatch reads as a
+	   colour choice, not the empty card behind it. */
+	border-color: var(--p-fg-3);
+}
+
+.appearance-accent-swatch[data-accent="indigo"] {
+	background: var(--p-swatch-indigo);
+}
+
+.appearance-accent-swatch[data-accent="teal"] {
+	background: var(--p-swatch-teal);
+}
+
+.appearance-accent-swatch[data-accent="amber"] {
+	background: var(--p-swatch-amber);
+}
+
+.appearance-accent-swatch[data-accent="green"] {
+	background: var(--p-swatch-green);
+}
+
+.appearance-accent-swatch[data-accent="violet"] {
+	background: var(--p-swatch-violet);
+}
+
+.appearance-accent-swatch[aria-checked="true"] {
+	outline: 2px solid var(--p-accent-line);
+	outline-offset: var(--p-hairline);
+}
+
+/* The selected colour's name is a label like its own heading: micro uppercase,
+   the same tracking, and no rule of its own to drift from the heading. */
+#settings .settings .appearance-accent-label {
+	margin: var(--p-space-2) 0 0;
+}
+
+/* Rail-tab editor: sentence case like the tabs it edits, one 36px baseline
+   row per tab, and a compact icon pair at the row's end. */
+#settings .settings .appearance-rail-row[data-rail-tab] {
+	display: flex;
+	align-items: baseline;
+	gap: var(--p-space-3);
+	min-height: var(--sw103-control-height);
+	padding: var(--p-none);
+}
+
+/* Sessions is always on: the checkbox is a stated fact, not a live toggle.
+   Disabled must recede toward the row background, never invert tone against
+   its enabled siblings. Measured on fresh captures: opacity dimming (the
+   .field-check:disabled / .composer-send:disabled convention) keeps the
+   direction but drops the check glyph to 2.24:1 dark / 1.84:1 light against
+   its own fill at 0.6, worse at 0.5, so the disabled box alone draws a face
+   equal to the row background, with the check in fg-3 on it. */
+#settings .settings .appearance-rail-row[data-rail-tab] input:disabled {
+	appearance: none;
+	position: relative;
+	background: var(--p-bg-canvas);
+	border-color: var(--p-line-strong);
+	border-radius: var(--p-radius);
+	cursor: default;
+}
+
+#settings .settings .appearance-rail-row[data-rail-tab] input:disabled:checked::after {
+	content: "";
+	position: absolute;
+	left: 7px;
+	top: 8px;
+	width: 12px;
+	height: 9px;
+	border-left: 2px solid var(--p-fg-3);
+	border-bottom: 2px solid var(--p-fg-3);
+	transform: rotate(-45deg);
+}
+
+#settings .settings .appearance-rail-row[data-rail-tab] .field-label {
+	margin: var(--p-none);
+	text-transform: none;
+	letter-spacing: normal;
+	color: var(--p-fg-1);
+}
+
+
+#settings .settings .appearance-rail-moves {
+	display: inline-flex;
+	align-self: center;
+	gap: var(--p-hairline);
+	margin-inline-start: auto;
+}
+
+/* Higher specificity than the shared control floor: these arrows are 28px,
+   not the 36px field control. */
+#settings .settings .appearance-rail-row[data-rail-tab] .appearance-rail-move {
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	width: var(--p-row-sm);
+	height: var(--p-row-sm);
+	min-width: var(--p-row-sm);
+	min-height: var(--p-row-sm);
+	padding: var(--p-none);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	background: var(--p-none);
+	color: var(--p-fg-2);
+	cursor: pointer;
+}
+
+#settings .settings .appearance-rail-row[data-rail-tab] .appearance-rail-move svg {
+	width: var(--p-space-3);
+	height: var(--p-space-3);
+	fill: currentColor;
+}
+
+#settings .settings .appearance-rail-row[data-rail-tab] .appearance-rail-move:hover:not(:disabled) {
+	border-color: var(--p-line-strong);
+	color: var(--p-fg-1);
+}
+
+#settings .settings .appearance-rail-row[data-rail-tab] .appearance-rail-move:focus-visible {
+	outline: var(--p-hairline) solid var(--p-accent);
+	outline-offset: var(--p-hairline);
+}
+
+#settings .settings .appearance-rail-row[data-rail-tab] .appearance-rail-move:disabled {
+	color: var(--p-fg-3);
+	cursor: default;
+}
+
+/* Zoom row: label, its chord hint, value right-aligned against its action, one
+   token gap. Neither the value nor Reset is full-width. */
+#settings .settings .appearance-rail-row[data-page-zoom-row] {
+	display: flex;
+	align-items: baseline;
+	gap: var(--p-space-3);
+	min-height: var(--sw103-control-height);
+}
+
+#settings .settings .appearance-rail-row[data-page-zoom-row] > .field-label {
+	flex: 0 0 auto;
+	margin: var(--p-none);
+}
+
+/* The muted chord hint grows, so the value and Reset sit together at the end. */
+#settings .settings .appearance-rail-row[data-page-zoom-row] > .appearance-zoom-hint {
+	flex: 1 1 auto;
+	margin: var(--p-none);
+	white-space: nowrap;
+}
+
+#settings .settings .appearance-rail-row[data-page-zoom-row] > [data-page-zoom-value] {
+	margin-inline-start: auto;
+	text-align: end;
+	white-space: nowrap;
+}
+
+/* Reset owns its look: the same control height and weight as the pane's buttons,
+   never the rail arrows' 28px icon box or their class. */
+#settings .settings .appearance-rail-row[data-page-zoom-row] > .appearance-zoom-reset {
+	box-sizing: border-box;
+	width: auto;
+	min-width: var(--p-row-md);
+	min-height: var(--sw103-control-height);
+	padding: var(--p-space-2) var(--p-space-3);
+	border: var(--p-hairline) solid var(--p-line);
+	border-radius: var(--p-radius);
+	cursor: pointer;
+}
+
+/* Reduce motion toggle row lives in settings-appearance-toggles.css. */

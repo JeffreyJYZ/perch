@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Wave 122 — standalone CSS/module harness</title>
+		<!-- The same sheets, in the same order, as public/index.html. Nothing here is restyled. -->
+		<link rel="stylesheet" href="/ui/tokens.css" />
+		<link rel="stylesheet" href="/style.css" />
+		<link rel="stylesheet" href="/style-layout.css" />
+		<link rel="stylesheet" href="/ui/sidebar.css" />
+		<link rel="stylesheet" href="/ui/file-tree.css" />
+		<link rel="stylesheet" href="/ui/transcript.css" />
+		<link rel="stylesheet" href="/ui/boot-shell.css" />
+		<link rel="stylesheet" href="/ui/onboarding.css" />
+		<link rel="stylesheet" href="/ui/home.css" />
+		<link rel="stylesheet" href="/ui/keys.css" />
+		<link rel="stylesheet" href="/ui/panels.css" />
+		<link rel="stylesheet" href="/ui/composer.css" />
+		<link rel="stylesheet" href="/ui/composer-mode.css" />
+		<link rel="stylesheet" href="/ui/composer-menu.css" />
+		<link rel="stylesheet" href="/ui/composer-bar.css" />
+		<link rel="stylesheet" href="/ui/queue-strip.css" />
+		<link rel="stylesheet" href="/ui/settings-pane.css" />
+		<link rel="stylesheet" href="/ui/settings-rows.css" />
+		<link rel="stylesheet" href="/ui/about-pane.css" />
+		<link rel="stylesheet" href="/ui/palette.css" />
+		<link rel="stylesheet" href="/ui/model-picker.css" />
+		<link rel="stylesheet" href="/ui/project-picker.css" />
+		<link rel="stylesheet" href="/ui/debug-bar.css" />
+		<link rel="stylesheet" href="/ui/tabs.css" />
+		<link rel="stylesheet" href="/ui/sources.css" />
+		<link rel="stylesheet" href="/ui/chrome-tokens.css" />
+		<link rel="stylesheet" href="/ui/chrome.css" />
+		<link rel="stylesheet" href="/ui/chrome-rail.css" />
+		<link rel="stylesheet" href="/ui/chrome-composer.css" />
+		<link rel="stylesheet" href="/ui/chrome-layout.css" />
+		<link rel="stylesheet" href="/ui/chrome-refusal.css" />
+		<link rel="stylesheet" href="/ui/chrome-empty.css" />
+		<link rel="stylesheet" href="/ui/wave111-skin.css" />
+		<!-- Harness-only scaffolding: full-height document and side-by-side placement
+		     for the one frame that shows two real surfaces at once. -->
+		<style>
+			html, body { margin: 0; height: 100%; background: var(--bg-base); }
+			body[data-scene="appearance"] { display: flex; align-items: flex-start; }
+			body[data-scene="appearance"] #settings.settings-root {
+				position: relative; inset: auto; width: 720px; height: 900px; flex: 0 0 720px;
+			}
+			body[data-scene="appearance"] .onboarding.home-empty {
+				width: 720px; max-width: none; margin: 96px 0 0 0; padding: 0 40px;
+			}
+		</style>
+	</head>
+	<body>
+		<!-- Fixture bridge from the repo's own preview harness; no app, no backend. -->
+		<script src="/preview-stub.js"></script>
+		<script type="module" src="/wave122.js"></script>
+	</body>
+</html>
